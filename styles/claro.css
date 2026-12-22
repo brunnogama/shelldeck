@@ -1,0 +1,132 @@
+/* Meny — Claro: menus em cinza muito claro com texto escuro, sem azul. */
+.painel-applet .popup-menu-content, .panel-menu .popup-menu-content, .datemenu-popover.popup-menu-content {
+  background-color: #f4f3f1;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: #2b2b2e;
+}
+.painel-menu, .painel-menu StLabel, .painel-menu StIcon,
+.painel-menu .popup-menu-item, .painel-menu .popup-menu-item StLabel {
+  color: #2b2b2e;
+}
+.painel-menu .meny-card-detail, .painel-menu .painel-mail-date, .painel-menu .painel-mail-preview { color: #555558; opacity: 1; }
+
+/* interruptores e linhas */
+.painel-menu .quick-toggle, .painel-menu .quick-toggle-has-menu {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #2b2b2e;
+}
+.painel-menu .quick-toggle:checked, .painel-menu .quick-toggle-has-menu:checked {
+  background-color: rgba(0, 0, 0, 0.14);
+  color: #1d1d20;
+}
+.painel-menu .quick-toggle-menu {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: #2b2b2e;
+}
+.painel-menu .quick-toggle-menu .header .icon { background-color: rgba(0, 0, 0, 0.12); color: #2b2b2e; }
+.painel-menu .quick-toggle-menu .header .icon.active { background-color: rgba(0, 0, 0, 0.55); color: #fff; }
+.painel-menu .popup-menu-item:active, .painel-menu .popup-menu-item:focus, .painel-menu .popup-menu-item:hover {
+  background-color: rgba(0, 0, 0, 0.09);
+  color: #1d1d20;
+}
+.painel-menu .popup-separator-menu-item-separator { background-color: rgba(0, 0, 0, 0.14); }
+
+/* controles */
+.painel-menu .toggle-switch { background: rgba(0, 0, 0, 0.18); }
+.painel-menu .toggle-switch .handle { background: #ffffff; }
+.painel-menu .toggle-switch:checked, .painel-menu .toggle-switch:checked:hover { background: #2b2b2e; color: #fff; }
+.painel-menu .toggle-switch:checked .handle { background: #ffffff; }
+.painel-menu .icon-button, .painel-menu .button { color: #2b2b2e; background-color: rgba(0, 0, 0, 0.07); }
+.painel-menu .icon-button.flat { background-color: transparent; }
+.painel-menu .icon-button:hover, .painel-menu .button:hover { background-color: rgba(0, 0, 0, 0.13); }
+.painel-menu .meny-profiles .meny-profile { background-color: rgba(0, 0, 0, 0.07); }
+.painel-menu .meny-profiles .meny-profile:checked { background-color: rgba(0, 0, 0, 0.6); color: #ffffff; box-shadow: none; }
+.painel-menu .meny-profiles .meny-profile:checked StLabel, .painel-menu .meny-profiles .meny-profile:checked StIcon { color: #ffffff; }
+
+/* e-mail */
+.painel-mail-item:hover, .painel-mail-item:focus { background-color: rgba(0, 0, 0, 0.07); }
+.painel-menu .painel-mail-dot { background-color: #c0392b; }
+.painel-applet .painel-mail-badge { background-color: #c0392b; }
+
+/* monitor */
+.meny-monitor-graph { background-color: rgba(0, 0, 0, 0.06); }
+.painel-menu .meny-monitor-proc-text { color: #3a3a3d; }
+
+/* notificações */
+.painel-menu .message-list .message-list-placeholder { color: rgba(0, 0, 0, 0.4); }
+.painel-menu .message, .painel-menu .message-notification-group .message { background-color: rgba(0, 0, 0, 0.07); color: #2b2b2e; }
+.painel-menu .message StLabel { color: #2b2b2e; }
+.painel-menu .message-list-clear-button { background-color: rgba(0, 0, 0, 0.1); color: #2b2b2e; }
+
+/* calendário */
+.datemenu-popover .calendar, .datemenu-popover .datemenu-today-button, .datemenu-popover .events-button {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: #2b2b2e;
+}
+.datemenu-popover StLabel { color: #2b2b2e; }
+.datemenu-popover .calendar .calendar-day,
+.datemenu-popover .calendar .calendar-day-heading,
+.datemenu-popover .calendar .calendar-month-header .calendar-month-label {
+  background-color: transparent;
+  color: #2b2b2e !important;
+}
+.datemenu-popover .calendar .calendar-day:hover,
+.datemenu-popover .calendar .calendar-month-header .calendar-month-label:hover { background-color: rgba(0, 0, 0, 0.09); }
+.datemenu-popover .calendar .calendar-day.calendar-weekend { color: #77777a !important; }
+.datemenu-popover .calendar .calendar-day.calendar-other-month { color: rgba(0, 0, 0, 0.38) !important; }
+.datemenu-popover .calendar .calendar-month-header .pager-button { background-color: rgba(0, 0, 0, 0.08); color: #2b2b2e; }
+.datemenu-popover .calendar .calendar-month-header .pager-button StIcon { color: #2b2b2e; }
+.datemenu-popover .calendar .calendar-day.calendar-today,
+.datemenu-popover .calendar .calendar-day.calendar-today:hover { background-color: #2b2b2e; color: #ffffff !important; }
+.datemenu-popover .events-button .events-box .events-title { color: #555558; }
+.datemenu-popover StEntry { background-color: rgba(0, 0, 0, 0.07); color: #2b2b2e; border: none; }
+.datemenu-popover StEntry:focus { background-color: rgba(0, 0, 0, 0.1); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3); }
+.datemenu-popover .meny-quick-status { color: #2b2b2e; }
+StWidget.painel-drop-marker { background-color: #2b2b2e; }
+
+/* Casa */
+.casa-menu .casa-tile { background-color: #ffffff; border: 1px solid rgba(0,0,0,.08); color: #2b2b2e; }
+.casa-menu .casa-tile:hover { background-color: #ececee; }
+.casa-menu .casa-tile.casa-on { background-color: #dcdce0; }
+.casa-menu .casa-icon { background-color: #e6e6e9; color: #2b2b2e; }
+.casa-menu .casa-on .casa-icon { background-color: #2b2b2e; color: #ffffff; }
+.casa-menu .casa-pill { background-color: #e6e6e9; color: #2b2b2e; }
+.casa-menu .casa-pill-on { background-color: #2b2b2e; color: #ffffff; }
+.casa-menu .casa-section, .casa-menu .casa-detail-title, .casa-menu .casa-detail-label, .casa-menu .casa-temp,
+.casa-menu .casa-detail-big, .casa-menu .casa-name { color: #2b2b2e; }
+.casa-menu .casa-state, .casa-menu .casa-room, .casa-menu .casa-empty { color: #66666b; }
+/* notificações no applet do sino */
+StBoxLayout.painel-menu .message, StBoxLayout.painel-menu .message-notification-group .message { background-color: #ffffff; border: 1px solid rgba(0,0,0,.08); color: #2b2b2e; }
+.painel-menu .message:hover, .painel-menu .message:focus { background-color: #ececee; }
+.painel-menu .message .message-body, .painel-menu .message .message-source-title, .painel-menu .message .message-secondary-bin { color: #66666b; }
+.painel-menu .message .message-close-button, .painel-menu .message .message-expand-button,
+.painel-menu .message-notification-group .message-collapse-button { background-color: #e6e6e9; color: #2b2b2e; }
+.painel-menu .message-list-placeholder { color: #66666b; }
+StBoxLayout.painel-menu .message .message-title, StBoxLayout.painel-menu .message .event-time { color: #2b2b2e; }
+StBoxLayout.painel-menu .message .message-body, StBoxLayout.painel-menu .message .message-source-title,
+StBoxLayout.painel-menu .message .message-secondary-bin, StBoxLayout.painel-menu .message StLabel { color: #55555a; }
+
+/* diálogos e banners */
+.modal-dialog, .end-session-dialog, .notification-banner { background-color: #f6f6f7; color: #2b2b2e; border: 1px solid rgba(0,0,0,.12); border-radius: 18px; }
+.modal-dialog StLabel, .notification-banner StLabel { color: #2b2b2e; }
+.modal-dialog .modal-dialog-linked-button, .modal-dialog .button, .notification-banner .button { background-color: #e6e6e9; color: #2b2b2e; }
+
+.datemenu-popover .meny-add-event { background-color: #e6e6e9; color: #2b2b2e; }
+.datemenu-popover .meny-add-event:hover, .datemenu-popover .meny-add-event:focus { background-color: #d6d6da; }
+
+.agenda-row { background-color: #ffffff; border: 1px solid rgba(0,0,0,.06); }
+.agenda-next { background-color: #e8e8ec; }
+.agenda-urgent-row { background-color: #ffd9d6; }
+
+.meny-expander-head:hover, .meny-expander-head:focus, .meny-expander-option:hover, .meny-expander-option:focus,
+.meny-expander-content .popup-menu-item:hover { background-color: rgba(0,0,0,.07); }
+
+/* controles deslizantes no tema claro */
+StBoxLayout.painel-menu .slider, StBoxLayout.casa-menu .slider {
+  color: #2b2b2e;
+  -barlevel-background-color: rgba(0, 0, 0, 0.12);
+  -barlevel-active-background-color: rgba(0, 0, 0, 0.30);
+}
+
+.painel-menu StScrollBar StButton#vhandle, .meny-thin-scroll StScrollBar StButton#vhandle { background-color: rgba(0,0,0,.28); }
+.meny-expander-action:hover, .meny-expander-action:focus, .wifi-connect { background-color: rgba(0,0,0,.08); }

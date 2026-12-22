@@ -1,0 +1,77 @@
+/* Meny — GNOME com blur: tudo translúcido (inclusive por dentro) sobre o fundo desfocado.
+   O desfoque em si é aplicado pelo Meny (lib/blur.js). */
+.painel-menu.popup-menu-content, .painel-menu.quick-settings,
+.datemenu-popover.popup-menu-content, .datemenu-popover .popup-menu-content {
+  background-color: rgba(24, 24, 28, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+}
+/* painéis internos: listas de rede/Bluetooth, bateria, cartões, agenda, mensagens */
+.painel-menu .quick-toggle-menu, .painel-menu .battery-card, .painel-battery-card,
+.painel-menu .meny-weather-box, .painel-menu .casa-detail,
+.datemenu-popover .datemenu-displays-section, .datemenu-popover .painel-agenda,
+.datemenu-popover .events-button, .datemenu-popover .message-list-section {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+}
+.painel-menu .quick-toggle, .painel-menu .quick-toggle-has-menu,
+.painel-menu .button, .painel-menu .icon-button, .painel-menu .casa-tile,
+.painel-menu .casa-pill, .painel-menu .meny-profiles .button {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+.painel-menu .quick-toggle:hover, .painel-menu .button:hover, .painel-menu .icon-button:hover,
+.painel-menu .casa-tile:hover { background-color: rgba(255, 255, 255, 0.17); }
+.painel-menu .quick-toggle:checked, .painel-menu .quick-toggle-has-menu:checked,
+.painel-menu .casa-tile.casa-on, .painel-menu .casa-pill-on { background-color: rgba(255, 255, 255, 0.24); }
+.painel-menu .popup-menu-item:hover, .painel-menu .popup-menu-item:focus,
+.datemenu-popover .popup-menu-item:hover { background-color: rgba(255, 255, 255, 0.13); }
+.painel-menu .popup-menu-item { background-color: transparent; }
+.painel-menu .popup-sub-menu, .painel-menu .popup-menu-section { background-color: transparent; }
+.painel-menu .toggle-switch { background-color: rgba(255,255,255,.22); }
+.datemenu-popover .calendar .calendar-day.calendar-today { color: #1d1d20; background-color: #f2f2f2; }
+.painel-menu .meny-quick-entry, .painel-menu .wifi-pass-entry, .datemenu-popover StEntry {
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  border-radius: 12px;
+}
+.painel-menu .meny-quick-entry:focus, .painel-menu .wifi-pass-entry:focus, .datemenu-popover StEntry:focus {
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  box-shadow: none;
+}
+.painel-menu .meny-notes-scroll {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+.painel-menu .meny-notes, .painel-menu .meny-notes:focus, .painel-menu .meny-notes:hover {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+.painel-menu .meny-btn-danger { background-color: rgba(255, 69, 58, 0.32); }
+.painel-menu .meny-btn-danger:hover { background-color: rgba(255, 69, 58, 0.48); }
+.painel-menu .meny-disk-main, .painel-menu .meny-todo-check { background-color: transparent; }
+.painel-menu .meny-disk-main:hover, .painel-menu .meny-todo-check:hover { background-color: transparent; }
+.painel-menu .agenda-row:hover, .painel-menu .meny-switch-row:hover { background-color: rgba(255, 255, 255, 0.11); }
+.painel-menu .meny-clip-pinned { background-color: rgba(255, 255, 255, 0.12); }
+/* calendário: dias e cabeçalhos translúcidos */
+.datemenu-popover .calendar .calendar-day { background-color: rgba(255, 255, 255, 0.06); }
+.datemenu-popover .calendar .calendar-day:hover { background-color: rgba(255, 255, 255, 0.16); }
+.datemenu-popover .calendar .calendar-day-heading, .datemenu-popover .calendar .calendar-month-label,
+.datemenu-popover .calendar .pager-button { background-color: rgba(255, 255, 255, 0.06); }
+.datemenu-popover .calendar .calendar-today { color: #1d1d20; background-color: #f2f2f2; }
+.datemenu-popover .painel-agenda, .datemenu-popover .datemenu-displays-section { background-color: transparent; }
+/* o desfoque vem do painel de apoio (lib/blur.js); aqui só a película de cor */
+.meny-blur-backing { background-color: rgba(30, 30, 34, 0.30); }
+.meny-tray-strip.popup-menu-content { background-color: rgba(24, 24, 28, 0.66); }
+.meny-transfer-toast.popup-menu-content, .meny-drop-hint.popup-menu-content { background-color: rgba(24, 24, 28, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; }
+StBoxLayout.painel-menu .message, StBoxLayout.painel-menu .message-notification-group .message { background-color: rgba(70, 70, 78, 0.94); }
+.meny-tray-strip.popup-menu-content { border-radius: 18px; }
+
+/* diálogos (encerrar sessão, etc.) e banners de notificação: o blur vem do Blur my Shell embutido */
+.modal-dialog, .end-session-dialog { background-color: rgba(24, 24, 28, 0.78); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; color: #ffffff; }
+.modal-dialog .modal-dialog-linked-button, .modal-dialog .button { background-color: rgba(255, 255, 255, 0.12); border-radius: 18px; }
+.modal-dialog .modal-dialog-linked-button:hover, .modal-dialog .button:hover { background-color: rgba(255, 255, 255, 0.22); }
+.notification-banner { background-color: rgba(24, 24, 28, 0.78); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; color: #ffffff; }
+.notification-banner .notification-button, .notification-banner .button { background-color: rgba(255, 255, 255, 0.12); border-radius: 18px; }

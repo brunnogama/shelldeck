@@ -1,0 +1,336 @@
+/* Painel do Topo */
+.painel-menu { min-width: 22em; }
+.painel-content { spacing: 8px; }
+.painel-hosted { spacing: 0; }
+.painel-applet .panel-status-indicators-box { spacing: 4px; }
+.painel-link-box { spacing: 8px; }
+.painel-link { padding: 6px 12px; border-radius: 99px; }
+.painel-drop-marker { background-color: -st-accent-color; border-radius: 2px; }
+
+.painel-battery-card { spacing: 12px; padding: 4px 6px; }
+.painel-battery-title { font-weight: bold; font-size: 1.1em; }
+.painel-battery-detail { opacity: 0.75; font-size: 0.9em; }
+
+.painel-agenda { min-width: 21em; }
+
+/* e-mail */
+.painel-mail-header { font-weight: bold; padding: 4px 6px; opacity: 0.8; }
+.painel-mail-item { padding: 6px 10px; border-radius: 8px; spacing: 10px; }
+.painel-mail-item:hover, .painel-mail-item:focus { background-color: rgba(255,255,255,0.08); }
+.painel-mail-from { font-weight: bold; }
+.painel-mail-unread .painel-mail-from, .painel-mail-unread .painel-mail-subject { font-weight: bold; }
+.painel-mail-read { opacity: 0.65; }
+.painel-mail-subject { }
+.painel-mail-date { font-size: 0.85em; opacity: 0.7; }
+.painel-mail-dot { background-color: -st-accent-color; border-radius: 99px; width: 8px; height: 8px; }
+.painel-mail-badge { background-color: -st-accent-color; color: white; border-radius: 99px; font-size: 0.7em; padding: 0 4px; }
+.painel-mail-scroll { max-height: 26em; }
+.painel-mail-empty { opacity: 0.6; padding: 12px; }
+.painel-messages { min-height: 16em; max-height: 34em; }
+.meny-footer { padding-top: 2px; }
+.meny-monitor-label { font-feature-settings: "tnum"; padding-left: 2px; }
+.meny-monitor-row { padding: 2px 8px; spacing: 24px; }
+.meny-monitor-value { font-weight: bold; font-feature-settings: "tnum"; }
+.meny-monitor-procs { font-family: monospace; font-size: 0.85em; opacity: 0.8; padding: 8px 8px 2px; }
+.painel-applet .painel-mail-badge.painel-mail-badge-dot { min-width: 8px; min-height: 8px; width: 8px; height: 8px; padding: 0; border-radius: 99px; background-color: #f66151; }
+
+/* cartão de cabeçalho (mesmo padrão em todos os menus) */
+.meny-card { spacing: 12px; padding: 6px 8px; background-color: transparent; }
+.meny-card-title { font-weight: bold; font-size: 1.25em; }
+.meny-card-detail { opacity: 0.75; font-size: 0.9em; }
+.meny-card-switch { padding: 4px; }
+
+/* espaço entre a lista e a barra de rolagem */
+.painel-mail-list { padding-right: 6px; }
+.painel-mail-scroll StScrollBar { padding: 0 2px 0 8px; }
+
+.painel-applet .painel-mail-badge.painel-mail-badge-dot {
+  border-radius: 99px; background-color: #f66151; padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+}
+
+/* bandeja agrupada */
+.meny-tray-row { spacing: 0; }
+.meny-tray-drawer { spacing: 0; }
+.meny-tray-toggle { padding: 0 6px; }
+
+/* lista de notificações dentro do sino: sem a linha/bordas da coluna do calendário */
+.painel-menu .meny-message-list:ltr, .painel-menu .meny-message-list:rtl {
+  width: 24em; border-width: 0; margin: 0; padding: 0;
+}
+
+.meny-tray-count { font-size: 0.75em; font-weight: bold; padding-left: 2px; opacity: 0.85; }
+
+.meny-monitor-graph { margin: 6px 8px 2px; border-radius: 8px; background-color: rgba(255,255,255,0.05); }
+.meny-monitor-procs { padding: 6px 8px 2px; }
+.meny-monitor-procs-title { font-size: 0.85em; font-weight: bold; opacity: 0.7; padding-bottom: 2px; }
+.meny-monitor-proc-row { spacing: 6px; }
+.meny-monitor-proc-text { font-family: monospace; font-size: 0.85em; opacity: 0.85; }
+.meny-monitor-kill { padding: 2px 6px; }
+.meny-monitor-confirm { font-size: 0.8em; font-weight: bold; color: #f66151; }
+
+.meny-profiles { spacing: 6px; padding: 2px 4px 6px; }
+.painel-menu .meny-profile { padding: 5px 8px; border-radius: 99px; background-color: rgba(255,255,255,0.07); }
+.painel-menu .meny-profile:hover { background-color: rgba(255,255,255,0.14); }
+.painel-menu .meny-profile:checked { background-color: rgba(255,255,255,0.24); color: #ffffff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2); }
+
+.painel-mail-preview { font-size: 0.88em; opacity: 0.6; font-weight: normal; }
+.painel-mail-actions { spacing: 2px; padding-top: 2px; }
+.painel-mail-action { padding: 3px 5px; }
+
+.meny-countdown { font-size: 0.85em; opacity: 0.8; padding-left: 10px; max-width: 16em; }
+.meny-quick-event { spacing: 4px; padding: 8px 4px 2px; }
+.meny-quick-entry { border-radius: 12px; padding: 6px 10px; }
+.meny-quick-status { font-size: 0.85em; opacity: 0.8; padding: 0 6px; }
+.meny-quick-error { color: #f66151; opacity: 1; }
+
+.meny-media-list { spacing: 8px; }
+.meny-media-card { spacing: 2px; }
+.meny-media-controls { spacing: 12px; padding-bottom: 4px; }
+.meny-media-btn { padding: 8px; }
+
+.painel-mail-scroll { width: 32em; }
+.meny-monitor-graph { min-width: 21em; }
+
+/* janela de atualização */
+.meny-update-dialog { min-width: 32em; }
+.meny-update-list { max-height: 15em; margin-top: 12px; border-radius: 12px; background-color: rgba(255,255,255,0.06); }
+.meny-update-list-box { padding: 6px 10px; spacing: 2px; }
+.meny-update-row { spacing: 16px; padding: 2px 0; }
+.meny-update-name { font-weight: bold; }
+.meny-update-version { opacity: 0.65; font-feature-settings: "tnum"; }
+.meny-update-hint { margin-top: 10px; opacity: 0.75; font-size: 0.9em; }
+.meny-update-progress { spacing: 14px; padding: 10px 24px 4px; min-width: 26em; }
+.meny-update-logo { color: white; }
+.meny-update-title { font-weight: bold; font-size: 1.2em; }
+.meny-update-track { border-radius: 99px; background-color: rgba(255,255,255,0.18); }
+.meny-update-fill { border-radius: 99px; background-color: #ffffff; }
+.meny-update-status { opacity: 0.75; font-size: 0.9em; max-width: 26em; }
+.meny-update-percent { font-weight: bold; font-feature-settings: "tnum"; opacity: 0.9; }
+
+.meny-auto-row { padding: 2px 8px 6px; spacing: 10px; }
+
+.meny-card-title-sm { font-size: 1em; max-width: 17em; }
+.meny-add-row { padding: 6px 4px 0; }
+.meny-add-event { border-radius: 9999px; width: 34px; height: 34px; padding: 0; }
+
+/* ---------- Casa (Home Assistant) ---------- */
+.casa-menu { min-width: 24em; }
+.casa-empty { padding: 14px 8px; color: rgba(255,255,255,.7); }
+.casa-body { spacing: 6px; padding-right: 2px; }
+.casa-section-head { padding: 8px 4px 2px; }
+.casa-section { font-weight: 700; font-size: 0.95em; }
+.casa-grid { padding: 2px 0 4px; }
+.casa-tile { border-radius: 14px; padding: 0; text-align: left; }
+.casa-tile-box { padding: 9px 10px; spacing: 6px; }
+.casa-icon { width: 28px; height: 28px; border-radius: 14px; }
+.casa-icon StIcon { icon-size: 15px; }
+.casa-name { font-weight: 700; font-size: 0.92em; }
+.casa-state { font-size: 0.8em; }
+.casa-room { font-size: 0.72em; }
+.casa-pill { border-radius: 9999px; padding: 5px 14px; margin: 2px; }
+.casa-swatch { width: 26px; height: 26px; border-radius: 13px; margin: 3px; border: 1px solid rgba(255,255,255,.35); }
+.casa-camera { border-radius: 10px; margin-bottom: 4px; }
+.casa-detail-head { spacing: 8px; padding: 2px 0 8px; }
+.casa-detail-title { font-weight: 800; font-size: 1.15em; }
+.casa-detail-label { font-weight: 700; padding: 8px 4px 2px; font-size: 0.9em; }
+.casa-detail-row { spacing: 4px; padding: 4px 0; }
+.casa-temp { font-size: 2em; font-weight: 800; }
+.casa-detail-big { font-size: 2em; font-weight: 800; padding: 8px; }
+
+/* Casa: aparência única, translucida (herda o estilo visual escolhido para todos os menus) */
+.casa-tile { background-color: rgba(255,255,255,.08); }
+.casa-tile:hover { background-color: rgba(255,255,255,.15); }
+.casa-tile.casa-on { background-color: rgba(255,255,255,.22); }
+.casa-icon { background-color: rgba(255,255,255,.12); border-radius: 9999px; }
+.casa-on .casa-icon { background-color: #f2f2f2; color: #1d1d20; }
+.casa-on.casa-light .casa-icon { background-color: #ff9f0a; color: #ffffff; }
+.casa-alert .casa-icon { background-color: #ff453a; color: #ffffff; }
+.casa-pill { background-color: rgba(255,255,255,.12); border: none; }
+.casa-pill:hover { background-color: rgba(255,255,255,.20); }
+.casa-pill-on { background-color: rgba(255,255,255,.30); }
+.casa-unavailable { opacity: .45; }
+.casa-state, .casa-room { color: rgba(255,255,255,.68); }
+
+.casa-bar-alert { color: #ff453a; }
+.meny-notes-scroll { border-radius: 14px; padding: 10px 12px; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.10); }
+.meny-notes-holder { min-height: 206px; }
+.meny-notes, .meny-notes:focus, .meny-notes:hover { background-color: transparent; border: none; box-shadow: none; padding: 0; }
+.meny-btn-danger { background-color: rgba(255, 69, 58, 0.30); color: #ffffff; }
+.meny-btn-danger:hover { background-color: rgba(255, 69, 58, 0.45); }
+.meny-switch-row { padding: 8px 12px; border-radius: 14px; background-color: rgba(255, 255, 255, 0.06); spacing: 10px; }
+.meny-net-card { spacing: 2px; padding: 8px 12px 10px; }
+.vpndns-line { spacing: 8px; padding: 2px 4px; }
+.vpndns-ok { color: #30d158; font-weight: 700; }
+.monitores-row { spacing: 6px; padding: 10px 12px; }
+.meny-weather-box { spacing: 8px; padding: 8px; border-radius: 14px; }
+.meny-weather-row { spacing: 2px; padding: 4px 0; }
+.meny-weather-day { spacing: 8px; padding: 2px 6px; }
+.meny-weather-facts { padding: 4px 0; }
+.meny-battery-list { spacing: 4px; padding: 4px 4px 8px; }
+
+/* faixa da bandeja (abre logo abaixo da barra) */
+.meny-tray-strip { padding: 6px 10px; border-radius: 16px; }
+.meny-tray-strip .system-status-icon, .meny-tray-strip StIcon { icon-size: 16px; }
+.meny-tray-strip .panel-button { padding: 0 6px; }
+.meny-tray-strip .meny-tray-drawer { spacing: 2px; }
+
+/* notificações dentro do applet do sino: acompanham o estilo escolhido (translúcidas) */
+.painel-menu .message, .painel-menu .message-notification-group .message { background-color: rgb(64,64,70); border-radius: 14px; border: none; box-shadow: none; color: #ffffff; }
+.painel-menu .message:hover, .painel-menu .message:focus { background-color: rgba(255,255,255,.15); }
+.painel-menu .message .message-title, .painel-menu .message .event-time { color: inherit; }
+.painel-menu .message .message-body, .painel-menu .message .message-source-title, .painel-menu .message .message-secondary-bin { color: rgba(255,255,255,.72); }
+.painel-menu .message .message-close-button, .painel-menu .message .message-expand-button,
+.painel-menu .message-notification-group .message-collapse-button { background-color: rgba(255,255,255,.12); }
+.painel-menu .message-list-placeholder { color: rgba(255,255,255,.6); }
+
+/* botão "+" (novo evento) do calendário: segue o estilo */
+.datemenu-popover .meny-add-event { background-color: rgba(255,255,255,.12); border: none; box-shadow: none; color: inherit; }
+.datemenu-popover .meny-add-event:hover, .datemenu-popover .meny-add-event:focus { background-color: rgba(255,255,255,.22); }
+/* faixa da bandeja: largura acompanha a quantidade de ícones */
+.meny-tray-strip.painel-menu { min-width: 0; }
+
+/* Agenda: avisos */
+.agenda-urgent { color: #ff453a; }
+.agenda-scroll { padding: 2px 0 4px; }
+.agenda-list { spacing: 6px; padding: 4px 6px 10px; }
+.agenda-day { font-weight: 700; font-size: 0.85em; opacity: 0.7; padding: 12px 8px 2px; }
+.agenda-row { padding: 10px 14px; border-radius: 14px; spacing: 14px; background-color: rgba(255,255,255,.06); }
+.agenda-time { font-weight: 800; font-size: 1.05em; min-width: 3.4em; }
+.agenda-info { spacing: 2px; }
+.agenda-title { font-weight: 700; }
+.agenda-when { font-size: 0.8em; opacity: 0.7; }
+.agenda-empty { padding: 14px 10px; opacity: 0.7; }
+.agenda-next { background-color: rgba(255,255,255,.14); }
+.agenda-urgent-row { background-color: rgba(255,69,58,.24); }
+.agenda-ack { margin: 4px 6px 6px; padding: 8px 14px; }
+
+.meny-battery { spacing: 6px; padding-right: 6px; }
+
+/* Barra de tarefas por área de trabalho */
+.meny-taskbar { spacing: 4px; padding: 0 4px; }
+.meny-tb-group { spacing: 1px; padding: 0 4px; border-radius: 10px; }
+.meny-tb-group-drop { background-color: rgba(255,255,255,.22); }
+.meny-tb-dot-btn { padding: 0 6px; border-radius: 9999px; }
+.meny-tb-dot { width: 8px; height: 8px; border-radius: 4px; background-color: rgba(255,255,255,.45); }
+.meny-tb-dot-active { width: 22px; background-color: rgba(255,255,255,.95); }
+.meny-tb-app { padding: 2px 5px; border-radius: 8px; }
+.meny-tb-app:hover, .meny-tb-app:focus { background-color: rgba(255,255,255,.16); }
+.meny-tb-ind { height: 3px; width: 5px; margin-top: 1px; border-radius: 2px; background-color: rgba(255,255,255,.50); }
+.meny-tb-ind-focused { width: 14px; background-color: #ffffff; }
+.meny-tb-ind-many { width: 11px; }
+.meny-tb-ind-urgent { background-color: #ff453a; }
+.meny-tb-urgent { background-color: rgba(255,69,58,.18); }
+.meny-tb-menu-title { font-weight: bold; }
+
+/* Reunião: teste de microfone */
+.reuniao-level { border-radius: 5px; background-color: rgba(255,255,255,.14); margin: 2px 6px 4px; }
+.reuniao-level-fill { border-radius: 5px; background-color: #30d158; }
+
+/* Barra de tarefas: três jeitos de separar as áreas de trabalho */
+.meny-tb-style-capsulas { spacing: 6px; }
+.meny-tb-style-capsulas .meny-tb-group { background-color: rgba(255,255,255,.07); border-radius: 12px; padding: 1px 4px 1px 2px; spacing: 1px; }
+.meny-tb-style-capsulas .meny-tb-group.meny-tb-active { background-color: rgba(255,255,255,.20); }
+.meny-tb-num { font-size: 0.72em; font-weight: 800; min-width: 14px; padding: 0 4px; border-radius: 9999px; color: rgba(255,255,255,.55); }
+.meny-tb-active .meny-tb-num { color: #ffffff; }
+.meny-tb-style-separador { spacing: 0; }
+.meny-tb-style-separador .meny-tb-group { border-radius: 10px; padding: 1px 6px; }
+.meny-tb-style-separador .meny-tb-group.meny-tb-active { background-color: rgba(255,255,255,.14); }
+.meny-tb-sep { width: 1px; height: 16px; margin: 0 4px; background-color: rgba(255,255,255,.28); }
+.meny-tb-style-pontos .meny-tb-dot { width: 6px; height: 6px; border-radius: 3px; background-color: rgba(255,255,255,.4); }
+.meny-tb-style-pontos .meny-tb-dot-active { width: 8px; height: 8px; border-radius: 4px; background-color: #ffffff; }
+.meny-night-temp { padding: 0 8px 4px; }
+
+.meny-tb-badge { border-radius: 9999px; }
+.meny-tb-badge-letter { color: #ffffff; font-weight: 800; font-size: 0.78em; }
+
+.meny-tb-num-icon { padding: 2px 5px; color: rgba(255,255,255,.6); }
+.meny-tb-active .meny-tb-num-icon { color: #ffffff; }
+.meny-tb-num-icon StIcon { color: inherit; }
+
+/* Menus suspensos (uma linha que abre as opções): sem caixas, só realce ao passar o mouse */
+.meny-expander { margin: 2px 0; }
+.meny-expander-head { padding: 8px 10px; border-radius: 10px; background-color: transparent; }
+.meny-expander-head:hover, .meny-expander-head:focus { background-color: rgba(255,255,255,.09); }
+.meny-expander-row { spacing: 10px; }
+.meny-expander-content { padding: 0 0 4px 26px; spacing: 0; }
+.meny-expander-option { padding: 7px 10px; border-radius: 9px; background-color: transparent; }
+.meny-expander-option:hover, .meny-expander-option:focus { background-color: rgba(255,255,255,.10); }
+.meny-expander-content .popup-menu-item, .meny-expander-content .popup-menu-content,
+.meny-expander-content .quick-toggle-menu { background-color: transparent; box-shadow: none; border: none; }
+.meny-expander-content .popup-menu-item { border-radius: 9px; padding: 7px 10px; }
+.meny-expander-content .popup-menu-item:hover, .meny-expander-content .popup-menu-item:focus { background-color: rgba(255,255,255,.10); }
+
+/* Controles deslizantes no estilo WhiteSur (valem para todos os estilos): trilho grosso, preenchimento claro e bolinha branca */
+.painel-menu .slider, .datemenu-popover .slider, .casa-menu .slider {
+  height: 22px;
+  color: #ffffff;
+  border-radius: 16px;
+  -slider-handle-radius: 11px;
+  -barlevel-height: 22px;
+  -barlevel-background-color: rgba(255, 255, 255, 0.12);
+  -barlevel-active-background-color: rgba(255, 255, 255, 0.35);
+  -barlevel-overdrive-color: #ed5f5d;
+  -barlevel-overdrive-separator-width: 1px;
+}
+.painel-menu .quick-slider > StBoxLayout { spacing: 4px; }
+.painel-menu .quick-slider .slider-bin { min-height: 16px; padding: 4px; border-radius: 9999px; }
+.painel-menu .quick-slider .icon-button { background-color: transparent; box-shadow: none; padding: 0.6em; }
+
+.wifi-tools { padding: 0 4px 2px; spacing: 4px; }
+.wifi-tool { padding: 6px; border-radius: 9999px; background-color: transparent; }
+.wifi-tool:hover, .wifi-tool:focus { background-color: rgba(255,255,255,.12); }
+.wifi-status { padding: 0 10px 4px; }
+.wifi-pass { spacing: 8px; padding: 4px 6px 8px; }
+
+/* barras de rolagem finas nos menus */
+.painel-menu StScrollBar, .meny-thin-scroll StScrollBar { min-width: 5px; padding: 0 1px; }
+.painel-menu StScrollBar StBin#trough, .meny-thin-scroll StScrollBar StBin#trough { background-color: transparent; border-radius: 3px; }
+.painel-menu StScrollBar StButton#vhandle, .painel-menu StScrollBar StButton#hhandle,
+.meny-thin-scroll StScrollBar StButton#vhandle, .meny-thin-scroll StScrollBar StButton#hhandle {
+  border-radius: 3px; border: none; background-color: rgba(255,255,255,.28); min-width: 3px; }
+.painel-menu StScrollBar StButton#vhandle:hover, .meny-thin-scroll StScrollBar StButton#vhandle:hover { background-color: rgba(255,255,255,.5); }
+/* linha do menu suspenso com ícones de ação à direita */
+.meny-expander-line { spacing: 2px; }
+.meny-expander-action { padding: 7px; border-radius: 9999px; background-color: transparent; }
+.meny-expander-action:hover, .meny-expander-action:focus { background-color: rgba(255,255,255,.12); }
+/* senha do Wi-Fi: campo grande e botão só com ícone */
+.wifi-pass { spacing: 10px; padding: 6px 6px 10px; }
+.wifi-pass-entry { min-width: 15em; min-height: 2.4em; padding: 4px 12px; border-radius: 12px; }
+.wifi-connect { padding: 10px; border-radius: 9999px; background-color: rgba(255,255,255,.16); }
+.wifi-connect:hover, .wifi-connect:focus { background-color: rgba(255,255,255,.28); }
+
+/* discos, tarefas e saúde da bateria */
+.meny-disk-main, .meny-todo-check { background-color: transparent; padding: 0; border-radius: 8px; text-align: left; }
+.meny-disk-col { spacing: 4px; padding-left: 8px; }
+.meny-disk-track { border-radius: 99px; background-color: rgba(255, 255, 255, 0.14); margin-top: 2px; }
+.meny-disk-fill { border-radius: 99px; }
+
+.meny-todo-add { spacing: 6px; padding: 2px 6px 4px; }
+.meny-todo-row { padding: 8px 10px; spacing: 6px; }
+.meny-todo-inner { spacing: 8px; }
+.meny-todo-done { opacity: 0.55; }
+.meny-bat-box { spacing: 4px; padding: 10px 8px; }
+
+/* área de transferência nativa */
+.meny-clip-menu { width: 28em; }
+.meny-clip-filters .casa-pill { padding: 4px 8px; font-size: 0.88em; }
+.meny-clip-controls { spacing: 6px; padding: 0 4px 2px; }
+.meny-clip-gs { padding: 6px 10px; spacing: 8px; }
+.meny-clip-row { padding: 8px 10px; spacing: 8px; }
+.meny-clip-pinned { background-color: rgba(255, 255, 255, 0.11); }
+.meny-clip-inner { spacing: 10px; }
+.meny-clip-text { font-size: 0.92em; }
+.meny-clip-swatch { width: 22px; height: 22px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.35); }
+.meny-clip-thumb { border-radius: 8px; background-color: rgba(0, 0, 0, 0.25); }
+.meny-clip-pin-on { color: #ff9f0a; }
+.meny-celular-menu { width: 24em; }
+.meny-drop-hover { background-color: rgba(100, 210, 255, 0.28); border-radius: 9999px; color: #64d2ff; }
+.meny-drop-hint { padding: 8px 14px; spacing: 8px; border-radius: 14px; }
+.meny-transfer-toast { min-width: 18em; max-width: 24em; padding: 12px 16px; spacing: 8px; border-radius: 18px; }
+.meny-transfer-bar-canvas { margin-top: 2px; }
+.meny-transfer-stage { padding: 4px 8px 6px; spacing: 10px; }
+.meny-transfer-dev { color: rgba(255, 255, 255, 0.9); }
+.meny-transfer-dot { border-radius: 9999px; background-color: #64d2ff; }
+.meny-transfer-track { border-radius: 99px; background-color: rgba(255, 255, 255, 0.14); margin-top: 4px; }
+.meny-transfer-bar { border-radius: 99px; background-color: #64d2ff; }

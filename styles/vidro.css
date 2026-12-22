@@ -1,0 +1,47 @@
+/* Meny — Vidro: menus translúcidos, cantos bem arredondados, sem azul. */
+.painel-menu { min-width: 23em; }
+.painel-applet .popup-menu-content, .panel-menu .popup-menu-content {
+  background-color: rgba(28, 28, 32, 0.93);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 28px;
+  padding: 10px;
+}
+.painel-menu .quick-toggle, .painel-menu .quick-toggle-has-menu {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+.painel-menu .quick-toggle:checked,
+.painel-menu .quick-toggle:checked:focus,
+.painel-menu .quick-toggle-has-menu:checked {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.24);
+}
+.painel-menu .quick-toggle:checked:hover { background-color: rgba(255, 255, 255, 0.30); }
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button { background-color: rgba(255, 255, 255, 0.07); }
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button:checked { color: #fff; background-color: rgba(255, 255, 255, 0.24); }
+.painel-menu .quick-toggle-menu {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 22px;
+}
+.painel-menu .quick-toggle-menu .header .icon.active { background-color: rgba(255, 255, 255, 0.32); color: #fff; }
+.painel-menu .battery-card, .painel-battery-card { background-color: rgba(255, 255, 255, 0.06); border-radius: 22px; padding: 12px 14px; }
+.painel-mail-item { border-radius: 16px; padding: 8px 12px; }
+.painel-mail-item:hover, .painel-mail-item:focus { background-color: rgba(255, 255, 255, 0.10); }
+.painel-menu .painel-mail-dot { background-color: #ff7b63; }
+.painel-applet .painel-mail-badge { background-color: #ff5d4a; color: #ffffff; min-width: 6px; min-height: 6px; padding: 0 3px; font-size: 0.65em; }
+.datemenu-popover .calendar .calendar-day.calendar-today,
+.datemenu-popover .calendar .calendar-day.calendar-today:hover { color: #1d1d20; background-color: #ffffff; }
+StWidget.painel-drop-marker { background-color: #ffffff; }
+.painel-link { background-color: rgba(255, 255, 255, 0.08); }
+/* interruptor ligado: trilho claro, bolinha escura (antes ficava tudo claro) */
+.painel-menu .toggle-switch:checked, .painel-menu .toggle-switch:checked:hover {
+  background: rgba(255, 255, 255, 0.88);
+  color: #1d1d20;
+}
+.painel-menu .toggle-switch:checked .handle { background: #2b2b30; }
+
+/* Casa */
+.casa-menu .casa-tile { border: 1px solid rgba(255,255,255,.10); border-radius: 16px; background-color: rgba(255,255,255,.10); }
+.casa-menu .casa-tile.casa-on { background-color: rgba(255,255,255,.28); }
+
+/* diálogos e banners */
+.modal-dialog, .end-session-dialog, .notification-banner { background-color: rgba(28,28,32,0.80); border: 1px solid rgba(255,255,255,.10); border-radius: 28px; color: #ffffff; }

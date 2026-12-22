@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="meny">
+  <schema id="org.gnome.shell.extensions.meny" path="/org/gnome/shell/extensions/meny/">
+    <key name="applets" type="as">
+      <default>['mail', 'notifications', 'wifi', 'bluetooth', 'sound', 'power', 'session', 'monitor', 'monitores', 'tray', 'logo']</default>
+      <summary>Applets ativos</summary>
+    </key>
+    <key name="layout" type="s">
+      <default>'{}'</default>
+      <summary>Posição de cada applet na barra (JSON)</summary>
+    </key>
+    <key name="visual-style" type="s">
+      <default>'discreto'</default>
+      <summary>Estilo visual: padrao, discreto, vidro ou compacto</summary>
+    </key>
+    <key name="tray-collapsed" type="b">
+      <default>true</default>
+      <summary>Ícones da bandeja agrupados (escondidos atrás do botão)</summary>
+    </key>
+    <key name="tray-excluded" type="as">
+      <default>[]</default>
+      <summary>Itens da barra que NÃO devem ser agrupados</summary>
+    </key>
+    <key name="tray-pinned" type="as">
+      <default>[]</default>
+      <summary>Apps da bandeja que ficam FORA do grupo</summary>
+    </key>
+    <key name="tray-known" type="as">
+      <default>[]</default>
+      <summary>Itens da barra detectados (papel|nome), para a tela de configurações</summary>
+    </key>
+    <key name="hide-quick-settings" type="b">
+      <default>false</default>
+      <summary>Ocultar o menu padrão do GNOME (mantém avisos de câmera/microfone)</summary>
+    </key>
+    <key name="menu-animation" type="b">
+      <default>true</default>
+      <summary>Animação suave ao abrir os menus</summary>
+    </key>
+    <key name="tray-auto-collapse" type="i">
+      <default>0</default>
+      <range min="0" max="300"/>
+      <summary>Recolher a bandeja sozinha após N segundos (0 = nunca)</summary>
+    </key>
+    <key name="monitor-temp-alert" type="i">
+      <default>90</default>
+      <range min="0" max="120"/>
+      <summary>Alerta de temperatura em °C (0 = desligado)</summary>
+    </key>
+    <key name="mail-vip" type="as">
+      <default>[]</default>
+      <summary>Remetentes VIP (e-mails); se houver, só eles geram notificação</summary>
+    </key>
+    <key name="mail-preview" type="b">
+      <default>true</default>
+      <summary>Mostrar prévia do corpo das mensagens</summary>
+    </key>
+    <key name="calendar-countdown" type="b">
+      <default>true</default>
+      <summary>Contagem regressiva do próximo compromisso ao lado do relógio</summary>
+    </key>
+    <key name="calendar-remind-minutes" type="i">
+      <default>10</default>
+      <range min="0" max="120"/>
+      <summary>Lembrete de compromisso, minutos antes (0 = desligado)</summary>
+    </key>
+    <key name="casa-cards" type="as">
+      <default>[]</default>
+      <summary>Entidades do Home Assistant mostradas no applet Casa, em ordem</summary>
+    </key>
+    <key name="casa-names" type="s">
+      <default>'{}'</default>
+      <summary>Nomes próprios dos cartões da Casa (JSON id → nome)</summary>
+    </key>
+    <key name="casa-columns" type="i">
+      <default>3</default>
+      <range min="2" max="4"/>
+      <summary>Colunas de cartões no menu da Casa</summary>
+    </key>
+    <key name="weather-name" type="s">
+      <default>''</default>
+      <summary>Cidade do applet Clima</summary>
+    </key>
+    <key name="weather-lat" type="d">
+      <default>0</default>
+      <summary>Latitude da cidade do Clima</summary>
+    </key>
+    <key name="weather-lon" type="d">
+      <default>0</default>
+      <summary>Longitude da cidade do Clima</summary>
+    </key>
+    <key name="net-show-speed" type="b">
+      <default>true</default>
+      <summary>Mostrar a velocidade de rede na barra</summary>
+    </key>
+    <key name="gdm-wallpaper" type="s">
+      <default>''</default>
+      <summary>Papel de parede da tela de login</summary>
+    </key>
+    <key name="gdm-blur" type="i">
+      <default>12</default>
+      <range min="0" max="40"/>
+      <summary>Blur do papel de parede da tela de login</summary>
+    </key>
+    <key name="gdm-logo-mode" type="s">
+      <default>'padrao'</default>
+      <summary>Logo da tela de login: padrao, simbolo ou arquivo</summary>
+    </key>
+    <key name="gdm-logo-file" type="s">
+      <default>''</default>
+      <summary>Imagem do logo da tela de login</summary>
+    </key>
+    <key name="agenda-avisos" type="as">
+      <default>[]</default>
+      <summary>Avisos antecipados da agenda, em minutos (ex.: 1440 = 1 dia antes)</summary>
+    </key>
+    <key name="agenda-urgente" type="i">
+      <default>15</default>
+      <range min="0" max="240"/>
+      <summary>Minutos antes do compromisso em que o ícone pulsa até clicar em Ciente (0 = desligado)</summary>
+    </key>
+    <key name="agenda-ciente" type="as">
+      <default>[]</default>
+      <summary>Compromissos já marcados como cientes</summary>
+    </key>
+    <key name="agenda-notificar" type="b">
+      <default>true</default>
+      <summary>Também enviar notificação nos avisos da agenda</summary>
+    </key>
+    <key name="agenda-migrada" type="b">
+      <default>false</default>
+      <summary>O applet Agenda já foi ligado automaticamente uma vez</summary>
+    </key>
+    <key name="downloads-notify" type="b">
+      <default>true</default>
+      <summary>Notificar quando um download terminar</summary>
+    </key>
+    <key name="taskbar-style" type="s">
+      <default>'capsulas'</default>
+      <summary>Como separar as áreas de trabalho na barra de tarefas: capsulas, separador ou pontos</summary>
+    </key>
+    <key name="taskbar-ws" type="s">
+      <default>'{}'</default>
+      <summary>Nome e ícone de cada área de trabalho na barra de tarefas (JSON índice → {name, icon})</summary>
+    </key>
+    <key name="notes-sync-dir" type="s">
+      <default>''</default>
+      <summary>Pasta para sincronizar as notas (Google Drive, Syncthing, Nextcloud…); vazio = só neste computador</summary>
+    </key>
+    <key name="profile" type="s">
+      <default>'normal'</default>
+      <summary>Perfil ativo: normal, foco ou reuniao</summary>
+    </key>
+    <key name="embed-bms" type="b">
+      <default>true</default>
+      <summary>Ativar o Blur my Shell embutido (desfoque de menus, diálogos e notificações)</summary>
+    </key>
+    <key name="bms-popup-by-meny" type="b">
+      <default>false</default>
+      <summary>O desfoque de popups do Blur my Shell foi ligado pelo ShellDeck (para desligar depois)</summary>
+    </key>
+    <key name="embed-bti" type="b">
+      <default>true</default>
+      <summary>Ativar os ícones de aplicativos na bandeja nativos do ShellDeck</summary>
+    </key>
+    <key name="embed-music-pill" type="b">
+      <default>true</default>
+      <summary>Ativar o Music Pill embutido</summary>
+    </key>
+    <key name="clipboard-migrated" type="b">
+      <default>false</default>
+      <summary>O applet nativo de área de transferência já foi ativado uma vez</summary>
+    </key>
+    <key name="clipboard-max-items" type="i">
+      <default>50</default>
+      <range min="10" max="200"/>
+      <summary>Quantidade máxima de itens no histórico da área de transferência</summary>
+    </key>
+    <key name="clipboard-shortcut" type="as">
+      <default>['&lt;Super&gt;v']</default>
+      <summary>Atalho para abrir a área de transferência</summary>
+    </key>
+    <key name="caffeine-always" type="b">
+      <default>true</default>
+      <summary>Manter a tela sempre ligada (Caffeine embutido)</summary>
+    </key>
+    <key name="update-auto" type="b">
+      <default>true</default>
+      <summary>Verificar atualizações automaticamente</summary>
+    </key>
+    <key name="update-interval-hours" type="i">
+      <default>6</default>
+      <range min="1" max="72"/>
+      <summary>Intervalo da verificação automática (horas)</summary>
+    </key>
+    <key name="update-notify" type="b">
+      <default>true</default>
+      <summary>Avisar quando houver atualizações novas</summary>
+    </key>
+    <key name="bar-mode" type="s">
+      <default>'padrao'</default>
+      <summary>Fundo da barra: padrao, transparente ou cor (acompanha o papel de parede)</summary>
+    </key>
+    <key name="bar-opacity" type="i">
+      <default>0</default>
+      <range min="0" max="100"/>
+      <summary>Opacidade do fundo no modo transparente (%)</summary>
+    </key>
+    <key name="bar-solid-near-windows" type="b">
+      <default>true</default>
+      <summary>Fundo sólido quando uma janela encosta na barra</summary>
+    </key>
+    <key name="bar-color-transparent-free" type="b">
+      <default>true</default>
+      <summary>No modo "cor": barra transparente quando nenhuma janela encosta nela</summary>
+    </key>
+    <key name="bar-text" type="s">
+      <default>'auto'</default>
+      <summary>Cor do texto/ícones: auto, claro ou escuro</summary>
+    </key>
+    <key name="bar-shadow" type="b">
+      <default>true</default>
+      <summary>Sombra no texto e nos ícones (melhora a leitura sobre o papel de parede)</summary>
+    </key>
+    <key name="spacing-enabled" type="b">
+      <default>false</default>
+      <summary>Controlar o espaço entre os itens da barra</summary>
+    </key>
+    <key name="spacing-px" type="i">
+      <default>8</default>
+      <range min="0" max="30"/>
+      <summary>Espaço lateral de cada item (px)</summary>
+    </key>
+    <key name="spacing-all-items" type="b">
+      <default>true</default>
+      <summary>Aplicar o espaço a todos os itens da barra (não só aos do ShellDeck)</summary>
+    </key>
+    <key name="logo-title" type="s">
+      <default>''</default>
+      <summary>Nome mostrado no menu do logo (vazio = automático, ex.: Fedora Linux 45)</summary>
+    </key>
+    <key name="logo-icon-size" type="i">
+      <default>22</default>
+      <range min="14" max="40"/>
+      <summary>Tamanho do logo na barra (px)</summary>
+    </key>
+    <key name="drag-enabled" type="b">
+      <default>true</default>
+      <summary>Permitir arrastar os ícones</summary>
+    </key>
+    <key name="calendar-tweaks" type="b">
+      <default>true</default>
+      <summary>Calendário com agenda ao lado (sem relógios/clima)</summary>
+    </key>
+    <key name="notifications-in-bell" type="b">
+      <default>true</default>
+      <summary>Mover a lista de notificações do calendário para o sino</summary>
+    </key>
+    <key name="mail-max-messages" type="i">
+      <default>15</default>
+      <range min="3" max="50"/>
+      <summary>Quantidade de e-mails exibidos</summary>
+    </key>
+    <key name="mail-refresh-minutes" type="i">
+      <default>5</default>
+      <range min="1" max="60"/>
+      <summary>Intervalo de atualização do e-mail (min)</summary>
+    </key>
+    <key name="mail-mark-read" type="b">
+      <default>true</default>
+      <summary>Marcar como lida ao clicar na mensagem</summary>
+    </key>
+    <key name="mail-notify" type="b">
+      <default>true</default>
+      <summary>Notificar e-mails novos</summary>
+    </key>
+    <key name="monitor-show-temp" type="b">
+      <default>true</default>
+      <summary>Mostrar temperatura no monitor</summary>
+    </key>
+    <key name="mail-disabled-accounts" type="as">
+      <default>[]</default>
+      <summary>Contas online ignoradas no e-mail</summary>
+    </key>
+    <key name="containers-services" type="as">
+      <default>[]</default>
+      <summary>Serviços systemd exibidos no applet Containers e serviços (use prefixo user: para serviços do usuário)</summary>
+    </key>
+    <key name="monitores-migrated" type="b">
+      <default>false</default>
+      <summary>O applet Monitores externos já foi ligado por padrão uma vez</summary>
+    </key>
+    <key name="celular-screen-off" type="b">
+      <default>false</default>
+      <summary>Apagar a tela do celular ao espelhar (scrcpy --turn-screen-off)</summary>
+    </key>
+    <key name="celular-stay-awake" type="b">
+      <default>true</default>
+      <summary>Manter o celular acordado ao espelhar (scrcpy --stay-awake)</summary>
+    </key>
+    <key name="celular-always-on-top" type="b">
+      <default>false</default>
+      <summary>Manter a janela de espelhamento sempre no topo</summary>
+    </key>
+    <key name="celular-audio" type="b">
+      <default>true</default>
+      <summary>Transmitir o áudio do celular ao espelhar</summary>
+    </key>
+    <key name="celular-hidden" type="as">
+      <default>[]</default>
+      <summary>IPs de dispositivos ocultos no applet Celular e tablet</summary>
+    </key>
+  </schema>
+</schemalist>

@@ -1,0 +1,751 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="bettertrayicons">
+    <schema id="org.gnome.shell.extensions.bettertrayicons" path="/org/gnome/shell/extensions/bettertrayicons/">
+
+        <key name="app-configs" type="s">
+            <default>"{}"</default>
+            <summary>Per-application configuration store (JSON)</summary>
+            <description>
+                Structure: {
+                    "app-id": {
+                        "title": "App Name",
+                        "custom_title": "User override",
+                        "custom_icon": "icon-name or absolute path",
+                        "detected_icon": "...",
+                        "icon_theme_path": "...",
+                        "cached_icon_path": "...",
+                        "is_hidden": false,
+                        "priority": 0
+                    }
+                }
+            </description>
+        </key>
+
+        <key name="app-config-sync-meta" type="s">
+            <default>"{}"</default>
+            <summary>Sync metadata for app-configs: per-entry timestamps and tombstones (JSON)</summary>
+            <description>
+                Drives last-writer-wins merging on pull so no host loses an app
+                entry and a forget propagates. Structure: {
+                    "entries": { "app-id": { "m": 0, "h": "hash" } },
+                    "tombstones": { "app-id": 0 }
+                }
+            </description>
+        </key>
+
+        <key name="keep-popup-after-click" type="b">
+            <default>false</default>
+            <summary>Keep the overflow menu open after clicking an icon</summary>
+        </key>
+
+        <key name="keep-popup-on-failed-click" type="b">
+            <default>true</default>
+            <summary>Keep the overflow menu open when a click had no effect</summary>
+        </key>
+
+        <key name="enable-symbolic-icons" type="b">
+            <default>false</default>
+            <summary>Prefer monochrome symbolic icons when available</summary>
+        </key>
+
+        <key name="enable-tooltips" type="b">
+            <default>true</default>
+            <summary>Show tooltips when hovering tray icons</summary>
+        </key>
+
+        <key name="minimize-when-focused" type="b">
+            <default>false</default>
+            <summary>Minimize a focused app on an icon click instead of activating it</summary>
+            <description>Default for apps without their own Minimize When in Front setting.</description>
+        </key>
+
+        <key name="hide-background-apps" type="b">
+            <default>false</default>
+            <summary>Hide GNOME's Background Apps entry from Quick Settings</summary>
+        </key>
+
+        <key name="enable-background-proxy" type="b">
+            <default>false</default>
+            <summary>Show a tray icon for windowless apps that register none themselves</summary>
+        </key>
+
+        <key name="enable-wine-support" type="b">
+            <default>true</default>
+            <summary>Enable the XEmbed system-tray bridge for legacy and Wine apps</summary>
+        </key>
+
+        <key name="tooltip-delay" type="i">
+            <range min="0"/>
+            <default>500</default>
+            <summary>Delay in milliseconds before a tooltip is shown</summary>
+        </key>
+
+        <key name="tooltip-position" type="s">
+            <choices>
+                <choice value="top"/>
+                <choice value="bottom"/>
+            </choices>
+            <default>'top'</default>
+            <summary>Tooltip placement relative to the icon (top or bottom)</summary>
+        </key>
+
+        <key name="enable-custom-overflow-style" type="b">
+            <default>false</default>
+            <summary>Enable custom styling for the overflow container</summary>
+        </key>
+
+        <key name="enable-custom-icon-style" type="b">
+            <default>false</default>
+            <summary>Enable custom styling for tray icons</summary>
+        </key>
+
+        <key name="enable-custom-toggle-style" type="b">
+            <default>false</default>
+            <summary>Enable custom styling for the toggle button</summary>
+        </key>
+
+        <key name="color-variant-editing" type="s">
+            <default>'dark'</default>
+            <summary>Which colour set the preferences edit (dark or light)</summary>
+        </key>
+
+        <key name="preview-show-padding" type="b">
+            <default>false</default>
+            <summary>Measure the padding in the live preview on hover</summary>
+        </key>
+
+        <key name="preview-show-margin" type="b">
+            <default>false</default>
+            <summary>Measure the margin in the live preview on hover</summary>
+        </key>
+
+        <key name="applications-show-badges" type="b">
+            <default>true</default>
+            <summary>Show packaging and origin badges on the Applications page</summary>
+        </key>
+
+        <key name="icon-color-split" type="b">
+            <default>true</default>
+            <summary>Keep separate light and dark colour sets for tray icons</summary>
+        </key>
+
+        <key name="toggle-icon-color-split" type="b">
+            <default>true</default>
+            <summary>Keep separate light and dark colour sets for the toggle button</summary>
+        </key>
+
+        <key name="overflow-container-color-split" type="b">
+            <default>true</default>
+            <summary>Keep separate light and dark colour sets for the overflow popup</summary>
+        </key>
+
+        <key name="toggle-inherit-icon-style" type="b">
+            <default>false</default>
+            <summary>Toggle button mirrors the tray icon style</summary>
+        </key>
+
+        <key name="icon-padding-linked" type="b">
+            <default>false</default>
+            <summary>Link the four tray icon padding sides so editing one sets all</summary>
+        </key>
+
+        <key name="icon-margin-linked" type="b">
+            <default>false</default>
+            <summary>Link the four tray icon margin sides so editing one sets all</summary>
+        </key>
+
+        <key name="toggle-padding-linked" type="b">
+            <default>false</default>
+            <summary>Link the four toggle button padding sides so editing one sets all</summary>
+        </key>
+
+        <key name="toggle-margin-linked" type="b">
+            <default>false</default>
+            <summary>Link the four toggle button margin sides so editing one sets all</summary>
+        </key>
+
+        <key name="overflow-container-padding-linked" type="b">
+            <default>false</default>
+            <summary>Link the four overflow popup padding sides so editing one sets all</summary>
+        </key>
+
+        <key name="overflow-container-margin-linked" type="b">
+            <default>false</default>
+            <summary>Link the four overflow popup margin sides so editing one sets all</summary>
+        </key>
+
+        <key name="icon-color" type="s">
+            <default>'#ffffff'</default>
+            <summary>Foreground colour for tray icons</summary>
+        </key>
+
+        <key name="icon-hover-color" type="s">
+            <default>'#ffffff'</default>
+            <summary>Foreground colour for tray icons on hover</summary>
+        </key>
+
+        <key name="icon-background-color" type="s">
+            <default>'rgba(0,0,0,0)'</default>
+            <summary>Background colour for tray icons</summary>
+        </key>
+
+        <key name="icon-hover-background-color" type="s">
+            <default>'rgba(255, 255, 255, 0.1)'</default>
+            <summary>Background colour for tray icons on hover</summary>
+        </key>
+
+        <key name="icon-border-color" type="s">
+            <default>'#ffffff'</default>
+            <summary>Border colour for tray icons</summary>
+        </key>
+
+        <key name="icon-hover-border-color" type="s">
+            <default>'#ffffff'</default>
+            <summary>Border colour for tray icons on hover</summary>
+        </key>
+
+        <!-- Light twins of the keys above, defaults from gnome-shell-light.css. -->
+        <key name="icon-color-light" type="s">
+            <default>'#222226'</default>
+            <summary>Foreground colour for tray icons in the light style</summary>
+        </key>
+
+        <key name="icon-hover-color-light" type="s">
+            <default>'#222226'</default>
+            <summary>Foreground colour for tray icons on hover in the light style</summary>
+        </key>
+
+        <key name="icon-background-color-light" type="s">
+            <default>'rgba(0,0,0,0)'</default>
+            <summary>Background colour for tray icons in the light style</summary>
+        </key>
+
+        <key name="icon-hover-background-color-light" type="s">
+            <default>'rgba(0, 0, 0, 0.1)'</default>
+            <summary>Background colour for tray icons on hover in the light style</summary>
+        </key>
+
+        <key name="icon-border-color-light" type="s">
+            <default>'#222226'</default>
+            <summary>Border colour for tray icons in the light style</summary>
+        </key>
+
+        <key name="icon-hover-border-color-light" type="s">
+            <default>'#222226'</default>
+            <summary>Border colour for tray icons on hover in the light style</summary>
+        </key>
+
+        <key name="icon-border-radius" type="i">
+            <range min="0"/>
+            <default>50</default>
+            <summary>Corner radius for tray icons in pixels</summary>
+        </key>
+
+        <key name="icon-border-width" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Border width for tray icons in pixels</summary>
+        </key>
+
+        <key name="icon-size" type="i">
+            <range min="1"/>
+            <default>20</default>
+            <summary>Tray icon size in pixels</summary>
+        </key>
+
+        <key name="icon-padding-top" type="i">
+            <range min="0"/>
+            <default>5</default>
+            <summary>Top padding around each tray icon in pixels</summary>
+        </key>
+
+        <key name="icon-padding-bottom" type="i">
+            <range min="0"/>
+            <default>5</default>
+            <summary>Bottom padding around each tray icon in pixels</summary>
+        </key>
+
+        <key name="icon-padding-left" type="i">
+            <range min="0"/>
+            <default>5</default>
+            <summary>Left padding around each tray icon in pixels</summary>
+        </key>
+
+        <key name="icon-padding-right" type="i">
+            <range min="0"/>
+            <default>5</default>
+            <summary>Right padding around each tray icon in pixels</summary>
+        </key>
+
+        <key name="icon-margin-top" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Top margin around each tray icon in pixels (custom style only)</summary>
+        </key>
+
+        <key name="icon-margin-bottom" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Bottom margin around each tray icon in pixels (custom style only)</summary>
+        </key>
+
+        <key name="icon-margin-left" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Left margin around each tray icon in pixels (custom style only)</summary>
+        </key>
+
+        <key name="icon-margin-right" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Right margin around each tray icon in pixels (custom style only)</summary>
+        </key>
+
+        <!-- Limits & Layout -->
+        <key name="visible-icon-limit" type="i">
+            <range min="0"/>
+            <default>2</default>
+            <summary>Number of tray icons shown inline before overflow kicks in</summary>
+        </key>
+
+        <key name="overflow-layout-mode" type="s">
+            <default>'grid'</default>
+            <summary>Overflow popup layout mode (grid or row)</summary>
+        </key>
+
+        <key name="grid-column-limit" type="i">
+            <range min="1"/>
+            <default>4</default>
+            <summary>Maximum columns in the grid overflow layout</summary>
+        </key>
+
+        <key name="tray-position" type="s">
+            <default>'right'</default>
+            <summary>Panel box for the tray (left, center, or right)</summary>
+        </key>
+
+        <key name="tray-order" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Position index within the chosen panel box</summary>
+        </key>
+
+        <!-- Toggle Button -->
+        <key name="toggle-position" type="s">
+            <default>'left'</default>
+            <summary>Toggle button placement relative to the tray (left or right)</summary>
+        </key>
+
+        <key name="toggle-icon-name" type="s">
+            <default>'view-more-symbolic'</default>
+            <summary>Icon displayed on the toggle button</summary>
+        </key>
+
+        <key name="toggle-icon-active-name" type="s">
+            <default>'view-more-symbolic'</default>
+            <summary>Icon displayed on the toggle button while the overflow menu is open</summary>
+        </key>
+
+        <key name="toggle-icon-rotate" type="b">
+            <default>false</default>
+            <summary>Rotate the toggle button icon while the overflow menu is open instead of swapping it</summary>
+        </key>
+
+        <key name="toggle-icon-rotate-angle" type="s">
+            <choices>
+                <choice value="90"/>
+                <choice value="180"/>
+                <choice value="270"/>
+            </choices>
+            <default>'180'</default>
+            <summary>Rotation in degrees applied to the toggle button icon while the overflow menu is open</summary>
+        </key>
+
+        <key name="toggle-icon-rotate-reverse" type="b">
+            <default>false</default>
+            <summary>Turn the toggle button icon counter-clockwise instead of clockwise</summary>
+        </key>
+
+        <key name="toggle-icon-rotate-animate" type="b">
+            <default>false</default>
+            <summary>Animate the toggle button icon rotation instead of snapping to the angle</summary>
+        </key>
+
+        <!-- The prefs read both ranges below off this schema. A turn slower
+             than the cap reads as a stuck icon. -->
+        <key name="toggle-icon-rotate-duration" type="i">
+            <range min="0" max="5000"/>
+            <default>150</default>
+            <summary>How long the toggle button icon takes to turn, in milliseconds</summary>
+        </key>
+
+        <key name="toggle-icon-rotate-delay" type="i">
+            <range min="0" max="5000"/>
+            <default>0</default>
+            <summary>Wait before the toggle button icon starts to turn, in milliseconds</summary>
+        </key>
+
+        <key name="toggle-icon-size" type="i">
+            <range min="1"/>
+            <default>20</default>
+            <summary>Toggle button icon size in pixels</summary>
+        </key>
+
+        <key name="toggle-icon-color" type="s">
+            <default>'#ffffff'</default>
+            <summary>Foreground colour for the toggle button icon</summary>
+        </key>
+
+        <key name="toggle-icon-hover-color" type="s">
+            <default>'#ffffff'</default>
+            <summary>Foreground colour for the toggle button icon on hover</summary>
+        </key>
+
+        <key name="toggle-icon-background-color" type="s">
+            <default>'rgba(0,0,0,0)'</default>
+            <summary>Background colour for the toggle button</summary>
+        </key>
+
+        <key name="toggle-icon-hover-background-color" type="s">
+            <default>'rgba(255, 255, 255, 0.1)'</default>
+            <summary>Background colour for the toggle button on hover</summary>
+        </key>
+
+        <key name="toggle-icon-border-color" type="s">
+            <default>'#ffffff'</default>
+            <summary>Border colour for the toggle button</summary>
+        </key>
+
+        <key name="toggle-icon-hover-border-color" type="s">
+            <default>'#ffffff'</default>
+            <summary>Border colour for the toggle button on hover</summary>
+        </key>
+
+        <key name="toggle-icon-color-light" type="s">
+            <default>'#222226'</default>
+            <summary>Foreground colour for the toggle button icon in the light style</summary>
+        </key>
+
+        <key name="toggle-icon-hover-color-light" type="s">
+            <default>'#222226'</default>
+            <summary>Foreground colour for the toggle button icon on hover in the light style</summary>
+        </key>
+
+        <key name="toggle-icon-background-color-light" type="s">
+            <default>'rgba(0,0,0,0)'</default>
+            <summary>Background colour for the toggle button in the light style</summary>
+        </key>
+
+        <key name="toggle-icon-hover-background-color-light" type="s">
+            <default>'rgba(0, 0, 0, 0.1)'</default>
+            <summary>Background colour for the toggle button on hover in the light style</summary>
+        </key>
+
+        <key name="toggle-icon-border-color-light" type="s">
+            <default>'#222226'</default>
+            <summary>Border colour for the toggle button in the light style</summary>
+        </key>
+
+        <key name="toggle-icon-hover-border-color-light" type="s">
+            <default>'#222226'</default>
+            <summary>Border colour for the toggle button on hover in the light style</summary>
+        </key>
+
+        <key name="toggle-icon-border-radius" type="i">
+            <range min="0"/>
+            <default>50</default>
+            <summary>Toggle button corner radius in pixels</summary>
+        </key>
+
+        <key name="toggle-icon-border-width" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Toggle button border width in pixels</summary>
+        </key>
+
+        <key name="toggle-padding-top" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Top padding inside the toggle button in pixels</summary>
+        </key>
+
+        <key name="toggle-padding-bottom" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Bottom padding inside the toggle button in pixels</summary>
+        </key>
+
+        <key name="toggle-padding-left" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Left padding inside the toggle button in pixels</summary>
+        </key>
+
+        <key name="toggle-padding-right" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Right padding inside the toggle button in pixels</summary>
+        </key>
+
+        <key name="toggle-margin-top" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Top margin around the toggle button in pixels</summary>
+        </key>
+
+        <key name="toggle-margin-bottom" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Bottom margin around the toggle button in pixels</summary>
+        </key>
+
+        <key name="toggle-margin-left" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Left margin around the toggle button in pixels</summary>
+        </key>
+
+        <key name="toggle-margin-right" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Right margin around the toggle button in pixels</summary>
+        </key>
+
+        <!-- Overflow Container -->
+        <key name="overflow-container-background-color" type="s">
+            <default>'#36363A'</default>
+            <summary>Background colour for the overflow popup</summary>
+        </key>
+
+        <key name="overflow-container-border-color" type="s">
+            <default>'#ffffff'</default>
+            <summary>Border colour for the overflow popup</summary>
+        </key>
+
+        <key name="overflow-container-background-color-light" type="s">
+            <default>'#fafafb'</default>
+            <summary>Background colour for the overflow popup in the light style</summary>
+        </key>
+
+        <key name="overflow-container-border-color-light" type="s">
+            <default>'#e6e6eb'</default>
+            <summary>Border colour for the overflow popup in the light style</summary>
+        </key>
+
+        <key name="overflow-container-border-radius" type="i">
+            <range min="0"/>
+            <default>25</default>
+            <summary>Overflow popup corner radius in pixels</summary>
+        </key>
+
+        <key name="overflow-container-border-width" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Overflow popup border width in pixels</summary>
+        </key>
+
+        <key name="overflow-container-padding-top" type="i">
+            <range min="0"/>
+            <default>5</default>
+            <summary>Top padding inside the overflow popup in pixels</summary>
+        </key>
+
+        <key name="overflow-container-padding-bottom" type="i">
+            <range min="0"/>
+            <default>5</default>
+            <summary>Bottom padding inside the overflow popup in pixels</summary>
+        </key>
+
+        <key name="overflow-container-padding-left" type="i">
+            <range min="0"/>
+            <default>5</default>
+            <summary>Left padding inside the overflow popup in pixels</summary>
+        </key>
+
+        <key name="overflow-container-padding-right" type="i">
+            <range min="0"/>
+            <default>5</default>
+            <summary>Right padding inside the overflow popup in pixels</summary>
+        </key>
+
+        <key name="overflow-container-margin-top" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Top margin around the overflow popup in pixels</summary>
+        </key>
+
+        <key name="overflow-container-margin-bottom" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Bottom margin around the overflow popup in pixels</summary>
+        </key>
+
+        <key name="overflow-container-margin-left" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Left margin around the overflow popup in pixels</summary>
+        </key>
+
+        <key name="overflow-container-margin-right" type="i">
+            <range min="0"/>
+            <default>0</default>
+            <summary>Right margin around the overflow popup in pixels</summary>
+        </key>
+
+        <!-- Actions: Tray Icons -->
+        <key name="tray-action-left" type="s">
+            <default>'activate'</default>
+            <summary>Single left click action on tray icons</summary>
+        </key>
+
+        <key name="tray-action-left-double" type="s">
+            <default>'nothing'</default>
+            <summary>Double left click action on tray icons</summary>
+        </key>
+
+        <key name="tray-action-left-long" type="s">
+            <default>'drag-drop'</default>
+            <summary>Long left press action on tray icons</summary>
+        </key>
+
+        <key name="tray-action-middle" type="s">
+            <default>'nothing'</default>
+            <summary>Single middle click action on tray icons</summary>
+        </key>
+
+        <key name="tray-action-middle-double" type="s">
+            <default>'nothing'</default>
+            <summary>Double middle click action on tray icons</summary>
+        </key>
+
+        <key name="tray-action-middle-long" type="s">
+            <default>'nothing'</default>
+            <summary>Long middle press action on tray icons</summary>
+        </key>
+
+        <key name="tray-action-right" type="s">
+            <default>'menu'</default>
+            <summary>Single right click action on tray icons</summary>
+        </key>
+
+        <key name="tray-action-right-double" type="s">
+            <default>'nothing'</default>
+            <summary>Double right click action on tray icons</summary>
+        </key>
+
+        <key name="tray-action-right-long" type="s">
+            <default>'nothing'</default>
+            <summary>Long right press action on tray icons</summary>
+        </key>
+
+        <key name="tray-action-tap" type="s">
+            <default>'activate'</default>
+            <summary>Tap action on a tray icon</summary>
+        </key>
+
+        <key name="tray-action-tap-double" type="s">
+            <default>'nothing'</default>
+            <summary>Double tap action on a tray icon</summary>
+        </key>
+
+        <key name="tray-action-tap-long" type="s">
+            <default>'menu'</default>
+            <summary>Long touch action on a tray icon</summary>
+        </key>
+
+        <key name="tray-action-scroll" type="s">
+            <default>'forward'</default>
+            <summary>Scroll action on tray icons</summary>
+        </key>
+
+        <!-- Actions: Toggle Button -->
+        <key name="toggle-action-left" type="s">
+            <default>'toggle'</default>
+            <summary>Single left click action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-left-double" type="s">
+            <default>'nothing'</default>
+            <summary>Double left click action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-left-long" type="s">
+            <default>'nothing'</default>
+            <summary>Long left press action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-middle" type="s">
+            <default>'nothing'</default>
+            <summary>Single middle click action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-middle-double" type="s">
+            <default>'nothing'</default>
+            <summary>Double middle click action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-middle-long" type="s">
+            <default>'nothing'</default>
+            <summary>Long middle press action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-right" type="s">
+            <default>'action-menu'</default>
+            <summary>Single right click action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-right-double" type="s">
+            <default>'nothing'</default>
+            <summary>Double right click action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-right-long" type="s">
+            <default>'nothing'</default>
+            <summary>Long right press action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-tap" type="s">
+            <default>'toggle'</default>
+            <summary>Tap action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-tap-double" type="s">
+            <default>'nothing'</default>
+            <summary>Double tap action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-tap-long" type="s">
+            <default>'action-menu'</default>
+            <summary>Long touch action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-action-scroll" type="s">
+            <default>'nothing'</default>
+            <summary>Scroll action on the toggle button</summary>
+        </key>
+
+        <key name="toggle-hover-menu" type="s">
+            <default>'overflow'</default>
+            <summary>Which menu opens when hovering the toggle while another panel menu is open</summary>
+        </key>
+
+        <!-- Sync -->
+        <key name="sync-file-path" type="s">
+            <default>''</default>
+            <summary>Filesystem path for the settings sync file</summary>
+        </key>
+
+        <key name="enable-auto-sync" type="b">
+            <default>false</default>
+            <summary>Enable bidirectional sync of settings via a JSON file</summary>
+        </key>
+
+        <key name="max-backups" type="i">
+            <range min="1" max="50"/>
+            <default>5</default>
+            <summary>Maximum number of rotated sync backups to keep</summary>
+        </key>
+
+    </schema>
+
+</schemalist>

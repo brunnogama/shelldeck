@@ -1,0 +1,11 @@
+{
+  "uuid": "meny@brunogama",
+  "name": "ShellDeck",
+  "description": "Barra do GNOME em applets reorganizáveis (Wi-Fi, Bluetooth, som, energia, notificações, e-mail, monitor, bandeja nativa, sessão, área de transferência, tarefas, discos, containers, celular/tablet, Casa/Home Assistant), calendário com agenda, menu do Fedora com atualizações, Caffeine, tema WhiteSur e Music Pill. Autocontido: basta copiar a pasta.",
+  "shell-version": [
+    "51"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.meny",
+  "gettext-domain": "meny",
+  "version": 2
+}

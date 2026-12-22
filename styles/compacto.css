@@ -1,0 +1,42 @@
+/* Meny — Compacto: mais informação em menos espaço, cantos menores. */
+.painel-menu { min-width: 20em; }
+.painel-menu.quick-settings, .quick-settings.painel-menu { padding: 10px; border-radius: 14px; }
+.painel-content { spacing: 4px; }
+.painel-menu .quick-toggle, .painel-menu .quick-toggle-has-menu {
+  border-radius: 10px;
+  min-height: 2.5em;
+}
+.painel-menu .quick-toggle-has-menu .quick-toggle:ltr { border-radius: 10px 0 0 10px; }
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button:ltr { border-radius: 0 10px 10px 0; }
+.painel-menu .quick-toggle-has-menu .quick-toggle:ltr:last-child { border-radius: 10px; }
+.painel-menu .quick-toggle:checked,
+.painel-menu .quick-toggle:checked:focus,
+.painel-menu .quick-toggle-has-menu:checked {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 3px 0 0 0 #ffffff;
+}
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button:checked { color: #fff; background-color: rgba(255,255,255,0.16); }
+.painel-menu .quick-toggle-menu { border-radius: 10px; margin: 4px 0 0; }
+.painel-menu .quick-toggle-menu .popup-menu-item { padding: 4px 10px; border-radius: 8px; }
+.painel-menu .quick-toggle-menu .header .icon.active { background-color: rgba(255,255,255,0.3); color: #fff; }
+.painel-menu .quick-slider .slider-bin { padding: 2px 4px; }
+.painel-battery-card { padding: 2px 4px; spacing: 8px; }
+.painel-battery-title { font-size: 1em; }
+.painel-mail-item { padding: 3px 8px; border-radius: 8px; spacing: 6px; }
+.painel-mail-header { padding: 6px 4px 2px; font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; opacity: 0.6; }
+.painel-menu .painel-mail-dot { background-color: #f66151; }
+.painel-applet .painel-mail-badge { background-color: #f66151; color: #fff; border-radius: 4px; font-size: 0.65em; padding: 0 3px; }
+.painel-link { padding: 3px 10px; border-radius: 8px; }
+.datemenu-popover .calendar .calendar-day.calendar-today,
+.datemenu-popover .calendar .calendar-day.calendar-today:hover { color: #1d1d20; background-color: #f2f2f2; border-radius: 8px; }
+StWidget.painel-drop-marker { background-color: #ffffff; }
+/* interruptor ligado: trilho claro, bolinha escura (antes ficava tudo claro) */
+.painel-menu .toggle-switch:checked, .painel-menu .toggle-switch:checked:hover {
+  background: rgba(255, 255, 255, 0.88);
+  color: #1d1d20;
+}
+.painel-menu .toggle-switch:checked .handle { background: #2b2b30; }
+
+/* diálogos e banners */
+.modal-dialog, .end-session-dialog, .notification-banner { border-radius: 12px; }

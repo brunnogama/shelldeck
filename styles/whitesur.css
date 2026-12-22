@@ -1,0 +1,2599 @@
+/* Meny — WhiteSur: regras do WhiteSur-Dark reescopadas para os menus do Meny (.painel-menu) e o calendário. Gerado a partir do tema original. */
+.painel-menu .message-notification-group .message-group-header .message-group-title,
+.datemenu-popover .message-notification-group .message-group-header .message-group-title,
+.painel-menu .message-list .message-list-placeholder,
+.datemenu-popover .message-list .message-list-placeholder,
+.painel-menu .message-dialog-content .message-dialog-title,
+.datemenu-popover .message-dialog-content .message-dialog-title,
+.datemenu-popover .datemenu-today-button .date-label {
+  font-weight: 800;
+  font-size: 1.364em;
+}
+
+.painel-menu .quick-toggle-menu .header .title,
+.datemenu-popover .quick-toggle-menu .header .title {
+  font-weight: 700;
+  font-size: 1.364em;
+}
+
+.painel-menu .bt-menu-placeholder.popup-menu-item,
+.datemenu-popover .bt-menu-placeholder.popup-menu-item,
+.painel-menu .restart-message,
+.datemenu-popover .restart-message,
+.painel-menu .message-dialog-content .message-dialog-title.lightweight,
+.datemenu-popover .message-dialog-content .message-dialog-title.lightweight {
+  font-weight: 700;
+  font-size: 1.182em;
+}
+
+.painel-menu .quick-toggle .quick-toggle-title,
+.datemenu-popover .quick-toggle .quick-toggle-title,
+.painel-menu .message-list-controls,
+.datemenu-popover .message-list-controls,
+.painel-menu .weather-button .weather-header,
+.datemenu-popover .weather-button .weather-header,
+.painel-menu .world-clocks-button .world-clocks-header,
+.datemenu-popover .world-clocks-button .world-clocks-header,
+.datemenu-popover .events-button .event-summary,
+.datemenu-popover .events-button .events-title,
+.datemenu-popover .events-button .events-section-title,
+.datemenu-popover .calendar .calendar-month-label {
+  font-weight: 700;
+  font-size: 1em;
+}
+
+.painel-menu .quick-toggle-menu .header .subtitle,
+.datemenu-popover .quick-toggle-menu .header .subtitle {
+  font-weight: 700;
+  font-size: 0.818em;
+}
+
+.painel-menu .quick-toggle .quick-toggle-subtitle,
+.datemenu-popover .quick-toggle .quick-toggle-subtitle,
+.painel-menu .message .message-header .message-header-content .event-time,
+.datemenu-popover .message .message-header .message-header-content .event-time,
+.painel-menu .world-clocks-button .world-clocks-timezone,
+.datemenu-popover .world-clocks-button .world-clocks-timezone,
+.datemenu-popover .events-button .event-time {
+  font-weight: 400;
+  font-size: 0.818em;
+}
+
+.painel-menu .weather-button .weather-forecast-time,
+.datemenu-popover .weather-button .weather-forecast-time,
+.datemenu-popover .calendar .calendar-day-heading,
+.datemenu-popover .calendar .calendar-week-number,
+.datemenu-popover .calendar .calendar-day,
+.datemenu-popover .calendar .calendar-day-base {
+  font-weight: 400;
+  font-size: 0.727em;
+}
+
+.painel-menu .weather-button .weather-forecast-temp,
+.datemenu-popover .weather-button .weather-forecast-temp,
+.painel-menu .weather-button .weather-forecast-time,
+.datemenu-popover .weather-button .weather-forecast-time,
+.painel-menu .world-clocks-button .world-clocks-timezone,
+.datemenu-popover .world-clocks-button .world-clocks-timezone,
+.painel-menu .world-clocks-button .world-clocks-time,
+.datemenu-popover .world-clocks-button .world-clocks-time,
+.datemenu-popover .events-button .event-time,
+.datemenu-popover .calendar .calendar-day-heading,
+.datemenu-popover .calendar .calendar-day,
+.datemenu-popover .calendar .calendar-day-base {
+  font-feature-settings: "tnum";
+}
+
+.painel-menu .background-app-item .message-notification-group .message-collapse-button,
+.datemenu-popover .background-app-item .message-notification-group .message-collapse-button,
+.painel-menu .message-notification-group .background-app-item .message-collapse-button,
+.datemenu-popover .message-notification-group .background-app-item .message-collapse-button,
+.painel-menu .background-app-item .message .message-header .message-expand-button,
+.datemenu-popover .background-app-item .message .message-header .message-expand-button,
+.painel-menu .message .message-header .background-app-item .message-expand-button,
+.datemenu-popover .message .message-header .background-app-item .message-expand-button,
+.painel-menu .background-app-item .message .message-header .message-close-button,
+.datemenu-popover .background-app-item .message .message-header .message-close-button,
+.painel-menu .message .message-header .background-app-item .message-close-button,
+.datemenu-popover .message .message-header .background-app-item .message-close-button,
+.painel-menu .message .message-header .message-expand-button,
+.datemenu-popover .message .message-header .message-expand-button,
+.painel-menu .message .message-header .message-close-button,
+.datemenu-popover .message .message-header .message-close-button,
+.painel-menu .message-notification-group .message-collapse-button,
+.datemenu-popover .message-notification-group .message-collapse-button {
+  color: #dedede;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .message-expand-button:hover,
+.datemenu-popover .message .message-header .message-expand-button:hover,
+.painel-menu .message .message-header .message-close-button:hover,
+.datemenu-popover .message .message-header .message-close-button:hover,
+.painel-menu .message-notification-group .message-collapse-button:hover,
+.datemenu-popover .message-notification-group .message-collapse-button:hover {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .message-expand-button:selected,
+.datemenu-popover .message .message-header .message-expand-button:selected,
+.painel-menu .message .message-header .message-close-button:selected,
+.datemenu-popover .message .message-header .message-close-button:selected,
+.painel-menu .message-notification-group .message-collapse-button:selected,
+.datemenu-popover .message-notification-group .message-collapse-button:selected,
+.painel-menu .message .message-header .message-expand-button:active,
+.datemenu-popover .message .message-header .message-expand-button:active,
+.painel-menu .message .message-header .message-close-button:active,
+.datemenu-popover .message .message-header .message-close-button:active,
+.painel-menu .message-notification-group .message-collapse-button:active,
+.datemenu-popover .message-notification-group .message-collapse-button:active {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .message-expand-button:checked,
+.datemenu-popover .message .message-header .message-expand-button:checked,
+.painel-menu .message .message-header .message-close-button:checked,
+.datemenu-popover .message .message-header .message-close-button:checked,
+.painel-menu .message-notification-group .message-collapse-button:checked,
+.datemenu-popover .message-notification-group .message-collapse-button:checked {
+  color: #ffffff;
+  background-color: #0860F2;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .message-expand-button:insensitive,
+.datemenu-popover .message .message-header .message-expand-button:insensitive,
+.painel-menu .message .message-header .message-close-button:insensitive,
+.datemenu-popover .message .message-header .message-close-button:insensitive,
+.painel-menu .message-notification-group .message-collapse-button:insensitive,
+.datemenu-popover .message-notification-group .message-collapse-button:insensitive {
+  color: rgba(222, 222, 222, 0.35);
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .message-expand-button:focus,
+.datemenu-popover .message .message-header .message-expand-button:focus,
+.painel-menu .message .message-header .message-close-button:focus,
+.datemenu-popover .message .message-header .message-close-button:focus,
+.painel-menu .message-notification-group .message-collapse-button:focus,
+.datemenu-popover .message-notification-group .message-collapse-button:focus {
+  color: #dedede;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .message-expand-button:focus,
+.datemenu-popover .message .message-header .message-expand-button:focus,
+.painel-menu .message .message-header .message-close-button:focus,
+.datemenu-popover .message .message-header .message-close-button:focus,
+.painel-menu .message-notification-group .message-collapse-button:focus,
+.datemenu-popover .message-notification-group .message-collapse-button:focus {
+  box-shadow: none !important;
+}
+
+.painel-menu .message .message-header .flat.message-expand-button,
+.datemenu-popover .message .message-header .flat.message-expand-button,
+.painel-menu .message .message-header .flat.message-close-button,
+.datemenu-popover .message .message-header .flat.message-close-button,
+.painel-menu .message-notification-group .flat.message-collapse-button,
+.datemenu-popover .message-notification-group .flat.message-collapse-button {
+  color: #dedede;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .flat.message-expand-button:hover,
+.datemenu-popover .message .message-header .flat.message-expand-button:hover,
+.painel-menu .message .message-header .flat.message-close-button:hover,
+.datemenu-popover .message .message-header .flat.message-close-button:hover,
+.painel-menu .message-notification-group .flat.message-collapse-button:hover,
+.datemenu-popover .message-notification-group .flat.message-collapse-button:hover {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .flat.message-expand-button:selected,
+.datemenu-popover .message .message-header .flat.message-expand-button:selected,
+.painel-menu .message .message-header .flat.message-close-button:selected,
+.datemenu-popover .message .message-header .flat.message-close-button:selected,
+.painel-menu .message-notification-group .flat.message-collapse-button:selected,
+.datemenu-popover .message-notification-group .flat.message-collapse-button:selected,
+.painel-menu .message .message-header .flat.message-expand-button:active,
+.datemenu-popover .message .message-header .flat.message-expand-button:active,
+.painel-menu .message .message-header .flat.message-close-button:active,
+.datemenu-popover .message .message-header .flat.message-close-button:active,
+.painel-menu .message-notification-group .flat.message-collapse-button:active,
+.datemenu-popover .message-notification-group .flat.message-collapse-button:active {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .flat.message-expand-button:checked,
+.datemenu-popover .message .message-header .flat.message-expand-button:checked,
+.painel-menu .message .message-header .flat.message-close-button:checked,
+.datemenu-popover .message .message-header .flat.message-close-button:checked,
+.painel-menu .message-notification-group .flat.message-collapse-button:checked,
+.datemenu-popover .message-notification-group .flat.message-collapse-button:checked {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .flat.message-expand-button:insensitive,
+.datemenu-popover .message .message-header .flat.message-expand-button:insensitive,
+.painel-menu .message .message-header .flat.message-close-button:insensitive,
+.datemenu-popover .message .message-header .flat.message-close-button:insensitive,
+.painel-menu .message-notification-group .flat.message-collapse-button:insensitive,
+.datemenu-popover .message-notification-group .flat.message-collapse-button:insensitive {
+  color: rgba(222, 222, 222, 0.35);
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .flat.message-expand-button:focus,
+.datemenu-popover .message .message-header .flat.message-expand-button:focus,
+.painel-menu .message .message-header .flat.message-close-button:focus,
+.datemenu-popover .message .message-header .flat.message-close-button:focus,
+.painel-menu .message-notification-group .flat.message-collapse-button:focus,
+.datemenu-popover .message-notification-group .flat.message-collapse-button:focus {
+  color: #dedede;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .flat.message-expand-button:focus,
+.datemenu-popover .message .message-header .flat.message-expand-button:focus,
+.painel-menu .message .message-header .flat.message-close-button:focus,
+.datemenu-popover .message .message-header .flat.message-close-button:focus,
+.painel-menu .message-notification-group .flat.message-collapse-button:focus,
+.datemenu-popover .message-notification-group .flat.message-collapse-button:focus {
+  box-shadow: none !important;
+}
+
+.painel-menu .message .message-header .default.message-expand-button,
+.datemenu-popover .message .message-header .default.message-expand-button,
+.painel-menu .message .message-header .default.message-close-button,
+.datemenu-popover .message .message-header .default.message-close-button,
+.painel-menu .message-notification-group .default.message-collapse-button,
+.datemenu-popover .message-notification-group .default.message-collapse-button {
+  color: #ffffff;
+  background-color: #0860F2;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .default.message-expand-button:hover,
+.datemenu-popover .message .message-header .default.message-expand-button:hover,
+.painel-menu .message .message-header .default.message-close-button:hover,
+.datemenu-popover .message .message-header .default.message-close-button:hover,
+.painel-menu .message-notification-group .default.message-collapse-button:hover,
+.datemenu-popover .message-notification-group .default.message-collapse-button:hover {
+  color: #ffffff;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+  background-color: #176af3;
+}
+
+.painel-menu .message .message-header .default.message-expand-button:active,
+.datemenu-popover .message .message-header .default.message-expand-button:active,
+.painel-menu .message .message-header .default.message-close-button:active,
+.datemenu-popover .message .message-header .default.message-close-button:active,
+.painel-menu .message-notification-group .default.message-collapse-button:active,
+.datemenu-popover .message-notification-group .default.message-collapse-button:active {
+  color: #ffffff;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+  background-color: #2673f4;
+}
+
+.painel-menu .message .message-header .default.message-expand-button:insensitive,
+.datemenu-popover .message .message-header .default.message-expand-button:insensitive,
+.painel-menu .message .message-header .default.message-close-button:insensitive,
+.datemenu-popover .message .message-header .default.message-close-button:insensitive,
+.painel-menu .message-notification-group .default.message-collapse-button:insensitive,
+.datemenu-popover .message-notification-group .default.message-collapse-button:insensitive {
+  color: #ffffff;
+  background-color: #0860F2;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .message .message-header .default.message-expand-button:focus,
+.datemenu-popover .message .message-header .default.message-expand-button:focus,
+.painel-menu .message .message-header .default.message-close-button:focus,
+.datemenu-popover .message .message-header .default.message-close-button:focus,
+.painel-menu .message-notification-group .default.message-collapse-button:focus,
+.datemenu-popover .message-notification-group .default.message-collapse-button:focus {
+  color: #ffffff;
+  text-shadow: none;
+  icon-shadow: none;
+  box-shadow: none !important;
+}
+
+.painel-menu .background-app-item .message-notification-group .message-collapse-button,
+.datemenu-popover .background-app-item .message-notification-group .message-collapse-button,
+.painel-menu .message-notification-group .background-app-item .message-collapse-button,
+.datemenu-popover .message-notification-group .background-app-item .message-collapse-button,
+.painel-menu .background-app-item .message .message-header .message-expand-button,
+.datemenu-popover .background-app-item .message .message-header .message-expand-button,
+.painel-menu .message .message-header .background-app-item .message-expand-button,
+.datemenu-popover .message .message-header .background-app-item .message-expand-button,
+.painel-menu .background-app-item .message .message-header .message-close-button,
+.datemenu-popover .background-app-item .message .message-header .message-close-button,
+.painel-menu .message .message-header .background-app-item .message-close-button,
+.datemenu-popover .message .message-header .background-app-item .message-close-button,
+.painel-menu .message .message-header .message-expand-button,
+.datemenu-popover .message .message-header .message-expand-button,
+.painel-menu .message .message-header .message-close-button,
+.datemenu-popover .message .message-header .message-close-button,
+.painel-menu .message-notification-group .message-collapse-button,
+.datemenu-popover .message-notification-group .message-collapse-button {
+  min-height: 1.091em;
+  min-width: 1.091em;
+  padding: 0.818em;
+  border-radius: 9999px;
+  border: none;
+}
+
+.painel-menu .background-app-item .message-notification-group .message-collapse-button StIcon,
+.datemenu-popover .background-app-item .message-notification-group .message-collapse-button StIcon,
+.painel-menu .message-notification-group .background-app-item .message-collapse-button StIcon,
+.datemenu-popover .message-notification-group .background-app-item .message-collapse-button StIcon,
+.painel-menu .background-app-item .message .message-header .message-expand-button StIcon,
+.datemenu-popover .background-app-item .message .message-header .message-expand-button StIcon,
+.painel-menu .message .message-header .background-app-item .message-expand-button StIcon,
+.datemenu-popover .message .message-header .background-app-item .message-expand-button StIcon,
+.painel-menu .background-app-item .message .message-header .message-close-button StIcon,
+.datemenu-popover .background-app-item .message .message-header .message-close-button StIcon,
+.painel-menu .message .message-header .background-app-item .message-close-button StIcon,
+.datemenu-popover .message .message-header .background-app-item .message-close-button StIcon,
+.painel-menu .message .message-header .message-expand-button StIcon,
+.datemenu-popover .message .message-header .message-expand-button StIcon,
+.painel-menu .message .message-header .message-close-button StIcon,
+.datemenu-popover .message .message-header .message-close-button StIcon,
+.painel-menu .message-notification-group .message-collapse-button StIcon,
+.datemenu-popover .message-notification-group .message-collapse-button StIcon {
+  icon-size: 1.091em;
+  -st-icon-style: symbolic;
+}
+
+.painel-menu .world-clocks-button,
+.datemenu-popover .world-clocks-button,
+.painel-menu .weather-button,
+.datemenu-popover .weather-button,
+.datemenu-popover .events-button {
+  color: #afafaf;
+  background-color: rgba(56, 56, 56, 0.95);
+  border-radius: 12px !important;
+  border: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+  text-shadow: none;
+}
+
+.painel-menu .world-clocks-button:hover,
+.datemenu-popover .world-clocks-button:hover,
+.painel-menu .weather-button:hover,
+.datemenu-popover .weather-button:hover,
+.datemenu-popover .events-button:hover,
+.painel-menu .world-clocks-button:focus,
+.datemenu-popover .world-clocks-button:focus,
+.painel-menu .weather-button:focus,
+.datemenu-popover .weather-button:focus,
+.datemenu-popover .events-button:focus {
+  color: #dedede;
+  background-color: #454545;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+.painel-menu .world-clocks-button:active,
+.datemenu-popover .world-clocks-button:active,
+.painel-menu .weather-button:active,
+.datemenu-popover .weather-button:active,
+.datemenu-popover .events-button:active {
+  color: #dedede;
+  background-color: rgba(64, 64, 64, 0.95);
+  box-shadow: none !important;
+}
+
+.datemenu-popover .datemenu-popover {
+  border-radius: 22px !important;
+}
+
+.datemenu-popover .datemenu-calendar-column {
+  spacing: 4px;
+  border: none;
+}
+
+.datemenu-popover .datemenu-calendar-column:ltr {
+  margin-right: 0;
+  padding-left: 4px;
+  border-left-width: 0;
+}
+
+.datemenu-popover .datemenu-calendar-column:rtl {
+  margin-left: 0;
+  padding-right: 4px;
+  border-right-width: 0;
+}
+
+.datemenu-popover .datemenu-calendar-column .datemenu-displays-section {
+  padding: 0;
+}
+
+.datemenu-popover .datemenu-calendar-column .datemenu-displays-box {
+  spacing: 4px;
+}
+
+.datemenu-popover .datemenu-today-button {
+  border: none;
+  box-shadow: none;
+  background: none;
+  padding: 4px 8px;
+  margin: 3px 6px;
+  text-shadow: none;
+  color: #afafaf;
+  border-radius: 8px;
+}
+
+.datemenu-popover .datemenu-today-button:hover,
+.datemenu-popover .datemenu-today-button:focus {
+  color: #dedede;
+  background-color: #454545;
+}
+
+.datemenu-popover .datemenu-today-button:active {
+  color: #dedede;
+  background-color: rgba(64, 64, 64, 0.95);
+}
+
+.datemenu-popover .datemenu-today-button .day-label {
+  font-weight: bold;
+}
+
+.painel-menu .calendar,
+.datemenu-popover .calendar {
+  border: none;
+  box-shadow: none !important;
+  background-color: transparent;
+  padding: 4px;
+  margin: 0 4px;
+  text-shadow: none;
+}
+
+.datemenu-popover .calendar .calendar-month-label {
+  margin: 0;
+  padding: 4px 0;
+  color: #dedede !important;
+  background-color: transparent !important;
+  text-align: center;
+  text-shadow: none;
+}
+
+.datemenu-popover .calendar .calendar-month-label:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.datemenu-popover .calendar .calendar-change-month-back,
+.datemenu-popover .calendar .calendar-change-month-forward {
+  padding: 2px !important;
+  margin: 0 !important;
+}
+
+.datemenu-popover .calendar .calendar-change-month-back StIcon,
+.datemenu-popover .calendar .calendar-change-month-forward StIcon {
+  icon-size: 16px !important;
+}
+
+.painel-menu .calendar .pager-button,
+.datemenu-popover .calendar .pager-button {
+  width: 28px;
+  height: 28px;
+  margin: 2px;
+  border-radius: 9999px;
+  background-color: transparent;
+  color: #dedede;
+}
+
+.painel-menu .calendar .pager-button:hover,
+.datemenu-popover .calendar .pager-button:hover,
+.painel-menu .calendar .pager-button:focus,
+.datemenu-popover .calendar .pager-button:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.painel-menu .calendar .pager-button:active,
+.datemenu-popover .calendar .pager-button:active {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.datemenu-popover .calendar .calendar-day,
+.datemenu-popover .calendar .calendar-day-base {
+  text-align: center;
+  width: 3em;
+  height: 3em;
+  padding: 0;
+  margin: 2px;
+  border-radius: 9999px;
+  color: #afafaf;
+  font-feature-settings: "tnum";
+  background-color: transparent;
+}
+
+.datemenu-popover .calendar .calendar-day:hover,
+.datemenu-popover .calendar .calendar-day:focus,
+.datemenu-popover .calendar .calendar-day-base:hover,
+.datemenu-popover .calendar .calendar-day-base:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none !important;
+}
+
+.datemenu-popover .calendar .calendar-day:active,
+.datemenu-popover .calendar .calendar-day-base:active {
+  color: #afafaf;
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: transparent;
+}
+
+.datemenu-popover .calendar .calendar-day:selected,
+.datemenu-popover .calendar .calendar-day-base:selected {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: transparent;
+  box-shadow: none !important;
+}
+
+.datemenu-popover .calendar .calendar-day {
+  border-width: 0;
+}
+
+.datemenu-popover .calendar .calendar-day-top {
+  border-top-width: 0;
+}
+
+.datemenu-popover .calendar .calendar-day-left {
+  border-left-width: 0;
+}
+
+.datemenu-popover .calendar .calendar-nonwork-day {
+  color: rgba(222, 222, 222, 0.35);
+}
+
+.datemenu-popover .calendar .calendar-today {
+  font-weight: bold;
+  color: #afafaf !important;
+  background-color: rgba(222, 222, 222, 0.1);
+  border: none;
+  background-gradient-direction: none !important;
+}
+
+.datemenu-popover .calendar .calendar-today:hover,
+.datemenu-popover .calendar .calendar-today:focus {
+  background-color: rgba(222, 222, 222, 0.15);
+  color: #dedede !important;
+  background-gradient-direction: none !important;
+}
+
+.datemenu-popover .calendar .calendar-today:active {
+  background-color: #0756d9;
+  color: #ffffff !important;
+  background-gradient-direction: none !important;
+}
+
+.datemenu-popover .calendar .calendar-today:selected {
+  background-color: #0860F2;
+  color: #ffffff !important;
+  background-gradient-direction: none !important;
+}
+
+.datemenu-popover .calendar .calendar-today:selected:hover,
+.datemenu-popover .calendar .calendar-today:selected:focus {
+  color: #ffffff !important;
+  background-color: #2b78f8;
+}
+
+.datemenu-popover .calendar .calendar-day-with-events {
+  color: #999999;
+  background-image: url("assets/calendar-today.svg");
+}
+
+.datemenu-popover .calendar .calendar-day-with-events.calendar-work-day {
+  color: #999999;
+  font-weight: bold;
+}
+
+.datemenu-popover .calendar .calendar-other-month,
+.datemenu-popover .calendar .calendar-other-month-day {
+  color: rgba(222, 222, 222, 0.35) !important;
+  opacity: 1;
+}
+
+.datemenu-popover .calendar .calendar-other-month.calendar-weekend,
+.datemenu-popover .calendar .calendar-other-month-day.calendar-weekend {
+  color: rgba(175, 175, 175, 0.35) !important;
+}
+
+.datemenu-popover .calendar .calendar-week-number {
+  width: 2.4em;
+  height: 2.4em;
+  margin: 6px;
+  padding: 0;
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #999999;
+  font-weight: bold;
+  text-align: center;
+  font-feature-settings: "tnum";
+}
+
+.datemenu-popover .calendar .calendar-day-heading {
+  width: 28px !important;
+  height: 22px !important;
+  margin: 3px;
+  padding: 0 !important;
+  background-color: transparent !important;
+  color: #999999 !important;
+  font-weight: bold;
+  text-align: center;
+}
+
+.painel-menu .world-clocks-button,
+.datemenu-popover .world-clocks-button,
+.painel-menu .weather-button,
+.datemenu-popover .weather-button,
+.datemenu-popover .events-button {
+  padding: 12px !important;
+  margin: 4px 7px !important;
+}
+
+.datemenu-popover .events-button .events-box {
+  color: #999999;
+  spacing: 4px;
+}
+
+.datemenu-popover .events-button .events-list {
+  color: #999999;
+  spacing: 8px;
+  text-shadow: none;
+}
+
+.datemenu-popover .events-button .events-title,
+.datemenu-popover .events-button .events-section-title {
+  color: #afafaf;
+  text-shadow: none;
+}
+
+.datemenu-popover .events-button .event-time {
+  color: #999999;
+}
+
+.datemenu-popover .events-button .event-placeholder {
+  color: rgba(222, 222, 222, 0.35);
+  font-style: italic;
+}
+
+.painel-menu .world-clocks-button .world-clocks-header,
+.datemenu-popover .world-clocks-button .world-clocks-header {
+  color: #afafaf;
+}
+
+.painel-menu .world-clocks-button .world-clocks-header.no-world-clocks,
+.datemenu-popover .world-clocks-button .world-clocks-header.no-world-clocks {
+  color: #dedede;
+}
+
+.painel-menu .world-clocks-button .world-clocks-city,
+.datemenu-popover .world-clocks-button .world-clocks-city {
+  color: #999999;
+  font-weight: bold;
+}
+
+.painel-menu .world-clocks-button .world-clocks-time,
+.datemenu-popover .world-clocks-button .world-clocks-time {
+  font-weight: bold;
+  color: #999999;
+}
+
+.painel-menu .world-clocks-button .world-clocks-time:ltr,
+.datemenu-popover .world-clocks-button .world-clocks-time:ltr {
+  text-align: right;
+}
+
+.painel-menu .world-clocks-button .world-clocks-time:rtl,
+.datemenu-popover .world-clocks-button .world-clocks-time:rtl {
+  text-align: left;
+}
+
+.painel-menu .world-clocks-button .world-clocks-timezone,
+.datemenu-popover .world-clocks-button .world-clocks-timezone {
+  color: #999999;
+}
+
+.painel-menu .world-clocks-grid,
+.datemenu-popover .world-clocks-grid,
+.painel-menu .weather-grid,
+.datemenu-popover .weather-grid {
+  spacing-rows: 0.4em;
+  spacing-columns: 0.8em;
+}
+
+.painel-menu .weather-button .weather-box,
+.datemenu-popover .weather-button .weather-box {
+  spacing: 4px;
+}
+
+.painel-menu .weather-button .weather-header-box,
+.datemenu-popover .weather-button .weather-header-box {
+  spacing: 4px;
+}
+
+.painel-menu .weather-button .weather-header,
+.datemenu-popover .weather-button .weather-header {
+  color: #afafaf;
+}
+
+.painel-menu .weather-button .weather-header.location,
+.datemenu-popover .weather-button .weather-header.location {
+  font-weight: normal;
+  color: #999999;
+}
+
+.painel-menu .weather-button .weather-grid,
+.datemenu-popover .weather-button .weather-grid {
+  spacing-rows: 4px;
+  spacing-columns: 8px;
+}
+
+.painel-menu .weather-button .weather-forecast-time,
+.datemenu-popover .weather-button .weather-forecast-time {
+  color: #afafaf;
+  font-weight: normal;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.painel-menu .weather-button .weather-forecast-icon,
+.datemenu-popover .weather-button .weather-forecast-icon {
+  icon-size: 32px;
+  margin-bottom: 3px;
+}
+
+.painel-menu .weather-button .weather-forecast-temp,
+.datemenu-popover .weather-button .weather-forecast-temp {
+  font-weight: bold;
+}
+
+.painel-menu .candidate-popup-boxpointer {
+  -arrow-border-radius: 2px;
+  -arrow-background-color: transparent;
+  -arrow-border-width: 0;
+  -arrow-border-color: transparent;
+  -arrow-base: 64px;
+  -arrow-rise: 12px;
+  background-color: transparent;
+  color: #999999;
+}
+
+.painel-menu .candidate-popup-content {
+  color: #999999;
+  box-shadow: 0 3px 6px 0 rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.75);
+  margin: 3px 12px 17px 12px;
+  padding: 8px;
+  spacing: 6px;
+  border-radius: 14px !important;
+}
+
+.painel-menu .lg-debug-flags-header {
+  color: rgba(255, 255, 255, 0.45);
+  padding-top: 8px;
+  padding: 4px;
+}
+
+.painel-menu .popup-menu .user-icon,
+.datemenu-popover .popup-menu .user-icon {
+  color: #afafaf;
+}
+
+.painel-menu .popup-menu .user-icon StIcon,
+.datemenu-popover .popup-menu .user-icon StIcon {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #dedede;
+}
+
+.painel-menu .nm-dialog-header-hbox {
+  spacing: 10px;
+}
+
+.painel-menu .nm-dialog-header {
+  font-weight: bold;
+}
+
+.painel-menu .nm-dialog-header-icon {
+  icon-size: 32px;
+}
+
+.painel-menu .nm-dialog-header-hbox {
+  spacing: 10px;
+}
+
+.painel-menu .popup-menu-boxpointer,
+.datemenu-popover .popup-menu-boxpointer {
+  -arrow-border-radius: 14px;
+  -arrow-background-color: transparent;
+  -arrow-border-width: 0;
+  -arrow-border-color: transparent;
+  -arrow-base: 32px;
+  -arrow-rise: 0;
+  -arrow-box-shadow: none;
+}
+
+.painel-menu .popup-menu,
+.datemenu-popover .popup-menu {
+  min-width: 12em;
+  color: #afafaf;
+}
+
+.painel-menu .popup-menu StEntry,
+.datemenu-popover .popup-menu StEntry {
+  selection-background-color: rgba(255, 255, 255, 0.85);
+  selected-background-color: rgba(255, 255, 255, 0.85);
+  selected-color: #0860F2;
+  caret-color: #dedede;
+}
+
+.painel-menu .popup-menu StEntry StLabel.hint-text,
+.datemenu-popover .popup-menu StEntry StLabel.hint-text {
+  margin-left: 2px;
+  color: rgba(222, 222, 222, 0.7);
+}
+
+.painel-menu .popup-menu-content,
+.painel-menu.popup-menu-content,
+.datemenu-popover .popup-menu-content,
+.datemenu-popover.popup-menu-content {
+  padding: 4px;
+  box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.18);
+  margin: 4px 12px 17px 12px;
+  background-color: rgba(36, 36, 36, 0.96);
+  border-radius: 14px;
+  border: solid rgba(0, 0, 0, 0.75);
+  border-width: 1px;
+}
+
+.painel-menu .popup-menu-item,
+.datemenu-popover .popup-menu-item {
+  spacing: 4px;
+  padding: 6px 8px;
+  color: #afafaf;
+  text-shadow: none !important;
+  icon-shadow: none !important;
+  border-radius: 8px !important;
+  font-weight: normal;
+  transition: none;
+}
+
+.painel-menu .popup-menu-item:checked,
+.datemenu-popover .popup-menu-item:checked {
+  font-weight: normal;
+  border-radius: 8px 8px 0 0 !important;
+  border: none;
+  box-shadow: none;
+  color: #afafaf !important;
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  background-gradient-direction: none !important;
+}
+
+.painel-menu .popup-menu-item:checked:focus,
+.datemenu-popover .popup-menu-item:checked:focus,
+.painel-menu .popup-menu-item:checked:hover,
+.datemenu-popover .popup-menu-item:checked:hover,
+.painel-menu .popup-menu-item:checked:selected,
+.datemenu-popover .popup-menu-item:checked:selected {
+  color: #ffffff !important;
+  background-color: #0860F2 !important;
+  background-gradient-direction: none !important;
+}
+
+.painel-menu .popup-menu-item:checked:active,
+.datemenu-popover .popup-menu-item:checked:active {
+  color: #ffffff !important;
+  background-color: #1366f1 !important;
+}
+
+.painel-menu .popup-menu-item:checked:insensitive,
+.datemenu-popover .popup-menu-item:checked:insensitive {
+  color: rgba(222, 222, 222, 0.35) !important;
+}
+
+.painel-menu .popup-menu-item:focus,
+.datemenu-popover .popup-menu-item:focus,
+.painel-menu .popup-menu-item:hover,
+.datemenu-popover .popup-menu-item:hover,
+.painel-menu .popup-menu-item:selected,
+.datemenu-popover .popup-menu-item:selected {
+  color: #ffffff !important;
+  background-color: #0860F2 !important;
+  transition-duration: 0ms !important;
+}
+
+.painel-menu .popup-menu-item:active,
+.datemenu-popover .popup-menu-item:active,
+.painel-menu .popup-menu-item.selected:active,
+.datemenu-popover .popup-menu-item.selected:active {
+  color: #ffffff !important;
+  background-color: #1366f1 !important;
+}
+
+.painel-menu .popup-menu-item:insensitive,
+.datemenu-popover .popup-menu-item:insensitive {
+  color: rgba(222, 222, 222, 0.35) !important;
+}
+
+.painel-menu .popup-menu-item .toggle-switch:ltr,
+.datemenu-popover .popup-menu-item .toggle-switch:ltr {
+  margin-left: 3px;
+}
+
+.painel-menu .popup-menu-item .toggle-switch:rtl,
+.datemenu-popover .popup-menu-item .toggle-switch:rtl {
+  margin-right: 3px;
+}
+
+.painel-menu .popup-sub-menu,
+.painel-menu.popup-sub-menu {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  border-radius: 0 0 8px 8px !important;
+  border: none;
+  box-shadow: none;
+}
+
+.painel-menu .popup-sub-menu .popup-menu-item,
+.painel-menu.popup-sub-menu .popup-menu-item,
+.datemenu-popover .popup-sub-menu .popup-menu-item,
+.datemenu-popover.popup-sub-menu .popup-menu-item {
+  margin: 0;
+  border-radius: 8px !important;
+  background-color: transparent !important;
+}
+
+.painel-menu .popup-sub-menu .popup-menu-item:focus,
+.painel-menu.popup-sub-menu .popup-menu-item:focus,
+.datemenu-popover .popup-sub-menu .popup-menu-item:focus,
+.datemenu-popover.popup-sub-menu .popup-menu-item:focus,
+.painel-menu .popup-sub-menu .popup-menu-item:hover,
+.painel-menu.popup-sub-menu .popup-menu-item:hover,
+.datemenu-popover .popup-sub-menu .popup-menu-item:hover,
+.datemenu-popover.popup-sub-menu .popup-menu-item:hover,
+.painel-menu .popup-sub-menu .popup-menu-item:selected,
+.painel-menu.popup-sub-menu .popup-menu-item:selected,
+.datemenu-popover .popup-sub-menu .popup-menu-item:selected,
+.datemenu-popover.popup-sub-menu .popup-menu-item:selected {
+  color: #ffffff !important;
+  background-color: #0860F2 !important;
+}
+
+.painel-menu .popup-sub-menu .popup-menu-item:active,
+.painel-menu.popup-sub-menu .popup-menu-item:active,
+.datemenu-popover .popup-sub-menu .popup-menu-item:active,
+.datemenu-popover.popup-sub-menu .popup-menu-item:active {
+  color: #ffffff !important;
+  background-color: #1366f1 !important;
+}
+
+.painel-menu .popup-ornamented-menu-item:ltr {
+  padding-left: 4px;
+}
+
+.painel-menu .popup-ornamented-menu-item:rtl {
+  padding-right: 4px;
+}
+
+.painel-menu .popup-inactive-menu-item {
+  color: #afafaf !important;
+}
+
+.painel-menu .popup-inactive-menu-item:insensitive {
+  color: rgba(222, 222, 222, 0.35) !important;
+}
+
+.painel-menu .popup-menu-arrow,
+.datemenu-popover .popup-menu-arrow,
+.painel-menu .popup-menu-icon,
+.datemenu-popover .popup-menu-icon {
+  icon-size: 16px;
+  icon-shadow: none !important;
+}
+
+.painel-menu .popup-menu-ornament,
+.datemenu-popover .popup-menu-ornament {
+  icon-size: 1.091em !important;
+  width: 1.091em;
+}
+
+.painel-menu .aggregate-menu .popup-menu-icon,
+.datemenu-popover .aggregate-menu .popup-menu-icon {
+  padding: 0 !important;
+  -st-icon-style: symbolic;
+}
+
+.painel-menu .aggregate-menu .popup-menu-icon:ltr,
+.datemenu-popover .aggregate-menu .popup-menu-icon:ltr {
+  margin-right: 6px !important;
+}
+
+.painel-menu .aggregate-menu .popup-menu-icon:rtl,
+.datemenu-popover .aggregate-menu .popup-menu-icon:rtl {
+  margin-left: 6px !important;
+}
+
+.painel-menu .rename-folder-popup .rename-folder-popup-item {
+  spacing: 4px;
+}
+
+.painel-menu .rename-folder-popup .rename-folder-popup-item:ltr,
+.painel-menu .rename-folder-popup .rename-folder-popup-item:rtl {
+  padding: 0 8px;
+}
+
+.painel-menu .app-folder-dialog .message .message-header .message-expand-button,
+.datemenu-popover .app-folder-dialog .message .message-header .message-expand-button,
+.painel-menu .message .message-header .app-folder-dialog .message-expand-button,
+.datemenu-popover .message .message-header .app-folder-dialog .message-expand-button,
+.painel-menu .app-folder-dialog .message .message-header .message-close-button,
+.datemenu-popover .app-folder-dialog .message .message-header .message-close-button,
+.painel-menu .message .message-header .app-folder-dialog .message-close-button,
+.datemenu-popover .message .message-header .app-folder-dialog .message-close-button,
+.painel-menu .app-folder-dialog .message-notification-group .message-collapse-button,
+.datemenu-popover .app-folder-dialog .message-notification-group .message-collapse-button,
+.painel-menu .message-notification-group .app-folder-dialog .message-collapse-button,
+.datemenu-popover .message-notification-group .app-folder-dialog .message-collapse-button {
+  color: rgba(255, 255, 255, 0.85);
+  background-color: transparent;
+  border: none !important;
+}
+
+.painel-menu .app-folder-dialog .message .message-header .message-expand-button:hover,
+.datemenu-popover .app-folder-dialog .message .message-header .message-expand-button:hover,
+.painel-menu .message .message-header .app-folder-dialog .message-expand-button:hover,
+.datemenu-popover .message .message-header .app-folder-dialog .message-expand-button:hover,
+.painel-menu .app-folder-dialog .message .message-header .message-close-button:hover,
+.datemenu-popover .app-folder-dialog .message .message-header .message-close-button:hover,
+.painel-menu .message .message-header .app-folder-dialog .message-close-button:hover,
+.datemenu-popover .message .message-header .app-folder-dialog .message-close-button:hover,
+.painel-menu .app-folder-dialog .message-notification-group .message-collapse-button:hover,
+.datemenu-popover .app-folder-dialog .message-notification-group .message-collapse-button:hover,
+.painel-menu .message-notification-group .app-folder-dialog .message-collapse-button:hover,
+.datemenu-popover .message-notification-group .app-folder-dialog .message-collapse-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.painel-menu .app-folder-dialog .message .message-header .message-expand-button:active,
+.datemenu-popover .app-folder-dialog .message .message-header .message-expand-button:active,
+.painel-menu .message .message-header .app-folder-dialog .message-expand-button:active,
+.datemenu-popover .message .message-header .app-folder-dialog .message-expand-button:active,
+.painel-menu .app-folder-dialog .message .message-header .message-close-button:active,
+.datemenu-popover .app-folder-dialog .message .message-header .message-close-button:active,
+.painel-menu .message .message-header .app-folder-dialog .message-close-button:active,
+.datemenu-popover .message .message-header .app-folder-dialog .message-close-button:active,
+.painel-menu .app-folder-dialog .message-notification-group .message-collapse-button:active,
+.datemenu-popover .app-folder-dialog .message-notification-group .message-collapse-button:active,
+.painel-menu .message-notification-group .app-folder-dialog .message-collapse-button:active,
+.datemenu-popover .message-notification-group .app-folder-dialog .message-collapse-button:active {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.painel-menu .check-box StBoxLayout {
+  spacing: .8em;
+}
+
+.painel-menu .check-box StBin {
+  border-radius: 7px;
+  padding: 2px;
+}
+
+.painel-menu .check-box:focus StBin {
+  background-color: rgba(0, 0, 0, 0.01);
+  box-shadow: inset 0 0 0 2px st-transparentize(-st-accent-color, 0.65);
+}
+
+.painel-menu .check-box StIcon {
+  icon-size: 14px;
+  padding: 1px;
+  color: transparent;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+.painel-menu .check-box:hover StIcon {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.painel-menu .check-box:active StIcon {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.painel-menu .check-box:checked StIcon {
+  background-color: -st-accent-color;
+  color: -st-accent-fg-color;
+  border-color: transparent;
+}
+
+.painel-menu .check-box:checked:hover StIcon {
+  background-color: st-lighten(-st-accent-color, 5%);
+  color: st-lighten(-st-accent-fg-color, 5%);
+}
+
+.painel-menu .check-box:checked:active StIcon {
+  background-color: st-darken(-st-accent-color, 7%);
+  color: st-darken(-st-accent-fg-color, 7%);
+}
+
+.painel-menu .candidate-popup-content {
+  background-color: rgba(36, 36, 36, 0.96);
+  border-radius: 20px;
+  border: solid rgba(0, 0, 0, 0.75);
+  border-width: 1px;
+  box-shadow: 0 3px 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+.painel-menu .message-dialog-content,
+.datemenu-popover .message-dialog-content {
+  spacing: 18px;
+}
+
+.painel-menu .message-dialog-content .message-dialog-title,
+.datemenu-popover .message-dialog-content .message-dialog-title {
+  text-align: center;
+}
+
+.painel-menu .message-dialog-content .message-dialog-description,
+.datemenu-popover .message-dialog-content .message-dialog-description {
+  text-align: center;
+}
+
+.painel-menu .message-list,
+.datemenu-popover .message-list {
+  width: 29em;
+  text-shadow: none;
+  border: none;
+  padding: 0 3px;
+}
+
+.painel-menu .message-list:ltr,
+.datemenu-popover .message-list:ltr {
+  margin-left: 0;
+  margin-right: 0;
+  padding-right: 4px;
+  border-right-width: 0;
+}
+
+.painel-menu .message-list:rtl,
+.datemenu-popover .message-list:rtl {
+  margin-right: 0;
+  margin-left: 0;
+  padding-left: 4px;
+  border-left-width: 0;
+}
+
+.painel-menu .message-list .message-list-placeholder,
+.datemenu-popover .message-list .message-list-placeholder {
+  color: rgba(222, 222, 222, 0.35);
+}
+
+.painel-menu .message-list .message-list-placeholder > StIcon,
+.datemenu-popover .message-list .message-list-placeholder > StIcon {
+  icon-size: 96px;
+  margin-bottom: 9px;
+  -st-icon-style: symbolic;
+}
+
+.painel-menu .message-view,
+.datemenu-popover .message-view {
+  -st-vfade-offset: 68px;
+}
+
+.painel-menu .message-view:ltr,
+.datemenu-popover .message-view:ltr {
+  margin-right: 15px;
+}
+
+.painel-menu .message-view:rtl,
+.datemenu-popover .message-view:rtl {
+  margin-left: 15px;
+}
+
+.painel-menu .message-view .message,
+.datemenu-popover .message-view .message {
+  margin-bottom: 8px !important;
+}
+
+.painel-menu .message-list-controls,
+.datemenu-popover .message-list-controls {
+  padding: 8px;
+  padding-bottom: 4px;
+  spacing: 4px;
+}
+
+.painel-menu .message-list-controls .dnd-button,
+.datemenu-popover .message-list-controls .dnd-button {
+  border-width: 2px;
+  border-color: transparent;
+  border-radius: 32px;
+  border-style: solid;
+}
+
+.painel-menu .message-list-controls .dnd-button:focus,
+.datemenu-popover .message-list-controls .dnd-button:focus {
+  border-color: rgba(8, 96, 242, 0.6);
+}
+
+.painel-menu .message-notification-group,
+.datemenu-popover .message-notification-group {
+  spacing: 8px;
+}
+
+.painel-menu .message-notification-group .message-group-header,
+.datemenu-popover .message-notification-group .message-group-header {
+  padding: 4px;
+}
+
+.painel-menu .message-notification-group .message-group-header .message-group-title,
+.datemenu-popover .message-notification-group .message-group-header .message-group-title {
+  margin: 0 3px;
+}
+
+.painel-menu .message-notification-group .message-collapse-button,
+.datemenu-popover .message-notification-group .message-collapse-button {
+  color: #dedede;
+  background-color: rgba(222, 222, 222, 0.2);
+  padding: 4px !important;
+  border: 4px transparent solid;
+}
+
+.painel-menu .message-notification-group .message-collapse-button:hover,
+.datemenu-popover .message-notification-group .message-collapse-button:hover {
+  background-color: rgba(222, 222, 222, 0.3);
+}
+
+.painel-menu .message-notification-group .message-collapse-button:active,
+.datemenu-popover .message-notification-group .message-collapse-button:active {
+  background-color: rgba(222, 222, 222, 0.2);
+}
+
+.painel-menu .popup-menu .message,
+.datemenu-popover .popup-menu .message {
+  border-radius: 12px;
+  padding: 4px;
+  margin: 3px;
+  background-color: #3e3e3e;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+  color: #afafaf;
+}
+
+.painel-menu .popup-menu .message:hover,
+.datemenu-popover .popup-menu .message:hover,
+.painel-menu .popup-menu .message:focus,
+.datemenu-popover .popup-menu .message:focus {
+  color: #dedede;
+  background-color: #4a4a4a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+.painel-menu .popup-menu .message:active,
+.datemenu-popover .popup-menu .message:active {
+  color: #dedede;
+  background-color: #454545;
+  box-shadow: none !important;
+}
+
+.painel-menu .popup-menu .message:insensitive,
+.datemenu-popover .popup-menu .message:insensitive {
+  color: rgba(175, 175, 175, 0.35);
+  background-color: rgba(62, 62, 62, 0.5);
+  box-shadow: none !important;
+}
+
+.painel-menu .message,
+.datemenu-popover .message {
+  border: 1px solid transparent;
+}
+
+.painel-menu .message:second-in-stack,
+.datemenu-popover .message:second-in-stack {
+  background-color: #363636;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.painel-menu .message:lower-in-stack,
+.datemenu-popover .message:lower-in-stack {
+  background-color: #2e2e2e;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.painel-menu .message .message-header,
+.datemenu-popover .message .message-header {
+  padding: 0 4px;
+  spacing: 4px;
+  color: rgba(222, 222, 222, 0.35);
+}
+
+.painel-menu .message .message-header:ltr,
+.datemenu-popover .message .message-header:ltr {
+  padding-right: 0;
+}
+
+.painel-menu .message .message-header:rtl,
+.datemenu-popover .message .message-header:rtl {
+  padding-left: 0;
+}
+
+.painel-menu .message .message-header .message-source-icon,
+.datemenu-popover .message .message-header .message-source-icon {
+  icon-size: 1.091em;
+  -st-icon-style: symbolic;
+}
+
+.painel-menu .message .message-header .message-header-content,
+.datemenu-popover .message .message-header .message-header-content {
+  spacing: 4px;
+  min-height: 1.637em;
+  padding-bottom: 4px;
+}
+
+.painel-menu .message .message-header .message-header-content .message-source-title,
+.datemenu-popover .message .message-header .message-header-content .message-source-title {
+  font-weight: bold;
+}
+
+.painel-menu .message .message-header .message-header-content .event-time,
+.datemenu-popover .message .message-header .message-header-content .event-time {
+  color: rgba(222, 222, 222, 0.35);
+  padding-bottom: 0.068em;
+}
+
+.painel-menu .message .message-header .message-header-content .event-time:ltr,
+.datemenu-popover .message .message-header .message-header-content .event-time:ltr {
+  text-align: right;
+}
+
+.painel-menu .message .message-header .message-header-content .event-time:rtl,
+.datemenu-popover .message .message-header .message-header-content .event-time:rtl {
+  text-align: left;
+}
+
+.painel-menu .message .message-header .message-expand-button,
+.datemenu-popover .message .message-header .message-expand-button,
+.painel-menu .message .message-header .message-close-button,
+.datemenu-popover .message .message-header .message-close-button {
+  color: #dedede;
+  background-color: rgba(222, 222, 222, 0.1);
+  padding: 4px;
+  border: none;
+}
+
+.painel-menu .message .message-header .message-expand-button:hover,
+.datemenu-popover .message .message-header .message-expand-button:hover,
+.painel-menu .message .message-header .message-close-button:hover,
+.datemenu-popover .message .message-header .message-close-button:hover {
+  background-color: rgba(222, 222, 222, 0.19);
+}
+
+.painel-menu .message .message-header .message-expand-button:active,
+.datemenu-popover .message .message-header .message-expand-button:active,
+.painel-menu .message .message-header .message-expand-button:active:hover,
+.datemenu-popover .message .message-header .message-expand-button:active:hover,
+.painel-menu .message .message-header .message-close-button:active,
+.datemenu-popover .message .message-header .message-close-button:active,
+.painel-menu .message .message-header .message-close-button:active:hover,
+.datemenu-popover .message .message-header .message-close-button:active:hover {
+  background-color: rgba(222, 222, 222, 0.24);
+}
+
+.painel-menu .message .message-header .message-expand-button:insensitive,
+.datemenu-popover .message .message-header .message-expand-button:insensitive,
+.painel-menu .message .message-header .message-close-button:insensitive,
+.datemenu-popover .message .message-header .message-close-button:insensitive {
+  background-color: rgba(222, 222, 222, 0.07);
+}
+
+.painel-menu .message .message-header .message-expand-button,
+.datemenu-popover .message .message-header .message-expand-button {
+  padding: 4px;
+}
+
+.painel-menu .message .message-header .message-expand-button:ltr,
+.datemenu-popover .message .message-header .message-expand-button:ltr {
+  margin-right: 4px;
+}
+
+.painel-menu .message .message-header .message-expand-button:rtl,
+.datemenu-popover .message .message-header .message-expand-button:rtl {
+  margin-left: 4px;
+}
+
+.painel-menu .message .message-box,
+.datemenu-popover .message .message-box {
+  padding: 4px;
+  margin: 4px;
+  margin-top: 0;
+  spacing: 4px;
+}
+
+.painel-menu .message .message-box .message-icon,
+.datemenu-popover .message .message-box .message-icon {
+  icon-size: 48px;
+}
+
+.painel-menu .message .message-box .message-icon:ltr,
+.datemenu-popover .message .message-box .message-icon:ltr {
+  margin-right: 4px;
+}
+
+.painel-menu .message .message-box .message-icon:rtl,
+.datemenu-popover .message .message-box .message-icon:rtl {
+  margin-left: 4px;
+}
+
+.painel-menu .message .message-box .message-icon.message-themed-icon,
+.datemenu-popover .message .message-box .message-icon.message-themed-icon {
+  border-radius: 9999px;
+  background-color: rgba(222, 222, 222, 0.2);
+  icon-size: 16px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 8px;
+}
+
+.painel-menu .message .message-box:first-child,
+.datemenu-popover .message .message-box:first-child {
+  margin-top: 8px;
+}
+
+.painel-menu .message .message-box .message-content,
+.datemenu-popover .message .message-box .message-content {
+  spacing: 3px;
+}
+
+.painel-menu .message .message-box .message-content .message-title,
+.datemenu-popover .message .message-box .message-content .message-title {
+  font-weight: bold;
+}
+
+.painel-menu .message .message-action-bin,
+.datemenu-popover .message .message-action-bin {
+  padding: 3px;
+  spacing: 4px;
+}
+
+.painel-menu .message .message-action-bin *,
+.datemenu-popover .message .message-action-bin * {
+  margin: 0 3px;
+}
+
+.painel-menu .message .message-action-bin *:first-child:ltr,
+.datemenu-popover .message .message-action-bin *:first-child:ltr {
+  margin-left: 0;
+}
+
+.painel-menu .message .message-action-bin *:first-child:rtl,
+.datemenu-popover .message .message-action-bin *:first-child:rtl {
+  margin-right: 0;
+}
+
+.painel-menu .message .message-action-bin *:last-child:ltr,
+.datemenu-popover .message .message-action-bin *:last-child:ltr {
+  margin-right: 0;
+}
+
+.painel-menu .message .message-action-bin *:last-child:rtl,
+.datemenu-popover .message .message-action-bin *:last-child:rtl {
+  margin-left: 0;
+}
+
+.painel-menu .message-media-control,
+.datemenu-popover .message-media-control {
+  margin: 7px 4px !important;
+  padding: 8px !important;
+  border-radius: 9999px;
+  color: #afafaf;
+}
+
+.painel-menu .message-media-control:hover,
+.datemenu-popover .message-media-control:hover,
+.painel-menu .message-media-control:focus,
+.datemenu-popover .message-media-control:focus {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.painel-menu .message-media-control:active,
+.datemenu-popover .message-media-control:active {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.painel-menu .message-media-control:insensitive,
+.datemenu-popover .message-media-control:insensitive {
+  color: rgba(222, 222, 222, 0.35);
+}
+
+.painel-menu .message-media-control StIcon,
+.datemenu-popover .message-media-control StIcon {
+  icon-size: 16px;
+}
+
+.painel-menu .media-message .message-icon,
+.datemenu-popover .media-message .message-icon {
+  border-radius: 6px !important;
+}
+
+.painel-menu .media-message .message-icon.message-themed-icon,
+.datemenu-popover .media-message .message-icon.message-themed-icon {
+  icon-size: 32px !important;
+}
+
+.painel-menu .popup-menu-item:ltr,
+.datemenu-popover .popup-menu-item:ltr {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.painel-menu .popup-menu-item:rtl,
+.datemenu-popover .popup-menu-item:rtl {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.painel-menu .popup-separator-menu-item {
+  border: none !important;
+}
+
+.painel-menu .popup-separator-menu-item:ltr {
+  margin-right: 4px;
+}
+
+.painel-menu .popup-separator-menu-item:rtl {
+  margin-left: 4px;
+}
+
+.painel-menu .popup-separator-menu-item .popup-separator-menu-item-separator {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.painel-menu .popup-separator-menu-item .popup-menu-ornament,
+.datemenu-popover .popup-separator-menu-item .popup-menu-ornament {
+  width: 0 !important;
+}
+
+.painel-menu .popup-sub-menu .popup-separator-menu-item,
+.painel-menu.popup-sub-menu .popup-separator-menu-item {
+  background-color: transparent;
+}
+
+.painel-menu .popup-sub-menu .popup-separator-menu-item:ltr,
+.painel-menu.popup-sub-menu .popup-separator-menu-item:ltr {
+  margin-right: 2.5em;
+}
+
+.painel-menu .popup-sub-menu .popup-separator-menu-item:rtl,
+.painel-menu.popup-sub-menu .popup-separator-menu-item:rtl {
+  margin-left: 2.5em;
+}
+
+.painel-menu .popup-sub-menu .popup-separator-menu-item .popup-separator-menu-item-separator,
+.painel-menu.popup-sub-menu .popup-separator-menu-item .popup-separator-menu-item-separator {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.painel-menu .aggregate-menu .popup-menu-ornament,
+.datemenu-popover .aggregate-menu .popup-menu-ornament,
+.painel-menu .aggregate-menu .popup-sub-menu .popup-menu-ornament,
+.datemenu-popover .aggregate-menu .popup-sub-menu .popup-menu-ornament {
+  width: 0 !important;
+}
+
+.painel-menu .aggregate-menu .popup-sub-menu .popup-menu-item > :first-child:ltr,
+.datemenu-popover .aggregate-menu .popup-sub-menu .popup-menu-item > :first-child:ltr {
+  margin-left: 10px;
+}
+
+.painel-menu .aggregate-menu .popup-sub-menu .popup-menu-item > :first-child:rtl,
+.datemenu-popover .aggregate-menu .popup-sub-menu .popup-menu-item > :first-child:rtl {
+  margin-right: 10px;
+}
+
+.painel-menu .app-menu .popup-menu-ornament,
+.datemenu-popover .app-menu .popup-menu-ornament {
+  width: 0 !important;
+}
+
+.painel-menu .app-menu .popup-inactive-menu-item:first-child > StLabel:ltr {
+  margin-right: 6px;
+}
+
+.painel-menu .app-menu .popup-inactive-menu-item:first-child > StLabel:rtl {
+  margin-left: 6px;
+}
+
+.painel-menu .quick-settings,
+.painel-menu.quick-settings {
+  padding: 12px !important;
+  border-radius: 33px !important;
+  margin-top: 8px !important;
+}
+
+.painel-menu .quick-settings .icon-button,
+.painel-menu.quick-settings .icon-button,
+.painel-menu .quick-settings .message-notification-group .message-collapse-button,
+.painel-menu.quick-settings .message-notification-group .message-collapse-button,
+.datemenu-popover .quick-settings .message-notification-group .message-collapse-button,
+.datemenu-popover.quick-settings .message-notification-group .message-collapse-button,
+.painel-menu .message-notification-group .quick-settings .message-collapse-button,
+.datemenu-popover .message-notification-group .quick-settings .message-collapse-button,
+.painel-menu .quick-settings .message .message-header .message-expand-button,
+.painel-menu.quick-settings .message .message-header .message-expand-button,
+.datemenu-popover .quick-settings .message .message-header .message-expand-button,
+.datemenu-popover.quick-settings .message .message-header .message-expand-button,
+.painel-menu .message .message-header .quick-settings .message-expand-button,
+.datemenu-popover .message .message-header .quick-settings .message-expand-button,
+.painel-menu .quick-settings .message .message-header .message-close-button,
+.painel-menu.quick-settings .message .message-header .message-close-button,
+.datemenu-popover .quick-settings .message .message-header .message-close-button,
+.datemenu-popover.quick-settings .message .message-header .message-close-button,
+.painel-menu .message .message-header .quick-settings .message-close-button,
+.datemenu-popover .message .message-header .quick-settings .message-close-button,
+.painel-menu .quick-settings .button,
+.painel-menu.quick-settings .button {
+  padding: 7px;
+}
+
+.painel-menu .quick-settings .icon-button StIcon,
+.painel-menu.quick-settings .icon-button StIcon,
+.painel-menu .quick-settings .message-notification-group .message-collapse-button StIcon,
+.painel-menu.quick-settings .message-notification-group .message-collapse-button StIcon,
+.datemenu-popover .quick-settings .message-notification-group .message-collapse-button StIcon,
+.datemenu-popover.quick-settings .message-notification-group .message-collapse-button StIcon,
+.painel-menu .message-notification-group .quick-settings .message-collapse-button StIcon,
+.datemenu-popover .message-notification-group .quick-settings .message-collapse-button StIcon,
+.painel-menu .quick-settings .message .message-header .message-expand-button StIcon,
+.painel-menu.quick-settings .message .message-header .message-expand-button StIcon,
+.datemenu-popover .quick-settings .message .message-header .message-expand-button StIcon,
+.datemenu-popover.quick-settings .message .message-header .message-expand-button StIcon,
+.painel-menu .message .message-header .quick-settings .message-expand-button StIcon,
+.datemenu-popover .message .message-header .quick-settings .message-expand-button StIcon,
+.painel-menu .quick-settings .message .message-header .message-close-button StIcon,
+.painel-menu.quick-settings .message .message-header .message-close-button StIcon,
+.datemenu-popover .quick-settings .message .message-header .message-close-button StIcon,
+.datemenu-popover.quick-settings .message .message-header .message-close-button StIcon,
+.painel-menu .message .message-header .quick-settings .message-close-button StIcon,
+.datemenu-popover .message .message-header .quick-settings .message-close-button StIcon,
+.painel-menu .quick-settings .button StIcon,
+.painel-menu.quick-settings .button StIcon {
+  icon-size: 1.091em;
+}
+
+.painel-menu .quick-settings-grid {
+  spacing-rows: 12px;
+  spacing-columns: 12px;
+}
+
+.painel-menu .quick-toggle,
+.datemenu-popover .quick-toggle,
+.painel-menu .quick-toggle-has-menu,
+.datemenu-popover .quick-toggle-has-menu {
+  border-radius: 9999px;
+  min-width: 12em;
+  max-width: 12em;
+  min-height: 3.273em;
+  border: none;
+}
+
+.painel-menu .quick-toggle,
+.datemenu-popover .quick-toggle {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.painel-menu .quick-toggle:hover,
+.datemenu-popover .quick-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.painel-menu .quick-toggle:active,
+.datemenu-popover .quick-toggle:active {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.painel-menu .quick-toggle:checked,
+.datemenu-popover .quick-toggle:checked {
+  background-color: #0860F2 !important;
+  color: #ffffff;
+}
+
+.painel-menu .quick-toggle:checked:hover,
+.datemenu-popover .quick-toggle:checked:hover {
+  color: #ffffff;
+  background-color: #1567f1 !important;
+}
+
+.painel-menu .quick-toggle:checked:active,
+.datemenu-popover .quick-toggle:checked:active {
+  color: #ffffff;
+  background-color: #2872ee !important;
+}
+
+.painel-menu .quick-toggle > StBoxLayout,
+.datemenu-popover .quick-toggle > StBoxLayout {
+  spacing: 6px;
+}
+
+.painel-menu .quick-toggle.button,
+.datemenu-popover .quick-toggle.button {
+  padding: 0;
+}
+
+.painel-menu .quick-toggle > StBoxLayout,
+.datemenu-popover .quick-toggle > StBoxLayout {
+  padding: 0 8px;
+}
+
+.painel-menu .quick-toggle:ltr > StBoxLayout,
+.datemenu-popover .quick-toggle:ltr > StBoxLayout {
+  padding-left: 16px;
+}
+
+.painel-menu .quick-toggle:rtl > StBoxLayout,
+.datemenu-popover .quick-toggle:rtl > StBoxLayout {
+  padding-right: 16px;
+}
+
+.painel-menu .quick-toggle .quick-toggle-subtitle,
+.datemenu-popover .quick-toggle .quick-toggle-subtitle {
+  font-weight: normal;
+}
+
+.painel-menu .quick-toggle .quick-toggle-icon,
+.datemenu-popover .quick-toggle .quick-toggle-icon {
+  icon-size: 1.091em;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle {
+  min-width: auto;
+  max-width: auto;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle:ltr,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle:ltr {
+  border-radius: 9999px 0 0 9999px;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle:ltr > StBoxLayout,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle:ltr > StBoxLayout {
+  padding-right: 8px;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle:rtl,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle:rtl {
+  border-radius: 0 9999px 9999px 0;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle:rtr > StBoxLayout,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle:rtr > StBoxLayout {
+  padding-left: 8px;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle:ltr:last-child,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle:ltr:last-child {
+  border-radius: 9999px;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle:rtl:last-child,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle:rtl:last-child {
+  border-radius: 9999px;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle-menu-button {
+  padding: 0.409em 0.818em;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button:hover,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle-menu-button:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button:active,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle-menu-button:active {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button:checked,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle-menu-button:checked {
+  background-color: #0860F2 !important;
+  color: #ffffff;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {
+  color: #ffffff;
+  background-color: #1567f1 !important;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button:checked:active,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle-menu-button:checked:active {
+  color: #ffffff;
+  background-color: #2872ee !important;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button:ltr,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle-menu-button:ltr {
+  border-radius: 0 9999px 9999px 0;
+  border-left-width: 0;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle-menu-button:rtl,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle-menu-button:rtl {
+  border-radius: 9999px 0 0 9999px;
+  border-right-width: 0;
+}
+
+.painel-menu .quick-toggle-has-menu .quick-toggle-separator,
+.datemenu-popover .quick-toggle-has-menu .quick-toggle-separator {
+  width: 0;
+}
+
+.painel-menu .quick-slider > StBoxLayout,
+.datemenu-popover .quick-slider > StBoxLayout {
+  spacing: 4px;
+}
+
+.painel-menu .quick-slider .icon-button,
+.datemenu-popover .quick-slider .icon-button,
+.painel-menu .quick-slider .message-notification-group .message-collapse-button,
+.datemenu-popover .quick-slider .message-notification-group .message-collapse-button,
+.painel-menu .message-notification-group .quick-slider .message-collapse-button,
+.datemenu-popover .message-notification-group .quick-slider .message-collapse-button,
+.painel-menu .quick-slider .message .message-header .message-expand-button,
+.datemenu-popover .quick-slider .message .message-header .message-expand-button,
+.painel-menu .message .message-header .quick-slider .message-expand-button,
+.datemenu-popover .message .message-header .quick-slider .message-expand-button,
+.painel-menu .quick-slider .message .message-header .message-close-button,
+.datemenu-popover .quick-slider .message .message-header .message-close-button,
+.painel-menu .message .message-header .quick-slider .message-close-button,
+.datemenu-popover .message .message-header .quick-slider .message-close-button {
+  padding: 0.6135em;
+}
+
+.painel-menu .quick-slider .slider-bin,
+.datemenu-popover .quick-slider .slider-bin {
+  min-height: 16px;
+  padding: 4px;
+  border-radius: 9999px;
+}
+
+.painel-menu .quick-slider .slider-bin:focus,
+.datemenu-popover .quick-slider .slider-bin:focus {
+  color: #dedede;
+  text-shadow: none;
+  icon-shadow: none;
+  box-shadow: none !important;
+}
+
+.painel-menu .quick-toggle-menu,
+.datemenu-popover .quick-toggle-menu {
+  background-color: #333333 !important;
+  color: #dadada !important;
+  border-radius: 24px;
+  padding: 12px;
+  margin: 8px 24px 0;
+  border: none !important;
+}
+
+.painel-menu .quick-toggle-menu .popup-menu-item,
+.datemenu-popover .quick-toggle-menu .popup-menu-item {
+  border-radius: 9999px !important;
+}
+
+.painel-menu .quick-toggle-menu .popup-menu-item:focus,
+.datemenu-popover .quick-toggle-menu .popup-menu-item:focus,
+.painel-menu .quick-toggle-menu .popup-menu-item:hover,
+.datemenu-popover .quick-toggle-menu .popup-menu-item:hover,
+.painel-menu .quick-toggle-menu .popup-menu-item.selected,
+.datemenu-popover .quick-toggle-menu .popup-menu-item.selected {
+  color: #dadada !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.painel-menu .quick-toggle-menu .popup-menu-item > StIcon,
+.datemenu-popover .quick-toggle-menu .popup-menu-item > StIcon {
+  -st-icon-style: symbolic;
+}
+
+.painel-menu .quick-toggle-menu .header,
+.datemenu-popover .quick-toggle-menu .header {
+  spacing-rows: 2px;
+  spacing-columns: 8px;
+  padding-bottom: 8px;
+}
+
+.painel-menu .quick-toggle-menu .header .icon,
+.datemenu-popover .quick-toggle-menu .header .icon {
+  icon-size: 24px;
+  border-radius: 9999px;
+  padding: 6px;
+  background-color: rgba(222, 222, 222, 0.2);
+}
+
+.painel-menu .quick-toggle-menu .header .icon.active,
+.datemenu-popover .quick-toggle-menu .header .icon.active {
+  background-color: #0860F2;
+  color: #ffffff;
+}
+
+.painel-menu .quick-settings-system-item > StBoxLayout {
+  spacing: 8px;
+}
+
+.painel-menu .quick-settings-system-item .icon-button,
+.painel-menu .quick-settings-system-item .message-notification-group .message-collapse-button,
+.datemenu-popover .quick-settings-system-item .message-notification-group .message-collapse-button,
+.painel-menu .message-notification-group .quick-settings-system-item .message-collapse-button,
+.datemenu-popover .message-notification-group .quick-settings-system-item .message-collapse-button,
+.painel-menu .quick-settings-system-item .message .message-header .message-expand-button,
+.datemenu-popover .quick-settings-system-item .message .message-header .message-expand-button,
+.painel-menu .message .message-header .quick-settings-system-item .message-expand-button,
+.datemenu-popover .message .message-header .quick-settings-system-item .message-expand-button,
+.painel-menu .quick-settings-system-item .message .message-header .message-close-button,
+.datemenu-popover .quick-settings-system-item .message .message-header .message-close-button,
+.painel-menu .message .message-header .quick-settings-system-item .message-close-button,
+.datemenu-popover .message .message-header .quick-settings-system-item .message-close-button {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #dadada;
+  border-radius: 9999px;
+  min-height: 28px !important;
+  min-width: 28px !important;
+}
+
+.painel-menu .quick-settings-system-item .icon-button:hover,
+.painel-menu .quick-settings-system-item .message-notification-group .message-collapse-button:hover,
+.datemenu-popover .quick-settings-system-item .message-notification-group .message-collapse-button:hover,
+.painel-menu .message-notification-group .quick-settings-system-item .message-collapse-button:hover,
+.datemenu-popover .message-notification-group .quick-settings-system-item .message-collapse-button:hover,
+.painel-menu .quick-settings-system-item .message .message-header .message-expand-button:hover,
+.datemenu-popover .quick-settings-system-item .message .message-header .message-expand-button:hover,
+.painel-menu .message .message-header .quick-settings-system-item .message-expand-button:hover,
+.datemenu-popover .message .message-header .quick-settings-system-item .message-expand-button:hover,
+.painel-menu .quick-settings-system-item .message .message-header .message-close-button:hover,
+.datemenu-popover .quick-settings-system-item .message .message-header .message-close-button:hover,
+.painel-menu .message .message-header .quick-settings-system-item .message-close-button:hover,
+.datemenu-popover .message .message-header .quick-settings-system-item .message-close-button:hover {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .quick-settings-system-item .icon-button:active,
+.painel-menu .quick-settings-system-item .message-notification-group .message-collapse-button:active,
+.datemenu-popover .quick-settings-system-item .message-notification-group .message-collapse-button:active,
+.painel-menu .message-notification-group .quick-settings-system-item .message-collapse-button:active,
+.datemenu-popover .message-notification-group .quick-settings-system-item .message-collapse-button:active,
+.painel-menu .quick-settings-system-item .message .message-header .message-expand-button:active,
+.datemenu-popover .quick-settings-system-item .message .message-header .message-expand-button:active,
+.painel-menu .message .message-header .quick-settings-system-item .message-expand-button:active,
+.datemenu-popover .message .message-header .quick-settings-system-item .message-expand-button:active,
+.painel-menu .quick-settings-system-item .message .message-header .message-close-button:active,
+.datemenu-popover .quick-settings-system-item .message .message-header .message-close-button:active,
+.painel-menu .message .message-header .quick-settings-system-item .message-close-button:active,
+.datemenu-popover .message .message-header .quick-settings-system-item .message-close-button:active {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .quick-settings-system-item .icon-button > StIcon,
+.painel-menu .quick-settings-system-item .background-app-item .icon-button > StIcon,
+.painel-menu .quick-settings-system-item .message-notification-group .background-app-item .message-collapse-button > StIcon,
+.datemenu-popover .quick-settings-system-item .message-notification-group .background-app-item .message-collapse-button > StIcon,
+.painel-menu .quick-settings-system-item .message .message-header .background-app-item .message-expand-button > StIcon,
+.datemenu-popover .quick-settings-system-item .message .message-header .background-app-item .message-expand-button > StIcon,
+.painel-menu .quick-settings-system-item .message .message-header .background-app-item .message-close-button > StIcon,
+.datemenu-popover .quick-settings-system-item .message .message-header .background-app-item .message-close-button > StIcon,
+.painel-menu .quick-settings-system-item .message-notification-group .message-collapse-button > StIcon,
+.datemenu-popover .quick-settings-system-item .message-notification-group .message-collapse-button > StIcon,
+.painel-menu .message-notification-group .quick-settings-system-item .message-collapse-button > StIcon,
+.datemenu-popover .message-notification-group .quick-settings-system-item .message-collapse-button > StIcon,
+.painel-menu .quick-settings-system-item .message .message-header .message-expand-button > StIcon,
+.datemenu-popover .quick-settings-system-item .message .message-header .message-expand-button > StIcon,
+.painel-menu .message .message-header .quick-settings-system-item .message-expand-button > StIcon,
+.datemenu-popover .message .message-header .quick-settings-system-item .message-expand-button > StIcon,
+.painel-menu .quick-settings-system-item .message .message-header .message-close-button > StIcon,
+.datemenu-popover .quick-settings-system-item .message .message-header .message-close-button > StIcon,
+.painel-menu .message .message-header .quick-settings-system-item .message-close-button > StIcon,
+.datemenu-popover .message .message-header .quick-settings-system-item .message-close-button > StIcon {
+  -st-icon-style: symbolic;
+  icon-size: 16px;
+}
+
+.painel-menu .quick-settings-system-item .power-item {
+  min-height: 0;
+  min-width: 0;
+}
+
+.painel-menu .quick-settings-system-item .power-item:insensitive {
+  color: #dedede;
+  background-color: #313131;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+  background-color: transparent;
+}
+
+.painel-menu .bt-device-item .popup-menu-icon,
+.datemenu-popover .bt-device-item .popup-menu-icon {
+  -st-icon-style: symbolic;
+}
+
+.painel-menu .bt-menu-placeholder.popup-menu-item,
+.datemenu-popover .bt-menu-placeholder.popup-menu-item {
+  text-align: center;
+  padding: 2em 4em;
+}
+
+.painel-menu .background-apps-quick-toggle,
+.datemenu-popover .background-apps-quick-toggle {
+  min-height: 40px;
+  background-color: transparent;
+}
+
+.painel-menu .background-apps-quick-toggle StIcon,
+.datemenu-popover .background-apps-quick-toggle StIcon {
+  icon-size: 16px !important;
+}
+
+.painel-menu .background-app-item .popup-menu-icon,
+.datemenu-popover .background-app-item .popup-menu-icon {
+  icon-size: 24px !important;
+  -st-icon-style: regular !important;
+}
+
+.painel-menu .background-app-item .message-notification-group .message-collapse-button,
+.datemenu-popover .background-app-item .message-notification-group .message-collapse-button,
+.painel-menu .message-notification-group .background-app-item .message-collapse-button,
+.datemenu-popover .message-notification-group .background-app-item .message-collapse-button,
+.painel-menu .background-app-item .message .message-header .message-expand-button,
+.datemenu-popover .background-app-item .message .message-header .message-expand-button,
+.painel-menu .message .message-header .background-app-item .message-expand-button,
+.datemenu-popover .message .message-header .background-app-item .message-expand-button,
+.painel-menu .background-app-item .message .message-header .message-close-button,
+.datemenu-popover .background-app-item .message .message-header .message-close-button,
+.painel-menu .message .message-header .background-app-item .message-close-button,
+.datemenu-popover .message .message-header .background-app-item .message-close-button {
+  padding: 4px;
+}
+
+.painel-menu .background-app-item.popup-inactive-menu-item {
+  color: #dedede;
+}
+
+.painel-menu .slider,
+.datemenu-popover .slider {
+  height: 22px;
+  color: white;
+  border-radius: 16px;
+  -slider-handle-radius: 11px;
+  -barlevel-height: 22px;
+  -barlevel-background-color: rgba(255, 255, 255, 0.1);
+  -barlevel-active-background-color: rgba(255, 255, 255, 0.35);
+  -barlevel-overdrive-color: #ED5F5D;
+  -barlevel-overdrive-separator-width: 1px;
+}
+
+.painel-menu .slider:hover,
+.datemenu-popover .slider:hover {
+  color: white;
+}
+
+.painel-menu .toggle-switch,
+.datemenu-popover .toggle-switch {
+  width: 40px;
+  height: 24px;
+  border-radius: 9999px;
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(222, 222, 222, 0.25);
+  background-gradient-end: rgba(222, 222, 222, 0.35);
+  background: rgba(222, 222, 222, 0.25);
+}
+
+.painel-menu .toggle-switch:hover,
+.datemenu-popover .toggle-switch:hover {
+  background-gradient-start: rgba(222, 222, 222, 0.3);
+  background-gradient-end: rgba(222, 222, 222, 0.4);
+  background: rgba(222, 222, 222, 0.3);
+}
+
+.painel-menu .toggle-switch StIcon,
+.datemenu-popover .toggle-switch StIcon {
+  icon-size: 0;
+}
+
+.painel-menu .toggle-switch .handle,
+.datemenu-popover .toggle-switch .handle {
+  margin: 1px;
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 9999px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition-duration: 100ms;
+}
+
+.painel-menu .toggle-switch:checked,
+.datemenu-popover .toggle-switch:checked {
+  background: #0860F2;
+  color: #0860F2;
+  background-gradient-start: #0860F2;
+  background-gradient-end: st-lighten(#0860F2, 10%);
+}
+
+.painel-menu .toggle-switch:checked:hover,
+.datemenu-popover .toggle-switch:checked:hover {
+  background: #0860F2;
+  color: #0860F2;
+  background-gradient-start: #0860F2;
+  background-gradient-end: st-lighten(#0860F2, 10%);
+}
+
+.painel-menu .toggle-switch:checked .handle,
+.datemenu-popover .toggle-switch:checked .handle {
+  background: white;
+}
+
+.painel-menu .openweather-button,
+.datemenu-popover .openweather-button,
+.painel-menu .openweather-button-action,
+.datemenu-popover .openweather-button-action,
+.painel-menu .openweather-menu-button-container,
+.datemenu-popover .openweather-menu-button-container,
+.painel-menu .openweather-button-box,
+.datemenu-popover .openweather-button-box {
+  border: 1px solid transparent !important;
+}
+
+.painel-menu .openweather-provider,
+.datemenu-popover .openweather-provider {
+  padding: 0 16px;
+  font-weight: 500;
+  color: #dedede;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+  border: 1px solid transparent !important;
+}
+
+.painel-menu .openweather-provider:hover,
+.datemenu-popover .openweather-provider:hover {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .openweather-provider:focus,
+.datemenu-popover .openweather-provider:focus {
+  color: #dedede;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .openweather-provider:focus,
+.datemenu-popover .openweather-provider:focus,
+.painel-menu .openweather-provider:focus:hover,
+.datemenu-popover .openweather-provider:focus:hover,
+.painel-menu .openweather-provider:focus:active,
+.datemenu-popover .openweather-provider:focus:active {
+  box-shadow: none !important;
+}
+
+.painel-menu .openweather-provider:active,
+.datemenu-popover .openweather-provider:active {
+  color: #dedede;
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.painel-menu .openweather-current-icon,
+.datemenu-popover .openweather-current-icon,
+.painel-menu .openweather-current-summary,
+.datemenu-popover .openweather-current-summary,
+.painel-menu .openweather-current-summarybox,
+.datemenu-popover .openweather-current-summarybox {
+  background: none;
+  color: #dedede;
+}
+
+.painel-menu .openweather-current-databox-values,
+.datemenu-popover .openweather-current-databox-values {
+  background: none;
+  color: #999999;
+}
+
+.painel-menu .openweather-current-databox-captions,
+.datemenu-popover .openweather-current-databox-captions {
+  background: none;
+  color: #999999;
+}
+
+.painel-menu .openweather-forecast-icon,
+.datemenu-popover .openweather-forecast-icon,
+.painel-menu .openweather-forecast-summary,
+.datemenu-popover .openweather-forecast-summary {
+  background: none;
+  color: #afafaf;
+}
+
+.painel-menu .openweather-forecast-day,
+.datemenu-popover .openweather-forecast-day,
+.painel-menu .openweather-forecast-temperature,
+.datemenu-popover .openweather-forecast-temperature {
+  background: none;
+  color: #999999;
+}
+
+.painel-menu .openweather-sunrise-icon,
+.datemenu-popover .openweather-sunrise-icon,
+.painel-menu .openweather-sunset-icon,
+.datemenu-popover .openweather-sunset-icon,
+.painel-menu .openweather-build-icon,
+.datemenu-popover .openweather-build-icon {
+  color: #afafaf;
+}
+
+.painel-menu .gsconnect-device-menu .popup-menu-item,
+.datemenu-popover .gsconnect-device-menu .popup-menu-item {
+  margin: 0 3px !important;
+  height: 16px !important;
+  border-radius: 6px !important;
+}
+
+.painel-menu .gsconnect-device-menu .popup-menu-item:hover,
+.datemenu-popover .gsconnect-device-menu .popup-menu-item:hover {
+  color: #dedede !important;
+  background-color: rgba(222, 222, 222, 0.1) !important;
+}
+
+.painel-menu .gsconnect-device-menu .popup-menu-item > :first-child:ltr,
+.datemenu-popover .gsconnect-device-menu .popup-menu-item > :first-child:ltr {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+
+.painel-menu .gsconnect-device-menu .popup-menu-item > :first-child:rtl,
+.datemenu-popover .gsconnect-device-menu .popup-menu-item > :first-child:rtl {
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+}
+
+.painel-menu .popup-menu-container,
+.datemenu-popover .popup-menu-container {
+  padding: 8px !important;
+  min-width: 20em !important;
+}
+
+.painel-menu .popup-menu-control-icon,
+.datemenu-popover .popup-menu-control-icon {
+  min-height: 24px !important;
+  min-width: 24px !important;
+  border-radius: 9999px !important;
+}
+
+.painel-menu .popup-menu-player-icons-icon,
+.datemenu-popover .popup-menu-player-icons-icon {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ajustes do Meny */
+.painel-menu .painel-mail-dot { background-color: #f66151; }
+StWidget.painel-drop-marker { background-color: #ffffff; }
+
+/* Casa */
+.casa-menu .casa-tile { border-radius: 14px; background-color: rgba(255,255,255,.08); }
+.casa-menu .casa-tile.casa-on { background-color: rgba(255,255,255,.22); }
+.casa-menu .casa-state, .casa-menu .casa-room { color: #afafaf; }
+
+/* diálogos (ex.: encerrar sessão) e banners de notificação */
+.message-dialog-content .message-dialog-title {
+  font-weight: 800;
+  font-size: 1.364em;
+}
+
+.message-dialog-content .message-dialog-title.lightweight {
+  font-weight: 700;
+  font-size: 1.182em;
+}
+
+.dialog-list .dialog-list-title {
+  font-weight: 700;
+  font-size: 1em;
+}
+
+.dialog-list .dialog-list-box .dialog-list-item .dialog-list-item-description {
+  font-weight: 400;
+  font-size: 0.818em;
+}
+
+.modal-dialog {
+  background-color: rgba(36, 36, 36, 0.96);
+  border-radius: 20px;
+  border: solid rgba(0, 0, 0, 0.75);
+  border-width: 1px;
+  box-shadow: 0 3px 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+.modal-dialog .modal-dialog-button:last-child,
+.modal-dialog .modal-dialog-linked-button:last-child {
+  color: white !important;
+  background-color: #0860F2;
+  background-gradient-direction: none !important;
+}
+
+.modal-dialog .modal-dialog-button:hover:last-child,
+.modal-dialog .modal-dialog-linked-button:hover:last-child {
+  color: white !important;
+  background-gradient-direction: none !important;
+  background-color: #307bf8;
+}
+
+.modal-dialog .modal-dialog-button:active:last-child,
+.modal-dialog .modal-dialog-linked-button:active:last-child {
+  color: white !important;
+  background-gradient-direction: none !important;
+  background-color: #0756d9;
+}
+
+.modal-dialog .modal-dialog-button:insensitive:last-child,
+.modal-dialog .modal-dialog-linked-button:insensitive:last-child {
+  background-gradient-direction: none !important;
+  background-color: rgba(8, 96, 242, 0.1);
+  color: rgba(8, 96, 242, 0.35) !important;
+}
+
+.modal-dialog {
+  color: #dedede;
+  padding: 12px;
+}
+
+.modal-dialog .modal-dialog-content-box {
+  padding: 16px 32px 6px;
+  spacing: 12px;
+  max-width: 28em;
+}
+
+.modal-dialog .modal-dialog-button-box {
+  padding-top: 4px;
+  spacing: 4px;
+}
+
+.modal-dialog .modal-dialog-button,
+.modal-dialog .modal-dialog-linked-button {
+  min-height: 40px;
+  padding: 0 16px;
+  margin: 0;
+  border: none !important;
+  border-radius: 8px;
+  font-weight: bold;
+  color: #dedede;
+  background-color: #313131;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.modal-dialog .modal-dialog-button:hover,
+.modal-dialog .modal-dialog-linked-button:hover {
+  color: #dedede;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+  background-color: #3b3b3b;
+}
+
+.modal-dialog .modal-dialog-button:active,
+.modal-dialog .modal-dialog-linked-button:active {
+  color: #dedede;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+  background-color: #464646;
+}
+
+.modal-dialog .modal-dialog-button:checked,
+.modal-dialog .modal-dialog-linked-button:checked {
+  color: #ffffff;
+  background-color: #0860F2;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.modal-dialog .modal-dialog-button:insensitive,
+.modal-dialog .modal-dialog-linked-button:insensitive {
+  color: rgba(222, 222, 222, 0.35);
+  background-color: #313131;
+  border: none;
+  text-shadow: none;
+  icon-shadow: none;
+}
+
+.modal-dialog .modal-dialog-button:focus,
+.modal-dialog .modal-dialog-linked-button:focus {
+  color: #dedede;
+  text-shadow: none;
+  icon-shadow: none;
+  box-shadow: none !important;
+}
+
+.end-session-dialog {
+  width: 28em;
+}
+
+.end-session-dialog .end-session-dialog-battery-warning,
+.end-session-dialog .dialog-list-title {
+  color: #E9873A;
+}
+
+.message-dialog-content {
+  spacing: 18px;
+}
+
+.message-dialog-content .message-dialog-title {
+  text-align: center;
+}
+
+.message-dialog-content .message-dialog-description {
+  text-align: center;
+}
+
+.dialog-list {
+  spacing: 18px;
+}
+
+.dialog-list .dialog-list-title {
+  text-align: center;
+}
+
+.dialog-list .dialog-list-scrollview {
+  max-height: 200px;
+}
+
+.dialog-list .dialog-list-box {
+  spacing: 1em;
+}
+
+.dialog-list .dialog-list-box .dialog-list-item {
+  spacing: 1em;
+}
+
+.dialog-list .dialog-list-box .dialog-list-item .dialog-list-item-title {
+  font-weight: bold;
+}
+
+.dialog-list .dialog-list-box .dialog-list-item .dialog-list-item-description {
+  color: #afafaf;
+}
+
+.audio-device-selection-dialog .modal-dialog-content-box {
+  margin-bottom: 28px;
+}
+
+.notification-banner {
+  min-height: 64px;
+  width: 34em;
+  border-radius: 12px;
+  margin: 8px;
+  padding: 4px;
+  color: #dedede;
+  background-color: rgba(36, 36, 36, 0.96);
+  border: 1px solid rgba(0, 0, 0, 0.75);
+  text-shadow: none;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.15);
+}
+
+.notification-buttons-bin {
+  spacing: 0;
+  padding: 0;
+}
+
+.notification-button {
+  min-height: 32px;
+  padding: 0 8px;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #afafaf;
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.notification-button:focus {
+  background-color: #242424;
+  color: #dedede;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.1) !important;
+}
+
+.notification-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #dedede;
+  box-shadow: none;
+}
+
+.notification-button:active,
+.notification-button:checked {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #dedede;
+}
+
+.notification-button:insensitive {
+  background-color: transparent;
+  color: rgba(175, 175, 175, 0.35);
+}
+
+.datemenu-popover .meny-add-event { background-color: rgba(255,255,255,.12); color: #e6e6e6; }
