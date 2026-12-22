@@ -65,7 +65,7 @@
 /* o desfoque vem do painel de apoio (lib/blur.js); aqui só a película de cor */
 .meny-blur-backing { background-color: rgba(30, 30, 34, 0.30); }
 .meny-tray-strip.popup-menu-content { background-color: rgba(24, 24, 28, 0.66); }
-.meny-transfer-toast.popup-menu-content, .meny-drop-hint.popup-menu-content { background-color: rgba(24, 24, 28, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; }
+.meny-transfer-toast.popup-menu-content, .meny-drop-hint.popup-menu-content, .meny-update-tip.popup-menu-content { background-color: rgba(24, 24, 28, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; }
 StBoxLayout.painel-menu .message, StBoxLayout.painel-menu .message-notification-group .message { background-color: rgba(70, 70, 78, 0.94); }
 .meny-tray-strip.popup-menu-content { border-radius: 18px; }
 

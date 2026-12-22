@@ -310,5 +310,13 @@
       <default>[]</default>
       <summary>IPs de dispositivos ocultos no applet Celular e tablet</summary>
     </key>
+    <key name="monitores-desk-mode" type="b">
+      <default>false</default>
+      <summary>Modo Mesa automático: alterna energia ao conectar/desconectar monitor externo</summary>
+    </key>
+    <key name="pomodoro-dnd" type="b">
+      <default>true</default>
+      <summary>Ativar Não perturbe automaticamente durante o foco do Pomodoro</summary>
+    </key>
   </schema>
 </schemalist>

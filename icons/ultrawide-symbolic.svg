@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Moldura ultrawide 21:9 -->
+  <path fill="#bebebe" d="M2 3C0.892 3 0 3.892 0 5v6c0 1.108 0.892 2 2 2h12c1.108 0 2-0.892 2-2V5c0-1.108-0.892-2-2-2H2zm0 1.5h3v7H2c-0.277 0-0.5-0.223-0.5-0.5V5c0-0.277 0.223-0.5 0.5-0.5zm4.25 0h3.5v7h-3.5v-7zm4.75 0h3c0.277 0 0.5 0.223 0.5 0.5v6c0 0.277-0.223 0.5-0.5 0.5h-3v-7z"/>
+  <!-- Base sutil do monitor -->
+  <rect fill="#bebebe" x="5" y="14" width="6" height="1.2" rx="0.6"/>
+</svg>

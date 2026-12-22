@@ -177,6 +177,8 @@ export default class PainelTopoExtension extends Extension {
             taskbar: ['./lib/taskbarApplet.js', 'TaskbarApplet'],
             vpndns: ['./lib/vpnDnsApplet.js', 'VpnDnsApplet'],
             monitores: ['./lib/monitoresApplet.js', 'MonitoresApplet'],
+            ultrawide: ['./lib/ultrawideApplet.js', 'UltrawideApplet'],
+            pomodoro: ['./lib/pomodoroApplet.js', 'PomodoroApplet'],
             downloads: ['./lib/downloadsApplet.js', 'DownloadsApplet'],
             reuniao: ['./lib/reuniaoApplet.js', 'ReuniaoApplet'],
             agenda: ['./lib/agendaApplet.js', 'AgendaApplet'],
