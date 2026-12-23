@@ -11,8 +11,13 @@ import {CalendarTweaks} from './lib/calendar.js';
 import {EmbeddedExtensions} from './lib/embedded.js';
 import {closeHttp} from './lib/http.js';
 
+import {DesktopWidgetsController} from './lib/desktopWidgets.js';
+import {ShellDeckDock} from './lib/dock.js';
+import {SidePanelController} from './lib/sidePanel.js';
+
 const REBUILD_KEYS = ['applets', 'drag-enabled', 'calendar-tweaks',
-    'notifications-in-bell', 'embed-bms', 'embed-bti', 'embed-music-pill'];
+    'notifications-in-bell', 'embed-bms', 'embed-bti', 'embed-music-pill',
+    'embed-hot-corners', 'side-panel-enabled', 'dock-enabled'];
 
 export default class PainelTopoExtension extends Extension {
     enable() {
@@ -27,10 +32,14 @@ export default class PainelTopoExtension extends Extension {
             () => this._applyStyle(), this);
         this._applyStyle();
 
-        // Evita o "pisca" dos ícones padrão no login: o menu rápido original
-        // fica invisível até os applets do Meny estarem no lugar.
+        // Evita o "pisca" dos ícones padrão e da dock padrão do GNOME no login
         this._qsContainer = Main.panel.statusArea.quickSettings?.container ?? null;
         this._qsContainer?.set_opacity(0);
+        if (this._settings.get_boolean('dock-enabled') && Main.overview.dash) {
+            Main.overview.dash.opacity = 0;
+            Main.overview.dash.hide();
+            Main.overview.dash.set_height(0);
+        }
 
         this._whenPanelReady(() => this._start());
     }
@@ -171,13 +180,19 @@ export default class PainelTopoExtension extends Extension {
             }
         }
         // applets carregados sob demanda (só se estiverem na lista)
-        const wanted = this._settings.get_strv('applets');
+        // 'ultrawide' foi unificado dentro de 'monitores'
+        let wanted = this._settings.get_strv('applets');
+        if (wanted.includes('ultrawide')) {
+            wanted = wanted.filter(x => x !== 'ultrawide');
+            if (!wanted.includes('monitores'))
+                wanted.push('monitores');
+            this._settings.set_strv('applets', wanted);
+        }
         const LAZY = {
             casa: ['./lib/casaApplet.js', 'CasaApplet'],
             taskbar: ['./lib/taskbarApplet.js', 'TaskbarApplet'],
             vpndns: ['./lib/vpnDnsApplet.js', 'VpnDnsApplet'],
             monitores: ['./lib/monitoresApplet.js', 'MonitoresApplet'],
-            ultrawide: ['./lib/ultrawideApplet.js', 'UltrawideApplet'],
             pomodoro: ['./lib/pomodoroApplet.js', 'PomodoroApplet'],
             downloads: ['./lib/downloadsApplet.js', 'DownloadsApplet'],
             reuniao: ['./lib/reuniaoApplet.js', 'ReuniaoApplet'],
@@ -217,7 +232,56 @@ export default class PainelTopoExtension extends Extension {
         this._syncBlur(this._settings.get_string('visual-style') === 'gnome-blur');
         this._qsContainer?.set_opacity(255);
 
-        // extensões embutidas (BetterTrayIcons, Blur my Shell e Music Pill), uma depois da outra
+        // Painel Lateral estilo Deepin
+        if (this._settings.get_boolean('side-panel-enabled')) {
+            try {
+                this._sidePanel = new SidePanelController(this._settings, () => this.openPreferences(), this._manager);
+                this._sidePanel.enable();
+            } catch (e) {
+                console.error(`[meny] painel lateral: ${e.message}`);
+            }
+        }
+
+        // Widgets interativos no Desktop (gnome-blur, com "+ Widgets" no botão direito do desktop)
+        try {
+            this._desktopWidgets = new DesktopWidgetsController(this._settings, () => this._sidePanel);
+            this._desktopWidgets.enable();
+        } catch (e) {
+            console.error(`[meny] desktop widgets: ${e.message}`);
+        }
+
+        // Dock nativa do ShellDeck (Apps + Stacks Downloads + Drop Zone Celular + Lixeira)
+        if (this._settings.get_boolean('dock-enabled')) {
+            try {
+                const getPhoneApplet = () => this._manager?.applets?.find(a => a.appletId === 'celular') ?? null;
+                const sendPhoneFiles = (paths, anchor) => {
+                    const cel = getPhoneApplet();
+                    if (cel?.sendFilesFrom)
+                        cel.sendFilesFrom(paths, anchor);
+                    else
+                        this._dock?._sendToPhoneTaildrop(paths);
+                };
+                this._dock = new ShellDeckDock(this._settings, getPhoneApplet, sendPhoneFiles);
+                this._dock.enable();
+            } catch (e) {
+                console.error(`[meny] dock: ${e.message}`);
+            }
+        }
+
+        // Gancho global para o motor nativo de Cantos e Bordas acionar o ShellDeck
+        global._shelldeck = {
+            toggleSidePanel: () => this._sidePanel?.triggerFromCorner(),
+            toggleCinema: () => {
+                const mon = this._manager?.applets?.find(a => a.appletId === 'monitores');
+                if (mon) mon._setCinema(!mon._curtain?.active);
+            },
+            tileUltrawide: preset => {
+                const mon = this._manager?.applets?.find(a => a.appletId === 'monitores');
+                mon?._tileMulti?.(preset);
+            },
+        };
+
+        // extensões embutidas (Bandeja, Cantos e Bordas, Blur my Shell e Music Pill), uma depois da outra
         this._embedded = new EmbeddedExtensions(this, this._settings);
         this._embedded.enable().then(() => {
             if (this._started && gen === this._generation)
@@ -240,6 +304,13 @@ export default class PainelTopoExtension extends Extension {
     _stop() {
         this._started = false;
         this._generation = (this._generation ?? 0) + 1;
+        delete global._shelldeck;
+        this._dock?.destroy();
+        this._dock = null;
+        this._desktopWidgets?.destroy();
+        this._desktopWidgets = null;
+        this._sidePanel?.destroy();
+        this._sidePanel = null;
         this._embedded?.disable();
         this._embedded = null;
         this._manager?.disable();

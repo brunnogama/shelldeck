@@ -325,6 +325,7 @@
 .meny-clip-thumb { border-radius: 8px; background-color: rgba(0, 0, 0, 0.25); }
 .meny-clip-pin-on { color: #ff9f0a; }
 .meny-celular-menu { width: 24em; }
+.meny-dl-menu { width: 26em; }
 .meny-uw-menu { width: 25em; }
 .meny-mon-menu { width: 25em; }
 .meny-cinema-curtain { background-color: rgba(0, 0, 0, 0.65); }
@@ -347,3 +348,436 @@
 .meny-transfer-dot { border-radius: 9999px; background-color: #64d2ff; }
 .meny-transfer-track { border-radius: 99px; background-color: rgba(255, 255, 255, 0.14); margin-top: 4px; }
 .meny-transfer-bar { border-radius: 99px; background-color: #64d2ff; }
+
+/* ── Painel Lateral estilo Deepin (gnome-blur) ─────────────────── */
+.meny-blur-backing { background-color: rgba(24, 26, 34, 0.18); }
+.sd-sidepanel-blur { border-radius: 20px; }
+.sd-sidepanel {
+    background-color: rgba(22, 24, 30, 0.44);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    padding: 16px;
+    spacing: 12px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+.sd-sp-header { spacing: 8px; padding: 2px 2px 4px; }
+.sd-sp-dt-col { spacing: 2px; }
+.sd-sp-time { font-size: 2.15em; font-weight: 700; color: #ffffff; }
+.sd-sp-date { font-size: 0.88em; font-weight: 500; color: rgba(255, 255, 255, 0.68); }
+.sd-sp-actions { spacing: 6px; }
+.sd-sp-pomo-time { font-size: 1.5em; font-weight: 700; color: #ffffff; }
+.sd-sp-iconbtn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.88);
+    transition-duration: 140ms;
+}
+.sd-sp-iconbtn:hover { background-color: rgba(255, 255, 255, 0.16); }
+.sd-sp-tabs { spacing: 6px; }
+.sd-sidepanel-scroll { margin-top: 2px; }
+.sd-sidepanel-body { spacing: 12px; padding-right: 4px; }
+.sd-sp-card {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 12px;
+    spacing: 10px;
+}
+.sd-sp-card-title { font-size: 0.88em; font-weight: 700; color: rgba(255, 255, 255, 0.86); }
+.sd-sp-card-hdr { spacing: 7px; padding-bottom: 2px; }
+.sd-sp-pair { spacing: 10px; }
+.sd-sp-card-compact { padding: 10px; spacing: 7px; }
+.sd-sp-card-compact .sd-sp-card-title { font-size: 0.80em; }
+.sd-sp-resize-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 9999px;
+    background-color: transparent;
+    color: rgba(255, 255, 255, 0.36);
+    transition-duration: 120ms;
+}
+.sd-sp-resize-btn:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-sp-card-dragging {
+    background-color: rgba(120, 174, 237, 0.18);
+    border-color: rgba(120, 174, 237, 0.62);
+}
+.sd-sp-drop-line {
+    height: 3px;
+    border-radius: 99px;
+    background-color: #64d2ff;
+    margin: 2px 6px;
+}
+
+/* ── Pílulas estilizadas e coloridas na barra superior ─────────── */
+.sd-bar-pill {
+    spacing: 5px;
+    padding: 2px 9px;
+    margin: 2px 0;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+}
+.sd-bar-lbl { font-size: 0.86em; font-weight: 700; }
+.sd-bat-pill { color: #f2f2f7; }
+.sd-bat-charging {
+    background-color: rgba(48, 209, 88, 0.22);
+    border-color: rgba(48, 209, 88, 0.45);
+    color: #30d158;
+}
+.sd-bat-limit {
+    background-color: rgba(100, 210, 255, 0.20);
+    border-color: rgba(100, 210, 255, 0.42);
+    color: #64d2ff;
+}
+.sd-bat-warn {
+    background-color: rgba(255, 159, 10, 0.22);
+    border-color: rgba(255, 159, 10, 0.48);
+    color: #ff9f0a;
+}
+.sd-bat-crit {
+    background-color: rgba(255, 69, 58, 0.26);
+    border-color: rgba(255, 69, 58, 0.55);
+    color: #ff453a;
+}
+.sd-res-pill { spacing: 9px; padding: 2px 10px; }
+.sd-res-item { spacing: 4px; }
+.sd-res-cpu { color: #64d2ff; }
+.sd-res-ram { color: #bf5af2; }
+.sd-res-temp { color: #30d158; }
+.sd-res-warn { color: #ff9f0a; }
+.sd-res-crit { color: #ff453a; }
+.sd-net-pill { spacing: 7px; }
+.sd-clima-pill { color: #e5e5ea; }
+.sd-clima-warm {
+    background-color: rgba(255, 180, 40, 0.20);
+    border-color: rgba(255, 180, 40, 0.42);
+    color: #ffd60a;
+}
+.sd-clima-rain {
+    background-color: rgba(100, 210, 255, 0.20);
+    border-color: rgba(100, 210, 255, 0.42);
+    color: #64d2ff;
+}
+.sd-disk-pill { color: #ffd60a; }
+.sd-dl-pill { spacing: 5px; }
+.sd-dl-active {
+    background-color: rgba(46, 99, 240, 0.28);
+    border-color: rgba(77, 138, 255, 0.62);
+    color: #82b1ff;
+}
+.sd-dl-card-active {
+    spacing: 8px;
+    background-color: rgba(46, 99, 240, 0.18);
+    border: 1px solid rgba(77, 138, 255, 0.42);
+}
+.sd-dl-block-wrap {
+    border-radius: 12px;
+    margin: 2px 0;
+}
+.sd-dl-block-fg {
+    padding: 9px 12px;
+    spacing: 10px;
+}
+.sd-dl-block-meta {
+    font-size: 0.80em;
+    font-weight: 600;
+    color: rgba(230, 242, 255, 0.88);
+}
+.sd-dl-row { spacing: 6px; padding: 8px 10px; }
+.sd-dl-main { background-color: transparent; border: none; padding: 0; }
+.sd-dl-act {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.sd-dl-act:hover { background-color: rgba(255, 255, 255, 0.18); }
+.sd-dl-del:hover { background-color: rgba(255, 69, 58, 0.30); color: #ff6961; }
+
+/* ── Gráficos ao vivo e barras estilizadas no Painel Lateral ───── */
+.sd-sp-metric-chip {
+    padding: 5px 8px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.84em;
+    font-weight: 700;
+}
+.sd-sp-graph {
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sd-sp-disk-row {
+    spacing: 5px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+.sd-sp-disk-bar { border-radius: 99px; }
+.sd-sp-dot-on {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background-color: #30d158;
+}
+.sd-sp-mail-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background-color: #64d2ff;
+}
+.sd-sp-mail-row {
+    padding: 11px 12px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.06);
+    transition-duration: 130ms;
+}
+.sd-sp-mail-row:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+}
+.sd-sp-mail-unread {
+    background-color: rgba(100, 210, 255, 0.12);
+}
+.sd-sp-mail-col { spacing: 4px; padding: 1px 0; }
+.sd-sp-size-bar { spacing: 6px; padding-bottom: 4px; }
+.sd-sp-ev-time {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: #ff9f0a;
+    min-width: 58px;
+}
+
+/* ── Card de Clima estilizado compacto (estilo mockup com ícones coloridos) ── */
+.sd-w-wrap { spacing: 5px; }
+.sd-w-date-pill {
+    font-size: 0.76em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+    background-color: rgba(255, 255, 255, 0.10);
+    border-radius: 9999px;
+    padding: 3px 10px;
+}
+.sd-w-hero { padding: 0 4px; spacing: 6px; }
+.sd-w-big-temp {
+    font-size: 2.35em;
+    font-weight: 300;
+    color: #ffffff;
+}
+.sd-w-meta-line {
+    font-size: 0.76em;
+    color: rgba(255, 255, 255, 0.72);
+    padding: 0 4px;
+}
+.sd-w-sep {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.14);
+    margin: 2px 0;
+}
+.sd-w-strip { spacing: 3px; padding-top: 1px; }
+.sd-w-day-col { spacing: 2px; }
+.sd-w-day-pill {
+    font-size: 0.72em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.80);
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    padding: 1px 7px;
+}
+.sd-w-day-temp {
+    font-size: 0.82em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-sp-tile {
+    padding: 10px 12px;
+    border-radius: 13px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition-duration: 140ms;
+}
+.sd-sp-tile:hover { background-color: rgba(255, 255, 255, 0.14); }
+.sd-sp-tile-on {
+    background-color: rgba(120, 174, 237, 0.28);
+    border-color: rgba(120, 174, 237, 0.55);
+}
+.sd-sp-tile-inner { spacing: 8px; }
+.sd-sp-slider-row { spacing: 10px; padding: 2px 0; }
+.sd-sp-slider-lbl { min-width: 66px; font-size: 0.88em; color: rgba(255, 255, 255, 0.85); }
+.sd-sp-add-row { spacing: 6px; }
+.sd-sp-entry {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 11px;
+    padding: 6px 10px;
+    color: #ffffff;
+}
+.sd-sp-notes {
+    background-color: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    padding: 10px;
+    min-height: 150px;
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-sp-task-row { spacing: 8px; padding: 6px 8px; }
+.sd-sp-task-done { color: rgba(255, 255, 255, 0.42); }
+.sd-sp-chk, .sd-sp-del { padding: 3px; border-radius: 8px; background-color: transparent; }
+.sd-sp-chk:hover, .sd-sp-del:hover { background-color: rgba(255, 255, 255, 0.12); }
+
+/* ── Dock nativa do ShellDeck (gnome-blur) ─────────────────────── */
+.sd-dock-blur { border-radius: 22px; }
+.sd-dock {
+    background-color: rgba(20, 22, 28, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 22px;
+    padding: 6px 10px;
+    spacing: 4px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.sd-dock-group { spacing: 4px; }
+.sd-dock-sep {
+    width: 1px;
+    height: 30px;
+    margin: 0 6px;
+    background-color: rgba(255, 255, 255, 0.18);
+}
+.sd-dock-item {
+    padding: 6px 7px 4px;
+    border-radius: 15px;
+    background-color: transparent;
+    transition-duration: 130ms;
+}
+.sd-dock-item:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.sd-dock-item-focused {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+.sd-dock-app-col { spacing: 3px; }
+.sd-dock-sys-wrap {
+    border-radius: 14px;
+    background-color: transparent;
+}
+.sd-dock-sys-icon { color: rgba(255, 255, 255, 0.94); }
+.sd-dock-dots { spacing: 3px; height: 5px; }
+.sd-dock-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.55);
+}
+.sd-dock-dot-active {
+    width: 12px;
+    background-color: #78aeed;
+}
+.sd-dock-dot-spacer { width: 4px; height: 4px; }
+.sd-dock-badge {
+    font-size: 0.72em;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 99px;
+    background-color: #ff453a;
+    color: #ffffff;
+}
+.sd-dock-tooltip {
+    background-color: rgba(20, 22, 28, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 5px 10px;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: #ffffff;
+}
+.sd-dock-popover {
+    background-color: rgba(20, 22, 28, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 18px;
+    padding: 12px;
+    min-width: 220px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.50);
+}
+.sd-dock-stack { min-width: 290px; }
+.sd-dock-stack-hdr { spacing: 10px; margin-bottom: 4px; }
+.sd-dock-pop-list { spacing: 6px; }
+.sd-dock-pop-title { font-weight: 700; font-size: 0.95em; color: #ffffff; padding: 0 4px 2px; }
+.sd-dock-danger { color: #ff6961; }
+.sd-dock-phone-drop {
+    background-color: rgba(100, 210, 255, 0.28);
+    border: 1px solid rgba(120, 220, 255, 0.72);
+    box-shadow: 0 0 18px rgba(100, 210, 255, 0.55);
+}
+.sd-dock-phone-drop .sd-dock-sys-icon { color: #64d2ff; }
+.sd-dock-trash-drop {
+    background-color: rgba(255, 69, 58, 0.26);
+    border: 1px solid rgba(255, 105, 97, 0.68);
+    box-shadow: 0 0 16px rgba(255, 69, 58, 0.45);
+}
+.sd-dock-trash-drop .sd-dock-sys-icon { color: #ff6961; }
+.sd-dock-drop-hint {
+    background-color: rgba(20, 22, 28, 0.88);
+    border: 1px solid rgba(100, 210, 255, 0.35);
+    border-radius: 14px;
+    padding: 7px 14px;
+    spacing: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.sd-dock-dl-count {
+    font-size: 1.15em;
+    font-weight: 800;
+    color: #64d2ff;
+}
+.sd-dock-dl-orb {
+    border-radius: 9999px;
+    background-color: rgba(20, 36, 82, 0.90);
+    border: 1.5px solid rgba(77, 138, 255, 0.88);
+    box-shadow: 0 0 24px rgba(46, 99, 240, 0.78);
+}
+
+/* ── Widgets interativos no Desktop (gnome-blur, compatível com Adw-DING) ── */
+.sd-dw-blur { border-radius: 18px; }
+.sd-dw-card {
+    background-color: rgba(22, 24, 30, 0.40);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.40);
+    transition-duration: 160ms;
+}
+.sd-dw-card:hover {
+    border-color: rgba(255, 255, 255, 0.26);
+}
+.sd-dw-inner { spacing: 8px; }
+.sd-dw-dragging {
+    background-color: rgba(24, 28, 40, 0.56);
+    border-color: rgba(100, 210, 255, 0.72);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+.sd-dw-landing {
+    border-color: rgba(100, 210, 255, 0.85);
+    box-shadow: 0 0 28px rgba(100, 210, 255, 0.48);
+}
+.sd-dw-picker {
+    background-color: rgba(22, 24, 30, 0.50);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    padding: 14px;
+    spacing: 10px;
+    width: 380px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52);
+}
+.sd-dw-picker-grid { spacing: 8px; }
+.sd-dw-hdr-btn {
+    opacity: 0.65;
+}
+.sd-dw-hdr-btn:hover {
+    opacity: 1;
+}

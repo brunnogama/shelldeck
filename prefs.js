@@ -15,8 +15,7 @@ const APPLETS = [
     ['monitor', 'Monitor do sistema', 'CPU, memória, temperatura e processos mais pesados'],
     ['taskbar', 'Barra de tarefas por área de trabalho', 'Apps abertos agrupados por área de trabalho; arraste um ícone para mover a janela de área'],
     ['vpndns', 'VPN e DNS', 'Estado de cada VPN (interface, IP, gateway) e os servidores DNS em uso'],
-    ['monitores', 'Monitores externos', 'Brilho, contraste, volume, entrada HDMI/DP (DDC/CI), perfis de tela, Hz e Modo Mesa automático'],
-    ['ultrawide', 'Ultrawide 21:9 e Modo Foco', 'Layouts 3 colunas, foco central (20/60/20), principal + pilha, centralizar 70% e Modo Cinema'],
+    ['monitores', 'Monitores externos e Ultrawide', 'Só aparece com monitor conectado: brilho, contraste, HDMI/DP (DDC/CI), Hz, Modo Mesa e layouts Ultrawide 21:9 + Modo Foco'],
     ['pomodoro', 'Pomodoro e relógio mundial', 'Timer de foco na barra com Não perturbe automático e fuso horário de cidades'],
     ['downloads', 'Downloads', 'Arquivos em andamento e recentes da pasta Downloads, com aviso ao concluir'],
     ['discos', 'Discos e montagens', 'Pendrives, HDs externos, montagens de rede com ejeção em 1 clique e espaço livre'],
@@ -117,6 +116,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
         shell.section = 'Geral';
         const geral = newPage(host, 'Visão geral', 'preferences-system-symbolic');
+        const dockPage = newPage(host, 'Dock', 'view-app-grid-symbolic');
+        const sidePanelPage = newPage(host, 'Painel Lateral', 'sidebar-show-right-symbolic');
+        const desktopPage = newPage(host, 'Desktop', 'preferences-desktop-wallpaper-symbolic');
+        if (emb['hotCornersEngine'])
+            shell.addPage(emb['hotCornersEngine']);
         shell.section = 'Temas';
         const estilo = newPage(host, 'Estilo dos menus', 'applications-graphics-symbolic');
         const barra = newPage(host, 'Barra', 'preferences-desktop-appearance-symbolic');
@@ -133,6 +137,9 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const sistema = newPage(host, 'Sistema', 'computer-symbolic');
 
         this._buildGeral(geral, settings);
+        this._buildDock(dockPage, settings);
+        this._buildSidePanel(sidePanelPage, settings);
+        this._buildDesktopWidgets(desktopPage, settings);
         this._buildEstilo(estilo, settings);
         this._buildBarra(barra, settings);
         this._buildLogin(login, settings);
@@ -267,6 +274,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Mostra ícones de apps em segundo plano (Telegram, Discord, Teams…) integrados ao ShellDeck'));
         embutidas.add(switchRow(settings, 'embed-music-pill', 'Music Pill',
             'Player em formato de pílula'));
+        embutidas.add(switchRow(settings, 'embed-hot-corners', 'Cantos e Bordas',
+            'Ações personalizadas ao encostar ou clicar nos cantos e bordas da tela (inclui abrir o Painel Lateral)'));
 
         const comp = newGroup(page, 'Comportamento');
         comp.add(switchRow(settings, 'drag-enabled', 'Arrastar e soltar',
@@ -288,6 +297,173 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         });
         reset.add_suffix(btn);
         comp.add(reset);
+    }
+
+    // ---------------- Dock ----------------
+    _buildDock(page, settings) {
+        const g1 = newGroup(page, 'Dock nativa do ShellDeck',
+            'Dock flutuante no padrão gnome-blur com Intellihide, barreira magnética suave e applets próprios.');
+        g1.add(switchRow(settings, 'dock-enabled', 'Ativar Dock nativa',
+            'Substitui a dock padrão do GNOME (inclusive no Overview e na Visão de Apps)'));
+        g1.add(switchRow(settings, 'dock-intellihide', 'Ocultar automaticamente (Intellihide)',
+            'Esconde a dock quando alguma janela encostar nela e revela ao encostar na borda inferior'));
+        g1.add(spinRow(settings, 'dock-icon-size', 'Tamanho dos ícones (px)',
+            'Tamanho dos ícones de aplicativos e botões da dock', 32, 64, 2));
+        g1.add(spinRow(settings, 'dock-barrier-threshold', 'Força do efeito ímã na região da dock',
+            'Segura levemente o mouse apenas na largura da dock antes de passar para o monitor de baixo (0 = desligado)', 0, 150, 5));
+
+        const g2 = newGroup(page, 'Applets da Dock',
+            'Escolha quais itens extras aparecem integrados na Dock.');
+        g2.add(switchRow(settings, 'dock-show-apps', 'Botão de aplicativos',
+            'Abre a grade de aplicativos do GNOME'));
+        g2.add(switchRow(settings, 'dock-show-downloads', 'Stacks — Downloads',
+            'Popover rápido com os arquivos mais recentes da pasta Downloads'));
+        g2.add(switchRow(settings, 'dock-show-phone', 'Drop Zone do Celular',
+            'Ao lado esquerdo da Lixeira: clique para espelhar ou arraste arquivos para enviar via Taildrop'));
+        g2.add(switchRow(settings, 'dock-show-trash', 'Lixeira Inteligente',
+            'Contador ao vivo, esvaziar no clique direito e arrastar arquivos para excluir'));
+    }
+
+    // ---------------- Painel Lateral ----------------
+    _buildSidePanel(page, settings) {
+        const g1 = newGroup(page, 'Painel Lateral (estilo Deepin)',
+            'Gaveta translúcida na borda direita com atalho Super+Shift+S, cantos quentes e opção de fixar.');
+        g1.add(switchRow(settings, 'side-panel-enabled', 'Ativar Painel Lateral',
+            'Exibe o botão na barra superior e ativa o atalho Super+Shift+S'));
+        g1.add(switchRow(settings, 'side-panel-hot-edge', 'Abrir ao encostar no canto inferior direito',
+            'Encostar o mouse no canto inferior direito dispara um efeito visual e abre o painel'));
+        g1.add(switchRow(settings, 'side-panel-pinned', 'Manter fixado na tela',
+            'Mantém o painel aberto ao lado enquanto você trabalha (ideal para 34" ultrawide)'));
+
+        const SIDE_WIDGETS = [
+            ['controle',   'Acesso rápido',              'Não Perturbe, Luz Noturna, Tema Escuro e Cafeína'],
+            ['monitores',  'Monitor externo (DDC/CI)',   'Presets Noite/Trabalho/Dia, Brilho, Contraste e HDMI/DP'],
+            ['energia',    'Perfil de energia',          'Economia, Equilibrado e Desempenho'],
+            ['ultrawide',  'Ultrawide 21:9',             'Atalhos rápidos para 3 Colunas, Foco Central, Pilha e 70%'],
+            ['clima',      'Clima',                      'Temperatura atual, sensação, umidade, vento e previsão de 3 dias'],
+            ['agenda',     'Agenda',                     'Próximos compromissos e atalho para o Calendário'],
+            ['media',      'Som e mídia',                'Controle de volume e botões Anterior / Play-Pause / Próxima'],
+            ['bluetooth',  'Bluetooth',                  'Liga/desliga rápido do Bluetooth'],
+            ['pomodoro',   'Pomodoro',                   'Cronômetro de foco 5/15/25/50 min direto no painel'],
+            ['tarefas',    'Tarefas (To-Do)',            'Lista sincronizada com o applet de Tarefas'],
+            ['notas',      'Notas rápidas',              'Bloco de notas sincronizado com o applet de Notas'],
+            ['clipboard',  'Área de transferência',      'Últimos itens copiados prontos para reutilizar em 1 clique'],
+            ['downloads',  'Downloads recentes',         'Últimos arquivos da pasta Downloads em 1 clique'],
+            ['casa',       'Casa (Home Assistant)',      'Cartões interativos das luzes, tomadas e sensores'],
+            ['celular',    'Celular e tablet',           'Acesso rápido ao menu de espelhamento e dispositivos'],
+            ['reuniao',    'Reunião (Mic e Câmera)',     'Silenciar microfone em 1 clique e acesso rápido à reunião'],
+            ['mail',       'E-mail',                     'Atalho rápido para o menu de e-mails'],
+            ['whatsapp',   'WhatsApp',                   'Atalho rápido para o WhatsApp'],
+            ['monitor',    'Monitor do sistema',         'Gráfico ao vivo de CPU, RAM e temperatura'],
+            ['rede',       'Internet ao vivo',           'Gráfico ao vivo de velocidade de download e upload'],
+            ['vpndns',     'VPN e DNS',                  'Conexões VPN ativas e servidores DNS em uso'],
+            ['discos',     'Discos',                     'Barras coloridas de uso de disco e unidades montadas'],
+            ['containers', 'Containers (Podman/Docker)', 'Lista estilizada dos containers em execução'],
+            ['avisos',     'Notificações',               'Central de avisos com botão Limpar todas'],
+            ['session',    'Sessão',                     'Bloquear, Suspender, Reiniciar e Desligar em 1 clique'],
+        ];
+
+        const g2 = newGroup(page, 'Applets do Painel Lateral',
+            'Ative ou remova qualquer módulo redesenhado para o Painel Lateral. As abas se ajustam automaticamente.');
+        for (const [id, title, subtitle] of SIDE_WIDGETS) {
+            const row = new Adw.SwitchRow({title, subtitle});
+            row.active = settings.get_strv('side-panel-widgets').includes(id);
+            row.connect('notify::active', () => {
+                const set = new Set(settings.get_strv('side-panel-widgets'));
+                if (row.active) set.add(id);
+                else set.delete(id);
+                settings.set_strv('side-panel-widgets', [...set]);
+            });
+            g2.add(row);
+        }
+    }
+
+    // ---------------- Widgets do Desktop ----------------
+    _buildDesktopWidgets(page, settings) {
+        const g1 = newGroup(page, 'Widgets no Desktop',
+            'Fixe qualquer applet diretamente na área de trabalho (compatível com Adw-DING). Você também pode arrastar qualquer cartão do Painel Lateral direto para o Desktop!');
+        g1.add(switchRow(settings, 'desktop-widgets-enabled', 'Mostrar widgets no Desktop',
+            'Exibe os widgets translúcidos (gnome-blur) acima dos ícones do desktop e abaixo das janelas abertas'));
+
+        const clearRow = new Adw.ActionRow({
+            title: 'Limpar todos os widgets do Desktop',
+            subtitle: 'Remove todos os cartões fixados na área de trabalho',
+        });
+        const clearBtn = new Gtk.Button({label: 'Limpar', valign: Gtk.Align.CENTER});
+        clearBtn.add_css_class('destructive-action');
+        clearBtn.connect('clicked', () => settings.set_string('desktop-widgets', '[]'));
+        clearRow.add_suffix(clearBtn);
+        g1.add(clearRow);
+
+        const DESK_WIDGETS = [
+            ['clima',      'Clima',                      'Temperatura atual, sensação, umidade, vento e previsão'],
+            ['agenda',     'Agenda',                     'Próximos compromissos do dia'],
+            ['monitor',    'Monitor do sistema',         'Gráfico ao vivo de CPU, RAM e temperatura'],
+            ['rede',       'Internet ao vivo',           'Gráfico ao vivo de download e upload'],
+            ['discos',     'Discos',                     'Barras coloridas de uso de disco'],
+            ['tarefas',    'Tarefas (To-Do)',            'Lista de tarefas sincronizada'],
+            ['notas',      'Notas rápidas',              'Bloco de notas sincronizado'],
+            ['pomodoro',   'Pomodoro',                   'Cronômetro de foco 5/15/25/50 min'],
+            ['media',      'Som e mídia',                'Controle de volume e reprodução'],
+            ['mail',       'E-mail',                     'E-mails recentes direto no desktop'],
+            ['downloads',  'Downloads recentes',         'Últimos arquivos baixados em 1 clique'],
+            ['casa',       'Casa (Home Assistant)',      'Controles de luzes, tomadas e sensores'],
+            ['controle',   'Acesso rápido',              'Não Perturbe, Luz Noturna, Tema Escuro e Cafeína'],
+            ['energia',    'Perfil de energia',          'Economia, Equilibrado e Desempenho'],
+            ['monitores',  'Monitor externo (DDC/CI)',   'Brilho, Contraste e HDMI/DP'],
+            ['ultrawide',  'Ultrawide 21:9',             'Atalhos de layout 3 Colunas, Foco Central e Pilha'],
+            ['bluetooth',  'Bluetooth',                  'Liga/desliga rápido do Bluetooth'],
+            ['clipboard',  'Área de transferência',      'Últimos itens copiados'],
+            ['celular',    'Celular e tablet',           'Espelhamento e dispositivos'],
+            ['reuniao',    'Reunião (Mic e Câmera)',     'Atalhos de reunião'],
+            ['whatsapp',   'WhatsApp',                   'Atalho rápido para o WhatsApp'],
+            ['vpndns',     'VPN e DNS',                  'Conexões VPN e DNS ativos'],
+            ['containers', 'Containers (Podman/Docker)', 'Containers em execução'],
+            ['avisos',     'Notificações',               'Central de avisos'],
+            ['session',    'Sessão',                     'Bloquear, Suspender, Reiniciar e Desligar'],
+        ];
+
+        const readList = () => {
+            try {
+                const a = JSON.parse(settings.get_string('desktop-widgets') || '[]');
+                return Array.isArray(a) ? a : [];
+            } catch (_e) {
+                return [];
+            }
+        };
+
+        const g2 = newGroup(page, 'Applets no Desktop',
+            'Ative para fixar no Desktop ou arraste direto do Painel Lateral para escolher a posição.');
+        const rows = [];
+        for (const [id, title, subtitle] of DESK_WIDGETS) {
+            const row = new Adw.SwitchRow({title, subtitle});
+            row.active = readList().some(it => it.id === id);
+            row.connect('notify::active', () => {
+                const list = readList();
+                const exists = list.some(it => it.id === id);
+                if (row.active && !exists) {
+                    const idx = list.length;
+                    list.push({
+                        id,
+                        x: 80 + (idx % 3) * 360,
+                        y: 70 + Math.floor(idx / 3) * 210,
+                        compact: false,
+                    });
+                    settings.set_string('desktop-widgets', JSON.stringify(list));
+                } else if (!row.active && exists) {
+                    settings.set_string('desktop-widgets', JSON.stringify(list.filter(it => it.id !== id)));
+                }
+            });
+            rows.push([id, row]);
+            g2.add(row);
+        }
+        settings.connect('changed::desktop-widgets', () => {
+            const cur = new Set(readList().map(it => it.id));
+            for (const [id, row] of rows) {
+                if (row.active !== cur.has(id))
+                    row.active = cur.has(id);
+            }
+        });
     }
 
     // ---------------- Temas: estilo dos menus ----------------
@@ -835,16 +1011,17 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
     // (as várias abas originais são reunidas, separadas por título) e entra no menu junto com as demais.
     async _loadEmbedded(window) {
         const out = {};
-        for (const [dir, label, icon] of [
-            ['music-pill', 'Music Pill', 'multimedia-player-symbolic'],
-            ['blur-my-shell', 'Desfoque (Blur my Shell)', 'applications-graphics-symbolic'],
+        for (const [dir, label, icon, root] of [
+            ['hotCornersEngine', 'Cantos e Bordas', 'view-fullscreen-symbolic', 'lib'],
+            ['music-pill', 'Music Pill', 'multimedia-player-symbolic', 'vendor'],
+            ['blur-my-shell', 'Desfoque (Blur my Shell)', 'applications-graphics-symbolic', 'vendor'],
         ]) {
             const pages = [];
             // intercepta só `window.add` desta janela (sem trocar o objeto, para
             // que os diálogos das extensões continuem recebendo a janela real)
             window.add = page => pages.push(page);
             try {
-                const meta = loadMetadata(this.dir, {dir});
+                const meta = loadMetadata(this.dir, {root, dir});
                 const mod = await import(`${meta.dir.get_uri()}/prefs.js`);
                 await new mod.default(meta).fillPreferencesWindow(window);
             } catch (e) {

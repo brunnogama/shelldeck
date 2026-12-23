@@ -4747,28 +4747,38 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active {
 }
 .login-dialog-bottom-button-group { padding: 24px; spacing: 12px; }
 
-/* Meny: botão de mostrar a senha (olho) dentro do campo: sem círculo, centralizado e do tamanho do texto */
+/* ShellDeck: botão de mostrar a senha (olho) dentro do campo: sem círculo, centralizado e limpo */
 StEntry .icon-button,
 StPasswordEntry .icon-button,
+StEntry .button,
+StPasswordEntry .button,
 StEntry StButton,
 StPasswordEntry StButton,
 .login-dialog-prompt-entry .icon-button,
-.unlock-dialog .login-dialog-prompt-entry .icon-button {
+.login-dialog-prompt-entry StButton,
+.login-dialog .login-dialog-prompt-entry StButton,
+.unlock-dialog .login-dialog-prompt-entry .icon-button,
+.unlock-dialog .login-dialog-prompt-entry StButton {
   background-color: transparent;
+  background-image: none;
   border: none;
   box-shadow: none;
-  border-radius: 6px;
-  width: auto;
-  height: auto;
+  border-radius: 999px;
+  width: 28px;
+  height: 28px;
   min-width: 0;
   min-height: 0;
-  margin: 0;
-  padding: 0 6px;
+  margin: 0 2px;
+  padding: 0;
 }
 StEntry .icon-button:hover,
 StPasswordEntry .icon-button:hover,
+StEntry .button:hover,
+StPasswordEntry .button:hover,
 StEntry StButton:hover,
-StPasswordEntry StButton:hover { background-color: rgba(255, 255, 255, 0.14); }
+StPasswordEntry StButton:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
 StEntry StIcon.peek-password,
 StPasswordEntry StIcon.peek-password,
 StEntry .icon-button StIcon,

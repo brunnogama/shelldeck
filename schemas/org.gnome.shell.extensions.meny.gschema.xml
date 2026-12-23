@@ -167,6 +167,10 @@
       <default>true</default>
       <summary>Ativar o Music Pill embutido</summary>
     </key>
+    <key name="embed-hot-corners" type="b">
+      <default>true</default>
+      <summary>Ativar o motor nativo de Cantos e Bordas no ShellDeck</summary>
+    </key>
     <key name="clipboard-migrated" type="b">
       <default>false</default>
       <summary>O applet nativo de área de transferência já foi ativado uma vez</summary>
@@ -317,6 +321,72 @@
     <key name="pomodoro-dnd" type="b">
       <default>true</default>
       <summary>Ativar Não perturbe automaticamente durante o foco do Pomodoro</summary>
+    </key>
+    <key name="side-panel-enabled" type="b">
+      <default>true</default>
+      <summary>Painel Lateral estilo Deepin na borda direita</summary>
+    </key>
+    <key name="side-panel-pinned" type="b">
+      <default>false</default>
+      <summary>Manter o Painel Lateral fixado na tela</summary>
+    </key>
+    <key name="side-panel-hot-edge" type="b">
+      <default>true</default>
+      <summary>Abrir o Painel Lateral ao encostar o mouse no canto superior ou inferior direito</summary>
+    </key>
+    <key name="side-panel-widgets" type="as">
+      <default>['controle', 'monitores', 'energia', 'ultrawide', 'tarefas', 'notas', 'casa', 'avisos']</default>
+      <summary>Applets exibidos no Painel Lateral</summary>
+    </key>
+    <key name="side-panel-compact" type="as">
+      <default>[]</default>
+      <summary>Applets do Painel Lateral em tamanho pequeno (metade da largura, lado a lado)</summary>
+    </key>
+    <key name="side-panel-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;s']</default>
+      <summary>Atalho para abrir/fechar o Painel Lateral</summary>
+    </key>
+    <key name="dock-enabled" type="b">
+      <default>true</default>
+      <summary>Dock nativa do ShellDeck (com Stacks, Celular e Lixeira)</summary>
+    </key>
+    <key name="dock-intellihide" type="b">
+      <default>true</default>
+      <summary>Ocultar a Dock automaticamente quando uma janela encostar nela</summary>
+    </key>
+    <key name="dock-icon-size" type="i">
+      <default>48</default>
+      <range min="32" max="64"/>
+      <summary>Tamanho dos ícones da Dock em pixels</summary>
+    </key>
+    <key name="dock-barrier-threshold" type="i">
+      <default>55</default>
+      <range min="0" max="150"/>
+      <summary>Força do efeito ímã na região da Dock (0 = desligado)</summary>
+    </key>
+    <key name="dock-show-apps" type="b">
+      <default>true</default>
+      <summary>Mostrar botão do menu de aplicativos na Dock</summary>
+    </key>
+    <key name="dock-show-downloads" type="b">
+      <default>true</default>
+      <summary>Mostrar Stacks de Downloads na Dock</summary>
+    </key>
+    <key name="dock-show-phone" type="b">
+      <default>true</default>
+      <summary>Mostrar Drop Zone do Celular na Dock</summary>
+    </key>
+    <key name="dock-show-trash" type="b">
+      <default>true</default>
+      <summary>Mostrar Lixeira Inteligente na Dock</summary>
+    </key>
+    <key name="desktop-widgets-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar widgets interativos no Desktop (compatível com Adw-DING)</summary>
+    </key>
+    <key name="desktop-widgets" type="s">
+      <default>'[]'</default>
+      <summary>Lista JSON de widgets fixados no Desktop com posição e tamanho</summary>
     </key>
   </schema>
 </schemalist>
