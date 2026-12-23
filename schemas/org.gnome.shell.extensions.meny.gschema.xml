@@ -388,5 +388,21 @@
       <default>'[]'</default>
       <summary>Lista JSON de widgets fixados no Desktop com posição e tamanho</summary>
     </key>
+    <key name="workspace-profiles" type="s">
+      <default>'{}'</default>
+      <summary>Perfil ativo (pessoal, estudo, trabalho) de Tarefas e Notas por área de trabalho</summary>
+    </key>
+    <key name="weather-auto-location" type="b">
+      <default>true</default>
+      <summary>Detectar automaticamente cidade e bairro (consulta pontual sem gastar bateria)</summary>
+    </key>
+    <key name="weather-neighborhood" type="s">
+      <default>''</default>
+      <summary>Bairro atual detectado para exibição no Clima</summary>
+    </key>
+    <key name="git-repos-dirs" type="as">
+      <default>['~/Projetos', '~/Projects', '~/dev', '~/workspace']</default>
+      <summary>Pastas onde o widget Git / Dev procura repositórios locais</summary>
+    </key>
   </schema>
 </schemalist>

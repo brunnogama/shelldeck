@@ -361,6 +361,15 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['containers', 'Containers (Podman/Docker)', 'Lista estilizada dos containers em execução'],
             ['avisos',     'Notificações',               'Central de avisos com botão Limpar todas'],
             ['session',    'Sessão',                     'Bloquear, Suspender, Reiniciar e Desligar em 1 clique'],
+            ['timetracker','Tempo / Projetos',           'Cronômetro por projeto/matéria com total do dia'],
+            ['flashcards', 'Flashcards (Estudo)',        'Revisão rápida com perguntas e respostas por perfil'],
+            ['focussounds','Sons de Foco',               'Chuva suave, ruído marrom, branco e oceano nativos'],
+            ['deadlines',  'Prazos e Provas',            'Contagem regressiva visual de entregas e provas'],
+            ['gitdev',     'Resumo Git / Dev',           'Branch atual, arquivos modificados e último commit'],
+            ['supabase',   'Supabase (Projetos)',        'Status seguro dos projetos via GNOME Keyring (sem expor tokens)'],
+            ['shortcuts',  'Atalhos por Perfil',         'Links e pastas separados por Pessoal, Estudo e Trabalho'],
+            ['health',     'Pausa 20-20-20 & Água',      'Contador de água e lembrete de descanso visual'],
+            ['snippets',   'Snippets / Comandos',        'Biblioteca de comandos rápidos em 1 clique'],
         ];
 
         const g2 = newGroup(page, 'Applets do Painel Lateral',
@@ -421,6 +430,15 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['containers', 'Containers (Podman/Docker)', 'Containers em execução'],
             ['avisos',     'Notificações',               'Central de avisos'],
             ['session',    'Sessão',                     'Bloquear, Suspender, Reiniciar e Desligar'],
+            ['timetracker','Tempo / Projetos',           'Cronômetro por projeto/matéria com total do dia'],
+            ['flashcards', 'Flashcards (Estudo)',        'Revisão rápida com perguntas e respostas'],
+            ['focussounds','Sons de Foco',               'Chuva suave, ruído marrom, branco e oceano'],
+            ['deadlines',  'Prazos e Provas',            'Contagem regressiva visual de entregas e provas'],
+            ['gitdev',     'Resumo Git / Dev',           'Branch atual, arquivos modificados e último commit'],
+            ['supabase',   'Supabase (Projetos)',        'Status dos projetos via GNOME Keyring (seguro)'],
+            ['shortcuts',  'Atalhos por Perfil',         'Links e pastas por Pessoal, Estudo e Trabalho'],
+            ['health',     'Pausa 20-20-20 & Água',      'Contador de água e lembrete 20-20-20'],
+            ['snippets',   'Snippets / Comandos',        'Comandos e trechos rápidos em 1 clique'],
         ];
 
         const readList = () => {
@@ -554,11 +572,14 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
     // ---------------- Clima ----------------
     _buildClima(page, settings) {
-        const g = newGroup(page, 'Cidade',
-            'A cidade é enviada ao serviço Open-Meteo (geocoding-api.open-meteo.com) só para achar as coordenadas; ' +
-            'depois só as coordenadas são usadas para a previsão.');
-        const current = new Adw.ActionRow({title: 'Cidade atual',
-            subtitle: settings.get_string('weather-name') || 'Nenhuma'});
+        const g = newGroup(page, 'Cidade e Bairro',
+            'Quando a localização automática está ligada, o ShellDeck faz apenas 1 consulta leve ao conectar na rede (sem GPS contínuo, zero impacto na bateria).');
+        g.add(switchRow(settings, 'weather-auto-location', 'Detectar cidade e bairro automaticamente',
+            'Atualiza cidade e bairro ao trocar de rede Wi-Fi ou ao clicar em atualizar'));
+        const nb = settings.get_string('weather-neighborhood');
+        const city = settings.get_string('weather-name') || 'Nenhuma';
+        const current = new Adw.ActionRow({title: 'Local atual',
+            subtitle: nb ? `${nb}, ${city}` : city});
         g.add(current);
         const entry = new Adw.EntryRow({title: 'Buscar cidade (ex.: São Paulo)'});
         entry.set_show_apply_button(true);

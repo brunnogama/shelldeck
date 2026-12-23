@@ -766,15 +766,32 @@
     box-shadow: 0 0 28px rgba(100, 210, 255, 0.48);
 }
 .sd-dw-picker {
-    background-color: rgba(22, 24, 30, 0.50);
+    background-color: rgba(22, 24, 30, 0.56);
     border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 18px;
-    padding: 14px;
-    spacing: 10px;
-    width: 380px;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52);
+    border-radius: 20px;
+    padding: 16px;
+    spacing: 12px;
+    width: 470px;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.56);
 }
 .sd-dw-picker-grid { spacing: 8px; }
+.sd-dw-picker-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background-color: rgba(100, 210, 255, 0.16);
+    border: 1px solid rgba(100, 210, 255, 0.32);
+}
+.sd-dw-tile-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.sd-dw-picker-tile {
+    padding: 9px 10px;
+    border-radius: 14px;
+}
 .sd-dw-hdr-btn {
     opacity: 0.65;
 }
