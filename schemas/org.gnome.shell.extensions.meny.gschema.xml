@@ -762,16 +762,16 @@
       <summary>Exibir pílula compacta de clima na Tela de Bloqueio</summary>
     </key>
     <key name="lockscreen-show-media" type="b">
-      <default>true</default>
-      <summary>Exibir card de mídia (Now Playing) na Tela de Bloqueio</summary>
+      <default>false</default>
+      <summary>Exibir card de mídia (Now Playing) na Tela de Bloqueio (opt-in por privacidade)</summary>
     </key>
     <key name="lockscreen-show-notifications" type="b">
       <default>true</default>
       <summary>Exibir contagem discreta de notificações na Tela de Bloqueio</summary>
     </key>
     <key name="lockscreen-show-batteries" type="b">
-      <default>true</default>
-      <summary>Exibir baterias do notebook e dispositivos Galaxy na Tela de Bloqueio</summary>
+      <default>false</default>
+      <summary>Exibir baterias do notebook e dispositivos Galaxy na Tela de Bloqueio (opt-in por privacidade)</summary>
     </key>
     <key name="lockscreen-show-power" type="b">
       <default>true</default>
@@ -836,6 +836,30 @@
     <key name="morning-brief-name" type="s">
       <default>'Bruno'</default>
       <summary>Nome exibido na saudação do Resumo do Dia</summary>
+    </key>
+    <key name="snap-zones-enabled" type="b">
+      <default>true</default>
+      <summary>Snap Zones visuais ao segurar Shift arrastando janelas</summary>
+    </key>
+    <key name="snap-zones-layout" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="3cols"/>
+        <choice value="focus"/>
+        <choice value="60-40"/>
+        <choice value="50-50"/>
+        <choice value="grid2x2"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Layout padrão das Snap Zones (auto adapta 21:9 e 16:9)</summary>
+    </key>
+    <key name="session-restore-enabled" type="b">
+      <default>true</default>
+      <summary>Salvar e reabrir janelas automaticamente ao reiniciar (estilo macOS)</summary>
+    </key>
+    <key name="devports-migrated" type="b">
+      <default>false</default>
+      <summary>Migração única para ativar o applet de Portas Locais (Dev HUD)</summary>
     </key>
   </schema>
 </schemalist>

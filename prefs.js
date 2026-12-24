@@ -37,6 +37,7 @@ const APPLETS = [
     ['downloads', 'Downloads', 'Arquivos em andamento e recentes da pasta Downloads, com aviso ao concluir'],
     ['discos', 'Discos e montagens', 'Pendrives, HDs externos, montagens de rede com ejeção em 1 clique e espaço livre'],
     ['containers', 'Containers e serviços', 'Containers Podman/Docker e serviços systemd favoritos com ligar/parar'],
+    ['devports', 'Portas Locais (Dev HUD)', 'Detecta servidores locais (3000, 5173, 8000, 5432…) para abrir, copiar URL ou matar PID'],
     ['celular', 'Celular e tablet (espelhar)', 'Espelha e controla dispositivos Android por USB ou Wi-Fi (scrcpy + adb)'],
     ['galaxy', 'Ecossistema Galaxy (S26 · Buds · Watch)', 'Hub unificado: baterias em anéis, Modo DeX, Webcam 4K, ANC dos Buds e Saúde do Watch'],
     ['reuniao', 'Reunião (Teams e Meet)', 'Atalhos para silenciar o microfone e ligar/desligar a câmera'],
@@ -1757,6 +1758,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         caf.add(switchRow(settings, 'caffeine-always', 'Tela sempre ligada (Caffeine)',
             'Impede que a tela apague ou bloqueie por inatividade, enquanto o ShellDeck estiver ativo'));
 
+        const sess = newGroup(page, 'Sessão & Janelas (estilo macOS)',
+            'Salva automaticamente os apps, áreas de trabalho e posições das janelas para reabrir ao reiniciar.');
+        sess.add(switchRow(settings, 'session-restore-enabled', 'Reabrir janelas ao iniciar sessão',
+            'Também disponível no menu de Sessão (canto superior direito) junto com Salvar e Restaurar agora'));
+
         const upd = newGroup(page, 'Atualizações do sistema', 'Mostradas no menu do logo.');
         upd.add(switchRow(settings, 'update-auto', 'Verificar automaticamente',
             'O logo pulsa quando há atualização disponível'));
@@ -2376,5 +2382,17 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gDim.add(switchRow(settings, 'ws-dim-inactive', 'Escurecer janelas inativas'));
         gDim.add(spinRow(settings, 'ws-dim-opacity', 'Intensidade do escurecimento (%)',
             'Valores entre 10% e 18% ficam elegantes e sutis', 5, 35, 1));
+
+        const gSnap = newGroup(page, 'Snap Zones Visuais (Widescreen & 16:9)',
+            'Segure Shift ao arrastar uma janela para ver zonas translúcidas (Tab alterna o layout em tempo real).');
+        gSnap.add(switchRow(settings, 'snap-zones-enabled', 'Ativar Snap Zones ao segurar Shift'));
+        gSnap.add(comboRow(settings, 'snap-zones-layout', 'Layout padrão', [
+            ['auto', 'Automático (3 Colunas em 21:9 · 50/50 em 16:9)'],
+            ['3cols', '3 Colunas (33% | 34% | 33%)'],
+            ['focus', 'Foco Central (25% | 50% | 25%)'],
+            ['60-40', 'Principal 60 / 40'],
+            ['50-50', 'Metades 50 / 50'],
+            ['grid2x2', 'Grade 2×2'],
+        ]));
     }
 }

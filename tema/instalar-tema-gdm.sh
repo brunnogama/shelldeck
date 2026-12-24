@@ -15,10 +15,10 @@ IM=$(command -v magick || command -v convert || true)
 ESTILO="glass-card"; WALL=""; BLUR=""; LOGO=""; LOGOMODE=""; SESSAO=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --estilo) ESTILO="$2"; shift 2;;
-    --wallpaper) WALL="$2"; shift 2;;
-    --blur) BLUR="$2"; shift 2;;
-    --logo) LOGO="$2"; LOGOMODE=arquivo; shift 2;;
+    --estilo) [ $# -ge 2 ] || { echo "Faltou o valor de --estilo"; exit 1; }; ESTILO="$2"; shift 2;;
+    --wallpaper) [ $# -ge 2 ] || { echo "Faltou o valor de --wallpaper"; exit 1; }; WALL="$2"; shift 2;;
+    --blur) [ $# -ge 2 ] || { echo "Faltou o valor de --blur"; exit 1; }; BLUR="$2"; shift 2;;
+    --logo) [ $# -ge 2 ] || { echo "Faltou o valor de --logo"; exit 1; }; LOGO="$2"; LOGOMODE=arquivo; shift 2;;
     --logo-simbolo) LOGOMODE=simbolo; shift;;
     --logo-padrao) LOGOMODE=padrao; shift;;
     --sessao-padrao) SESSAO=1; shift;;
@@ -26,14 +26,36 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# Compatibilidade com valor legado 'hyperos'
+# Compatibilidade com valor legado 'hyperos' + validação imediata antes de qualquer backup
 [ "$ESTILO" = "hyperos" ] && ESTILO="glass-card"
+case "$ESTILO" in
+  glass-card|hyperos-float|whitesur) ;;
+  *) echo "Estilo desconhecido: $ESTILO (use glass-card, hyperos-float ou whitesur)"; exit 1 ;;
+esac
 
 if [ -z "$BLUR" ]; then
   if [ "$ESTILO" = "whitesur" ]; then BLUR=0; else BLUR=16; fi
 fi
 
-[ -e "$BKP" ] || { cp -a "$DEST" "$BKP"; echo "Backup: $BKP"; }
+# Backup versionado pelo pacote gnome-shell (evita restaurar gresource antigo após upgrade do sistema)
+SHELL_VER=$(rpm -q --qf '%{VERSION}-%{RELEASE}' gnome-shell 2>/dev/null || echo "unknown")
+BKP_VER="$DEST.meny-original.$SHELL_VER"
+if [ ! -e "$BKP_VER" ]; then
+  # Só faz backup se o arquivo atual for o original do pacote RPM (ou ainda não existir nenhum backup)
+  IS_ORIG=0
+  if command -v rpm >/dev/null && ! rpm -V gnome-shell 2>/dev/null | grep -Fq "$DEST"; then
+    IS_ORIG=1
+  elif [ ! -e "$BKP" ]; then
+    IS_ORIG=1
+  fi
+  if [ "$IS_ORIG" = 1 ]; then
+    cp -a "$DEST" "$BKP_VER"
+    ln -sfn "$(basename "$BKP_VER")" "$BKP"
+    echo "Backup ($SHELL_VER): $BKP_VER"
+  fi
+fi
+BKP_SRC="$BKP"
+[ -e "$BKP_VER" ] && BKP_SRC="$BKP_VER"
 
 CALLER_UID="${PKEXEC_UID:-${SUDO_UID:-}}"
 CALLER_USER=""
@@ -74,8 +96,8 @@ if [ "$SESSAO" = 1 ] && [ -n "$CALLER_USER" ]; then
     [ -n "$r" ] || continue
     rel=${r#/org/gnome/shell/theme/}
     sudo -u "$CALLER_USER" mkdir -p "$T/$(dirname "$rel")"
-    gresource extract "$BKP" "$r" | sudo -u "$CALLER_USER" tee "$T/$rel" >/dev/null
-  done < <(gresource list "$BKP")
+    gresource extract "$BKP_SRC" "$r" | sudo -u "$CALLER_USER" tee "$T/$rel" >/dev/null
+  done < <(gresource list "$BKP_SRC")
   sudo -u "$CALLER_USER" cp "$T/gnome-shell-dark.css" "$T/gnome-shell.css" 2>/dev/null || true
   echo "Tema de sessão 'Meny-Padrao' criado em $T"
 fi
@@ -131,7 +153,10 @@ elif [ "$BLUR" -gt 0 ] 2>/dev/null; then
 fi
 
 glib-compile-resources --sourcedir="$TMP" --target="$TMP/novo.gresource" "$TMP/gnome-shell-theme.gresource.xml"
-install -m 644 "$TMP/novo.gresource" "$DEST"
+# Instalação atômica + restauração de contexto SELinux (evita GDM sem tema em caso de queda no meio)
+install -m 644 "$TMP/novo.gresource" "$DEST.new"
+mv -f "$DEST.new" "$DEST"
+command -v restorecon >/dev/null && restorecon -F "$DEST" 2>/dev/null || true
 
 # logo da tela de login (configuração do GDM)
 GDM_D=/etc/dconf/db/gdm.d

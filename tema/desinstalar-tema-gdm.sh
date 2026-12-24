@@ -3,8 +3,17 @@
 set -eu
 [ "$EUID" -eq 0 ] || { echo "Rode com sudo"; exit 1; }
 DEST=/usr/share/gnome-shell/gnome-shell-theme.gresource
-if [ -e "$DEST.meny-original" ]; then
-  install -m 644 "$DEST.meny-original" "$DEST" && echo "Original restaurado."
+SHELL_VER=$(rpm -q --qf '%{VERSION}-%{RELEASE}' gnome-shell 2>/dev/null || echo "unknown")
+BKP_VER="$DEST.meny-original.$SHELL_VER"
+if [ -e "$BKP_VER" ]; then
+  install -m 644 "$BKP_VER" "$DEST.new" && mv -f "$DEST.new" "$DEST"
+  command -v restorecon >/dev/null && restorecon -F "$DEST" 2>/dev/null || true
+  echo "Original ($SHELL_VER) restaurado."
+elif [ -e "$DEST.meny-original" ]; then
+  echo "Aviso: backup existente pode ser de outra versão do gnome-shell; restaurando mesmo assim (se houver problema, rode: sudo dnf reinstall gnome-shell)."
+  install -m 644 "$DEST.meny-original" "$DEST.new" && mv -f "$DEST.new" "$DEST"
+  command -v restorecon >/dev/null && restorecon -F "$DEST" 2>/dev/null || true
+  echo "Original restaurado."
 else
   echo "Sem backup; para reinstalar o original: sudo dnf reinstall gnome-shell"
 fi

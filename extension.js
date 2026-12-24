@@ -23,8 +23,10 @@ import {LivePillController} from './lib/livePill.js';
 import {ShellDeckLockScreenController} from './lib/lockScreen.js';
 import {MorningBriefController} from './lib/morningBrief.js';
 import {RadialMenuController} from './lib/radialMenu.js';
+import {SessionRestoreController} from './lib/sessionRestore.js';
 import {SidePanelController} from './lib/sidePanel.js';
 import {SmartPrintController} from './lib/smartPrint.js';
+import {SnapZonesController} from './lib/snapZones.js';
 import {WorkspaceEnvController} from './lib/workspaceEnv.js';
 
 const REBUILD_KEYS = ['applets', 'drag-enabled', 'calendar-tweaks',
@@ -36,8 +38,13 @@ export default class PainelTopoExtension extends Extension {
         this._settings = this.getSettings();
         this._enabled = true;
 
-        this._lockScreen = new ShellDeckLockScreenController(this._settings, this.dir);
-        this._lockScreen.enable();
+        try {
+            this._lockScreen = new ShellDeckLockScreenController(this._settings, this.dir);
+            this._lockScreen.enable();
+        } catch (e) {
+            console.error(`[meny] lockScreen fallback para padrão GNOME: ${e.message}`);
+            this._lockScreen = null;
+        }
         Main.sessionMode.connectObject('updated', () => this._onSessionModeChanged(), this);
 
         this._settings.connectObject(
@@ -90,10 +97,12 @@ export default class PainelTopoExtension extends Extension {
             try { this._hudOsd?.setLocked?.(true); } catch (_e) {}
             try { this._dock?.setLocked?.(true); } catch (_e) {}
             try { this._manager?.setLocked?.(true); } catch (_e) {}
+            try { this._embedded?.setLocked?.(true); } catch (_e) {}
             this._lockScreen?.onLocked();
         } else {
             // Reaplica nossa classe customizada em Main.sessionMode.unlockDialog após popMode('unlock-dialog')
             this._lockScreen?.onUnlocked();
+            try { this._embedded?.setLocked?.(false); } catch (_e) {}
             try { this._manager?.setLocked?.(false); } catch (_e) {}
             try { this._smartPrint?.setLocked?.(false); } catch (_e) {}
             try { this._livePill?.setLocked?.(false); } catch (_e) {}
@@ -230,6 +239,13 @@ export default class PainelTopoExtension extends Extension {
                 if (!cur.includes('galaxy'))
                     this._settings.set_strv('applets', [...cur, 'galaxy']);
             }
+            // ativa o applet Portas Locais (Dev HUD) automaticamente uma vez
+            if (!this._settings.get_boolean('devports-migrated')) {
+                this._settings.set_boolean('devports-migrated', true);
+                const cur = this._settings.get_strv('applets');
+                if (!cur.includes('devports'))
+                    this._settings.set_strv('applets', [...cur, 'devports']);
+            }
             // os applets "Tela e energia" e "Saúde da bateria" foram fundidos ao de Energia (bateria)
             {
                 const cur = this._settings.get_strv('applets');
@@ -287,6 +303,7 @@ export default class PainelTopoExtension extends Extension {
             galaxy: ['./lib/galaxyApplet.js', 'GalaxyApplet'],
             whatsapp: ['./lib/whatsappApplet.js', 'WhatsappApplet'],
             gemini: ['./lib/geminiApplet.js', 'GeminiApplet'],
+            devports: ['./lib/devPortsApplet.js', 'DevPortsApplet'],
         };
         for (const [id, [path, cls]] of Object.entries(LAZY)) {
             if (!wanted.includes(id))
@@ -407,7 +424,7 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] live pill: ${e.message}`);
         }
         try {
-            this._smartPrint = new SmartPrintController(this._settings);
+            this._smartPrint = new SmartPrintController(this._settings, this.dir);
             this._smartPrint.enable();
         } catch (e) {
             console.error(`[meny] smart print: ${e.message}`);
@@ -437,6 +454,18 @@ export default class PainelTopoExtension extends Extension {
         } catch (e) {
             console.error(`[meny] morning brief: ${e.message}`);
         }
+        try {
+            this._snapZones = new SnapZonesController(this._settings);
+            this._snapZones.enable();
+        } catch (e) {
+            console.error(`[meny] snap zones: ${e.message}`);
+        }
+        try {
+            this._sessionRestore = new SessionRestoreController(this._settings);
+            this._sessionRestore.enable();
+        } catch (e) {
+            console.error(`[meny] session restore: ${e.message}`);
+        }
         if (global._shelldeck) {
             Object.assign(global._shelldeck, {
                 dock: this._dock,
@@ -449,16 +478,23 @@ export default class PainelTopoExtension extends Extension {
                 radialMenu: this._radialMenu,
                 palette: this._palette,
                 morningBrief: this._morningBrief,
+                snapZones: this._snapZones,
+                sessionRestore: this._sessionRestore,
             });
         }
 
         // extensões embutidas (Bandeja, Cantos e Bordas, Blur my Shell e Music Pill), uma depois da outra
         this._embedded = new EmbeddedExtensions(this, this._settings);
         this._embedded.enable().then(() => {
-            if (this._started && gen === this._generation)
+            if (this._started && gen === this._generation) {
                 this._syncBlur(this._settings.get_string('visual-style') === 'gnome-blur');
+                if (Main.sessionMode.isLocked || Main.sessionMode.currentMode === 'unlock-dialog')
+                    this._onSessionModeChanged();
+            }
         })
             .catch(e => console.error(`[meny] embutidas: ${e.message}`));
+        if (Main.sessionMode.isLocked || Main.sessionMode.currentMode === 'unlock-dialog')
+            this._onSessionModeChanged();
     }
 
     _scheduleRebuild() {
@@ -478,6 +514,10 @@ export default class PainelTopoExtension extends Extension {
     _stop() {
         this._started = false;
         this._generation = (this._generation ?? 0) + 1;
+        this._sessionRestore?.destroy();
+        this._sessionRestore = null;
+        this._snapZones?.destroy();
+        this._snapZones = null;
         this._morningBrief?.destroy();
         this._morningBrief = null;
         this._palette?.destroy();

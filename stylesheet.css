@@ -1537,12 +1537,155 @@
     font-weight: 500;
 }
 .sd-print-bar {
-    background-color: rgba(18, 20, 26, 0.82);
+    background-color: rgba(18, 20, 26, 0.84);
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 14px;
-    padding: 6px;
+    border-radius: 16px;
+    padding: 7px 8px;
+    spacing: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46);
+}
+.sd-print-row {
     spacing: 5px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+.sd-print-sep {
+    width: 1px;
+    background-color: rgba(255, 255, 255, 0.14);
+    margin: 3px 3px;
+}
+.sd-print-tool-btn {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 9px;
+    padding: 5px 8px;
+    min-width: 28px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.90em;
+    font-weight: 700;
+    transition-duration: 120ms;
+}
+.sd-print-tool-btn:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.20);
+}
+.sd-print-tool-btn-active {
+    background-color: rgba(100, 210, 255, 0.26);
+    border-color: rgba(100, 210, 255, 0.62);
+    color: #ffffff;
+}
+.sd-print-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    margin: 2px 1px;
+    transition-duration: 110ms;
+}
+.sd-print-swatch:hover {
+    border-color: rgba(255, 255, 255, 0.75);
+}
+.sd-print-swatch-active {
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 2px rgba(100, 210, 255, 0.75);
+}
+.sd-print-text-entry {
+    background-color: rgba(14, 16, 22, 0.86);
+    border: 1.5px solid rgba(100, 210, 255, 0.78);
+    border-radius: 8px;
+    padding: 4px 10px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 160px;
+    caret-color: #64d2ff;
+}
+.sd-print-rec-pill {
+    background-color: rgba(18, 20, 26, 0.86);
+    border: 1px solid rgba(255, 69, 58, 0.42);
+    border-radius: 999px;
+    padding: 6px 10px 6px 14px;
+    spacing: 8px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+}
+.sd-print-rec-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: #ff453a;
+}
+.sd-print-rec-time {
+    color: #ffffff;
+    font-size: 0.88em;
+    font-weight: 700;
+    font-feature-settings: "tnum";
+}
+.sd-print-btn-rec {
+    background-color: rgba(255, 69, 58, 0.28);
+    border-color: rgba(255, 69, 58, 0.54);
+    color: #ffe5e3;
+}
+.sd-print-btn-rec:hover {
+    background-color: rgba(255, 69, 58, 0.42);
+}
+
+/* ── Portas Locais (Dev HUD) & Notificações Inteligentes (Soneca) ── */
+.sd-devports-badge {
+    background-color: rgba(48, 209, 88, 0.26);
+    border: 1px solid rgba(48, 209, 88, 0.52);
+    border-radius: 999px;
+    padding: 1px 6px;
+    margin-left: 4px;
+    color: #d8ffe2;
+    font-size: 0.74em;
+    font-weight: 700;
+}
+.sd-devports-scroll {
+    max-height: 260px;
+    margin-top: 4px;
+}
+.sd-devports-list, .sd-smart-notif-box {
+    spacing: 5px;
+    padding: 2px 0;
+}
+.sd-devports-row {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 7px 9px;
+    spacing: 6px;
+}
+.sd-devports-top {
+    spacing: 6px;
+}
+.sd-devports-port {
+    color: #64d2ff;
+    font-weight: 800;
+    font-size: 0.90em;
+}
+.sd-devports-proc {
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
+    font-size: 0.84em;
+}
+.sd-devports-sub {
+    color: rgba(255, 255, 255, 0.52);
+    font-size: 0.74em;
+}
+.sd-devports-empty {
+    color: rgba(255, 255, 255, 0.54);
+    font-size: 0.82em;
+    padding: 8px 4px;
+}
+.sd-snooze-btn {
+    background-color: rgba(100, 210, 255, 0.14);
+    border: 1px solid rgba(100, 210, 255, 0.28);
+    border-radius: 8px;
+    padding: 3px 7px;
+    color: #d8f4ff;
+    font-size: 0.76em;
+    font-weight: 700;
+}
+.sd-snooze-btn:hover {
+    background-color: rgba(100, 210, 255, 0.28);
 }
 .sd-print-btn {
     background-color: rgba(255, 255, 255, 0.08);
