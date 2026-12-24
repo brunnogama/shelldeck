@@ -1537,55 +1537,72 @@
     font-weight: 500;
 }
 .sd-print-bar {
-    background-color: rgba(18, 20, 26, 0.84);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 16px;
-    padding: 7px 8px;
-    spacing: 6px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46);
+    background-color: rgba(18, 20, 26, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 5px 7px;
+    spacing: 4px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
 }
 .sd-print-row {
-    spacing: 5px;
+    spacing: 4px;
 }
 .sd-print-sep {
     width: 1px;
-    background-color: rgba(255, 255, 255, 0.14);
-    margin: 3px 3px;
+    background-color: rgba(255, 255, 255, 0.15);
+    margin: 4px 2px;
 }
 .sd-print-tool-btn {
     background-color: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 9px;
-    padding: 5px 8px;
-    min-width: 28px;
+    border-radius: 8px;
+    padding: 4px 6px;
+    min-width: 26px;
     color: rgba(255, 255, 255, 0.88);
-    font-size: 0.90em;
+    font-size: 0.86em;
     font-weight: 700;
-    transition-duration: 120ms;
+    transition-duration: 110ms;
 }
 .sd-print-tool-btn:hover {
-    background-color: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.20);
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.22);
 }
 .sd-print-tool-btn-active {
-    background-color: rgba(100, 210, 255, 0.26);
-    border-color: rgba(100, 210, 255, 0.62);
+    background-color: rgba(100, 210, 255, 0.28);
+    border-color: rgba(100, 210, 255, 0.68);
     color: #ffffff;
+}
+.sd-print-color-trigger {
+    padding: 4px 6px;
+}
+.sd-print-color-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.88);
+}
+.sd-print-color-pop {
+    background-color: rgba(18, 20, 26, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 5px 8px;
+    spacing: 6px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
 }
 .sd-print-swatch {
     width: 18px;
     height: 18px;
     border-radius: 999px;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    margin: 2px 1px;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    margin: 1px;
     transition-duration: 110ms;
 }
 .sd-print-swatch:hover {
-    border-color: rgba(255, 255, 255, 0.75);
+    border-color: rgba(255, 255, 255, 0.82);
 }
 .sd-print-swatch-active {
     border: 2px solid #ffffff;
-    box-shadow: 0 0 0 2px rgba(100, 210, 255, 0.75);
+    box-shadow: 0 0 0 2px rgba(100, 210, 255, 0.78);
 }
 .sd-print-text-entry {
     background-color: rgba(14, 16, 22, 0.86);
@@ -1686,6 +1703,71 @@
 }
 .sd-snooze-btn:hover {
     background-color: rgba(100, 210, 255, 0.28);
+}
+
+/* ── Quick Look / Prévia Instantânea de Arquivos ── */
+.sd-ql-card {
+    background-color: rgba(18, 20, 26, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    padding: 12px 14px;
+    spacing: 8px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56);
+}
+.sd-ql-hdr {
+    spacing: 8px;
+}
+.sd-ql-title {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 0.90em;
+    font-weight: 700;
+}
+.sd-ql-meta {
+    color: rgba(255, 255, 255, 0.54);
+    font-size: 0.76em;
+    font-weight: 600;
+}
+.sd-ql-body {
+    spacing: 6px;
+}
+.sd-ql-img {
+    border-radius: 10px;
+}
+.sd-ql-hint {
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 0.82em;
+    padding: 12px 4px;
+}
+.sd-ql-code-scroll {
+    max-height: 240px;
+    background-color: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 8px 10px;
+}
+.sd-ql-code {
+    color: rgba(255, 255, 255, 0.90);
+    font-family: monospace;
+    font-size: 0.78em;
+}
+.sd-ql-audio-box {
+    padding: 6px 0;
+}
+.sd-ql-foot {
+    spacing: 6px;
+    padding-top: 2px;
+}
+.sd-ql-btn {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 9px;
+    padding: 4px 10px;
+    color: rgba(255, 255, 255, 0.90);
+    font-size: 0.80em;
+    font-weight: 600;
+}
+.sd-ql-btn:hover {
+    background-color: rgba(255, 255, 255, 0.17);
 }
 .sd-print-btn {
     background-color: rgba(255, 255, 255, 0.08);

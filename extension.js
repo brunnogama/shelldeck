@@ -22,6 +22,7 @@ import {HudOsdController} from './lib/hudOsd.js';
 import {LivePillController} from './lib/livePill.js';
 import {ShellDeckLockScreenController} from './lib/lockScreen.js';
 import {MorningBriefController} from './lib/morningBrief.js';
+import {closeQuickLook, destroyQuickLook} from './lib/quickLook.js';
 import {RadialMenuController} from './lib/radialMenu.js';
 import {SessionRestoreController} from './lib/sessionRestore.js';
 import {SidePanelController} from './lib/sidePanel.js';
@@ -92,6 +93,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._geminiOverlay?.close?.(); } catch (_e) {}
             try { this._morningBrief?.close?.(); } catch (_e) {}
             try { this._dropShelf?.close?.(); } catch (_e) {}
+            try { closeQuickLook(true); } catch (_e) {}
             try { this._sidePanel?.close?.(); } catch (_e) {}
             try { this._livePill?.setLocked?.(true); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(true); } catch (_e) {}
@@ -526,6 +528,7 @@ export default class PainelTopoExtension extends Extension {
         this._radialMenu = null;
         this._dropShelf?.destroy();
         this._dropShelf = null;
+        try { destroyQuickLook(); } catch (_e) {}
         this._smartPrint?.destroy();
         this._smartPrint = null;
         this._livePill?.destroy();
