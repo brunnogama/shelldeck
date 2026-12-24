@@ -98,6 +98,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._livePill?.setLocked?.(true); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(true); } catch (_e) {}
             try { this._dock?.setLocked?.(true); } catch (_e) {}
+            try { this._sessionRestore?.setLocked?.(true); } catch (_e) {}
             try { this._manager?.setLocked?.(true); } catch (_e) {}
             try { this._embedded?.setLocked?.(true); } catch (_e) {}
             this._lockScreen?.onLocked();
@@ -110,6 +111,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._livePill?.setLocked?.(false); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(false); } catch (_e) {}
             try { this._dock?.setLocked?.(false); } catch (_e) {}
+            try { this._sessionRestore?.setLocked?.(false); } catch (_e) {}
             if (!this._started)
                 this._enterUserMode();
             else

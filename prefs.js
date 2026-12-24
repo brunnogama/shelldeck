@@ -62,15 +62,21 @@ const APPLETS = [
 ];
 
 // ---------- helpers de linhas ----------
+// Escapa '&', '<' e '>' pois Adw.PreferencesGroup e Adw.ActionRow interpretam Pango markup
+function escMarkup(s) {
+    return s ? GLib.markup_escape_text(String(s), -1) : '';
+}
+
 function switchRow(settings, key, title, subtitle = '') {
-    const row = new Adw.SwitchRow({title, subtitle});
+    const row = new Adw.SwitchRow({title: escMarkup(title), subtitle: escMarkup(subtitle)});
     settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
     return row;
 }
 
 function spinRow(settings, key, title, subtitle, lower, upper, step = 1) {
     const row = new Adw.SpinRow({
-        title, subtitle,
+        title: escMarkup(title),
+        subtitle: escMarkup(subtitle),
         adjustment: new Gtk.Adjustment({lower, upper, step_increment: step}),
     });
     settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
@@ -78,7 +84,11 @@ function spinRow(settings, key, title, subtitle, lower, upper, step = 1) {
 }
 
 function comboRow(settings, key, title, options, subtitle = '') {
-    const row = new Adw.ComboRow({title, subtitle, model: Gtk.StringList.new(options.map(o => o[1]))});
+    const row = new Adw.ComboRow({
+        title: escMarkup(title),
+        subtitle: escMarkup(subtitle),
+        model: Gtk.StringList.new(options.map(o => o[1])),
+    });
     row.selected = Math.max(0, options.findIndex(o => o[0] === settings.get_string(key)));
     row.connect('notify::selected', () => settings.set_string(key, options[row.selected][0]));
     return row;
@@ -101,7 +111,7 @@ function mergePages(pages, title, icon) {
         if (!groups.length)
             continue;
         if (pages.length > 1)
-            merged.add(new Adw.PreferencesGroup({title: `── ${page.title} ──`}));
+            merged.add(new Adw.PreferencesGroup({title: escMarkup(`── ${page.title} ──`)}));
         for (const group of groups) {
             page.remove(group);
             merged.add(group);
@@ -117,7 +127,10 @@ function newPage(host, title, icon) {
 }
 
 function newGroup(page, title, description = '') {
-    const group = new Adw.PreferencesGroup({title, description});
+    const group = new Adw.PreferencesGroup({
+        title: escMarkup(title),
+        description: escMarkup(description),
+    });
     page.add(group);
     return group;
 }
@@ -1759,9 +1772,27 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Impede que a tela apague ou bloqueie por inatividade, enquanto o ShellDeck estiver ativo'));
 
         const sess = newGroup(page, 'Sessão & Janelas (estilo macOS)',
-            'Salva automaticamente os apps, áreas de trabalho e posições das janelas para reabrir ao reiniciar.');
+            'Salva automaticamente os apps, áreas de trabalho e posições das janelas para reabrir ao deslogar ou reiniciar.');
         sess.add(switchRow(settings, 'session-restore-enabled', 'Reabrir janelas ao iniciar sessão',
             'Também disponível no menu de Sessão (canto superior direito) junto com Salvar e Restaurar agora'));
+        const sessFile = GLib.build_filenamev([GLib.get_user_config_dir(), 'shelldeck', 'session-windows.json']);
+        let savedSummary = 'Nenhuma sessão salva ainda';
+        try {
+            if (GLib.file_test(sessFile, GLib.FileTest.IS_REGULAR)) {
+                const [ok, bytes] = GLib.file_get_contents(sessFile);
+                if (ok) {
+                    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+                    const cnt = Array.isArray(parsed?.windows) ? parsed.windows.length : 0;
+                    savedSummary = cnt > 0
+                        ? `${cnt} ${cnt === 1 ? 'janela salva' : 'janelas salvas'} pronta(s) para restaurar no próximo login`
+                        : 'Nenhuma janela salva ainda';
+                }
+            }
+        } catch (_e) {}
+        sess.add(new Adw.ActionRow({
+            title: escMarkup('Estado salvo atual'),
+            subtitle: escMarkup(savedSummary),
+        }));
 
         const upd = newGroup(page, 'Atualizações do sistema', 'Mostradas no menu do logo.');
         upd.add(switchRow(settings, 'update-auto', 'Verificar automaticamente',
@@ -2394,5 +2425,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['50-50', 'Metades 50 / 50'],
             ['grid2x2', 'Grade 2×2'],
         ]));
+
+        const gSess = newGroup(page, 'Sessão & Janelas ao Reiniciar (estilo macOS)',
+            'Reabre automaticamente suas janelas nos respectivos workspaces e monitores ao fazer login novamente.');
+        gSess.add(switchRow(settings, 'session-restore-enabled', 'Reabrir janelas ao deslogar ou reiniciar',
+            'Você também pode salvar ou restaurar manualmente no menu de Sessão da barra superior'));
     }
 }

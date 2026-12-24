@@ -1769,6 +1769,60 @@
 .sd-ql-btn:hover {
     background-color: rgba(255, 255, 255, 0.17);
 }
+
+/* ── HUD Central de Restauração de Sessão ── */
+.sd-restore-hud {
+    background-color: rgba(18, 20, 26, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 22px;
+    padding: 14px 18px;
+    spacing: 14px;
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.56);
+}
+.sd-restore-hud-col {
+    spacing: 3px;
+}
+.sd-restore-hud-title {
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 0.96em;
+    font-weight: 700;
+}
+.sd-restore-hud-sub {
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.80em;
+}
+
+/* ── Janela Flutuante Minimizável de Atualização + Progresso no Logo Fedora ── */
+.sd-update-win {
+    background-color: rgba(18, 20, 26, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    padding: 16px 18px;
+    spacing: 12px;
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.58);
+}
+.sd-update-hdr {
+    spacing: 8px;
+}
+.sd-update-hdr-title {
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.86em;
+    font-weight: 700;
+}
+.sd-update-body {
+    spacing: 10px;
+}
+.sd-update-actions {
+    spacing: 8px;
+    padding-top: 4px;
+}
+.sd-logo-upd-pct {
+    color: #7ee3ff;
+    font-size: 0.78em;
+    font-weight: 800;
+    margin-left: 4px;
+    font-feature-settings: "tnum";
+}
 .sd-print-btn {
     background-color: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.08);
