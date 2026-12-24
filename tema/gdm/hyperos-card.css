@@ -1,0 +1,250 @@
+/* ==========================================================================
+ * ShellDeck — Tema GDM "iOS 26 / HyperOS — Cartão de Vidro Líquido (v1)"
+ * Escopado estritamente à tela de login/bloqueio (GDM) para combinar 100%
+ * com o modo Cartão de Vidro Líquido da Tela de Bloqueio sem alterar a sessão.
+ * ========================================================================== */
+
+#lockDialogGroup {
+  background-color: #0e121c;
+  background-image: url("resource:///org/gnome/shell/theme/background.png");
+  background-size: cover;
+}
+
+#panel.login-screen,
+#panel.unlock-screen {
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
+  padding: 2px 8px;
+}
+
+#panel.login-screen .panel-button,
+#panel.unlock-screen .panel-button {
+  color: rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+#panel.login-screen .panel-button:hover,
+#panel.login-screen .panel-button:active,
+#panel.login-screen .panel-button:checked,
+#panel.unlock-screen .panel-button:hover,
+#panel.unlock-screen .panel-button:active,
+#panel.unlock-screen .panel-button:checked {
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.login-dialog {
+  background-color: transparent;
+}
+
+/* Cartão central de Vidro Líquido — Lista de usuários no GDM */
+.login-dialog-user-selection-box {
+  padding: 28px 26px 22px;
+  border-radius: 30px;
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(26, 32, 46, 0.68);
+  background-gradient-end: rgba(12, 16, 24, 0.60);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.54);
+}
+
+.login-dialog-user-list-view {
+  width: 24em;
+  -st-vfade-offset: 2em;
+}
+
+.login-dialog-user-list-view .login-dialog-user-list {
+  margin: 0 4px;
+  spacing: 10px;
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
+  border-radius: 20px;
+  padding: 12px 16px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  transition-duration: 150ms;
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected {
+  background-color: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+  color: #ffffff;
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item .user-icon {
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:logged-in .user-icon {
+  border-color: rgba(100, 210, 255, 0.85);
+}
+
+.login-dialog-not-listed-button {
+  margin-top: 12px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.login-dialog-not-listed-button:hover,
+.login-dialog-not-listed-button:focus {
+  background-color: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff;
+}
+
+/* Cartão central de Vidro Líquido — Prompt de senha */
+.login-dialog .login-dialog-prompt-layout {
+  width: 376px;
+  padding: 34px 34px 28px;
+  spacing: 14px;
+  border-radius: 30px;
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(26, 32, 46, 0.68);
+  background-gradient-end: rgba(12, 16, 24, 0.60);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.54);
+}
+
+.login-dialog .user-widget.vertical {
+  spacing: 14px;
+}
+
+.login-dialog .user-widget.vertical .user-icon {
+  icon-size: 96px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+}
+
+.login-dialog .user-widget.vertical .user-widget-label {
+  color: #ffffff;
+  font-size: 1.42em;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  margin-bottom: 4px;
+}
+
+.login-dialog .login-dialog-prompt-entry,
+.unlock-dialog .login-dialog-prompt-entry {
+  background-color: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 9px 16px;
+  color: #ffffff;
+  caret-color: #ffffff;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.login-dialog .login-dialog-prompt-entry:hover,
+.unlock-dialog .login-dialog-prompt-entry:hover {
+  background-color: rgba(255, 255, 255, 0.17);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.login-dialog .login-dialog-prompt-entry:focus,
+.unlock-dialog .login-dialog-prompt-entry:focus {
+  background-color: rgba(255, 255, 255, 0.20);
+  border: 1.5px solid rgba(255, 255, 255, 0.56) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.10) !important;
+}
+
+.login-dialog .login-dialog-prompt-entry StLabel.hint-text,
+.unlock-dialog .login-dialog-prompt-entry StLabel.hint-text {
+  color: rgba(255, 255, 255, 0.54);
+}
+
+.login-dialog-message,
+.login-dialog-message-hint {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.88em;
+  text-align: center;
+}
+
+.login-dialog-message-warning {
+  color: #ffd60a;
+}
+
+.login-dialog-button.cancel-button,
+.login-dialog-button.login-dialog-auth-menu-button,
+.login-dialog-button.login-dialog-session-list-button,
+.login-dialog-button.a11y-button,
+.login-dialog-button.switch-user-button {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 999px;
+  background-color: rgba(16, 20, 30, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  padding: 0;
+}
+
+.login-dialog-button.cancel-button:hover,
+.login-dialog-button.cancel-button:focus,
+.login-dialog-button.login-dialog-auth-menu-button:hover,
+.login-dialog-button.login-dialog-auth-menu-button:focus,
+.login-dialog-button.login-dialog-session-list-button:hover,
+.login-dialog-button.login-dialog-session-list-button:focus,
+.login-dialog-button.a11y-button:hover,
+.login-dialog-button.a11y-button:focus,
+.login-dialog-button.switch-user-button:hover,
+.login-dialog-button.switch-user-button:focus {
+  background-color: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+  color: #ffffff;
+}
+
+.login-dialog-button.next-button,
+.unlock-dialog .login-dialog-button.next-button {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.login-dialog-button.next-button:hover,
+.login-dialog-button.next-button:focus,
+.unlock-dialog .login-dialog-button.next-button:hover,
+.unlock-dialog .login-dialog-button.next-button:focus {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.unlock-dialog-clock {
+  color: rgba(255, 255, 255, 0.44);
+  spacing: 0.5em;
+}
+
+.unlock-dialog-clock .unlock-dialog-clock-time {
+  font-family: "Aptos Narrow", "Adwaita Sans", sans-serif;
+  font-size: 9.6em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.24);
+}
+
+.unlock-dialog-clock .unlock-dialog-clock-date {
+  font-weight: 600;
+  font-size: 1.45em;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.54);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+}
+
+.login-dialog-logo-bin {
+  margin: 1.8em 0;
+}

@@ -1980,3 +1980,380 @@
     color: rgba(255, 255, 255, 0.48);
     font-size: 0.70em;
 }
+
+/* ── Miniaturas de Workspace no Overview (bordas arredondadas e moldura de vidro) ── */
+.workspace-thumbnail {
+    border-radius: 14px;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.46);
+}
+.workspace-thumbnail-indicator {
+    border-radius: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 0 14px rgba(100, 210, 255, 0.22);
+}
+
+/* ── Alinhamento e respiro do Overview / Grade de Aplicativos (16:9 e Widescreen) ── */
+#overviewGroup .search-entry {
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
+.icon-grid.sd-app-grid {
+    page-padding-top: 10px;
+    page-padding-bottom: 10px;
+    max-row-spacing: 52px;
+    max-column-spacing: 56px;
+}
+
+/* ── Alça discreta de arraste do Relógio do Desktop ── */
+.sd-dclock-handle {
+    border-radius: 20px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    transition-duration: 160ms;
+}
+.sd-dclock-handle-hover {
+    border-color: rgba(255, 255, 255, 0.24);
+    background-color: rgba(255, 255, 255, 0.04);
+}
+.sd-dclock-handle-drag {
+    border-color: rgba(100, 210, 255, 0.56);
+    background-color: rgba(100, 210, 255, 0.08);
+}
+.sd-dclock-hint {
+    background-color: rgba(18, 22, 30, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 99px;
+    padding: 4px 12px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.76em;
+    font-weight: 600;
+}
+
+/* ── Nova Tela de Bloqueio ShellDeck (estilo iOS 26 / HyperOS) ── */
+.sd-lock-root {
+    background-color: transparent;
+}
+
+.sd-lock-widgets-dock {
+    spacing: 12px;
+    padding-bottom: 24px;
+}
+
+.sd-lock-pills-row {
+    spacing: 8px;
+}
+
+.sd-lock-pill {
+    background-color: rgba(14, 18, 28, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    padding: 6px 14px;
+    spacing: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+.sd-lock-pill-icon {
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-lock-pill-label {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.86em;
+    font-weight: 600;
+    max-width: 240px;
+}
+
+.sd-lock-media-card {
+    background-color: rgba(16, 20, 30, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 22px;
+    padding: 10px 14px;
+    spacing: 12px;
+    min-width: 310px;
+    max-width: 410px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+}
+.sd-lock-media-art,
+.sd-lock-media-art-fallback {
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.82);
+}
+.sd-lock-media-text {
+    spacing: 2px;
+}
+.sd-lock-media-title {
+    color: #ffffff;
+    font-size: 0.90em;
+    font-weight: 700;
+    max-width: 175px;
+}
+.sd-lock-media-artist {
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 0.78em;
+    max-width: 175px;
+}
+.sd-lock-media-btns {
+    spacing: 4px;
+}
+.sd-lock-media-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.94);
+    transition-duration: 140ms;
+}
+.sd-lock-media-btn:hover {
+    background-color: rgba(255, 255, 255, 0.24);
+}
+.sd-lock-media-play {
+    width: 36px;
+    height: 36px;
+    background-color: rgba(255, 255, 255, 0.20);
+}
+
+.sd-lock-cue-label {
+    color: rgba(255, 255, 255, 0.56);
+    font-size: 0.80em;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+    margin-top: 2px;
+}
+.sd-lock-home-bar {
+    background-color: rgba(255, 255, 255, 0.34);
+    border-radius: 99px;
+    margin-top: 2px;
+}
+
+/* Prompt central da Tela de Bloqueio — suporta modo Cartão de Vidro Líquido (.sd-lock-card-glass) e modo Flutuante (.sd-lock-card-float) */
+.sd-lock-card {
+    width: 376px;
+    padding: 32px 34px 26px;
+    spacing: 14px;
+    border-radius: 30px;
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(26, 32, 46, 0.68);
+    background-gradient-end: rgba(12, 16, 24, 0.60);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.54);
+}
+.sd-lock-card-float {
+    width: 344px;
+    padding: 12px;
+    spacing: 12px;
+    border-radius: 0;
+    background-gradient-direction: none;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+.sd-lock-card-float .sd-lock-avatar-ring {
+    width: 100px;
+    height: 100px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30);
+}
+.sd-lock-card-float .login-dialog-prompt-entry {
+    background-color: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: none;
+}
+.sd-lock-card-float .login-dialog-prompt-entry:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.32);
+}
+.sd-lock-card-float .login-dialog-prompt-entry:focus {
+    background-color: rgba(255, 255, 255, 0.20);
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    box-shadow: none;
+}
+.sd-lock-card-float .login-dialog-button.cancel-button {
+    background-color: rgba(255, 255, 255, 0.10);
+    border: none;
+    box-shadow: none;
+}
+.sd-lock-card-float .login-dialog-button.cancel-button:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+.sd-lock-card-header {
+    spacing: 10px;
+}
+.sd-lock-avatar-ring {
+    width: 102px;
+    height: 102px;
+    border-radius: 999px;
+    padding: 2px;
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 2px solid rgba(255, 255, 255, 0.26);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+.sd-lock-avatar-photo {
+    border-radius: 999px;
+}
+.sd-lock-avatar-fallback {
+    color: rgba(255, 255, 255, 0.88);
+}
+.sd-lock-user-name {
+    color: #ffffff;
+    font-size: 1.50em;
+    font-weight: 700;
+    margin-top: 4px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
+}
+.sd-lock-user-sub {
+    color: rgba(255, 255, 255, 0.70);
+    font-size: 0.90em;
+    font-weight: 500;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.38);
+}
+
+.sd-lock-auth-slot {
+    margin-top: 4px;
+}
+.sd-lock-card .login-dialog-prompt-layout {
+    width: 312px;
+    spacing: 8px;
+}
+.sd-lock-card .login-dialog-prompt-entry {
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    padding: 9px 16px;
+    color: #ffffff;
+    caret-color: #ffffff;
+    font-size: 1.0em;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22);
+}
+.sd-lock-card .login-dialog-prompt-entry:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+    border-color: rgba(255, 255, 255, 0.34);
+}
+.sd-lock-card .login-dialog-prompt-entry:focus {
+    background-color: rgba(255, 255, 255, 0.22);
+    border: 1.5px solid rgba(255, 255, 255, 0.56);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+.sd-lock-card .login-dialog-prompt-entry StLabel.hint-text {
+    color: rgba(255, 255, 255, 0.58);
+}
+.sd-lock-card .login-dialog-button.cancel-button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.92);
+    padding: 0;
+}
+.sd-lock-card .login-dialog-button.cancel-button:hover {
+    background-color: rgba(255, 255, 255, 0.26);
+}
+.sd-lock-card .login-dialog-message,
+.sd-lock-card .login-dialog-message-hint {
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.88em;
+    text-align: center;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.42);
+}
+.sd-lock-card .login-dialog-message-warning {
+    color: #ffd60a;
+}
+
+/* Barra inferior de ações na tela de desbloqueio */
+.sd-lock-bottom-bar {
+    margin-bottom: 28px;
+    padding: 6px 10px;
+    spacing: 6px;
+    border-radius: 999px;
+    background-color: rgba(14, 18, 28, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+}
+.sd-lock-bottom-bar-float {
+    padding: 4px 6px;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+.sd-lock-bottom-bar-float .sd-lock-bottom-btn {
+    color: rgba(255, 255, 255, 0.80);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.44);
+}
+.sd-lock-bottom-bar-float .sd-lock-bottom-btn:hover,
+.sd-lock-bottom-bar-float .sd-lock-bottom-btn:focus {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+.sd-lock-bottom-bar-float .sd-lock-bottom-sep {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.sd-lock-bottom-btn {
+    border-radius: 999px;
+    padding: 7px 14px;
+    color: rgba(255, 255, 255, 0.88);
+    background-color: transparent;
+    transition-duration: 140ms;
+}
+.sd-lock-bottom-btn:hover,
+.sd-lock-bottom-btn:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-lock-bottom-btn-danger,
+.sd-lock-bottom-btn-danger:hover {
+    background-color: rgba(255, 69, 58, 0.34);
+    color: #ffffff;
+}
+.sd-lock-bottom-btn-inner {
+    spacing: 6px;
+}
+.sd-lock-bottom-btn-lbl {
+    font-size: 0.84em;
+    font-weight: 600;
+}
+.sd-lock-bottom-sep {
+    width: 1px;
+    height: 18px;
+    margin: 0 4px;
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* ── Ilha de Utilitários / Stacks empilhável da Dock (Baralho, Pasta 2x2, Leque, Contextual) ── */
+.sd-util-tray {
+    spacing: 2px;
+}
+.sd-util-tone-pile {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+.sd-util-pile-grid {
+    padding: 5px;
+    spacing: 3px;
+}
+.sd-util-pile-grid-row {
+    spacing: 3px;
+}
+.sd-util-pile-mini {
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-util-pile-mini-active {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(100, 210, 255, 0.44);
+}
+.sd-util-pile-mini-warn {
+    background-color: rgba(255, 159, 10, 0.24);
+    border-color: rgba(255, 159, 10, 0.44);
+}
+.sd-util-fan-pop {
+    padding: 8px 12px 6px;
+    border-radius: 22px;
+    background-color: rgba(18, 22, 32, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+}

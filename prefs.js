@@ -151,14 +151,14 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const smartPrintPage = newPage(host, 'Captura (Print + OCR)', 'camera-photo-symbolic');
         const paletteRadialPage = newPage(host, 'Palette, Radial & Shelf', 'system-search-symbolic');
         const clockBriefPage = newPage(host, 'Relógio & Resumo', 'preferences-system-time-symbolic');
-        const wsEnvPage = newPage(host, 'Wallpapers & Foco', 'preferences-desktop-wallpaper-symbolic');
+        const wsEnvPage = newPage(host, 'Overview & Workspaces', 'preferences-desktop-wallpaper-symbolic');
 
         shell.section = 'Temas';
         const estilo = newPage(host, 'Estilo dos menus', 'applications-graphics-symbolic');
         const barra = newPage(host, 'Barra', 'preferences-desktop-appearance-symbolic');
         if (emb['blur-my-shell'])
             shell.addPage(emb['blur-my-shell']);
-        const login = newPage(host, 'Tela de login', 'system-lock-screen-symbolic');
+        const login = newPage(host, 'Bloqueio & Login', 'system-lock-screen-symbolic');
         shell.section = 'Applets';
         const geminiPage = newPage(host, 'Gemini', 'starred-symbolic');
         const bandeja = newPage(host, 'Bandeja', 'view-more-horizontal-symbolic');
@@ -568,6 +568,15 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['minimal', 'Minimalista Refinado'],
             ['solid', 'Fosco Preenchido (macOS)'],
         ], 'Aparência dos ícones de Gemini, Pastas, Downloads, Celular e Lixeira'));
+        gFx.add(comboRow(settings, 'dock-util-layout', 'Compactação da ilha de Utilitários e Stacks', [
+            ['deck',       'Baralho Deslizante (desempilha pro lado no hover)'],
+            ['grid2x2',    'Pasta 2×2 iOS (4 mini-ícones, desdobra pro lado)'],
+            ['fan',        'Leque Flutuante para Cima (largura fixa da dock)'],
+            ['contextual', 'Pilha Inteligente (carta ativa na frente + desempilha)'],
+            ['expanded',   'Expandido (todos os ícones sempre visíveis)'],
+        ], 'Role a roda do mouse sobre a pilha fechada para alternar em 1 clique; arrastar arquivos por cima desempilha na hora'));
+        gFx.add(switchRow(settings, 'dock-util-keep-gemini', 'Manter Gemini sempre fora da pilha',
+            'Deixa o ícone ✦ fixo ao lado da pilha recolhida; desligue para empilhar o Gemini junto'));
         gFx.add(switchRow(settings, 'dock-util-liquid-glass', 'Acabamento Liquid Glass e micro-divisória',
             'Adiciona reflexo especular sutil na borda superior e divisória fina após o Gemini'));
         gFx.add(switchRow(settings, 'dock-stack-grid', 'Prévia visual em grade (miniaturas) nos Stacks',
@@ -1611,12 +1620,37 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         this._addAccountRows(contas, settings);
     }
 
-    // ---------------- Tela de login ----------------
+    // ---------------- Bloqueio & Login ----------------
     _buildLogin(page, settings) {
-        const gdm = newGroup(page, 'Papel de parede',
-            'Aplica o tema WhiteSur na tela de login do GNOME (GDM). O mesmo arquivo é o tema padrão do GNOME Shell, ' +
-            'então a sessão também fica WhiteSur. Faz backup do original.');
-        const wallG = gdm;
+        const lockG = newGroup(page, 'Tela de Bloqueio da Sessão (Super + L)',
+            'Substitui a tela de bloqueio padrão do GNOME pela tela ShellDeck estilo iOS / HyperOS: papel de parede nítido com ' +
+            'relógio profundidade, widgets sutis e cartão central de vidro líquido ao teclar/clicar (com fallback automático).');
+        lockG.add(switchRow(settings, 'desktop-clock-lockscreen', 'Ativar Tela de Bloqueio ShellDeck (Super + L)',
+            'Usa o motor oficial de autenticação do GNOME (PAM / senha / biometria) com fallback seguro'));
+        lockG.add(comboRow(settings, 'lockscreen-style', 'Estilo da Tela de Bloqueio', [
+            ['glass-card',     'iOS / HyperOS — Cartão de Vidro Líquido (v1 + widgets)'],
+            ['hyperos-float',  'iOS / HyperOS — Flutuante Limpo (sem caixa + widgets)'],
+            ['whitesur-depth', 'WhiteSur Clássico + Relógio Profundidade (original, sem widgets)'],
+        ], 'A troca vale imediatamente no próximo Super + L'));
+        lockG.add(switchRow(settings, 'lockscreen-show-weather', 'Clima compacto',
+            'Temperatura e bairro a partir do cache local (zero uso de rede bloqueado)'));
+        lockG.add(switchRow(settings, 'lockscreen-show-media', 'Card de mídia (Now Playing)',
+            'Capa, título e controles de reprodução quando houver música ou vídeo ativo'));
+        lockG.add(switchRow(settings, 'lockscreen-show-notifications', 'Contagem discreta de notificações',
+            'Exibe apenas o total de avisos sem vazar texto privado'));
+        lockG.add(switchRow(settings, 'lockscreen-show-batteries', 'Baterias (Notebook + Galaxy)',
+            'Mostra carga do notebook e dos aparelhos Galaxy conectados'));
+        lockG.add(switchRow(settings, 'lockscreen-show-power', 'Botões de energia no cartão de senha',
+            'Suspender, Reiniciar e Desligar (com confirmação em 2 cliques)'));
+
+        const gdm = newGroup(page, 'Tela de Login Inicial (GDM) — Estilo e Papel de parede',
+            'Aplica na tela de login inicial ao ligar o computador o mesmo estilo escolhido para a Tela de Bloqueio ' +
+            '(faz backup automático do tema original do sistema).');
+        gdm.add(comboRow(settings, 'gdm-theme-style', 'Estilo visual do GDM', [
+            ['glass-card',    'iOS / HyperOS — Cartão de Vidro Líquido (v1)'],
+            ['hyperos-float', 'iOS / HyperOS — Flutuante Limpo (sem caixa)'],
+            ['whitesur',      'WhiteSur Clássico (original)'],
+        ]));
         const logoG = newGroup(page, 'Logo');
         const aplicar = newGroup(page, 'Aplicar',
             'Pede a senha de administrador. Ao restaurar, volta o tema, o papel de parede e o logo originais.');
@@ -1635,7 +1669,21 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             });
         };
         const wallRow = new Adw.ActionRow({title: 'Papel de parede da tela de login',
-            subtitle: settings.get_string('gdm-wallpaper') || 'Padrão do tema (WhiteSur)'});
+            subtitle: settings.get_string('gdm-wallpaper') || 'Usa o papel de parede padrão (ou o atual do Desktop)'});
+        const useCurrBtn = new Gtk.Button({label: 'Usar atual', valign: Gtk.Align.CENTER,
+            tooltip_text: 'Copiar o papel de parede atual do Desktop'});
+        useCurrBtn.connect('clicked', () => {
+            try {
+                const bg = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
+                const raw = bg.get_string('picture-uri-dark') || bg.get_string('picture-uri') || '';
+                const f = raw.startsWith('file://') ? Gio.File.new_for_uri(raw) : Gio.File.new_for_path(raw);
+                const p = f.get_path();
+                if (p && GLib.file_test(p, GLib.FileTest.IS_REGULAR)) {
+                    settings.set_string('gdm-wallpaper', p);
+                    wallRow.subtitle = p;
+                }
+            } catch (_e) {}
+        });
         const wallBtn = new Gtk.Button({label: 'Escolher…', valign: Gtk.Align.CENTER});
         wallBtn.connect('clicked', () => pick('Papel de parede', path => {
             settings.set_string('gdm-wallpaper', path);
@@ -1645,13 +1693,14 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             tooltip_text: 'Usar o do tema'});
         wallClear.connect('clicked', () => {
             settings.set_string('gdm-wallpaper', '');
-            wallRow.subtitle = 'Padrão do tema (WhiteSur)';
+            wallRow.subtitle = 'Usa o papel de parede padrão (ou o atual do Desktop)';
         });
         wallRow.add_suffix(wallClear);
+        wallRow.add_suffix(useCurrBtn);
         wallRow.add_suffix(wallBtn);
         gdm.add(wallRow);
-        gdm.add(spinRow(settings, 'gdm-blur', 'Blur do papel de parede (0 = nenhum)',
-            'Desfoca a imagem; valores de 8 a 20 ficam suaves', 0, 40));
+        gdm.add(spinRow(settings, 'gdm-blur', 'Blur do papel de parede (0 = nítido, 12–22 = vidro suave)',
+            'No estilo iOS/HyperOS, valores entre 14 e 22 criam o mesmo desfoque cinematográfico do cartão de senha', 0, 40));
 
         logoG.add(comboRow(settings, 'gdm-logo-mode', 'Logo da tela de login', [
             ['padrao', 'Logo padrão do Fedora'], ['simbolo', 'Símbolo do Fedora (branco, só o ícone)'],
@@ -1678,7 +1727,9 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const actions = new Adw.ActionRow({title: 'Aplicar na tela de login'});
         const inst = new Gtk.Button({label: 'Aplicar', valign: Gtk.Align.CENTER, css_classes: ['suggested-action']});
         inst.connect('clicked', () => {
-            const args = [];
+            const rawStyle = settings.get_string('gdm-theme-style') || 'glass-card';
+            const styleArg = rawStyle === 'hyperos' ? 'glass-card' : rawStyle;
+            const args = ['--estilo', styleArg];
             const wall = settings.get_string('gdm-wallpaper');
             if (wall)
                 args.push('--wallpaper', wall);
@@ -2086,10 +2137,9 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
     _buildClockBrief(page, settings) {
         const gClk = newGroup(page, 'Relógio Profundidade (iOS / Xiaomi) & Editorial',
-            'Integrado ao desktop abaixo das janelas normais e opcionalmente na Tela de Bloqueio (Super+L), com recorte automático do papel de parede na frente dos números.');
+            'Integrado ao desktop abaixo das janelas normais (arraste para mover e dê duplo clique para restaurar). ' +
+            'As opções da Tela de Bloqueio (Super+L) ficam na seção Temas → Bloqueio & Login.');
         gClk.add(switchRow(settings, 'desktop-clock-enabled', 'Mostrar Relógio no Desktop'));
-        gClk.add(switchRow(settings, 'desktop-clock-lockscreen', 'Ativar também na Tela de Bloqueio (Super+L)',
-            'Exibe o relógio gigante atrás do recorte do papel de parede ao bloquear; na tela inicial de login (GDM) usa a mesma tipografia alta'));
         gClk.add(comboRow(settings, 'desktop-clock-style', 'Estilo visual no Desktop', [
             ['depth', 'Profundidade iOS / Xiaomi (recomendado)'],
             ['editorial', 'Editorial (tipografia fina minimalista)'],
@@ -2182,6 +2232,58 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
     }
 
     _buildWorkspaceEnv(page, settings) {
+        const gOv = newGroup(page, 'Visão Geral (Overview) & Miniaturas',
+            'Substitui nativamente a extensão GNOME 4x/5x UI Improvements com suporte às miniaturas arredondadas e wallpapers por área de trabalho.');
+
+        // Botões segmentados 100%–500% para tamanho das miniaturas
+        const scaleRow = new Adw.ActionRow({
+            title: 'Tamanho das miniaturas das áreas de trabalho',
+            subtitle: '100% é o padrão do GNOME · 200% dobra o tamanho para visualização confortável',
+        });
+        const scaleBox = new Gtk.Box({
+            halign: Gtk.Align.END,
+            valign: Gtk.Align.CENTER,
+            css_classes: ['linked'],
+        });
+        const scaleOpts = ['100%', '200%', '300%', '400%', '500%'];
+        const curScale = settings.get_string('overview-thumb-scale') || '200%';
+        const scaleBtns = new Map();
+        let groupBtn = null;
+        for (const opt of scaleOpts) {
+            const btn = new Gtk.ToggleButton({
+                label: opt,
+                active: curScale === opt,
+                group: groupBtn,
+            });
+            if (!groupBtn) groupBtn = btn;
+            btn.connect('toggled', b => {
+                if (b.active && settings.get_string('overview-thumb-scale') !== opt)
+                    settings.set_string('overview-thumb-scale', opt);
+            });
+            scaleBox.append(btn);
+            scaleBtns.set(opt, btn);
+        }
+        const scaleSig = settings.connect('changed::overview-thumb-scale', () => {
+            const v = settings.get_string('overview-thumb-scale');
+            const target = scaleBtns.get(v);
+            if (target && !target.active)
+                target.active = true;
+        });
+        scaleRow.connect('destroy', () => {
+            try { settings.disconnect(scaleSig); } catch (_e) {}
+        });
+        scaleRow.add_suffix(scaleBox);
+        gOv.add(scaleRow);
+
+        gOv.add(switchRow(settings, 'overview-hide-search', 'Ocultar barra de pesquisa no Overview',
+            'Esconde o campo de busca ao abrir o Overview e o exibe automaticamente ao digitar'));
+        gOv.add(switchRow(settings, 'overview-thumb-bg', 'Papel de parede nas miniaturas',
+            'Mostra o papel de parede de cada área de trabalho em vez do fundo cinza padrão'));
+        gOv.add(switchRow(settings, 'overview-always-show-thumbs', 'Sempre mostrar miniaturas das áreas de trabalho',
+            'Mantém a barra de miniaturas visível mesmo quando houver apenas uma área de trabalho'));
+        gOv.add(switchRow(settings, 'overview-firefox-pip', 'Mostrar Picture-in-Picture do Firefox no Overview',
+            'Exibe janelas flutuantes de vídeo (PiP) do Firefox na visão geral e nas miniaturas'));
+
         const gWp = newGroup(page, 'Papel de Parede por Área de Trabalho',
             'Substitui nativamente a extensão Customised Workspaces. Áreas sem imagem definida mantêm o papel de parede padrão do GNOME.');
         gWp.add(switchRow(settings, 'ws-wallpaper-enabled', 'Ativar papel de parede por área de trabalho'));

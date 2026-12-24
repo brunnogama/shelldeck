@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Instala o tema WhiteSur na TELA DE LOGIN (GDM) e, se pedido, troca papel de parede, logo e aplica blur.
-#   sudo bash instalar-tema-gdm.sh [--wallpaper ARQUIVO] [--blur N] [--logo ARQUIVO | --logo-simbolo | --logo-padrao] [--sessao-padrao]
-# - Faz backup do gresource original em <arquivo>.meny-original (só na primeira vez).
-# - O mesmo arquivo é o tema padrão do GNOME Shell: a sessão também ficaria WhiteSur.
-#   Com --sessao-padrao cria o tema de usuário "Meny-Padrao" (selecione em User Themes).
+# Instala o tema ShellDeck na TELA DE LOGIN (GDM):
+#   --estilo glass-card    (padrão: iOS / HyperOS Cartão de Vidro Líquido v1)
+#   --estilo hyperos-float (iOS / HyperOS Flutuante limpo sem caixa)
+#   --estilo whitesur      (WhiteSur clássico original)
+#   sudo bash instalar-tema-gdm.sh [--estilo glass-card|hyperos-float|whitesur] [--wallpaper ARQUIVO] [--blur N] [--logo ARQUIVO | --logo-simbolo | --logo-padrao] [--sessao-padrao]
 set -eu
 [ "$EUID" -eq 0 ] || { echo "Rode com sudo: sudo bash $0"; exit 1; }
 DIR=$(dirname "$(readlink -f "$0")")
@@ -12,9 +12,10 @@ BKP="$DEST.meny-original"
 command -v glib-compile-resources >/dev/null || { echo "Instale glib2-devel (glib-compile-resources)"; exit 1; }
 IM=$(command -v magick || command -v convert || true)
 
-WALL=""; BLUR=0; LOGO=""; LOGOMODE=""; SESSAO=0
+ESTILO="glass-card"; WALL=""; BLUR=""; LOGO=""; LOGOMODE=""; SESSAO=0
 while [ $# -gt 0 ]; do
   case "$1" in
+    --estilo) ESTILO="$2"; shift 2;;
     --wallpaper) WALL="$2"; shift 2;;
     --blur) BLUR="$2"; shift 2;;
     --logo) LOGO="$2"; LOGOMODE=arquivo; shift 2;;
@@ -24,6 +25,13 @@ while [ $# -gt 0 ]; do
     *) echo "opção desconhecida: $1"; exit 1;;
   esac
 done
+
+# Compatibilidade com valor legado 'hyperos'
+[ "$ESTILO" = "hyperos" ] && ESTILO="glass-card"
+
+if [ -z "$BLUR" ]; then
+  if [ "$ESTILO" = "whitesur" ]; then BLUR=0; else BLUR=16; fi
+fi
 
 [ -e "$BKP" ] || { cp -a "$DEST" "$BKP"; echo "Backup: $BKP"; }
 
@@ -35,11 +43,28 @@ fi
 
 run_im() {
   if [ -n "$CALLER_USER" ]; then
-    sudo -u "$CALLER_USER" -- "$IM" "$@"
+    sudo -u "$CALLER_USER" -- "$IM" -limit memory 512MiB -limit disk 1GiB "$@"
   else
-    "$IM" "$@"
+    "$IM" -limit memory 512MiB -limit disk 1GiB "$@"
   fi
 }
+
+# Nos estilos iOS/HyperOS, se nenhum wallpaper foi passado, herda automaticamente o papel de parede atual do Desktop
+if [ -z "$WALL" ] && [ "$ESTILO" != "whitesur" ] && [ -n "$CALLER_USER" ]; then
+  RAW_URI=$(sudo -u "$CALLER_USER" gsettings get org.gnome.desktop.background picture-uri-dark 2>/dev/null || true)
+  RAW_URI=${RAW_URI#\'}; RAW_URI=${RAW_URI%\'}
+  if [ -z "$RAW_URI" ]; then
+    RAW_URI=$(sudo -u "$CALLER_USER" gsettings get org.gnome.desktop.background picture-uri 2>/dev/null || true)
+    RAW_URI=${RAW_URI#\'}; RAW_URI=${RAW_URI%\'}
+  fi
+  if [ -n "$RAW_URI" ]; then
+    CAND=$(python3 -c 'import sys, urllib.parse; u=sys.argv[1]; print(urllib.parse.unquote(u[7:]) if u.startswith("file://") else u)' "$RAW_URI" 2>/dev/null || true)
+    if [ -n "$CAND" ] && [ -f "$CAND" ]; then
+      WALL="$CAND"
+      echo "Usando papel de parede atual do Desktop: $WALL"
+    fi
+  fi
+fi
 
 if [ "$SESSAO" = 1 ] && [ -n "$CALLER_USER" ]; then
   UH=$(getent passwd "$CALLER_USER" | cut -d: -f6)
@@ -59,13 +84,36 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 chmod 755 "$TMP"
 cp "$DIR"/gdm/* "$TMP"/
 
+# Aplica o CSS extra conforme o estilo escolhido (whitesur mantém o tema WhiteSur puro original)
+EXTRA_CSS=""
+case "$ESTILO" in
+  glass-card)    EXTRA_CSS="$TMP/hyperos-card.css" ;;
+  hyperos-float) EXTRA_CSS="$TMP/hyperos-login.css" ;;
+  whitesur)      EXTRA_CSS="" ;;
+  *) echo "Estilo desconhecido: $ESTILO (use glass-card, hyperos-float ou whitesur)"; exit 1 ;;
+esac
+
+if [ -n "$EXTRA_CSS" ] && [ -f "$EXTRA_CSS" ]; then
+  printf '\n' >> "$TMP/gnome-shell-dark.css"
+  cat "$EXTRA_CSS" >> "$TMP/gnome-shell-dark.css"
+  printf '\n' >> "$TMP/gnome-shell-light.css"
+  cat "$EXTRA_CSS" >> "$TMP/gnome-shell-light.css"
+  echo "Estilo GDM '$ESTILO' aplicado ao tema"
+else
+  echo "Estilo GDM 'whitesur' (clássico original) aplicado ao tema"
+fi
+
 # papel de parede (com blur opcional), assado na imagem (ImageMagick roda sem privilégios de root)
 if [ -n "$WALL" ]; then
   [ -n "$IM" ] || { echo "Instale o ImageMagick"; exit 1; }
   WALL=$(realpath -e -- "$WALL") || { echo "Não consigo ler $WALL"; exit 1; }
   [ -f "$WALL" ] && [ -r "$WALL" ] || { echo "Não consigo ler $WALL"; exit 1; }
-  ARGS=(-resize '2560x1600>')
+  ARGS=(-resize '3440x1600>')
   [ "$BLUR" -gt 0 ] 2>/dev/null && ARGS+=(-blur "0x$BLUR")
+  if [ "$ESTILO" != "whitesur" ]; then
+    # Escurecimento suave para destacar o vidro/texto sobre o papel de parede
+    ARGS+=(-modulate 82,106,100)
+  fi
   OUT_BG="$TMP/bg-out.png"
   : > "$OUT_BG"; [ -n "$CALLER_USER" ] && chown "$CALLER_USER" "$OUT_BG"
   run_im -- "${WALL}[0]" "${ARGS[@]}" "PNG32:${OUT_BG}"
@@ -73,9 +121,11 @@ if [ -n "$WALL" ]; then
   echo "Papel de parede aplicado (blur $BLUR)"
 elif [ "$BLUR" -gt 0 ] 2>/dev/null; then
   [ -n "$IM" ] || { echo "Instale o ImageMagick"; exit 1; }
+  ARGS=(-blur "0x$BLUR")
+  [ "$ESTILO" != "whitesur" ] && ARGS+=(-modulate 82,106,100)
   OUT_BG="$TMP/bg-out.png"
   : > "$OUT_BG"; [ -n "$CALLER_USER" ] && chown "$CALLER_USER" "$OUT_BG"
-  run_im -- "$TMP/background.png" -blur "0x$BLUR" "PNG32:${OUT_BG}"
+  run_im -- "$TMP/background.png" "${ARGS[@]}" "PNG32:${OUT_BG}"
   mv -f "$OUT_BG" "$TMP/background.png"
   echo "Blur $BLUR aplicado ao papel de parede do tema"
 fi
@@ -111,5 +161,5 @@ if [ "$LOGOMODE" = arquivo ] || [ "$LOGOMODE" = simbolo ]; then
   echo "Logo da tela de login atualizado"
 fi
 
-echo "Tema WhiteSur instalado. Reinicie para ver na tela de login."
+echo "Tema GDM ($ESTILO) instalado com sucesso. Reinicie para ver na tela de login."
 echo "Para desfazer: sudo bash $DIR/desinstalar-tema-gdm.sh"

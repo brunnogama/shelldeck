@@ -20,7 +20,7 @@ import {GalaxyHub} from './lib/galaxyHub.js';
 import {GeminiOverlay} from './lib/geminiOverlay.js';
 import {HudOsdController} from './lib/hudOsd.js';
 import {LivePillController} from './lib/livePill.js';
-import {LockScreenClockController} from './lib/lockScreenClock.js';
+import {ShellDeckLockScreenController} from './lib/lockScreen.js';
 import {MorningBriefController} from './lib/morningBrief.js';
 import {RadialMenuController} from './lib/radialMenu.js';
 import {SidePanelController} from './lib/sidePanel.js';
@@ -36,7 +36,8 @@ export default class PainelTopoExtension extends Extension {
         this._settings = this.getSettings();
         this._enabled = true;
 
-        this._lockClock = new LockScreenClockController(this._settings, this.dir);
+        this._lockScreen = new ShellDeckLockScreenController(this._settings, this.dir);
+        this._lockScreen.enable();
         Main.sessionMode.connectObject('updated', () => this._onSessionModeChanged(), this);
 
         this._settings.connectObject(
@@ -47,7 +48,7 @@ export default class PainelTopoExtension extends Extension {
             () => this._applyStyle(), this);
 
         if (Main.sessionMode.currentMode === 'unlock-dialog') {
-            this._lockClock.mount();
+            this._lockScreen.onLocked();
             return;
         }
         this._enterUserMode();
@@ -77,7 +78,7 @@ export default class PainelTopoExtension extends Extension {
         if (!this._enabled)
             return;
         if (Main.sessionMode.isLocked || Main.sessionMode.currentMode === 'unlock-dialog') {
-            // Isola 100% da UI de sessão ao bloquear a tela e monta apenas o Relógio Profundidade
+            // Isola 100% da UI de sessão ao bloquear a tela (a nova Tela de Bloqueio ShellDeck assume)
             try { this._palette?.close?.(); } catch (_e) {}
             try { this._radialMenu?.close?.(); } catch (_e) {}
             try { this._smartPrint?.setLocked?.(true); } catch (_e) {}
@@ -88,9 +89,12 @@ export default class PainelTopoExtension extends Extension {
             try { this._livePill?.setLocked?.(true); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(true); } catch (_e) {}
             try { this._dock?.setLocked?.(true); } catch (_e) {}
-            this._lockClock?.mount();
+            try { this._manager?.setLocked?.(true); } catch (_e) {}
+            this._lockScreen?.onLocked();
         } else {
-            this._lockClock?.unmount();
+            // Reaplica nossa classe customizada em Main.sessionMode.unlockDialog após popMode('unlock-dialog')
+            this._lockScreen?.onUnlocked();
+            try { this._manager?.setLocked?.(false); } catch (_e) {}
             try { this._smartPrint?.setLocked?.(false); } catch (_e) {}
             try { this._livePill?.setLocked?.(false); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(false); } catch (_e) {}
@@ -435,6 +439,7 @@ export default class PainelTopoExtension extends Extension {
         }
         if (global._shelldeck) {
             Object.assign(global._shelldeck, {
+                dock: this._dock,
                 workspaceEnv: this._workspaceEnv,
                 desktopClock: this._desktopClock,
                 hudOsd: this._hudOsd,
@@ -514,8 +519,8 @@ export default class PainelTopoExtension extends Extension {
     disable() {
         this._enabled = false;
         try { Main.sessionMode.disconnectObject(this); } catch (_e) {}
-        this._lockClock?.destroy();
-        this._lockClock = null;
+        this._lockScreen?.destroy();
+        this._lockScreen = null;
         if (this._readyId) {
             GLib.source_remove(this._readyId);
             this._readyId = 0;

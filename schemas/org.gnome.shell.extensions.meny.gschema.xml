@@ -93,6 +93,10 @@
       <default>true</default>
       <summary>Mostrar a velocidade de rede na barra</summary>
     </key>
+    <key name="gdm-theme-style" type="s">
+      <default>'hyperos-float'</default>
+      <summary>Estilo visual do tema GDM: hyperos-float (Flutuante minimalista sem caixa), glass-card (Vidro Líquido v1) ou whitesur (WhiteSur clássico)</summary>
+    </key>
     <key name="gdm-wallpaper" type="s">
       <default>''</default>
       <summary>Papel de parede da tela de login</summary>
@@ -442,6 +446,21 @@
       <default>'squircles'</default>
       <summary>Estilo visual da ilha de utilitários da Dock (squircles, minimal, solid)</summary>
     </key>
+    <key name="dock-util-layout" type="s">
+      <choices>
+        <choice value="expanded"/>
+        <choice value="deck"/>
+        <choice value="grid2x2"/>
+        <choice value="fan"/>
+        <choice value="contextual"/>
+      </choices>
+      <default>'deck'</default>
+      <summary>Modo de empilhamento da ilha de utilitários/stacks na dock (expanded, deck, grid2x2, fan, contextual)</summary>
+    </key>
+    <key name="dock-util-keep-gemini" type="b">
+      <default>true</default>
+      <summary>Manter o ícone do Gemini sempre visível ao lado da pilha recolhida de utilitários</summary>
+    </key>
     <key name="dock-stack-grid" type="b">
       <default>true</default>
       <summary>Exibir prévia visual em grade com miniaturas ao abrir Stacks (Downloads e Pastas)</summary>
@@ -661,8 +680,8 @@
       <summary>Prateleira Flutuante de Arquivos (Drop Shelf) estilo Yoink/Dropover</summary>
     </key>
     <key name="drop-shelf-edge" type="b">
-      <default>true</default>
-      <summary>Abrir Drop Shelf automaticamente ao arrastar arquivos para a borda esquerda</summary>
+      <default>false</default>
+      <summary>Abrir Drop Shelf automaticamente ao arrastar arquivos para a borda esquerda (opcional; o ícone fixo na Dock já recebe arquivos)</summary>
     </key>
     <key name="drop-shelf-shortcut" type="as">
       <default>['&lt;Super&gt;&lt;Shift&gt;d']</default>
@@ -727,7 +746,40 @@
     </key>
     <key name="desktop-clock-lockscreen" type="b">
       <default>true</default>
-      <summary>Exibir relógio estilo iOS/Xiaomi com efeito de profundidade também na Tela de Bloqueio</summary>
+      <summary>Substituir a Tela de Bloqueio (Super+L) pela tela ShellDeck iOS / HyperOS</summary>
+    </key>
+    <key name="lockscreen-style" type="s">
+      <choices>
+        <choice value="glass-card"/>
+        <choice value="hyperos-float"/>
+        <choice value="whitesur-depth"/>
+      </choices>
+      <default>'hyperos-float'</default>
+      <summary>Estilo visual da Tela de Bloqueio (glass-card, hyperos-float, whitesur-depth)</summary>
+    </key>
+    <key name="lockscreen-show-weather" type="b">
+      <default>true</default>
+      <summary>Exibir pílula compacta de clima na Tela de Bloqueio</summary>
+    </key>
+    <key name="lockscreen-show-media" type="b">
+      <default>true</default>
+      <summary>Exibir card de mídia (Now Playing) na Tela de Bloqueio</summary>
+    </key>
+    <key name="lockscreen-show-notifications" type="b">
+      <default>true</default>
+      <summary>Exibir contagem discreta de notificações na Tela de Bloqueio</summary>
+    </key>
+    <key name="lockscreen-show-batteries" type="b">
+      <default>true</default>
+      <summary>Exibir baterias do notebook e dispositivos Galaxy na Tela de Bloqueio</summary>
+    </key>
+    <key name="lockscreen-show-power" type="b">
+      <default>true</default>
+      <summary>Exibir botões discretos de Suspender, Reiniciar e Desligar no cartão de desbloqueio</summary>
+    </key>
+    <key name="desktop-clock-custom-positions" type="s">
+      <default>'{}'</default>
+      <summary>Mapa JSON de posições personalizadas do relógio por papel de parede ({cx, topY, scale, bgLum})</summary>
     </key>
     <key name="ws-wallpaper-enabled" type="b">
       <default>true</default>
@@ -745,6 +797,33 @@
       <default>14</default>
       <range min="5" max="35"/>
       <summary>Intensidade do escurecimento de janelas inativas (%)</summary>
+    </key>
+    <key name="overview-thumb-scale" type="s">
+      <choices>
+        <choice value="100%"/>
+        <choice value="200%"/>
+        <choice value="300%"/>
+        <choice value="400%"/>
+        <choice value="500%"/>
+      </choices>
+      <default>'200%'</default>
+      <summary>Escala das miniaturas de áreas de trabalho no Overview (100% = padrão GNOME)</summary>
+    </key>
+    <key name="overview-hide-search" type="b">
+      <default>false</default>
+      <summary>Ocultar barra de pesquisa no Overview até o usuário começar a digitar</summary>
+    </key>
+    <key name="overview-thumb-bg" type="b">
+      <default>true</default>
+      <summary>Exibir papel de parede nas miniaturas de áreas de trabalho do Overview</summary>
+    </key>
+    <key name="overview-always-show-thumbs" type="b">
+      <default>true</default>
+      <summary>Sempre exibir miniaturas das áreas de trabalho no Overview mesmo com apenas 1 área</summary>
+    </key>
+    <key name="overview-firefox-pip" type="b">
+      <default>true</default>
+      <summary>Exibir janelas Picture-in-Picture do Firefox no Overview</summary>
     </key>
     <key name="morning-brief-enabled" type="b">
       <default>true</default>

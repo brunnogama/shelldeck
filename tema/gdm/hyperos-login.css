@@ -1,0 +1,266 @@
+/* ==========================================================================
+ * ShellDeck — Tema GDM "iOS 26 / HyperOS Flutuante Minimalista" (sem caixas)
+ * Gêmeo visual da tela de senha do ShellDeck: avatar circular + nome + pílula
+ * translúcida minimalista flutuando direto sobre o papel de parede desfocado.
+ * ========================================================================== */
+
+#lockDialogGroup {
+  background-color: #0e121c;
+  background-image: url("resource:///org/gnome/shell/theme/background.png");
+  background-size: cover;
+}
+
+/* Barra superior 100% transparente e limpa na tela de login */
+#panel.login-screen,
+#panel.unlock-screen {
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
+  padding: 2px 8px;
+}
+
+#panel.login-screen .panel-button,
+#panel.unlock-screen .panel-button {
+  color: rgba(255, 255, 255, 0.90);
+  border-radius: 999px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+#panel.login-screen .clock-display,
+#panel.unlock-screen .clock-display {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.42);
+}
+
+#panel.login-screen .panel-button:hover,
+#panel.login-screen .panel-button:active,
+#panel.login-screen .panel-button:checked,
+#panel.unlock-screen .panel-button:hover,
+#panel.unlock-screen .panel-button:active,
+#panel.unlock-screen .panel-button:checked {
+  background-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+/* Lista de usuários 100% minimalista, sem caixa externa nem retângulos pesados */
+.login-dialog {
+  background-color: transparent;
+}
+
+.login-dialog-user-selection-box {
+  padding-top: 4em;
+  padding-bottom: 6em;
+  background-gradient-direction: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.login-dialog-user-list-view {
+  width: 22em;
+  -st-vfade-offset: 2.5em;
+}
+
+.login-dialog-user-list-view .login-dialog-user-list {
+  margin: 0 8px;
+  spacing: 10px;
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
+  border-radius: 999px;
+  padding: 10px 18px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.44);
+  transition-duration: 150ms;
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected {
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: none !important;
+  color: #ffffff;
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item .user-icon {
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.30);
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:logged-in .user-icon {
+  border-color: rgba(100, 210, 255, 0.85);
+}
+
+.login-dialog-not-listed-button {
+  margin-top: 10px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.68);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.42);
+}
+
+.login-dialog-not-listed-button:hover,
+.login-dialog-not-listed-button:focus {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: none !important;
+  box-shadow: none !important;
+  color: #ffffff;
+}
+
+/* Prompt de senha flutuante e minimalista (idêntico à Tela de Bloqueio ShellDeck, sem caixa) */
+.login-dialog .login-dialog-prompt-layout {
+  width: 22em;
+  spacing: 12px;
+  padding: 8px;
+  background-gradient-direction: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.login-dialog .user-widget.vertical {
+  spacing: 12px;
+}
+
+.login-dialog .user-widget.vertical .user-icon {
+  icon-size: 100px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  background-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30);
+}
+
+.login-dialog .user-widget.vertical .user-widget-label {
+  color: #ffffff;
+  font-size: 1.50em;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
+  margin-bottom: 4px;
+}
+
+/* Campo de senha em pílula translúcida minimalista */
+.login-dialog .login-dialog-prompt-entry,
+.unlock-dialog .login-dialog-prompt-entry {
+  background-color: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 999px;
+  padding: 9px 16px;
+  color: #ffffff;
+  caret-color: #ffffff;
+  box-shadow: none;
+}
+
+.login-dialog .login-dialog-prompt-entry:hover,
+.unlock-dialog .login-dialog-prompt-entry:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.login-dialog .login-dialog-prompt-entry:focus,
+.unlock-dialog .login-dialog-prompt-entry:focus {
+  background-color: rgba(255, 255, 255, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+  box-shadow: none !important;
+}
+
+.login-dialog .login-dialog-prompt-entry StLabel.hint-text,
+.unlock-dialog .login-dialog-prompt-entry StLabel.hint-text {
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.login-dialog-message,
+.login-dialog-message-hint {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.88em;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.42);
+}
+
+.login-dialog-message-warning {
+  color: #ffd60a;
+}
+
+/* Botões discretos sem bordas pesadas */
+.login-dialog-button.cancel-button,
+.login-dialog-button.login-dialog-auth-menu-button,
+.login-dialog-button.login-dialog-session-list-button,
+.login-dialog-button.a11y-button,
+.login-dialog-button.switch-user-button {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.10);
+  border: none;
+  color: rgba(255, 255, 255, 0.90);
+  box-shadow: none;
+  padding: 0;
+}
+
+.login-dialog-button.cancel-button:hover,
+.login-dialog-button.cancel-button:focus,
+.login-dialog-button.login-dialog-auth-menu-button:hover,
+.login-dialog-button.login-dialog-auth-menu-button:focus,
+.login-dialog-button.login-dialog-session-list-button:hover,
+.login-dialog-button.login-dialog-session-list-button:focus,
+.login-dialog-button.a11y-button:hover,
+.login-dialog-button.a11y-button:focus,
+.login-dialog-button.switch-user-button:hover,
+.login-dialog-button.switch-user-button:focus {
+  background-color: rgba(255, 255, 255, 0.22);
+  border: none !important;
+  box-shadow: none !important;
+  color: #ffffff;
+}
+
+.login-dialog-button.next-button,
+.unlock-dialog .login-dialog-button.next-button {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.login-dialog-button.next-button:hover,
+.login-dialog-button.next-button:focus,
+.unlock-dialog .login-dialog-button.next-button:hover,
+.unlock-dialog .login-dialog-button.next-button:focus {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Relógio fallback do unlock-dialog alinhado com a tipografia iOS / HyperOS */
+.unlock-dialog-clock {
+  color: rgba(255, 255, 255, 0.44);
+  spacing: 0.5em;
+}
+
+.unlock-dialog-clock .unlock-dialog-clock-time {
+  font-family: "Aptos Narrow", "Adwaita Sans", sans-serif;
+  font-size: 9.6em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+}
+
+.unlock-dialog-clock .unlock-dialog-clock-date {
+  font-weight: 600;
+  font-size: 1.45em;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.54);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+}
+
+.login-dialog-logo-bin {
+  margin: 1.8em 0;
+}
