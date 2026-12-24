@@ -5,6 +5,10 @@
   "shell-version": [
     "51"
   ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
   "settings-schema": "org.gnome.shell.extensions.meny",
   "gettext-domain": "meny",
   "version": 2

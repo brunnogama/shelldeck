@@ -4586,17 +4586,24 @@ StScrollBar StButton#vhandle:active, StScrollBar StButton#hhandle:active {
 }
 
 .unlock-dialog-clock {
-  color: #fafafb;
-  spacing: 2em;
+  color: rgba(255, 255, 255, 0.36);
+  spacing: 0.6em;
 }
 
 .unlock-dialog-clock .unlock-dialog-clock-time {
-  font-size: 6.546em;
-  font-weight: 800;
+  font-family: "Aptos Narrow", "Adwaita Sans", sans-serif;
+  font-size: 9.2em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
 }
 
 .unlock-dialog-clock .unlock-dialog-clock-date {
-  font-weight: 400;
+  font-weight: 600;
+  font-size: 1.45em;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.36);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
 }
 
 .unlock-dialog-clock .unlock-dialog-clock-hint {

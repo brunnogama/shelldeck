@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <defs>
+    <linearGradient id="geminiGrad" x1="15%" y1="10%" x2="88%" y2="90%">
+      <stop offset="0%" stop-color="#4da3ff"/>
+      <stop offset="45%" stop-color="#7c6cff"/>
+      <stop offset="80%" stop-color="#c46bff"/>
+      <stop offset="100%" stop-color="#ff6b9d"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#geminiGrad)" d="M12 1.5C12.35 7.45 16.55 11.65 22.5 12C16.55 12.35 12.35 16.55 12 22.5C11.65 16.55 7.45 12.35 1.5 12C7.45 11.65 11.65 7.45 12 1.5Z"/>
+</svg>

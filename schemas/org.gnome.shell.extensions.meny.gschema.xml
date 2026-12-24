@@ -380,6 +380,76 @@
       <default>true</default>
       <summary>Mostrar Lixeira Inteligente na Dock</summary>
     </key>
+    <key name="dock-show-gemini" type="b">
+      <default>true</default>
+      <summary>Mostrar ícone do Gemini na ilha de Stacks/Utilitários da Dock</summary>
+    </key>
+    <key name="dock-previews" type="b">
+      <default>true</default>
+      <summary>Prévia ao vivo das janelas ao passar o mouse nos ícones da Dock</summary>
+    </key>
+    <key name="dock-magnify" type="i">
+      <default>1</default>
+      <range min="0" max="2"/>
+      <summary>Ampliação magnética dos ícones da Dock (0 = desligado, 1 = sutil, 2 = médio)</summary>
+    </key>
+    <key name="dock-bounce" type="b">
+      <default>true</default>
+      <summary>Animação elástica (bounce) ao abrir um aplicativo na Dock</summary>
+    </key>
+    <key name="dock-split-islands" type="b">
+      <default>false</default>
+      <summary>Modo Ilhas Separadas: utilitários/Stacks em uma ilha própria à direita</summary>
+    </key>
+    <key name="dock-split-workspaces" type="b">
+      <default>false</default>
+      <summary>Separar o seletor de áreas de trabalho em sua própria ilha flutuante à esquerda</summary>
+    </key>
+    <key name="dock-per-workspace" type="b">
+      <default>false</default>
+      <summary>Apps fixados e abertos separados por área de trabalho (Pessoal/Estudo/Trabalho)</summary>
+    </key>
+    <key name="dock-workspace-favs" type="s">
+      <default>'{}'</default>
+      <summary>Aplicativos fixados na Dock por área de trabalho (JSON índice → lista de IDs)</summary>
+    </key>
+    <key name="dock-custom-stacks" type="as">
+      <default>[]</default>
+      <summary>Pastas extras fixadas como Stacks interativos na Dock</summary>
+    </key>
+    <key name="dock-stack-icons" type="s">
+      <default>'{}'</default>
+      <summary>Ícones personalizados de cada Stack da Dock (JSON caminho → icon-name)</summary>
+    </key>
+    <key name="dock-show-workspaces" type="b">
+      <default>true</default>
+      <summary>Mostrar seletor rápido de áreas de trabalho na ponta esquerda da Dock</summary>
+    </key>
+    <key name="dock-ws-animation" type="b">
+      <default>false</default>
+      <summary>Animação direcional e onda luminosa na Dock ao mudar de área de trabalho</summary>
+    </key>
+    <key name="dock-show-badges" type="b">
+      <default>true</default>
+      <summary>Mostrar contador de notificações não lidas nos ícones da Dock</summary>
+    </key>
+    <key name="dock-util-style" type="s">
+      <choices>
+        <choice value="squircles"/>
+        <choice value="minimal"/>
+        <choice value="solid"/>
+      </choices>
+      <default>'squircles'</default>
+      <summary>Estilo visual da ilha de utilitários da Dock (squircles, minimal, solid)</summary>
+    </key>
+    <key name="dock-stack-grid" type="b">
+      <default>true</default>
+      <summary>Exibir prévia visual em grade com miniaturas ao abrir Stacks (Downloads e Pastas)</summary>
+    </key>
+    <key name="dock-util-liquid-glass" type="b">
+      <default>true</default>
+      <summary>Acabamento Liquid Glass com borda especular e divisória fina na ilha de utilitários</summary>
+    </key>
     <key name="desktop-widgets-enabled" type="b">
       <default>true</default>
       <summary>Ativar widgets interativos no Desktop (compatível com Adw-DING)</summary>
@@ -403,6 +473,290 @@
     <key name="git-repos-dirs" type="as">
       <default>['~/Projetos', '~/Projects', '~/dev', '~/workspace']</default>
       <summary>Pastas onde o widget Git / Dev procura repositórios locais</summary>
+    </key>
+    <key name="gemini-migrated" type="b">
+      <default>false</default>
+      <summary>O applet Gemini já foi ligado automaticamente uma vez</summary>
+    </key>
+    <key name="gemini-mode" type="s">
+      <default>'auto'</default>
+      <summary>Conexão do applet Gemini: auto, cli (Conta Google via Gemini CLI) ou api (Chave API no GNOME Keyring)</summary>
+    </key>
+    <key name="gemini-model" type="s">
+      <default>'gemini-2.5-flash'</default>
+      <summary>Modelo padrão do Gemini (gemini-2.5-flash ou gemini-2.5-pro)</summary>
+    </key>
+    <key name="gemini-anim-style" type="s">
+      <default>'pixel'</default>
+      <summary>Estilo de animação ao abrir o Gemini: pixel, huawei, edge ou orb</summary>
+    </key>
+    <key name="gemini-web-search" type="b">
+      <default>false</default>
+      <summary>Ativar busca ao vivo na Web via Google Search Grounding na API do Gemini (requer cota/faturamento na API)</summary>
+    </key>
+    <key name="gemini-include-workspace-ctx" type="b">
+      <default>false</default>
+      <summary>Incluir Notas, Tarefas e Prazos do ShellDeck como contexto nas perguntas ao Gemini</summary>
+    </key>
+
+    <!-- Ecossistema Samsung Galaxy (Hub, S26 Ultra, Buds 4 Pro, Watch) -->
+    <key name="galaxy-migrated" type="b">
+      <default>false</default>
+      <summary>O applet Galaxy Hub já foi ativado automaticamente uma vez</summary>
+    </key>
+    <key name="galaxy-focus-sync" type="b">
+      <default>true</default>
+      <summary>Sincronizar Foco/Reunião (Pomodoro ou Câmera ativa DND no S26 + Watch e ANC nos Buds)</summary>
+    </key>
+    <key name="galaxy-ha-auto" type="b">
+      <default>true</default>
+      <summary>Descobrir automaticamente sensores do S26 Ultra e Galaxy Watch no Home Assistant Companion</summary>
+    </key>
+    <key name="galaxy-ha-phone-prefix" type="s">
+      <default>''</default>
+      <summary>Prefixo de entidade do S26 Ultra no Home Assistant (vazio = auto)</summary>
+    </key>
+    <key name="galaxy-ha-watch-prefix" type="s">
+      <default>''</default>
+      <summary>Prefixo de entidade do Galaxy Watch no Home Assistant (vazio = auto)</summary>
+    </key>
+    <key name="galaxy-ha-notify-service" type="s">
+      <default>''</default>
+      <summary>Serviço notify do S26 Ultra no Home Assistant (ex.: mobile_app_galaxy_s26_ultra)</summary>
+    </key>
+    <key name="galaxy-ha-watch-notify-service" type="s">
+      <default>''</default>
+      <summary>Serviço notify do Galaxy Watch no Home Assistant (vazio = auto)</summary>
+    </key>
+
+    <!-- Galaxy S26 Ultra -->
+    <key name="galaxy-s26-serial" type="s">
+      <default>''</default>
+      <summary>Serial ou IP:porta ADB preferido do Galaxy S26 Ultra (vazio = automático)</summary>
+    </key>
+    <key name="galaxy-s26-dex-preset" type="s">
+      <default>'uw'</default>
+      <summary>Resolução do Modo DeX / Display Virtual (fhd, uw, qhd, compact)</summary>
+    </key>
+    <key name="galaxy-s26-screen-off" type="b">
+      <default>true</default>
+      <summary>Manter a tela física do S26 Ultra desligada ao abrir DeX ou apps (scrcpy -S)</summary>
+    </key>
+    <key name="galaxy-s26-cam-facing" type="s">
+      <default>'back'</default>
+      <summary>Lente usada na Webcam Pro do S26 Ultra (back ou front)</summary>
+    </key>
+    <key name="galaxy-s26-cam-size" type="s">
+      <default>'1920x1080'</default>
+      <summary>Resolução da Webcam do S26 Ultra (3840x2160, 1920x1080, 1280x720)</summary>
+    </key>
+    <key name="galaxy-s26-v4l2-dev" type="s">
+      <default>'/dev/video10'</default>
+      <summary>Dispositivo virtual v4l2loopback para usar o S26 Ultra como webcam</summary>
+    </key>
+    <key name="galaxy-s26-gallery-dir" type="s">
+      <default>'~/Imagens/Galaxy S26'</default>
+      <summary>Pasta local onde fotos e prints recentes do S26 Ultra são sincronizados</summary>
+    </key>
+    <key name="galaxy-s26-pinned-apps" type="as">
+      <default>['com.whatsapp|WhatsApp', 'com.samsung.android.app.notes|Samsung Notes', 'com.sec.android.gallery3d|Galeria', 'com.instagram.android|Instagram']</default>
+      <summary>Apps rápidos do S26 Ultra para abrir em janela virtual independente</summary>
+    </key>
+
+    <!-- Galaxy Buds 4 Pro -->
+    <key name="galaxy-buds-mac" type="s">
+      <default>''</default>
+      <summary>Endereço MAC Bluetooth dos Galaxy Buds 4 Pro (vazio = auto-detecta Buds)</summary>
+    </key>
+    <key name="galaxy-buds-popup" type="b">
+      <default>true</default>
+      <summary>Exibir pop-up animado estilo One UI ao conectar os Galaxy Buds</summary>
+    </key>
+    <key name="galaxy-buds-anc-mode" type="s">
+      <default>'anc'</default>
+      <summary>Modo acústico ativo nos Galaxy Buds (off, ambient, anc, adaptive)</summary>
+    </key>
+    <key name="galaxy-buds-ambient-level" type="i">
+      <default>2</default>
+      <range min="1" max="4"/>
+      <summary>Intensidade do Som Ambiente nos Galaxy Buds (1 a 4)</summary>
+    </key>
+    <key name="galaxy-buds-voice-detect" type="b">
+      <default>true</default>
+      <summary>Detecção de Voz nos Galaxy Buds (ativa som ambiente ao falar)</summary>
+    </key>
+    <key name="galaxy-buds-eq" type="s">
+      <default>'normal'</default>
+      <summary>Equalizador dos Galaxy Buds (normal, bass, soft, dynamic, clear, treble)</summary>
+    </key>
+    <key name="galaxy-buds-gaming" type="b">
+      <default>false</default>
+      <summary>Modo Jogo (baixa latência) nos Galaxy Buds</summary>
+    </key>
+    <key name="galaxy-buds-lock-touch" type="b">
+      <default>false</default>
+      <summary>Travar toques acidentais nos fones Galaxy Buds</summary>
+    </key>
+    <key name="galaxy-buds-auto-anc" type="b">
+      <default>true</default>
+      <summary>Ativar ANC automaticamente ao iniciar Pomodoro ou Reunião</summary>
+    </key>
+
+    <!-- Galaxy Watch -->
+    <key name="galaxy-watch-mac" type="s">
+      <default>''</default>
+      <summary>Endereço MAC Bluetooth do Galaxy Watch</summary>
+    </key>
+    <key name="galaxy-watch-proximity-lock" type="b">
+      <default>false</default>
+      <summary>Bloquear a tela do PC automaticamente ao afastar o Galaxy Watch (BLE RSSI)</summary>
+    </key>
+    <key name="galaxy-watch-rssi-threshold" type="i">
+      <default>-78</default>
+      <range min="-95" max="-50"/>
+      <summary>Limiar de distância Bluetooth (dBm) para bloqueio automático pelo Watch</summary>
+    </key>
+    <key name="galaxy-watch-away-seconds" type="i">
+      <default>20</default>
+      <range min="8" max="120"/>
+      <summary>Segundos longe antes de bloquear o PC pelo Galaxy Watch</summary>
+    </key>
+    <key name="galaxy-watch-step-goal" type="i">
+      <default>8000</default>
+      <range min="1000" max="30000"/>
+      <summary>Meta diária de passos exibida no widget Galaxy Watch</summary>
+    </key>
+    <key name="galaxy-watch-sync-dnd" type="b">
+      <default>true</default>
+      <summary>Sincronizar Não Perturbe com o Galaxy Watch no modo Foco / Reunião</summary>
+    </key>
+    <key name="galaxy-onboarded" type="as">
+      <default>[]</default>
+      <summary>Dispositivos Galaxy cujo guia passo a passo de primeira conexão já foi concluído (s26, buds, watch)</summary>
+    </key>
+
+    <!-- Experiência & UI Avançada (Ilha Dinâmica, HUD, Print+OCR, Palette, Radial, Drop Shelf, Relógio, Wallpapers, Brief) -->
+    <key name="live-pill-enabled" type="b">
+      <default>true</default>
+      <summary>Ilha Dinâmica no topo: expande ao vivo para mídia, Pomodoro, downloads, reuniões e Galaxy</summary>
+    </key>
+    <key name="hud-osd-enabled" type="b">
+      <default>true</default>
+      <summary>HUD / OSD minimalista em vidro fosco para volume, brilho e teclado</summary>
+    </key>
+    <key name="hud-osd-position" type="s">
+      <default>'top'</default>
+      <summary>Posição do HUD minimalista (top, bottom, right)</summary>
+    </key>
+    <key name="radial-menu-enabled" type="b">
+      <default>true</default>
+      <summary>Menu Radial translúcido sob o cursor</summary>
+    </key>
+    <key name="radial-menu-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;r']</default>
+      <summary>Atalho para abrir o Menu Radial sob o cursor</summary>
+    </key>
+    <key name="drop-shelf-enabled" type="b">
+      <default>true</default>
+      <summary>Prateleira Flutuante de Arquivos (Drop Shelf) estilo Yoink/Dropover</summary>
+    </key>
+    <key name="drop-shelf-edge" type="b">
+      <default>true</default>
+      <summary>Abrir Drop Shelf automaticamente ao arrastar arquivos para a borda esquerda</summary>
+    </key>
+    <key name="drop-shelf-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;d']</default>
+      <summary>Atalho para abrir/fechar a Prateleira Flutuante</summary>
+    </key>
+    <key name="palette-enabled" type="b">
+      <default>true</default>
+      <summary>Command Palette Universal (Super+K)</summary>
+    </key>
+    <key name="palette-shortcut" type="as">
+      <default>['&lt;Super&gt;k']</default>
+      <summary>Atalho da Command Palette Universal</summary>
+    </key>
+    <key name="smart-print-enabled" type="b">
+      <default>true</default>
+      <summary>Captura Inteligente nativa no ShellDeck (OCR, Fixar na tela e Gemini Vision)</summary>
+    </key>
+    <key name="smart-print-key" type="s">
+      <default>'Print'</default>
+      <summary>Tecla global para acionar a Captura Inteligente (padrão Print)</summary>
+    </key>
+    <key name="smart-print-ocr-engine" type="s">
+      <default>'auto'</default>
+      <summary>Motor de OCR da Captura Inteligente (auto, gemini, tesseract)</summary>
+    </key>
+    <key name="smart-print-save-dir" type="s">
+      <default>'~/Imagens/Capturas de tela'</default>
+      <summary>Pasta padrão para salvar capturas de tela</summary>
+    </key>
+    <key name="desktop-clock-enabled" type="b">
+      <default>true</default>
+      <summary>Relógio Editorial minimalista integrado ao papel de parede</summary>
+    </key>
+    <key name="desktop-clock-style" type="s">
+      <default>'depth'</default>
+      <summary>Estilo do Relógio do Desktop (depth, editorial, bauhaus, glass, focus)</summary>
+    </key>
+    <key name="desktop-clock-position" type="s">
+      <default>'top-center'</default>
+      <summary>Posição do Relógio do Desktop (top-center, top-left, top-right, center)</summary>
+    </key>
+    <key name="desktop-clock-dim-windows" type="b">
+      <default>true</default>
+      <summary>Esmaecer suavemente o relógio do desktop quando há janelas abertas</summary>
+    </key>
+    <key name="desktop-clock-depth-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar efeito de profundidade (iOS/Xiaomi): recorta elementos do papel de parede na frente do relógio</summary>
+    </key>
+    <key name="desktop-clock-depth-engine" type="s">
+      <default>'auto'</default>
+      <summary>Motor de recorte de profundidade (auto, gemini, local)</summary>
+    </key>
+    <key name="desktop-clock-depth-custom-mask" type="s">
+      <default>''</default>
+      <summary>Caminho opcional de PNG transparente personalizado para sobrepor o relógio</summary>
+    </key>
+    <key name="desktop-clock-depth-stretch" type="i">
+      <default>175</default>
+      <range min="100" max="240"/>
+      <summary>Altura/estiramento vertical dos dígitos no estilo Profundidade (%)</summary>
+    </key>
+    <key name="desktop-clock-lockscreen" type="b">
+      <default>true</default>
+      <summary>Exibir relógio estilo iOS/Xiaomi com efeito de profundidade também na Tela de Bloqueio</summary>
+    </key>
+    <key name="ws-wallpaper-enabled" type="b">
+      <default>true</default>
+      <summary>Papel de parede próprio por área de trabalho (substitui Customised Workspaces)</summary>
+    </key>
+    <key name="ws-wallpapers" type="s">
+      <default>'{}'</default>
+      <summary>Mapa JSON de papel de parede por área de trabalho (índice ou perfil → URI file://)</summary>
+    </key>
+    <key name="ws-dim-inactive" type="b">
+      <default>false</default>
+      <summary>Foco Suave de Janela: escurece levemente janelas inativas em segundo plano</summary>
+    </key>
+    <key name="ws-dim-opacity" type="i">
+      <default>14</default>
+      <range min="5" max="35"/>
+      <summary>Intensidade do escurecimento de janelas inativas (%)</summary>
+    </key>
+    <key name="morning-brief-enabled" type="b">
+      <default>true</default>
+      <summary>Cartão editorial "Resumo do Dia" no primeiro uso diário</summary>
+    </key>
+    <key name="morning-brief-last-date" type="s">
+      <default>''</default>
+      <summary>Última data (YYYY-MM-DD) em que o Resumo do Dia foi exibido automaticamente</summary>
+    </key>
+    <key name="morning-brief-name" type="s">
+      <default>'Bruno'</default>
+      <summary>Nome exibido na saudação do Resumo do Dia</summary>
     </key>
   </schema>
 </schemalist>

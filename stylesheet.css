@@ -163,6 +163,7 @@
 .vpndns-line { spacing: 8px; padding: 2px 4px; }
 .vpndns-ok { color: #30d158; font-weight: 700; }
 .monitores-row { spacing: 6px; padding: 10px 12px; }
+.meny-weather-menu { min-width: 332px; max-width: 352px; }
 .meny-weather-box { spacing: 8px; padding: 8px; border-radius: 14px; }
 .meny-weather-row { spacing: 2px; padding: 4px 0; }
 .meny-weather-day { spacing: 8px; padding: 2px 6px; }
@@ -654,15 +655,21 @@
     padding: 6px 7px 4px;
     border-radius: 15px;
     background-color: transparent;
+    border: none;
+    box-shadow: none;
     transition-duration: 130ms;
 }
-.sd-dock-item:hover {
-    background-color: rgba(255, 255, 255, 0.14);
+.sd-dock-item:hover,
+.sd-dock-item:focus,
+.sd-dock-item:active {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
 }
 .sd-dock-item-focused {
-    background-color: rgba(255, 255, 255, 0.10);
+    background-color: transparent;
 }
-.sd-dock-app-col { spacing: 3px; }
+.sd-dock-app-col { spacing: 4px; }
 .sd-dock-sys-wrap {
     border-radius: 14px;
     background-color: transparent;
@@ -676,16 +683,19 @@
     background-color: rgba(255, 255, 255, 0.55);
 }
 .sd-dock-dot-active {
-    width: 12px;
+    width: 14px;
     background-color: #78aeed;
+    box-shadow: 0 0 8px rgba(120, 174, 237, 0.85);
 }
 .sd-dock-dot-spacer { width: 4px; height: 4px; }
 .sd-dock-badge {
-    font-size: 0.72em;
-    font-weight: 700;
+    font-size: 0.70em;
+    font-weight: 800;
     padding: 1px 5px;
     border-radius: 99px;
     background-color: #ff453a;
+    border: 1.5px solid rgba(20, 22, 28, 0.88);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     color: #ffffff;
 }
 .sd-dock-tooltip {
@@ -710,6 +720,34 @@
 .sd-dock-pop-list { spacing: 6px; }
 .sd-dock-pop-title { font-weight: 700; font-size: 0.95em; color: #ffffff; padding: 0 4px 2px; }
 .sd-dock-danger { color: #ff6961; }
+.sd-stack-icon-hdr {
+    font-size: 0.78em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.56);
+    padding: 4px 4px 0;
+}
+.sd-stack-icon-grid { spacing: 4px; padding: 2px 0; }
+.sd-stack-icon-row { spacing: 4px; }
+.sd-stack-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.86);
+    padding: 0;
+    transition-duration: 120ms;
+}
+.sd-stack-icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+}
+.sd-stack-icon-btn-active {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(120, 220, 255, 0.78);
+    color: #ffffff;
+}
 .sd-dock-phone-drop {
     background-color: rgba(100, 210, 255, 0.28);
     border: 1px solid rgba(120, 220, 255, 0.72);
@@ -741,15 +779,136 @@
     border: 1.5px solid rgba(77, 138, 255, 0.88);
     box-shadow: 0 0 24px rgba(46, 99, 240, 0.78);
 }
+.sd-dock-split-wrap {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    spacing: 12px;
+}
+.sd-dock-island {
+    spacing: 4px;
+}
+.sd-dock-ws-island {
+    padding: 6px 10px;
+}
+.sd-dock-ws-box {
+    spacing: 5px;
+    padding: 0 4px;
+}
+.sd-dock-ws-inner {
+    spacing: 6px;
+}
+.sd-dock-ws-pill {
+    padding: 5px 10px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    transition-duration: 140ms;
+}
+.sd-dock-ws-pill:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+.sd-dock-ws-pill-active {
+    background-color: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    padding: 5px 12px;
+}
+.sd-dock-ws-lbl {
+    font-size: 0.79em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.68);
+}
+.sd-dock-ws-lbl-active {
+    font-weight: 700;
+    color: #ffffff;
+}
+.sd-dock-preview-pop {
+    padding: 10px 12px 12px;
+    spacing: 8px;
+}
+.sd-dock-preview-hdr {
+    spacing: 8px;
+}
+.sd-dock-preview-more {
+    font-size: 0.76em;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.85);
+}
+.sd-dock-preview-row {
+    spacing: 10px;
+}
+.sd-dock-preview-card {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 14px;
+    padding: 7px 8px 8px;
+    spacing: 6px;
+    transition-duration: 140ms;
+}
+.sd-dock-preview-card:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(120, 174, 237, 0.55);
+}
+.sd-dock-preview-card-active {
+    border-color: rgba(120, 174, 237, 0.65);
+    background-color: rgba(120, 174, 237, 0.14);
+}
+.sd-dock-preview-top {
+    spacing: 6px;
+}
+.sd-dock-preview-title {
+    font-size: 0.78em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-dock-preview-close {
+    padding: 3px;
+    border-radius: 9999px;
+    background-color: transparent;
+    color: rgba(255, 255, 255, 0.68);
+}
+.sd-dock-preview-close:hover {
+    background-color: rgba(255, 69, 58, 0.28);
+    color: #ff6961;
+}
+.sd-dock-preview-thumb {
+    border-radius: 9px;
+    background-color: rgba(0, 0, 0, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 2px;
+}
+.sd-dock-app-drop {
+    background-color: rgba(120, 174, 237, 0.26);
+    border: 1px solid rgba(120, 174, 237, 0.72);
+    box-shadow: 0 0 16px rgba(120, 174, 237, 0.45);
+}
+.sd-dock-pin-line {
+    border-radius: 9999px;
+    background-color: #64d2ff;
+    box-shadow: 0 0 12px rgba(100, 210, 255, 0.90);
+}
+.sd-dock-pin-hover {
+    border-color: rgba(100, 210, 255, 0.55);
+}
+.sd-dock-ws-drop {
+    background-color: rgba(100, 210, 255, 0.28);
+    border-color: rgba(100, 210, 255, 0.85);
+    box-shadow: 0 0 14px rgba(100, 210, 255, 0.50);
+}
 
 /* ── Widgets interativos no Desktop (gnome-blur, compatível com Adw-DING) ── */
 .sd-dw-blur { border-radius: 18px; }
 .sd-dw-card {
-    background-color: rgba(22, 24, 30, 0.40);
+    background-color: rgba(22, 24, 30, 0.42);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 18px;
     padding: 12px 14px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.40);
+    box-shadow: none;
     transition-duration: 160ms;
 }
 .sd-dw-card:hover {
@@ -759,42 +918,1065 @@
 .sd-dw-dragging {
     background-color: rgba(24, 28, 40, 0.56);
     border-color: rgba(100, 210, 255, 0.72);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    box-shadow: none;
 }
 .sd-dw-landing {
-    border-color: rgba(100, 210, 255, 0.85);
-    box-shadow: 0 0 28px rgba(100, 210, 255, 0.48);
+    border-color: rgba(100, 210, 255, 0.82);
+    box-shadow: none;
 }
-.sd-dw-picker {
+.sd-dw-closing {
+    border-color: rgba(255, 105, 97, 0.78);
+    box-shadow: none;
+}
+
+/* ── Ecossistema Samsung Galaxy (Applet, Widgets & Pop-up One UI) ── */
+.sd-galaxy-bar-box { spacing: 5px; }
+.sd-galaxy-bar-lbl { font-size: 0.84em; font-weight: 600; color: rgba(255, 255, 255, 0.90); }
+.sd-galaxy-menu { min-width: 344px; max-width: 372px; }
+.sd-galaxy-tabs {
+    spacing: 5px;
+    padding: 3px;
+    border-radius: 13px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 6px;
+}
+.sd-galaxy-tab {
+    border-radius: 10px;
+    padding: 5px 6px;
+    font-size: 0.84em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.72);
+    background-color: transparent;
+    border: 1px solid transparent;
+    transition-duration: 130ms;
+}
+.sd-galaxy-tab:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+.sd-galaxy-tab-on {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+.sd-galaxy-body { spacing: 8px; }
+.sd-galaxy-rings-row { spacing: 6px; padding: 4px 0; }
+.sd-galaxy-ring-col { spacing: 3px; }
+.sd-galaxy-ring-val { font-size: 0.74em; font-weight: 700; color: #ffffff; }
+.sd-galaxy-ring-lbl { font-size: 0.76em; font-weight: 600; color: rgba(255, 255, 255, 0.86); }
+.sd-galaxy-ring-sub { font-size: 0.68em; color: rgba(255, 255, 255, 0.56); }
+.sd-galaxy-status { font-size: 0.80em; font-weight: 600; color: rgba(255, 255, 255, 0.76); padding: 0 2px; }
+.sd-galaxy-subhdr { font-size: 0.76em; font-weight: 700; color: rgba(255, 255, 255, 0.60); padding: 2px 2px 0; }
+.sd-galaxy-hint { font-size: 0.75em; color: rgba(255, 255, 255, 0.55); padding: 0 2px; }
+.sd-galaxy-tile-row { spacing: 6px; }
+.sd-galaxy-tile {
+    border-radius: 13px;
+    padding: 9px 8px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.90);
+    transition-duration: 140ms;
+}
+.sd-galaxy-tile:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+.sd-galaxy-tile-on {
+    background-color: rgba(100, 210, 255, 0.22);
+    border-color: rgba(100, 210, 255, 0.68);
+    color: #ffffff;
+}
+.sd-galaxy-tile-inner { spacing: 4px; }
+.sd-galaxy-tile-lbl { font-size: 0.80em; font-weight: 600; }
+.sd-galaxy-pill-row { spacing: 5px; }
+.sd-galaxy-mini-inner { spacing: 5px; }
+.sd-galaxy-pill {
+    border-radius: 11px;
+    padding: 6px 8px;
+    font-size: 0.78em;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.86);
+    transition-duration: 130ms;
+}
+.sd-galaxy-pill:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+.sd-galaxy-pill-on {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(120, 220, 255, 0.72);
+    color: #ffffff;
+}
+.sd-galaxy-watch-top { spacing: 12px; padding: 2px 0; }
+.sd-galaxy-watch-stats { spacing: 6px; }
+.sd-galaxy-bar-track {
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+.sd-galaxy-bar-fill {
+    border-radius: 999px;
+    background-color: #30d158;
+}
+.sd-galaxy-popup {
     background-color: rgba(22, 24, 30, 0.56);
     border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 20px;
-    padding: 16px;
-    spacing: 12px;
-    width: 470px;
-    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.56);
+    border-radius: 22px;
+    padding: 14px 16px;
+    spacing: 10px;
 }
-.sd-dw-picker-grid { spacing: 8px; }
+.sd-galaxy-pop-hdr { spacing: 10px; }
+.sd-galaxy-pop-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background-color: rgba(191, 90, 242, 0.20);
+    border: 1px solid rgba(191, 90, 242, 0.42);
+    color: #ffffff;
+}
+.sd-galaxy-pop-title { font-size: 0.98em; font-weight: 800; color: #ffffff; }
+.sd-galaxy-pop-sub { font-size: 0.78em; color: rgba(255, 255, 255, 0.62); }
+.sd-galaxy-guide {
+    background-color: rgba(20, 22, 30, 0.72);
+    border: 1px solid rgba(100, 210, 255, 0.34);
+    border-radius: 22px;
+    padding: 18px 20px;
+    spacing: 12px;
+}
+.sd-galaxy-step-row {
+    spacing: 10px;
+    padding: 8px 10px;
+    border-radius: 13px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sd-galaxy-step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background-color: rgba(100, 210, 255, 0.24);
+    border: 1px solid rgba(100, 210, 255, 0.56);
+    color: #ffffff;
+    font-size: 0.78em;
+    font-weight: 800;
+}
+.sd-galaxy-step-title { font-size: 0.88em; font-weight: 700; color: #ffffff; }
+.sd-galaxy-step-desc { font-size: 0.78em; color: rgba(255, 255, 255, 0.72); }
+.sd-dw-picker {
+    background-color: rgba(20, 22, 30, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 22px;
+    padding: 18px;
+    spacing: 12px;
+    width: 560px;
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.60);
+}
+.sd-dw-picker-hdr { spacing: 12px; padding-bottom: 2px; }
+.sd-dw-picker-title { font-size: 1.08em; font-weight: 800; color: #ffffff; }
+.sd-dw-picker-sub { font-size: 0.80em; color: rgba(255, 255, 255, 0.58); }
+.sd-dw-picker-col { spacing: 3px; }
 .sd-dw-picker-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background-color: rgba(100, 210, 255, 0.16);
+    border: 1px solid rgba(100, 210, 255, 0.34);
+}
+.sd-dw-search {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 12px;
+    padding: 8px 12px;
+    color: #ffffff;
+    font-size: 0.90em;
+}
+.sd-dw-search:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(100, 210, 255, 0.55);
+}
+.sd-dw-search-icon { color: rgba(255, 255, 255, 0.52); margin-right: 6px; }
+.sd-dw-cat-bar {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 13px;
+    padding: 4px;
+    spacing: 4px;
+}
+.sd-dw-cat-btn {
+    padding: 6px 10px;
+    border-radius: 9px;
+    background-color: transparent;
+    border: none;
+    font-size: 0.84em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.72);
+    transition-duration: 140ms;
+}
+.sd-dw-cat-btn:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+.sd-dw-cat-btn-on {
+    background-color: rgba(100, 210, 255, 0.22);
+    color: #ffffff;
+    font-weight: 700;
+}
+.sd-dw-picker-grid { spacing: 9px; padding-right: 12px; }
+.sd-dw-picker-row { spacing: 9px; }
+.sd-dw-tile-inner { spacing: 10px; }
+.sd-dw-tile-icon {
     width: 34px;
     height: 34px;
     border-radius: 11px;
-    background-color: rgba(100, 210, 255, 0.16);
-    border: 1px solid rgba(100, 210, 255, 0.32);
 }
-.sd-dw-tile-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.08);
+.sd-dw-tile-title { font-size: 0.90em; font-weight: 700; color: rgba(255, 255, 255, 0.95); }
+.sd-dw-tile-desc { font-size: 0.78em; color: rgba(255, 255, 255, 0.58); }
+.sd-dw-tile-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background-color: rgba(48, 209, 88, 0.18);
+    border: 1px solid rgba(48, 209, 88, 0.45);
 }
 .sd-dw-picker-tile {
-    padding: 9px 10px;
-    border-radius: 14px;
+    padding: 11px 12px;
+    min-height: 58px;
+    border-radius: 15px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    transition-duration: 140ms;
+}
+.sd-dw-picker-tile:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+.sd-dw-picker-tile-on {
+    background-color: rgba(100, 210, 255, 0.16);
+    border-color: rgba(100, 210, 255, 0.52);
+}
+.sd-dw-picker-tile-on:hover {
+    background-color: rgba(100, 210, 255, 0.22);
+}
+.sd-dw-picker-footer {
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    spacing: 10px;
+}
+.sd-dw-clear-btn {
+    padding: 5px 12px;
+    border-radius: 10px;
+    font-size: 0.80em;
+    font-weight: 600;
+    background-color: rgba(255, 69, 58, 0.16);
+    border: 1px solid rgba(255, 69, 58, 0.35);
+    color: #ff6961;
+}
+.sd-dw-clear-btn:hover {
+    background-color: rgba(255, 69, 58, 0.28);
 }
 .sd-dw-hdr-btn {
     opacity: 0.65;
 }
 .sd-dw-hdr-btn:hover {
     opacity: 1;
+}
+
+/* ── Gemini Overlay Flutuante Moderno + Ícone na Dock (gnome-blur) ── */
+.sd-gemini-bar-icon {
+    padding: 0 2px;
+}
+.sd-gemini-ready-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: #c46bff;
+    border: 1px solid rgba(16, 18, 26, 0.90);
+    box-shadow: 0 0 8px rgba(196, 107, 255, 0.95);
+}
+.sd-gem-wrap {
+    width: 480px;
+    border-radius: 26px;
+    background-color: rgba(18, 20, 26, 0.64);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.50);
+}
+.sd-gem-sheet {
+    padding: 8px 10px 8px 12px;
+    spacing: 8px;
+}
+.sd-gem-mini-hdr {
+    spacing: 8px;
+    padding: 4px 4px 2px 6px;
+}
+.sd-gem-mini-model {
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 0.76em;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.84);
+    transition-duration: 130ms;
+}
+.sd-gem-mini-model:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-gem-mini-sub {
+    font-size: 0.74em;
+    color: rgba(255, 255, 255, 0.46);
+}
+.sd-gem-ghost-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    background-color: transparent;
+    color: rgba(255, 255, 255, 0.55);
+    transition-duration: 130ms;
+}
+.sd-gem-ghost-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+.sd-gem-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.08);
+    margin: 0 6px;
+}
+.sd-gem-prompt-row {
+    spacing: 6px;
+    padding: 2px 0;
+}
+.sd-gem-spark-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    background-color: transparent;
+    transition-duration: 150ms;
+}
+.sd-gem-spark-btn:hover {
+    background-color: rgba(124, 108, 255, 0.18);
+}
+.sd-gem-setup {
+    background-color: rgba(124, 108, 255, 0.14);
+    border: 1px solid rgba(124, 108, 255, 0.36);
+    border-radius: 16px;
+    padding: 12px 13px;
+    spacing: 10px;
+}
+.sd-gem-setup-txt {
+    font-size: 0.84em;
+    color: rgba(255, 255, 255, 0.88);
+}
+.sd-gem-setup-btns { spacing: 8px; }
+.sd-gem-setup-primary {
+    padding: 7px 14px;
+    border-radius: 9999px;
+    font-size: 0.82em;
+    font-weight: 700;
+    background-color: rgba(77, 163, 255, 0.32);
+    border: 1px solid rgba(124, 108, 255, 0.65);
+    color: #ffffff;
+}
+.sd-gem-setup-primary:hover {
+    background-color: rgba(124, 108, 255, 0.48);
+}
+.sd-gem-quick-row {
+    spacing: 8px;
+}
+.sd-gem-quick-inner {
+    spacing: 7px;
+}
+.sd-gem-quick-chip {
+    padding: 9px 10px;
+    border-radius: 15px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    transition-duration: 140ms;
+}
+.sd-gem-quick-chip:hover {
+    background-color: rgba(124, 108, 255, 0.20);
+    border-color: rgba(145, 130, 255, 0.48);
+}
+.sd-gem-quick-lbl {
+    font-size: 0.82em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-gem-scroll {
+    max-height: 360px;
+}
+.sd-gem-chat {
+    spacing: 10px;
+    padding: 2px 8px 4px 2px;
+}
+.sd-gem-msg-user {
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px 18px 5px 18px;
+    padding: 9px 14px;
+    max-width: 410px;
+}
+.sd-gem-msg-ai {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-left: 2px solid rgba(155, 185, 240, 0.60);
+    border-radius: 14px;
+    padding: 10px 14px;
+    spacing: 6px;
+}
+.sd-gem-msg-err {
+    background-color: rgba(255, 159, 10, 0.12);
+    border: 1px solid rgba(255, 159, 10, 0.34);
+    border-radius: 14px;
+    padding: 10px 14px;
+    spacing: 6px;
+}
+.sd-gem-msg-hdr { spacing: 7px; }
+.sd-gem-ai-lbl {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: #b4a4ff;
+}
+.sd-gem-err-lbl {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: #ff9f0a;
+}
+.sd-gem-copy-btn {
+    padding: 2px 9px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    transition-duration: 120ms;
+}
+.sd-gem-copy-btn:hover {
+    background-color: rgba(124, 108, 255, 0.32);
+}
+.sd-gem-copy-lbl {
+    font-size: 0.74em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+.sd-gem-msg-txt {
+    font-size: 0.90em;
+    color: rgba(255, 255, 255, 0.95);
+}
+.sd-gem-sources {
+    spacing: 6px;
+    padding-top: 4px;
+}
+.sd-gem-source-pill {
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 0.74em;
+    font-weight: 600;
+    background-color: rgba(77, 163, 255, 0.16);
+    border: 1px solid rgba(100, 185, 255, 0.34);
+    color: #9ed4ff;
+    transition-duration: 130ms;
+}
+.sd-gem-source-pill:hover {
+    background-color: rgba(77, 163, 255, 0.32);
+    color: #ffffff;
+}
+.sd-gem-ctx-chip {
+    background-color: rgba(100, 210, 255, 0.14);
+    border: 1px solid rgba(100, 210, 255, 0.36);
+    border-radius: 12px;
+    padding: 5px 10px;
+    spacing: 8px;
+}
+.sd-gem-ctx-lbl {
+    font-size: 0.78em;
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-gem-pill-bar {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+    padding: 5px 6px 5px 7px;
+    spacing: 8px;
+}
+.sd-gem-pill-clip {
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    background-color: transparent;
+    color: rgba(255, 255, 255, 0.56);
+    transition-duration: 130ms;
+}
+.sd-gem-pill-clip:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+.sd-gem-pill-clip-on {
+    background-color: rgba(100, 210, 255, 0.28);
+    color: #64d2ff;
+}
+.sd-gem-pill-web-on {
+    background-color: rgba(150, 190, 245, 0.16);
+    border: 1px solid rgba(170, 205, 255, 0.30);
+    color: #c2dcff;
+}
+.sd-gem-pill-ctx-on {
+    background-color: rgba(130, 210, 160, 0.14);
+    border: 1px solid rgba(150, 220, 175, 0.28);
+    color: #9de2b4;
+}
+.sd-gem-entry {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 6px 4px;
+    color: #ffffff;
+    font-size: 0.95em;
+}
+.sd-gem-entry:focus {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+.sd-gem-send {
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    transition-duration: 140ms;
+}
+.sd-gem-send:hover {
+    background-color: rgba(180, 205, 255, 0.28);
+    border-color: rgba(200, 220, 255, 0.45);
+}
+.sd-gem-send-stop {
+    background-color: rgba(255, 90, 82, 0.42);
+    border-color: rgba(255, 130, 120, 0.55);
+}
+
+
+/* ── Experiência & UI Avançada (gnome-blur) ─────────────────────────────── */
+
+/* 1. Ilha Dinâmica no Topo ("Live Pill") */
+.sd-live-pill-wrap {
+    border-radius: 9999px;
+    background-color: rgba(16, 18, 24, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    padding: 0 12px;
+}
+.sd-live-pill-row {
+    spacing: 8px;
+}
+.sd-live-pill-title {
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 0.85em;
+    font-weight: 600;
+    max-width: 190px;
+}
+.sd-live-pill-meta {
+    color: rgba(255, 255, 255, 0.60);
+    font-size: 0.78em;
+    font-weight: 600;
+}
+.sd-live-pill-ctrls {
+    spacing: 4px;
+    margin-left: 4px;
+}
+.sd-live-pill-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.90);
+    padding: 0;
+}
+.sd-live-pill-btn:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+
+/* 2. HUD / OSD Minimalista em Vidro Fosco */
+.sd-hud-pill {
+    background-color: rgba(18, 20, 26, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 10px 16px;
+    spacing: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+}
+.sd-hud-icon {
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-hud-mid {
+    spacing: 6px;
+}
+.sd-hud-label {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.86em;
+    font-weight: 600;
+    max-width: 155px;
+}
+.sd-hud-pct {
+    color: rgba(255, 255, 255, 0.64);
+    font-size: 0.82em;
+    font-weight: 700;
+}
+.sd-hud-bar {
+    margin-top: 2px;
+}
+
+/* 3. Captura Inteligente (Print + OCR + Fixar + Gemini Vision) */
+.sd-print-hint {
+    background-color: rgba(16, 18, 24, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+    padding: 7px 16px;
+    color: rgba(255, 255, 255, 0.90);
+    font-size: 0.86em;
+    font-weight: 500;
+}
+.sd-print-bar {
+    background-color: rgba(18, 20, 26, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    padding: 6px;
+    spacing: 5px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+.sd-print-btn {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 6px 11px;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.84em;
+    font-weight: 600;
+    transition-duration: 120ms;
+}
+.sd-print-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.20);
+}
+.sd-print-btn-primary {
+    background-color: rgba(100, 210, 255, 0.22);
+    border-color: rgba(100, 210, 255, 0.44);
+    color: #dff6ff;
+}
+.sd-print-btn-primary:hover {
+    background-color: rgba(100, 210, 255, 0.34);
+}
+.sd-ocr-scroll {
+    max-height: 220px;
+    background-color: rgba(0, 0, 0, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px;
+    margin: 6px 0;
+}
+.sd-ocr-text {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.88em;
+}
+.sd-ocr-loader-pill {
+    background-color: rgba(16, 18, 24, 0.82);
+    border: 1px solid rgba(100, 210, 255, 0.36);
+    border-radius: 9999px;
+    padding: 8px 16px;
+    spacing: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+.sd-ocr-loader-lbl {
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 0.86em;
+    font-weight: 600;
+}
+.sd-pin-card {
+    background-color: rgba(16, 18, 24, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 6px;
+    spacing: 5px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+}
+.sd-pin-hdr {
+    spacing: 4px;
+    padding: 0 2px;
+}
+.sd-pin-title {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.78em;
+    font-weight: 600;
+}
+
+/* 4. Command Palette Universal (Super+K) */
+.sd-palette {
+    background-color: rgba(16, 18, 24, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 12px;
+    spacing: 8px;
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.52);
+}
+.sd-palette-top {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 13px;
+    padding: 6px 12px;
+    spacing: 10px;
+}
+.sd-palette-entry {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: #ffffff;
+    font-size: 1.04em;
+    padding: 4px 2px;
+}
+.sd-palette-entry:focus {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+.sd-palette-scroll {
+    max-height: 336px;
+}
+.sd-palette-list {
+    spacing: 3px;
+}
+.sd-palette-row {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    padding: 7px 10px;
+    text-align: left;
+    transition-duration: 90ms;
+}
+.sd-palette-row:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.sd-palette-row-on {
+    background-color: rgba(100, 210, 255, 0.16);
+    border-color: rgba(100, 210, 255, 0.34);
+}
+.sd-palette-row-inner {
+    spacing: 11px;
+}
+.sd-palette-item-title {
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 0.92em;
+    font-weight: 600;
+}
+.sd-palette-item-sub {
+    color: rgba(255, 255, 255, 0.54);
+    font-size: 0.78em;
+}
+.sd-palette-foot {
+    color: rgba(255, 255, 255, 0.42);
+    font-size: 0.75em;
+    padding: 2px 6px 0 6px;
+}
+
+/* 5. Menu Radial sob o Cursor */
+.sd-radial-icon {
+    color: rgba(255, 255, 255, 0.88);
+}
+.sd-radial-center-lbl {
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 0.76em;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* 6. Prateleira Flutuante de Arquivos (Drop Shelf) */
+.sd-shelf {
+    background-color: rgba(16, 18, 24, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 12px;
+    spacing: 8px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.46);
+    transition-duration: 140ms;
+}
+.sd-shelf-drop {
+    border-color: rgba(100, 210, 255, 0.78);
+    background-color: rgba(24, 42, 56, 0.86);
+}
+.sd-shelf-hdr {
+    spacing: 6px;
+}
+.sd-shelf-scroll {
+    max-height: 260px;
+}
+
+/* 7. Relógio Editorial do Desktop (SEM box-shadow em global.window_group) */
+.sd-dclock-wrap {
+    spacing: 4px;
+    padding: 4px 10px;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+.sd-dclock-glass {
+    background-color: rgba(16, 18, 24, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    padding: 16px 28px;
+    box-shadow: none;
+}
+.sd-dclock-editorial-time {
+    color: rgba(255, 255, 255, 0.34);
+    font-size: 64px;
+    font-weight: 200;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+.sd-dclock-focus-time {
+    color: rgba(255, 255, 255, 0.38);
+    font-size: 46px;
+    font-weight: 300;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+.sd-dclock-editorial-date {
+    color: rgba(255, 255, 255, 0.34);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.10);
+    margin-top: 2px;
+}
+.sd-dclock-sub {
+    color: rgba(255, 255, 255, 0.56);
+    font-size: 12px;
+    font-weight: 500;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    max-width: 340px;
+}
+.sd-dclock-focus-pill {
+    background-color: rgba(16, 18, 24, 0.54);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+    padding: 5px 14px;
+    margin-top: 6px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 12px;
+    font-weight: 600;
+    max-width: 380px;
+}
+
+/* 8. Cartão Editorial "Resumo do Dia" (Morning Brief) */
+.sd-brief-card {
+    background-color: rgba(16, 18, 24, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 22px;
+    padding: 18px 20px;
+    spacing: 10px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
+}
+.sd-brief-greet {
+    color: #ffffff;
+    font-size: 1.24em;
+    font-weight: 700;
+}
+.sd-brief-date {
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 0.84em;
+    margin-top: 2px;
+}
+.sd-brief-row {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 13px;
+    padding: 10px 12px;
+    spacing: 12px;
+}
+.sd-brief-kpi {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.90em;
+    font-weight: 600;
+}
+
+/* Seletor compacto de perfil (ícones de área de trabalho) no cabeçalho de Tarefas e Notas */
+.sd-prof-icons {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 9999px;
+    padding: 2px;
+    spacing: 2px;
+    margin-left: 6px;
+}
+.sd-prof-icon-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.48);
+    transition-duration: 120ms;
+}
+.sd-prof-icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-prof-icon-btn-on {
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+/* ── Ilha de Utilitários / Stacks da Dock (Glass Squircles, Liquid Glass, Grid e Tooltip) ── */
+.sd-dock-liquid {
+    border-top-color: rgba(255, 255, 255, 0.26);
+}
+.sd-dock-util-div {
+    width: 1px;
+    height: 26px;
+    margin: 0 5px;
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* 3 Estilos selecionáveis da Ilha (squircles / minimal / solid) */
+.sd-util-style-squircles .sd-util-tile {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-top-color: rgba(255, 255, 255, 0.22);
+    border-radius: 13px;
+    transition-duration: 150ms;
+}
+.sd-util-style-minimal .sd-util-tile {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    transition-duration: 150ms;
+}
+.sd-util-style-solid .sd-util-tile {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(232, 238, 248, 0.24);
+    background-gradient-end: rgba(154, 166, 186, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-top-color: rgba(255, 255, 255, 0.36);
+    border-radius: 13px;
+    transition-duration: 150ms;
+}
+
+/* Hover tonal discreto por utilitário */
+.sd-dock-item:hover .sd-util-tone-gemini {
+    background-color: rgba(176, 196, 255, 0.18);
+    border-color: rgba(196, 214, 255, 0.42);
+}
+.sd-dock-item:hover .sd-util-tone-projects {
+    background-color: rgba(255, 175, 58, 0.16);
+    border-color: rgba(255, 196, 102, 0.42);
+}
+.sd-dock-item:hover .sd-util-tone-downloads {
+    background-color: rgba(100, 210, 255, 0.18);
+    border-color: rgba(128, 224, 255, 0.44);
+}
+.sd-dock-item:hover .sd-util-tone-phone {
+    background-color: rgba(48, 209, 88, 0.16);
+    border-color: rgba(84, 228, 122, 0.42);
+}
+.sd-dock-item:hover .sd-util-tone-trash {
+    background-color: rgba(255, 92, 84, 0.16);
+    border-color: rgba(255, 124, 118, 0.40);
+}
+.sd-util-style-squircles .sd-util-tone-shelf,
+.sd-util-style-solid .sd-util-tone-shelf,
+.sd-dock-item:hover .sd-util-tone-shelf {
+    background-color: rgba(100, 210, 255, 0.16);
+    border-color: rgba(120, 222, 255, 0.44);
+}
+
+/* Indicadores vivos nos ícones */
+.sd-util-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    border: 1px solid rgba(10, 12, 18, 0.85);
+}
+.sd-util-dot-green {
+    background-color: #30d158;
+}
+.sd-util-dot-amber {
+    background-color: #ff9f0a;
+}
+.sd-util-phone-online {
+    border-color: rgba(48, 209, 88, 0.34);
+}
+.sd-dock-trash-empty .sd-dock-sys-icon {
+    opacity: 0.46;
+}
+.sd-dock-badge-cyan {
+    background-color: #64d2ff;
+    color: #07131e;
+}
+.sd-dock-badge-light {
+    background-color: rgba(236, 240, 248, 0.92);
+    color: #10131a;
+}
+
+/* Tooltip inteligente em 1 linha */
+.sd-dock-tooltip {
+    background-color: rgba(15, 17, 23, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top-color: rgba(255, 255, 255, 0.26);
+    border-radius: 9999px;
+    padding: 6px 13px;
+    spacing: 7px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+}
+.sd-dock-tip-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+}
+.sd-dock-tip-main {
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 0.84em;
+    font-weight: 600;
+}
+.sd-dock-tip-sub {
+    color: rgba(255, 255, 255, 0.56);
+    font-size: 0.80em;
+    font-weight: 500;
+}
+
+/* Grade de miniaturas dos Stacks (Projetos e Downloads) */
+.sd-dock-stack-grid {
+    min-width: 372px;
+    max-width: 400px;
+}
+.sd-stack-grid {
+    spacing: 8px;
+}
+.sd-stack-grid-row {
+    spacing: 8px;
+}
+.sd-stack-tile {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 6px;
+    transition-duration: 120ms;
+}
+.sd-stack-tile:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(100, 210, 255, 0.36);
+}
+.sd-stack-tile-inner {
+    spacing: 4px;
+}
+.sd-stack-thumb {
+    border-radius: 8px;
+}
+.sd-stack-tile-name {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.78em;
+    font-weight: 600;
+    margin-top: 2px;
+}
+.sd-stack-tile-sub {
+    color: rgba(255, 255, 255, 0.48);
+    font-size: 0.70em;
 }

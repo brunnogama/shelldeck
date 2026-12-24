@@ -11,9 +11,21 @@ import {CalendarTweaks} from './lib/calendar.js';
 import {EmbeddedExtensions} from './lib/embedded.js';
 import {closeHttp} from './lib/http.js';
 
+import {CommandPaletteController} from './lib/commandPalette.js';
+import {DesktopClockController} from './lib/desktopClock.js';
 import {DesktopWidgetsController} from './lib/desktopWidgets.js';
 import {ShellDeckDock} from './lib/dock.js';
+import {DropShelfController} from './lib/dropShelf.js';
+import {GalaxyHub} from './lib/galaxyHub.js';
+import {GeminiOverlay} from './lib/geminiOverlay.js';
+import {HudOsdController} from './lib/hudOsd.js';
+import {LivePillController} from './lib/livePill.js';
+import {LockScreenClockController} from './lib/lockScreenClock.js';
+import {MorningBriefController} from './lib/morningBrief.js';
+import {RadialMenuController} from './lib/radialMenu.js';
 import {SidePanelController} from './lib/sidePanel.js';
+import {SmartPrintController} from './lib/smartPrint.js';
+import {WorkspaceEnvController} from './lib/workspaceEnv.js';
 
 const REBUILD_KEYS = ['applets', 'drag-enabled', 'calendar-tweaks',
     'notifications-in-bell', 'embed-bms', 'embed-bti', 'embed-music-pill',
@@ -24,12 +36,26 @@ export default class PainelTopoExtension extends Extension {
         this._settings = this.getSettings();
         this._enabled = true;
 
+        this._lockClock = new LockScreenClockController(this._settings, this.dir);
+        Main.sessionMode.connectObject('updated', () => this._onSessionModeChanged(), this);
+
         this._settings.connectObject(
             ...REBUILD_KEYS.flatMap(k => [`changed::${k}`, () => this._scheduleRebuild()]),
             this);
 
         this._settings.connectObject('changed::visual-style',
             () => this._applyStyle(), this);
+
+        if (Main.sessionMode.currentMode === 'unlock-dialog') {
+            this._lockClock.mount();
+            return;
+        }
+        this._enterUserMode();
+    }
+
+    _enterUserMode() {
+        if (!this._enabled || this._started)
+            return;
         this._applyStyle();
 
         // Evita o "pisca" dos ícones padrão e da dock padrão do GNOME no login
@@ -41,7 +67,39 @@ export default class PainelTopoExtension extends Extension {
             Main.overview.dash.set_height(0);
         }
 
-        this._whenPanelReady(() => this._start());
+        this._whenPanelReady(() => this._start().catch(e => {
+            console.error(`[meny] falha inesperada ao iniciar: ${e}\n${e?.stack ?? ''}`);
+            this._qsContainer?.set_opacity(255);
+        }));
+    }
+
+    _onSessionModeChanged() {
+        if (!this._enabled)
+            return;
+        if (Main.sessionMode.isLocked || Main.sessionMode.currentMode === 'unlock-dialog') {
+            // Isola 100% da UI de sessão ao bloquear a tela e monta apenas o Relógio Profundidade
+            try { this._palette?.close?.(); } catch (_e) {}
+            try { this._radialMenu?.close?.(); } catch (_e) {}
+            try { this._smartPrint?.setLocked?.(true); } catch (_e) {}
+            try { this._geminiOverlay?.close?.(); } catch (_e) {}
+            try { this._morningBrief?.close?.(); } catch (_e) {}
+            try { this._dropShelf?.close?.(); } catch (_e) {}
+            try { this._sidePanel?.close?.(); } catch (_e) {}
+            try { this._livePill?.setLocked?.(true); } catch (_e) {}
+            try { this._hudOsd?.setLocked?.(true); } catch (_e) {}
+            try { this._dock?.setLocked?.(true); } catch (_e) {}
+            this._lockClock?.mount();
+        } else {
+            this._lockClock?.unmount();
+            try { this._smartPrint?.setLocked?.(false); } catch (_e) {}
+            try { this._livePill?.setLocked?.(false); } catch (_e) {}
+            try { this._hudOsd?.setLocked?.(false); } catch (_e) {}
+            try { this._dock?.setLocked?.(false); } catch (_e) {}
+            if (!this._started)
+                this._enterUserMode();
+            else
+                try { this._desktopClock?._scheduleDimCheck?.(); } catch (_e) {}
+        }
     }
 
     // Carrega styles/<estilo>.css por cima do tema (ou remove, no "padrao").
@@ -54,7 +112,7 @@ export default class PainelTopoExtension extends Extension {
         const name = this._settings?.get_string('visual-style');
         // desfoque real nos menus do Meny e no calendário
         this._syncBlur(name === 'gnome-blur');
-        if (!name || name === 'padrao')
+        if (!name || name === 'padrao' || !/^[a-z0-9-]+$/i.test(name))
             return;
         const file = this.dir.get_child('styles').get_child(`${name}.css`);
         if (file.query_exists(null)) {
@@ -154,6 +212,20 @@ export default class PainelTopoExtension extends Extension {
                 if (!cur.includes('monitores'))
                     this._settings.set_strv('applets', [...cur, 'monitores']);
             }
+            // ativa o applet Gemini automaticamente uma vez
+            if (!this._settings.get_boolean('gemini-migrated')) {
+                this._settings.set_boolean('gemini-migrated', true);
+                const cur = this._settings.get_strv('applets');
+                if (!cur.includes('gemini'))
+                    this._settings.set_strv('applets', [...cur, 'gemini']);
+            }
+            // ativa o applet Galaxy Hub automaticamente uma vez
+            if (!this._settings.get_boolean('galaxy-migrated')) {
+                this._settings.set_boolean('galaxy-migrated', true);
+                const cur = this._settings.get_strv('applets');
+                if (!cur.includes('galaxy'))
+                    this._settings.set_strv('applets', [...cur, 'galaxy']);
+            }
             // os applets "Tela e energia" e "Saúde da bateria" foram fundidos ao de Energia (bateria)
             {
                 const cur = this._settings.get_strv('applets');
@@ -161,6 +233,16 @@ export default class PainelTopoExtension extends Extension {
                     const next = cur.filter(a => a !== 'tela' && a !== 'bateria');
                     if (!next.includes('power'))
                         next.push('power');
+                    this._settings.set_strv('applets', next);
+                }
+            }
+            // 'ultrawide' foi unificado dentro de 'monitores'
+            {
+                const cur = this._settings.get_strv('applets');
+                if (cur.includes('ultrawide')) {
+                    const next = cur.filter(x => x !== 'ultrawide');
+                    if (!next.includes('monitores'))
+                        next.push('monitores');
                     this._settings.set_strv('applets', next);
                 }
             }
@@ -180,14 +262,7 @@ export default class PainelTopoExtension extends Extension {
             }
         }
         // applets carregados sob demanda (só se estiverem na lista)
-        // 'ultrawide' foi unificado dentro de 'monitores'
-        let wanted = this._settings.get_strv('applets');
-        if (wanted.includes('ultrawide')) {
-            wanted = wanted.filter(x => x !== 'ultrawide');
-            if (!wanted.includes('monitores'))
-                wanted.push('monitores');
-            this._settings.set_strv('applets', wanted);
-        }
+        const wanted = this._settings.get_strv('applets');
         const LAZY = {
             casa: ['./lib/casaApplet.js', 'CasaApplet'],
             taskbar: ['./lib/taskbarApplet.js', 'TaskbarApplet'],
@@ -205,7 +280,9 @@ export default class PainelTopoExtension extends Extension {
             containers: ['./lib/containersApplet.js', 'ContainersApplet'],
             discos: ['./lib/discosApplet.js', 'DiscosApplet'],
             celular: ['./lib/celularApplet.js', 'CelularApplet'],
+            galaxy: ['./lib/galaxyApplet.js', 'GalaxyApplet'],
             whatsapp: ['./lib/whatsappApplet.js', 'WhatsappApplet'],
+            gemini: ['./lib/geminiApplet.js', 'GeminiApplet'],
         };
         for (const [id, [path, cls]] of Object.entries(LAZY)) {
             if (!wanted.includes(id))
@@ -221,6 +298,28 @@ export default class PainelTopoExtension extends Extension {
         }
         if (!this._started || gen !== this._generation)
             return;
+        // Motor central do Ecossistema Samsung Galaxy (S26 Ultra, Buds 4 Pro, Watch + Automação Foco)
+        try {
+            this._galaxy = new GalaxyHub(this._settings, this.dir);
+            this._galaxy.enable();
+        } catch (e) {
+            console.error(`[meny] galaxy hub: ${e.message}`);
+        }
+        global._shelldeck = {
+            galaxy: this._galaxy,
+            gemini: null,
+            playDownloadFly: gicon => this._dock?.playDownloadFly?.(gicon) ?? false,
+            toggleSidePanel: () => this._sidePanel?.triggerFromCorner(),
+            toggleCinema: () => {
+                const mon = this._manager?.applets?.find(a => a.appletId === 'monitores');
+                if (mon) mon._setCinema(!mon._curtain?.active);
+            },
+            tileUltrawide: preset => {
+                const mon = this._manager?.applets?.find(a => a.appletId === 'monitores');
+                mon?._tileMulti?.(preset);
+            },
+        };
+
         try {
             this._manager.enable();
         } catch (e) {
@@ -250,36 +349,103 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] desktop widgets: ${e.message}`);
         }
 
-        // Dock nativa do ShellDeck (Apps + Stacks Downloads + Drop Zone Celular + Lixeira)
+        // Overlay flutuante moderno do Gemini (compartilhado entre a Dock e a barra superior)
+        try {
+            this._geminiOverlay = new GeminiOverlay(this._settings, this.dir);
+            if (global._shelldeck)
+                global._shelldeck.gemini = this._geminiOverlay;
+        } catch (e) {
+            console.error(`[meny] gemini overlay: ${e.message}`);
+        }
+
+        // Dock nativa do ShellDeck (Apps + Gemini + Stacks Downloads + Drop Zone Celular + Lixeira)
+        const getPhoneApplet = () => this._manager?.applets?.find(a => a.appletId === 'celular') ?? null;
+        const sendPhoneFiles = (paths, anchor) => {
+            const cel = getPhoneApplet();
+            if (cel?.sendFilesFrom)
+                cel.sendFilesFrom(paths, anchor);
+            else
+                this._dock?._sendToPhoneTaildrop(paths);
+        };
         if (this._settings.get_boolean('dock-enabled')) {
             try {
-                const getPhoneApplet = () => this._manager?.applets?.find(a => a.appletId === 'celular') ?? null;
-                const sendPhoneFiles = (paths, anchor) => {
-                    const cel = getPhoneApplet();
-                    if (cel?.sendFilesFrom)
-                        cel.sendFilesFrom(paths, anchor);
-                    else
-                        this._dock?._sendToPhoneTaildrop(paths);
-                };
-                this._dock = new ShellDeckDock(this._settings, getPhoneApplet, sendPhoneFiles);
+                this._dock = new ShellDeckDock(this._settings, getPhoneApplet, sendPhoneFiles, () => this._geminiOverlay);
                 this._dock.enable();
             } catch (e) {
                 console.error(`[meny] dock: ${e.message}`);
             }
         }
 
-        // Gancho global para o motor nativo de Cantos e Bordas acionar o ShellDeck
-        global._shelldeck = {
-            toggleSidePanel: () => this._sidePanel?.triggerFromCorner(),
-            toggleCinema: () => {
-                const mon = this._manager?.applets?.find(a => a.appletId === 'monitores');
-                if (mon) mon._setCinema(!mon._curtain?.active);
-            },
-            tileUltrawide: preset => {
-                const mon = this._manager?.applets?.find(a => a.appletId === 'monitores');
-                mon?._tileMulti?.(preset);
-            },
-        };
+        // Experiência & UI Avançada (Wallpapers por Workspace, Relógio Editorial, HUD, Ilha Dinâmica,
+        // Captura Inteligente + OCR, Drop Shelf, Menu Radial, Command Palette e Resumo do Dia)
+        try {
+            this._workspaceEnv = new WorkspaceEnvController(this._settings);
+            this._workspaceEnv.enable();
+        } catch (e) {
+            console.error(`[meny] workspace env: ${e.message}`);
+        }
+        try {
+            this._desktopClock = new DesktopClockController(this._settings, this.dir);
+            this._desktopClock.enable();
+        } catch (e) {
+            console.error(`[meny] desktop clock: ${e.message}`);
+        }
+        try {
+            this._hudOsd = new HudOsdController(this._settings);
+            this._hudOsd.enable();
+        } catch (e) {
+            console.error(`[meny] hud osd: ${e.message}`);
+        }
+        try {
+            this._livePill = new LivePillController(this._settings, () => this._manager);
+            this._livePill.enable();
+        } catch (e) {
+            console.error(`[meny] live pill: ${e.message}`);
+        }
+        try {
+            this._smartPrint = new SmartPrintController(this._settings);
+            this._smartPrint.enable();
+        } catch (e) {
+            console.error(`[meny] smart print: ${e.message}`);
+        }
+        try {
+            this._dropShelf = new DropShelfController(this._settings, sendPhoneFiles);
+            this._dropShelf.enable();
+            this._dock?.bindDropShelf?.(this._dropShelf);
+        } catch (e) {
+            console.error(`[meny] drop shelf: ${e.message}`);
+        }
+        try {
+            this._radialMenu = new RadialMenuController(this._settings);
+            this._radialMenu.enable();
+        } catch (e) {
+            console.error(`[meny] radial menu: ${e.message}`);
+        }
+        try {
+            this._palette = new CommandPaletteController(this._settings, () => this.openPreferences());
+            this._palette.enable();
+        } catch (e) {
+            console.error(`[meny] command palette: ${e.message}`);
+        }
+        try {
+            this._morningBrief = new MorningBriefController(this._settings);
+            this._morningBrief.enable();
+        } catch (e) {
+            console.error(`[meny] morning brief: ${e.message}`);
+        }
+        if (global._shelldeck) {
+            Object.assign(global._shelldeck, {
+                workspaceEnv: this._workspaceEnv,
+                desktopClock: this._desktopClock,
+                hudOsd: this._hudOsd,
+                livePill: this._livePill,
+                smartPrint: this._smartPrint,
+                dropShelf: this._dropShelf,
+                radialMenu: this._radialMenu,
+                palette: this._palette,
+                morningBrief: this._morningBrief,
+            });
+        }
 
         // extensões embutidas (Bandeja, Cantos e Bordas, Blur my Shell e Music Pill), uma depois da outra
         this._embedded = new EmbeddedExtensions(this, this._settings);
@@ -291,12 +457,15 @@ export default class PainelTopoExtension extends Extension {
     }
 
     _scheduleRebuild() {
-        if (this._rebuildId || !this._started || this._migrating)
+        if (this._rebuildId || !this._started || this._migrating || Main.sessionMode.isLocked)
             return;
         this._rebuildId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this._rebuildId = 0;
             this._stop();
-            this._whenPanelReady(() => this._start());
+            this._whenPanelReady(() => this._start().catch(e => {
+                console.error(`[meny] falha inesperada ao reiniciar: ${e}\n${e?.stack ?? ''}`);
+                this._qsContainer?.set_opacity(255);
+            }));
             return GLib.SOURCE_REMOVE;
         });
     }
@@ -304,23 +473,49 @@ export default class PainelTopoExtension extends Extension {
     _stop() {
         this._started = false;
         this._generation = (this._generation ?? 0) + 1;
-        delete global._shelldeck;
+        this._morningBrief?.destroy();
+        this._morningBrief = null;
+        this._palette?.destroy();
+        this._palette = null;
+        this._radialMenu?.destroy();
+        this._radialMenu = null;
+        this._dropShelf?.destroy();
+        this._dropShelf = null;
+        this._smartPrint?.destroy();
+        this._smartPrint = null;
+        this._livePill?.destroy();
+        this._livePill = null;
+        this._hudOsd?.destroy();
+        this._hudOsd = null;
+        this._desktopClock?.destroy();
+        this._desktopClock = null;
+        this._workspaceEnv?.destroy();
+        this._workspaceEnv = null;
         this._dock?.destroy();
         this._dock = null;
+        this._geminiOverlay?.destroy();
+        this._geminiOverlay = null;
         this._desktopWidgets?.destroy();
         this._desktopWidgets = null;
         this._sidePanel?.destroy();
         this._sidePanel = null;
         this._embedded?.disable();
         this._embedded = null;
+        // Mantém global._shelldeck ativo enquanto os applets (Pomodoro/Reunião) liberam o Modo Foco no disable()
         this._manager?.disable();
         this._manager = null;
+        this._galaxy?.destroy();
+        this._galaxy = null;
+        delete global._shelldeck;
         this._calendar?.disable();
         this._calendar = null;
     }
 
     disable() {
         this._enabled = false;
+        try { Main.sessionMode.disconnectObject(this); } catch (_e) {}
+        this._lockClock?.destroy();
+        this._lockClock = null;
         if (this._readyId) {
             GLib.source_remove(this._readyId);
             this._readyId = 0;
@@ -329,8 +524,14 @@ export default class PainelTopoExtension extends Extension {
             GLib.source_remove(this._rebuildId);
             this._rebuildId = 0;
         }
+        this._syncBlur(false);
         this._qsContainer?.set_opacity(255);
         this._qsContainer = null;
+        if (Main.overview.dash) {
+            Main.overview.dash.opacity = 255;
+            Main.overview.dash.set_height(-1);
+            Main.overview.dash.show();
+        }
         this._settings?.disconnectObject(this);
         if (this._styleFile) {
             St.ThemeContext.get_for_stage(global.stage).get_theme()

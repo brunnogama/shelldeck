@@ -1,14 +1,31 @@
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
-import Goa from 'gi://Goa?version=1.0';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {loadMetadata} from './lib/embedded.js';
+import {clearImported, getImportedStats, importTakeoutFile, readMemory, saveMemory} from './lib/geminiMemory.js';
 import {getJson} from './lib/http.js';
 import {HaClient, loadConfig, loadUrl, saveConfig} from './lib/casa/ha.js';
+import {
+    BUDS_ANC_MODES,
+    BUDS_EQ_PRESETS,
+    CAM_FACINGS,
+    CAM_SIZES,
+    DEX_PRESETS,
+    V4L2_SETUP_CMD,
+    parsePinnedApps,
+} from './lib/galaxyConfig.js';
+import {
+    DOWNLOADS_STACK_KEY,
+    STACK_ICONS,
+    defaultStackIcon,
+    getCustomStackIcon,
+    resolveStackIcon,
+    saveStackIcon,
+} from './lib/stackIcons.js';
 
 const APPLETS = [
     ['logo', 'Menu do logo (sistema e atualizações)', 'Logo do Fedora com atalhos e atualização do sistema; pulsa quando há atualização'],
@@ -21,6 +38,7 @@ const APPLETS = [
     ['discos', 'Discos e montagens', 'Pendrives, HDs externos, montagens de rede com ejeção em 1 clique e espaço livre'],
     ['containers', 'Containers e serviços', 'Containers Podman/Docker e serviços systemd favoritos com ligar/parar'],
     ['celular', 'Celular e tablet (espelhar)', 'Espelha e controla dispositivos Android por USB ou Wi-Fi (scrcpy + adb)'],
+    ['galaxy', 'Ecossistema Galaxy (S26 · Buds · Watch)', 'Hub unificado: baterias em anéis, Modo DeX, Webcam 4K, ANC dos Buds e Saúde do Watch'],
     ['reuniao', 'Reunião (Teams e Meet)', 'Atalhos para silenciar o microfone e ligar/desligar a câmera'],
     ['agenda', 'Avisos da agenda', 'Ícone de calendário com os compromissos da semana; pulsa no aviso urgente até você dar "Ciente"'],
     ['clima', 'Clima', 'Temperatura na barra e previsão de 5 dias (Open-Meteo)'],
@@ -29,6 +47,7 @@ const APPLETS = [
     ['notas', 'Notas rápidas', 'Bloco de notas salvo automaticamente'],
     ['tarefas', 'Tarefas (To-Do)', 'Lista de tarefas em Markdown com contador na barra e sincronização pela pasta das Notas'],
     ['clipboard', 'Área de transferência', 'Histórico nativo (textos, links, cores e imagens) com Super+V, modo privado e KDE Connect/GSConnect'],
+    ['gemini', 'Gemini (IA rápida)', 'Balão de perguntas na barra conectado à sua conta Google paga (Gemini CLI) ou chave API no Keyring'],
     ['casa', 'Casa (Home Assistant)', 'Luzes, tomadas, clima, câmeras e mais, direto da barra'],
     ['mail', 'E-mail', 'Não lidos no topo e lidos abaixo, das Contas Online'],
     ['notifications', 'Notificações (sino)', 'Não perturbe e lista de notificações'],
@@ -121,6 +140,19 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const desktopPage = newPage(host, 'Desktop', 'preferences-desktop-wallpaper-symbolic');
         if (emb['hotCornersEngine'])
             shell.addPage(emb['hotCornersEngine']);
+        shell.section = 'Galaxy';
+        const galaxyHubPage = newPage(host, 'Ecossistema (Hub)', 'starred-symbolic');
+        const galaxyS26Page = newPage(host, 'Galaxy S26 Ultra', 'phone-symbolic');
+        const galaxyBudsPage = newPage(host, 'Galaxy Buds 4 Pro', 'audio-headphones-symbolic');
+        const galaxyWatchPage = newPage(host, 'Galaxy Watch', 'alarm-symbolic');
+
+        shell.section = 'Experiência & UI';
+        const liveHudPage = newPage(host, 'Ilha Dinâmica & HUD', 'audio-x-generic-symbolic');
+        const smartPrintPage = newPage(host, 'Captura (Print + OCR)', 'camera-photo-symbolic');
+        const paletteRadialPage = newPage(host, 'Palette, Radial & Shelf', 'system-search-symbolic');
+        const clockBriefPage = newPage(host, 'Relógio & Resumo', 'preferences-system-time-symbolic');
+        const wsEnvPage = newPage(host, 'Wallpapers & Foco', 'preferences-desktop-wallpaper-symbolic');
+
         shell.section = 'Temas';
         const estilo = newPage(host, 'Estilo dos menus', 'applications-graphics-symbolic');
         const barra = newPage(host, 'Barra', 'preferences-desktop-appearance-symbolic');
@@ -128,6 +160,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             shell.addPage(emb['blur-my-shell']);
         const login = newPage(host, 'Tela de login', 'system-lock-screen-symbolic');
         shell.section = 'Applets';
+        const geminiPage = newPage(host, 'Gemini', 'starred-symbolic');
         const bandeja = newPage(host, 'Bandeja', 'view-more-horizontal-symbolic');
         const agenda = newPage(host, 'Agenda', 'x-office-calendar-symbolic');
         const clima = newPage(host, 'Clima e rede', 'weather-few-clouds-symbolic');
@@ -140,9 +173,19 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         this._buildDock(dockPage, settings);
         this._buildSidePanel(sidePanelPage, settings);
         this._buildDesktopWidgets(desktopPage, settings);
+        this._buildGalaxyHub(galaxyHubPage, settings);
+        this._buildGalaxyS26(galaxyS26Page, settings);
+        this._buildGalaxyBuds(galaxyBudsPage, settings);
+        this._buildGalaxyWatch(galaxyWatchPage, settings);
+        this._buildLiveHud(liveHudPage, settings);
+        this._buildSmartPrint(smartPrintPage, settings);
+        this._buildPaletteRadial(paletteRadialPage, settings);
+        this._buildClockBrief(clockBriefPage, settings);
+        this._buildWorkspaceEnv(wsEnvPage, settings);
         this._buildEstilo(estilo, settings);
         this._buildBarra(barra, settings);
         this._buildLogin(login, settings);
+        this._buildGemini(geminiPage, settings);
         this._buildBandeja(bandeja, settings);
         this._buildAgenda(agenda, settings);
         this._buildClima(clima, settings);
@@ -299,10 +342,196 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         comp.add(reset);
     }
 
+    // ---------------- Gemini ----------------
+    _buildGemini(page, settings) {
+        const gShow = newGroup(page, 'Onde mostrar o Gemini',
+            'Ative ou desative o ícone do Gemini na barra superior e na Dock (ilha de Stacks) de forma independente.');
+        const topRow = new Adw.SwitchRow({
+            title: 'Mostrar Gemini na barra superior',
+            subtitle: 'Exibe o ícone ✦ na barra do topo para abrir a cápsula logo abaixo dela',
+        });
+        topRow.active = settings.get_strv('applets').includes('gemini');
+        topRow.connect('notify::active', () => {
+            const set = new Set(settings.get_strv('applets'));
+            if (topRow.active) set.add('gemini');
+            else set.delete('gemini');
+            settings.set_strv('applets', [...set]);
+        });
+        const topSig = settings.connect('changed::applets', () => {
+            const on = settings.get_strv('applets').includes('gemini');
+            if (topRow.active !== on) topRow.active = on;
+        });
+        page.connect('destroy', () => settings.disconnect(topSig));
+        gShow.add(topRow);
+        gShow.add(switchRow(settings, 'dock-show-gemini', 'Mostrar Gemini na Dock (ilha de Stacks)',
+            'Exibe o ícone ✦ integrado à ilha de Stacks/Utilitários da Dock'));
+
+        const g1 = newGroup(page, 'Assistente Gemini',
+            'Cápsula flutuante minimalista conectada via API oficial do Google AI Studio (GNOME Keyring).');
+        g1.add(comboRow(settings, 'gemini-mode', 'Modo de conexão', [
+            ['auto', 'Automático (API Keyring — recomendado)'],
+            ['api', 'Google AI Studio API (chave no GNOME Keyring)'],
+            ['cli', 'Gemini CLI (contas Enterprise / Google Cloud)'],
+        ], 'Nenhuma chave ou credencial é armazenada em texto puro ou nas configurações'));
+        g1.add(comboRow(settings, 'gemini-model', 'Modelo padrão', [
+            ['gemini-2.5-flash',       'Gemini 2.5 Flash (mais rápido)'],
+            ['gemini-3-flash-preview', 'Gemini 3 Flash (mais recente)'],
+        ], 'Também pode ser alternado clicando na estrela ✦ dentro da cápsula'));
+        g1.add(comboRow(settings, 'gemini-anim-style', 'Estilo da animação ao abrir', [
+            ['pixel',  'Pixel Gemini (arco luminoso curvo na base)'],
+            ['huawei', 'Huawei Aurora (ondas concêntricas subindo do ícone)'],
+            ['edge',   'Borda 360° (halo animado percorrendo a tela)'],
+            ['orb',    'Orbe Estelar (estrela expandindo até a cápsula)'],
+        ], 'Também pode ser trocado ao vivo dentro da cápsula ou com botão direito no ícone da Dock'));
+        g1.add(switchRow(settings, 'gemini-web-search', 'Busca na Web ao vivo (Google Search)',
+            'Permite ao Gemini pesquisar na internet e exibir fontes clicáveis nas respostas'));
+        g1.add(switchRow(settings, 'gemini-include-workspace-ctx', 'Incluir contexto do ShellDeck',
+            'Envia suas Notas rápidas, Tarefas pendentes e Prazos atuais quando ligado (também alternável no ícone da cápsula)'));
+
+        // Memória Pessoal Fixa ("Sobre mim")
+        const gMem = newGroup(page, 'Memória Pessoal ("Sobre mim")',
+            'Informações fixas que o Gemini sempre considera em todas as perguntas (salvo localmente com permissão privada 0600). Dica: você também pode digitar "/lembrar <fato>" direto no balão!');
+        const memWrap = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            spacing: 8,
+            margin_top: 4,
+            margin_bottom: 4,
+        });
+        const memView = new Gtk.TextView({
+            wrap_mode: Gtk.WrapMode.WORD_CHAR,
+            top_margin: 10,
+            bottom_margin: 10,
+            left_margin: 10,
+            right_margin: 10,
+        });
+        memView.buffer.text = readMemory();
+        const memScroll = new Gtk.ScrolledWindow({
+            min_content_height: 120,
+            max_content_height: 220,
+            child: memView,
+            has_frame: true,
+        });
+        memWrap.append(memScroll);
+        const memBtnRow = new Gtk.Box({spacing: 8, halign: Gtk.Align.END});
+        const memStatus = new Gtk.Label({label: '', css_classes: ['dim-label']});
+        const saveMemBtn = new Gtk.Button({label: 'Salvar memória'});
+        saveMemBtn.add_css_class('suggested-action');
+        saveMemBtn.connect('clicked', () => {
+            const buf = memView.buffer;
+            const txt = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), false);
+            if (saveMemory(txt))
+                memStatus.label = 'Memória salva com segurança ✓';
+            else
+                memStatus.label = 'Erro ao salvar memória';
+        });
+        memBtnRow.append(memStatus);
+        memBtnRow.append(saveMemBtn);
+        memWrap.append(memBtnRow);
+        const memRow = new Adw.PreferencesRow({activatable: false, child: memWrap});
+        gMem.add(memRow);
+
+        // Importar histórico do Google Gemini (Google Takeout)
+        const gImp = newGroup(page, 'Histórico importado do Google Gemini (Takeout)',
+            'Exporte suas conversas em takeout.google.com (Minha Atividade → Aplicativos do Gemini, formato JSON ou HTML) e importe aqui. O ShellDeck indexa tudo localmente (0600) e injeta apenas os trechos relevantes em cada pergunta.');
+
+        const takeoutRow = new Adw.ActionRow({
+            title: '1. Exportar suas conversas no Google Takeout',
+            subtitle: 'Selecione "Minha atividade" → "Aplicativos do Gemini" (preferência formato JSON)',
+        });
+        const takeoutBtn = new Gtk.Button({label: 'Abrir Takeout', valign: Gtk.Align.CENTER});
+        takeoutBtn.connect('clicked', () => {
+            try { Gio.AppInfo.launch_default_for_uri('https://takeout.google.com', null); } catch (_e) {}
+        });
+        takeoutRow.add_suffix(takeoutBtn);
+        gImp.add(takeoutRow);
+
+        const impRow = new Adw.ActionRow({
+            title: '2. Importar arquivo exportado',
+            subtitle: '',
+        });
+        const clearImpBtn = new Gtk.Button({
+            label: 'Limpar',
+            valign: Gtk.Align.CENTER,
+        });
+        clearImpBtn.add_css_class('destructive-action');
+        const syncImpStatus = (extra = '') => {
+            const n = getImportedStats().count;
+            impRow.subtitle = extra || (n > 0
+                ? `${n} conversas indexadas localmente como contexto automático`
+                : 'Nenhuma conversa importada ainda (aceita .json, .html, .txt ou .md)');
+            clearImpBtn.sensitive = n > 0;
+        };
+        syncImpStatus();
+
+        const impBtn = new Gtk.Button({label: 'Importar arquivo…', valign: Gtk.Align.CENTER});
+        impBtn.add_css_class('suggested-action');
+        impBtn.connect('clicked', () => {
+            const filters = new Gio.ListStore({item_type: Gtk.FileFilter});
+            const f = new Gtk.FileFilter({name: 'Exportações Gemini (JSON, HTML, TXT, MD)'});
+            for (const pat of ['*.json', '*.html', '*.htm', '*.txt', '*.md'])
+                f.add_pattern(pat);
+            filters.append(f);
+            const dlg = new Gtk.FileDialog({title: 'Importar histórico do Gemini (Google Takeout)', filters});
+            dlg.open(this._window, null, (d, res) => {
+                try {
+                    const p = d.open_finish(res)?.get_path();
+                    if (!p) return;
+                    const {added, total} = importTakeoutFile(p);
+                    syncImpStatus(`Importado com sucesso! +${added} novas (${total} no total)`);
+                } catch (e) {
+                    if (!/dismissed|cancel/i.test(e.message ?? ''))
+                        syncImpStatus(`Erro na importação: ${e.message}`);
+                }
+            });
+        });
+        clearImpBtn.connect('clicked', () => {
+            clearImported();
+            syncImpStatus('Histórico importado limpo.');
+        });
+        impRow.add_suffix(impBtn);
+        impRow.add_suffix(clearImpBtn);
+        gImp.add(impRow);
+
+        const g2 = newGroup(page, 'Conexão segura (2 passos)',
+            'Gere sua chave no Google AI Studio e salve no cofre criptografado do sistema (GNOME Keyring).');
+
+        const webRow = new Adw.ActionRow({
+            title: '1. Gerar chave no Google AI Studio',
+            subtitle: 'Gratuito para uso pessoal no Gemini 2.5 Flash e Pro (aistudio.google.com/apikey)',
+        });
+        const webBtn = new Gtk.Button({label: 'Abrir AI Studio', valign: Gtk.Align.CENTER});
+        webBtn.add_css_class('suggested-action');
+        webBtn.connect('clicked', () => {
+            try { Gio.AppInfo.launch_default_for_uri('https://aistudio.google.com/apikey', null); } catch (_e) {}
+        });
+        webRow.add_suffix(webBtn);
+        g2.add(webRow);
+
+        const keyRow = new Adw.ActionRow({
+            title: '2. Salvar chave no GNOME Keyring',
+            subtitle: 'Abre o terminal pronto para colar a chave com segurança via secret-tool',
+        });
+        const keyBtn = new Gtk.Button({label: 'Salvar no Keyring', valign: Gtk.Align.CENTER});
+        keyBtn.connect('clicked', () => {
+            const cmd = 'echo "=== Salvar chave Gemini no GNOME Keyring ===" && echo "Cole sua chave do Google AI Studio e pressione Enter:" && secret-tool store --label="ShellDeck Gemini" service shelldeck-gemini account api-key && echo "Salvo com segurança!"; read -p "Enter para fechar..."';
+            for (const argv of [
+                ['ptyxis', '--', 'bash', '-lc', cmd],
+                ['gnome-terminal', '--', 'bash', '-lc', cmd],
+                ['kgx', '--', 'bash', '-lc', cmd],
+            ]) {
+                if (GLib.find_program_in_path(argv[0])) {
+                    try { Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE); break; } catch (_e) {}
+                }
+            }
+        });
+        keyRow.add_suffix(keyBtn);
+        g2.add(keyRow);
+    }
+
     // ---------------- Dock ----------------
     _buildDock(page, settings) {
         const g1 = newGroup(page, 'Dock nativa do ShellDeck',
-            'Dock flutuante no padrão gnome-blur com Intellihide, barreira magnética suave e applets próprios.');
+            'Dock flutuante no padrão gnome-blur com Intellihide, prévia de janelas, ampliação magnética e ilhas separadas.');
         g1.add(switchRow(settings, 'dock-enabled', 'Ativar Dock nativa',
             'Substitui a dock padrão do GNOME (inclusive no Overview e na Visão de Apps)'));
         g1.add(switchRow(settings, 'dock-intellihide', 'Ocultar automaticamente (Intellihide)',
@@ -312,16 +541,181 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         g1.add(spinRow(settings, 'dock-barrier-threshold', 'Força do efeito ímã na região da dock',
             'Segura levemente o mouse apenas na largura da dock antes de passar para o monitor de baixo (0 = desligado)', 0, 150, 5));
 
+        const gFx = newGroup(page, 'Visual e interações',
+            'Animações sutis, prévias ao vivo, modo Ilhas Separadas e comportamento por área de trabalho.');
+        gFx.add(switchRow(settings, 'dock-previews', 'Prévia ao vivo das janelas no hover',
+            'Mostra miniaturas em tempo real das janelas abertas ao passar o mouse (com clique para focar e botão ×)'));
+
+        const magRow = new Adw.ComboRow({
+            title: 'Ampliação magnética dos ícones',
+            subtitle: 'Aumenta suavemente os ícones sob o cursor do mouse',
+            model: Gtk.StringList.new(['Desligado', 'Sutil (recomendado)', 'Médio']),
+        });
+        magRow.selected = Math.max(0, Math.min(2, settings.get_int('dock-magnify')));
+        magRow.connect('notify::selected', () => settings.set_int('dock-magnify', magRow.selected));
+        gFx.add(magRow);
+
+        gFx.add(switchRow(settings, 'dock-bounce', 'Animação elástica (bounce) ao abrir apps',
+            'Salto suave no ícone quando um aplicativo é iniciado ou uma nova janela é aberta'));
+        gFx.add(switchRow(settings, 'dock-ws-animation', 'Animação na Dock ao mudar de área de trabalho',
+            'Efeito direcional e brilho suave na dock durante a troca de workspace'));
+        gFx.add(switchRow(settings, 'dock-split-islands', 'Ilha separada para Utilitários e Stacks',
+            'Separa Downloads, Pastas, Celular e Lixeira em uma ilha flutuante própria à direita'));
+        gFx.add(switchRow(settings, 'dock-split-workspaces', 'Ilha separada para Áreas de Trabalho',
+            'Separa as pílulas de áreas de trabalho em uma ilha flutuante própria à esquerda (combinável para 3 ilhas!)'));
+        gFx.add(comboRow(settings, 'dock-util-style', 'Estilo da ilha de Utilitários e Stacks', [
+            ['squircles', 'Glass Squircles (recomendado)'],
+            ['minimal', 'Minimalista Refinado'],
+            ['solid', 'Fosco Preenchido (macOS)'],
+        ], 'Aparência dos ícones de Gemini, Pastas, Downloads, Celular e Lixeira'));
+        gFx.add(switchRow(settings, 'dock-util-liquid-glass', 'Acabamento Liquid Glass e micro-divisória',
+            'Adiciona reflexo especular sutil na borda superior e divisória fina após o Gemini'));
+        gFx.add(switchRow(settings, 'dock-stack-grid', 'Prévia visual em grade (miniaturas) nos Stacks',
+            'Exibe grade com miniaturas reais de imagens e cartões por tipo ao clicar em Downloads ou Pastas'));
+        gFx.add(switchRow(settings, 'dock-show-badges', 'Badges de notificações não lidas',
+            'Exibe o contador discreto de notificações nos ícones dos aplicativos'));
+        gFx.add(switchRow(settings, 'dock-per-workspace', 'Apps fixados separados por área de trabalho',
+            'Cada área (Pessoal, Estudo, Trabalho) mantém seus próprios apps fixados e janelas abertas'));
+
         const g2 = newGroup(page, 'Applets da Dock',
-            'Escolha quais itens extras aparecem integrados na Dock.');
+            'Escolha quais itens extras aparecem integrados na Dock. Role o mouse sobre um app para alternar janelas ou sobre a dock para trocar de área.');
+        g2.add(switchRow(settings, 'dock-show-workspaces', 'Seletor rápido de áreas de trabalho',
+            'Pílulas minimalistas translúcidas com o perfil (Pessoal / Estudo / Trabalho) na ponta esquerda da dock'));
         g2.add(switchRow(settings, 'dock-show-apps', 'Botão de aplicativos',
             'Abre a grade de aplicativos do GNOME'));
+        g2.add(switchRow(settings, 'dock-show-gemini', 'Gemini IA (na ilha de Stacks)',
+            'Ícone luminoso do Gemini com animação Pixel / Huawei Aurora / Borda 360° / Orbe'));
         g2.add(switchRow(settings, 'dock-show-downloads', 'Stacks — Downloads',
             'Popover rápido com os arquivos mais recentes da pasta Downloads'));
         g2.add(switchRow(settings, 'dock-show-phone', 'Drop Zone do Celular',
             'Ao lado esquerdo da Lixeira: clique para espelhar ou arraste arquivos para enviar via Taildrop'));
         g2.add(switchRow(settings, 'dock-show-trash', 'Lixeira Inteligente',
             'Contador ao vivo, esvaziar no clique direito e arrastar arquivos para excluir'));
+
+        // Stacks de pastas personalizados
+        const gStacks = newGroup(page, 'Stacks de pastas personalizados',
+            'Fixe pastas favoritas (Documentos, Projetos, Imagens…) na dock e personalize o ícone de cada Stack (também disponível no clique direito sobre a Stack).');
+        const expandHome = p => {
+            if (!p) return '';
+            const t = p.trim();
+            if (t === '~') return GLib.get_home_dir();
+            if (t.startsWith('~/')) return GLib.build_filenamev([GLib.get_home_dir(), t.slice(2)]);
+            return t;
+        };
+        const makeStackIconBtn = (key, altKey = null) => {
+            const curIcon = resolveStackIcon(settings, key, altKey);
+            const hasCustom = !!getCustomStackIcon(settings, key, altKey);
+            const defIcon = defaultStackIcon(key);
+
+            const popBox = new Gtk.Box({
+                orientation: Gtk.Orientation.VERTICAL,
+                spacing: 8,
+                margin_top: 6,
+                margin_bottom: 6,
+                margin_start: 6,
+                margin_end: 6,
+            });
+            const grid = new Gtk.Grid({row_spacing: 4, column_spacing: 4});
+            const pop = new Gtk.Popover({child: popBox});
+
+            STACK_ICONS.forEach(([iconName, label], idx) => {
+                const b = new Gtk.Button({
+                    icon_name: iconName,
+                    tooltip_text: label,
+                });
+                b.add_css_class(iconName === curIcon ? 'suggested-action' : 'flat');
+                b.connect('clicked', () => {
+                    saveStackIcon(settings, key, iconName === defIcon ? null : iconName, altKey);
+                    pop.popdown();
+                });
+                grid.attach(b, idx % 6, Math.floor(idx / 6), 1, 1);
+            });
+            popBox.append(grid);
+
+            if (hasCustom) {
+                const resetBtn = new Gtk.Button({label: 'Restaurar ícone padrão'});
+                resetBtn.add_css_class('flat');
+                resetBtn.connect('clicked', () => {
+                    saveStackIcon(settings, key, null, altKey);
+                    pop.popdown();
+                });
+                popBox.append(resetBtn);
+            }
+
+            const btn = new Gtk.MenuButton({
+                icon_name: curIcon,
+                valign: Gtk.Align.CENTER,
+                tooltip_text: 'Alterar ícone desta Stack',
+                popover: pop,
+            });
+            btn.add_css_class('flat');
+            return btn;
+        };
+
+        const stackRows = [];
+        const addStackRow = new Adw.ActionRow({
+            title: 'Adicionar pasta como Stack',
+            subtitle: 'Escolha qualquer pasta local para fixar na dock',
+        });
+        const addStackBtn = new Gtk.Button({label: 'Escolher pasta…', valign: Gtk.Align.CENTER});
+        addStackBtn.add_css_class('suggested-action');
+        addStackBtn.connect('clicked', () => {
+            const dlg = new Gtk.FileDialog({title: 'Escolher pasta para Stack na Dock'});
+            dlg.select_folder(this._window, null, (d, res) => {
+                try {
+                    const p = d.select_folder_finish(res)?.get_path();
+                    if (!p) return;
+                    const cur = settings.get_strv('dock-custom-stacks');
+                    if (!cur.includes(p))
+                        settings.set_strv('dock-custom-stacks', [...cur, p]);
+                } catch (_e) {}
+            });
+        });
+        addStackRow.add_suffix(addStackBtn);
+        gStacks.add(addStackRow);
+
+        const rebuildStackList = () => {
+            for (const r of stackRows.splice(0))
+                gStacks.remove(r);
+
+            // Stack nativa Downloads (permite personalizar o ícone também!)
+            const dlRow = new Adw.ActionRow({
+                title: 'Downloads (Stack nativa)',
+                subtitle: 'Clique no ícone à direita para escolher outro símbolo na Dock',
+            });
+            dlRow.add_suffix(makeStackIconBtn(DOWNLOADS_STACK_KEY));
+            gStacks.add(dlRow);
+            stackRows.push(dlRow);
+
+            const cur = settings.get_strv('dock-custom-stacks');
+            for (const path of cur) {
+                const full = expandHome(path);
+                const name = GLib.path_get_basename(full) || path;
+                const row = new Adw.ActionRow({title: name, subtitle: path});
+                row.add_suffix(makeStackIconBtn(full, path));
+                const rm = new Gtk.Button({
+                    icon_name: 'user-trash-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    tooltip_text: 'Remover Stack da Dock',
+                });
+                rm.add_css_class('flat');
+                rm.connect('clicked', () => {
+                    saveStackIcon(settings, full, null, path);
+                    settings.set_strv('dock-custom-stacks',
+                        settings.get_strv('dock-custom-stacks').filter(x => x !== path));
+                });
+                row.add_suffix(rm);
+                gStacks.add(row);
+                stackRows.push(row);
+            }
+        };
+        rebuildStackList();
+        const sigStacksId = settings.connect('changed::dock-custom-stacks', rebuildStackList);
+        const sigIconsId = settings.connect('changed::dock-stack-icons', rebuildStackList);
+        page.connect('destroy', () => {
+            settings.disconnect(sigStacksId);
+            settings.disconnect(sigIconsId);
+        });
     }
 
     // ---------------- Painel Lateral ----------------
@@ -370,6 +764,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['shortcuts',  'Atalhos por Perfil',         'Links e pastas separados por Pessoal, Estudo e Trabalho'],
             ['health',     'Pausa 20-20-20 & Água',      'Contador de água e lembrete de descanso visual'],
             ['snippets',   'Snippets / Comandos',        'Biblioteca de comandos rápidos em 1 clique'],
+            ['galaxyhub',  'Galaxy Hub (Baterias)',      'Anéis de bateria do Notebook, S26 Ultra, Buds 4 Pro e Watch + Modo Foco'],
+            ['galaxys26',  'Galaxy S26 Ultra',           'Modo DeX, Webcam 4K, S Pen, Apps em Janela e Fotos Recentes'],
+            ['galaxybuds', 'Galaxy Buds 4 Pro',          'Bateria L/R/Estojo, Auto-Switch, ANC, Som Ambiente e Equalizador'],
+            ['galaxywatch','Galaxy Watch (Saúde)',       'Passos, BPM, Sono, Energia, Bateria e Bloqueio por Proximidade'],
         ];
 
         const g2 = newGroup(page, 'Applets do Painel Lateral',
@@ -439,6 +837,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['shortcuts',  'Atalhos por Perfil',         'Links e pastas por Pessoal, Estudo e Trabalho'],
             ['health',     'Pausa 20-20-20 & Água',      'Contador de água e lembrete 20-20-20'],
             ['snippets',   'Snippets / Comandos',        'Comandos e trechos rápidos em 1 clique'],
+            ['galaxyhub',  'Galaxy Hub (Baterias)',      'Baterias unificadas do Notebook, S26 Ultra, Buds 4 Pro e Watch'],
+            ['galaxys26',  'Galaxy S26 Ultra',           'DeX, Webcam 4K, S Pen, Continuidade e Fotos arrastáveis'],
+            ['galaxybuds', 'Galaxy Buds 4 Pro',          'ANC, Ambiente, Adaptativo, EQ e Puxar pro PC'],
+            ['galaxywatch','Galaxy Watch (Saúde)',       'Passos, BPM, Sono, Energia e Proximidade BLE'],
         ];
 
         const readList = () => {
@@ -475,13 +877,358 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             rows.push([id, row]);
             g2.add(row);
         }
-        settings.connect('changed::desktop-widgets', () => {
+        const sigDwId = settings.connect('changed::desktop-widgets', () => {
             const cur = new Set(readList().map(it => it.id));
             for (const [id, row] of rows) {
                 if (row.active !== cur.has(id))
                     row.active = cur.has(id);
             }
         });
+        page.connect('destroy', () => settings.disconnect(sigDwId));
+    }
+
+    // ---------------- Galaxy: Helpers Bluetooth ----------------
+    _listPairedBluetooth() {
+        return new Promise(resolve => {
+            try {
+                const p = Gio.Subprocess.new(['bluetoothctl', 'devices'],
+                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
+                p.communicate_utf8_async(null, null, (proc, res) => {
+                    try {
+                        const [, out] = proc.communicate_utf8_finish(res);
+                        const list = [];
+                        for (const line of (out ?? '').split('\n')) {
+                            const m = line.match(/^Device\s+([0-9A-Fa-f:]{17})\s+(.+)$/);
+                            if (m) list.push({mac: m[1].toUpperCase(), name: m[2].trim()});
+                        }
+                        resolve(list);
+                    } catch (_e) {
+                        resolve([]);
+                    }
+                });
+            } catch (_e) {
+                resolve([]);
+            }
+        });
+    }
+
+    _addBluetoothPickerGroup(page, settings, key, groupTitle, groupDesc, preferRe) {
+        const g = newGroup(page, groupTitle, groupDesc);
+        const macRow = new Adw.EntryRow({title: 'Endereço MAC Bluetooth (vazio = detecção automática)'});
+        macRow.text = settings.get_string(key);
+        let macTimer = 0;
+        macRow.connect('changed', () => {
+            if (macTimer) GLib.source_remove(macTimer);
+            macTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 450, () => {
+                macTimer = 0;
+                settings.set_string(key, macRow.text.trim().toUpperCase());
+                return GLib.SOURCE_REMOVE;
+            });
+        });
+        page.connect('destroy', () => {
+            if (macTimer) {
+                GLib.source_remove(macTimer);
+                macTimer = 0;
+            }
+        });
+        g.add(macRow);
+
+        const devRows = [];
+        const scanRow = new Adw.ActionRow({
+            title: 'Dispositivos Bluetooth pareados',
+            subtitle: 'Clique em um dispositivo abaixo para vinculá-lo imediatamente',
+        });
+        const refreshBtn = new Gtk.Button({
+            icon_name: 'view-refresh-symbolic',
+            valign: Gtk.Align.CENTER,
+            tooltip_text: 'Atualizar lista Bluetooth',
+        });
+        refreshBtn.add_css_class('flat');
+        const loadDevices = async () => {
+            for (const r of devRows.splice(0))
+                g.remove(r);
+            const list = await this._listPairedBluetooth();
+            const cur = settings.get_string(key).trim().toUpperCase();
+            list.sort((a, b) => Number(preferRe.test(b.name)) - Number(preferRe.test(a.name)));
+            if (!list.length) {
+                const empty = new Adw.ActionRow({
+                    title: 'Nenhum dispositivo Bluetooth pareado encontrado',
+                    subtitle: 'Pareie seu dispositivo nas Configurações do GNOME e clique em atualizar',
+                });
+                g.add(empty);
+                devRows.push(empty);
+                return;
+            }
+            for (const d of list) {
+                const active = cur === d.mac;
+                const row = new Adw.ActionRow({title: d.name, subtitle: d.mac});
+                const btn = new Gtk.Button({
+                    label: active ? 'Vinculado ✓' : 'Selecionar',
+                    valign: Gtk.Align.CENTER,
+                });
+                if (active) btn.add_css_class('suggested-action');
+                btn.connect('clicked', () => {
+                    const next = active ? '' : d.mac;
+                    settings.set_string(key, next);
+                    macRow.text = next;
+                    loadDevices();
+                });
+                row.add_suffix(btn);
+                g.add(row);
+                devRows.push(row);
+            }
+        };
+        refreshBtn.connect('clicked', loadDevices);
+        scanRow.add_suffix(refreshBtn);
+        g.add(scanRow);
+        loadDevices();
+    }
+
+    // ---------------- Galaxy 1/4: Ecossistema (Hub) ----------------
+    _buildGalaxyHub(page, settings) {
+        const g1 = newGroup(page, 'Ecossistema Samsung Galaxy',
+            'Central unificada para Galaxy S26 Ultra, Galaxy Buds 4 Pro e Galaxy Watch — baterias em tempo real, automações de foco e widgets.');
+
+        const barRow = new Adw.SwitchRow({
+            title: 'Mostrar applet Galaxy na barra superior',
+            subtitle: 'Ícone com acesso em abas ao Hub, S26 Ultra, Buds 4 Pro e Watch',
+        });
+        barRow.active = settings.get_strv('applets').includes('galaxy');
+        barRow.connect('notify::active', () => {
+            const cur = settings.get_strv('applets');
+            const next = barRow.active
+                ? (cur.includes('galaxy') ? cur : [...cur, 'galaxy'])
+                : cur.filter(a => a !== 'galaxy');
+            settings.set_strv('applets', next);
+        });
+        g1.add(barRow);
+
+        g1.add(switchRow(settings, 'galaxy-focus-sync', 'Modo Foco & Reunião sincronizado',
+            'Iniciar Pomodoro ou ligar a câmera em reuniões ativa Não Perturbe no S26 + Watch e ANC nos Buds automaticamente'));
+
+        const guideRow = new Adw.ActionRow({
+            title: 'Guia automático na 1ª conexão',
+            subtitle: 'Ao plugar o S26 Ultra (USB/BT/ADB) ou parear os Buds 4 Pro / Watch pela primeira vez, um passo a passo aparece automaticamente',
+        });
+        const resetGuideBtn = new Gtk.Button({label: 'Reexibir guias', valign: Gtk.Align.CENTER});
+        resetGuideBtn.connect('clicked', () => {
+            settings.set_strv('galaxy-onboarded', []);
+            resetGuideBtn.label = 'Pronto ✓';
+            GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
+                resetGuideBtn.label = 'Reexibir guias';
+                return GLib.SOURCE_REMOVE;
+            });
+        });
+        guideRow.add_suffix(resetGuideBtn);
+        g1.add(guideRow);
+
+        const gHa = newGroup(page, 'Integração via Home Assistant Companion',
+            'Instale o app Home Assistant no S26 Ultra e no Galaxy Watch para receber baterias, passos, BPM, sono, DND e "Encontrar S26" sem cabo USB.');
+        const haStatus = new Adw.ActionRow({
+            title: loadConfig() ? 'Home Assistant conectado' : 'Home Assistant ainda não configurado',
+            subtitle: loadConfig()
+                ? 'As entidades do S26 Ultra e do Galaxy Watch são detectadas automaticamente'
+                : 'Configure a URL e token na aba Applets → Casa para ativar telemetria sem fio',
+        });
+        gHa.add(haStatus);
+
+        gHa.add(switchRow(settings, 'galaxy-ha-auto', 'Detecção automática de sensores Galaxy',
+            'Encontra automaticamente bateria, passos, BPM, sono e alarmes do S26 e Watch no Home Assistant'));
+
+        const phonePref = new Adw.EntryRow({title: 'Prefixo do S26 no HA (opcional, vazio = auto)'});
+        phonePref.text = settings.get_string('galaxy-ha-phone-prefix');
+        phonePref.connect('changed', () => settings.set_string('galaxy-ha-phone-prefix', phonePref.text.trim()));
+        gHa.add(phonePref);
+
+        const phoneNotify = new Adw.EntryRow({title: 'Serviço notify do S26 (ex.: mobile_app_galaxy_s26_ultra)'});
+        phoneNotify.text = settings.get_string('galaxy-ha-notify-service');
+        phoneNotify.connect('changed', () => settings.set_string('galaxy-ha-notify-service', phoneNotify.text.trim()));
+        gHa.add(phoneNotify);
+
+        const watchPref = new Adw.EntryRow({title: 'Prefixo do Watch no HA (opcional, vazio = auto)'});
+        watchPref.text = settings.get_string('galaxy-ha-watch-prefix');
+        watchPref.connect('changed', () => settings.set_string('galaxy-ha-watch-prefix', watchPref.text.trim()));
+        gHa.add(watchPref);
+
+        const watchNotify = new Adw.EntryRow({title: 'Serviço notify do Watch (opcional, vazio = auto)'});
+        watchNotify.text = settings.get_string('galaxy-ha-watch-notify-service');
+        watchNotify.connect('changed', () => settings.set_string('galaxy-ha-watch-notify-service', watchNotify.text.trim()));
+        gHa.add(watchNotify);
+    }
+
+    // ---------------- Galaxy 2/4: Galaxy S26 Ultra ----------------
+    _buildGalaxyS26(page, settings) {
+        const g1 = newGroup(page, 'Modo DeX & Display Virtual (scrcpy 5.1)',
+            'Abre uma área de trabalho independente do Galaxy S26 Ultra (inclusive 21:9 ultrawide) ou apps individuais em janela nativa.');
+        g1.add(comboRow(settings, 'galaxy-s26-dex-preset', 'Resolução do Modo DeX',
+            DEX_PRESETS.map(([id, label]) => [id, label]),
+            'Tamanho da janela virtual aberta ao clicar em Modo DeX'));
+        g1.add(switchRow(settings, 'galaxy-s26-screen-off', 'Manter tela física do S26 desligada (-S)',
+            'Economiza bateria e evita burn-in enquanto usa DeX ou apps no monitor'));
+
+        const serialRow = new Adw.EntryRow({title: 'Serial ou IP:porta ADB preferido (vazio = automático)'});
+        serialRow.text = settings.get_string('galaxy-s26-serial');
+        serialRow.connect('changed', () => settings.set_string('galaxy-s26-serial', serialRow.text.trim()));
+        g1.add(serialRow);
+
+        const gCam = newGroup(page, 'Webcam 4K Pro (S26 Ultra no Teams, Meet e OBS)',
+            'Usa as câmeras do S26 Ultra como webcam virtual do Linux — também acessível direto dentro do applet Reunião.');
+        gCam.add(comboRow(settings, 'galaxy-s26-cam-facing', 'Lente padrão', CAM_FACINGS));
+        gCam.add(comboRow(settings, 'galaxy-s26-cam-size', 'Resolução da câmera', CAM_SIZES));
+
+        const devRow = new Adw.EntryRow({title: 'Dispositivo virtual v4l2loopback'});
+        devRow.text = settings.get_string('galaxy-s26-v4l2-dev');
+        devRow.connect('changed', () => settings.set_string('galaxy-s26-v4l2-dev', devRow.text.trim() || '/dev/video10'));
+        gCam.add(devRow);
+
+        const v4lExists = GLib.file_test(settings.get_string('galaxy-s26-v4l2-dev') || '/dev/video10', GLib.FileTest.EXISTS);
+        const v4lRow = new Adw.ActionRow({
+            title: v4lExists ? 'Dispositivo virtual pronto' : 'Ativar webcam virtual (v4l2loopback)',
+            subtitle: v4lExists
+                ? 'Já detectado — o S26 Ultra aparecerá automaticamente como câmera no Teams/Meet'
+                : 'Copie o comando único para criar a webcam virtual no Fedora (sem ele abre em modo prévia)',
+        });
+        const copyV4lBtn = new Gtk.Button({label: 'Copiar comando', valign: Gtk.Align.CENTER});
+        copyV4lBtn.connect('clicked', () => {
+            this._window?.get_clipboard()?.set(V4L2_SETUP_CMD);
+            copyV4lBtn.label = 'Copiado ✓';
+            GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
+                copyV4lBtn.label = 'Copiar comando';
+                return GLib.SOURCE_REMOVE;
+            });
+        });
+        v4lRow.add_suffix(copyV4lBtn);
+        gCam.add(v4lRow);
+
+        const gGal = newGroup(page, 'Galeria & Prints Recentes (Continuidade)',
+            'Puxe os últimos prints/fotos do S26 Ultra em 1 clique e arraste direto para qualquer conversa ou documento.');
+        const galRow = new Adw.ActionRow({
+            title: 'Pasta local de Fotos/Prints do S26',
+            subtitle: settings.get_string('galaxy-s26-gallery-dir') || '~/Imagens/Galaxy S26',
+        });
+        const pickGalBtn = new Gtk.Button({label: 'Escolher pasta…', valign: Gtk.Align.CENTER});
+        pickGalBtn.connect('clicked', () => {
+            const dlg = new Gtk.FileDialog({title: 'Escolher pasta da Galeria S26 Ultra'});
+            dlg.select_folder(this._window, null, (d, res) => {
+                try {
+                    const p = d.select_folder_finish(res)?.get_path();
+                    if (!p) return;
+                    settings.set_string('galaxy-s26-gallery-dir', p);
+                    galRow.subtitle = p;
+                } catch (_e) {}
+            });
+        });
+        const pinStackBtn = new Gtk.Button({label: 'Fixar na Dock', valign: Gtk.Align.CENTER});
+        pinStackBtn.add_css_class('suggested-action');
+        pinStackBtn.connect('clicked', () => {
+            const p = settings.get_string('galaxy-s26-gallery-dir') || '~/Imagens/Galaxy S26';
+            const full = p.startsWith('~/') ? GLib.build_filenamev([GLib.get_home_dir(), p.slice(2)]) : p;
+            try { GLib.mkdir_with_parents(full, 0o755); } catch (_e) {}
+            const cur = settings.get_strv('dock-custom-stacks');
+            if (!cur.includes(full) && !cur.includes(p))
+                settings.set_strv('dock-custom-stacks', [...cur, full]);
+            pinStackBtn.label = 'Na Dock ✓';
+        });
+        galRow.add_suffix(pickGalBtn);
+        galRow.add_suffix(pinStackBtn);
+        gGal.add(galRow);
+
+        const gApps = newGroup(page, 'Apps do S26 em Janela Nativa',
+            'Atalhos exibidos no cartão S26 Ultra para abrir cada app em uma janela independente.');
+        const appRows = [];
+        const addEntry = new Adw.EntryRow({title: 'Adicionar app (formato: pacote.android|Nome)'});
+        const addBtn = new Gtk.Button({label: 'Adicionar', valign: Gtk.Align.CENTER});
+        addBtn.add_css_class('suggested-action');
+        const rebuildApps = () => {
+            for (const r of appRows.splice(0))
+                gApps.remove(r);
+            for (const app of parsePinnedApps(settings.get_strv('galaxy-s26-pinned-apps'))) {
+                const row = new Adw.ActionRow({title: app.label, subtitle: app.pkg});
+                const rm = new Gtk.Button({icon_name: 'user-trash-symbolic', valign: Gtk.Align.CENTER});
+                rm.add_css_class('flat');
+                rm.connect('clicked', () => {
+                    const next = settings.get_strv('galaxy-s26-pinned-apps').filter(x => !x.startsWith(`${app.pkg}|`) && x !== app.pkg);
+                    settings.set_strv('galaxy-s26-pinned-apps', next);
+                });
+                row.add_suffix(rm);
+                gApps.add(row);
+                appRows.push(row);
+            }
+        };
+        addBtn.connect('clicked', () => {
+            const val = addEntry.text.trim();
+            if (!val) return;
+            const cur = settings.get_strv('galaxy-s26-pinned-apps');
+            if (!cur.includes(val))
+                settings.set_strv('galaxy-s26-pinned-apps', [...cur, val]);
+            addEntry.text = '';
+        });
+        addEntry.add_suffix(addBtn);
+        gApps.add(addEntry);
+        rebuildApps();
+        const sigApps = settings.connect('changed::galaxy-s26-pinned-apps', rebuildApps);
+        page.connect('destroy', () => settings.disconnect(sigApps));
+    }
+
+    // ---------------- Galaxy 3/4: Galaxy Buds 4 Pro ----------------
+    _buildGalaxyBuds(page, settings) {
+        this._addBluetoothPickerGroup(
+            page,
+            settings,
+            'galaxy-buds-mac',
+            'Dispositivo Galaxy Buds 4 Pro',
+            'Selecione seus Galaxy Buds pareados para habilitar Auto-Switch ("Puxar pro PC"), Pop-up estilo One UI e controles acústicos.',
+            /galaxy\s*buds|buds/i
+        );
+
+        const g1 = newGroup(page, 'Pop-up & Automação',
+            'Experiência estilo Samsung One UI no desktop Linux.');
+        g1.add(switchRow(settings, 'galaxy-buds-popup', 'Pop-up flutuante ao conectar os Buds',
+            'Mostra cartão translúcido com baterias (Esq / Dir / Estojo) e botões de ANC ao abrir/conectar'));
+        g1.add(switchRow(settings, 'galaxy-buds-auto-anc', 'Ativar ANC automaticamente em Foco e Reunião',
+            'Liga Cancelamento de Ruído ao iniciar Pomodoro ou câmera de reunião e restaura ao terminar'));
+
+        const g2 = newGroup(page, 'Controle Acústico & Equalizador',
+            'Preferências sincronizadas com o protocolo Samsung RFCOMM dos Galaxy Buds Pro.');
+        g2.add(comboRow(settings, 'galaxy-buds-anc-mode', 'Modo acústico padrão',
+            BUDS_ANC_MODES.map(([id, , desc]) => [id, desc])));
+        g2.add(spinRow(settings, 'galaxy-buds-ambient-level', 'Intensidade do Som Ambiente',
+            'Nível de amplificação externa no modo Ambiente (1 suave → 4 máximo)', 1, 4, 1));
+        g2.add(switchRow(settings, 'galaxy-buds-voice-detect', 'Detecção de Voz',
+            'Reduz o volume e ativa Som Ambiente automaticamente quando você fala'));
+        g2.add(comboRow(settings, 'galaxy-buds-eq', 'Equalizador', BUDS_EQ_PRESETS));
+        g2.add(switchRow(settings, 'galaxy-buds-gaming', 'Modo Jogo (baixa latência)',
+            'Minimiza o atraso de áudio em vídeos, chamadas e jogos'));
+        g2.add(switchRow(settings, 'galaxy-buds-lock-touch', 'Travar controles de toque nos fones',
+            'Evita pausar ou trocar de música ao ajeitar os fones no ouvido'));
+    }
+
+    // ---------------- Galaxy 4/4: Galaxy Watch ----------------
+    _buildGalaxyWatch(page, settings) {
+        this._addBluetoothPickerGroup(
+            page,
+            settings,
+            'galaxy-watch-mac',
+            'Dispositivo Galaxy Watch',
+            'Vincule o Bluetooth do Galaxy Watch para monitorar bateria BLE e habilitar o Bloqueio Inteligente por Proximidade.',
+            /galaxy\s*watch|watch/i
+        );
+
+        const g1 = newGroup(page, 'Saúde, Bem-Estar & Rotina',
+            'Sincroniza Passos, Frequência Cardíaca (BPM), Sono, Energia e Próximo Alarme via Home Assistant Companion no Watch.');
+        g1.add(spinRow(settings, 'galaxy-watch-step-goal', 'Meta diária de passos',
+            'Usada na barra de progresso do applet e do widget Galaxy Watch', 1000, 30000, 500));
+        g1.add(switchRow(settings, 'galaxy-watch-sync-dnd', 'Sincronizar Não Perturbe com o Watch',
+            'Silencia o relógio automaticamente quando você entra em Pomodoro ou Reunião no computador'));
+
+        const g2 = newGroup(page, 'Bloqueio Inteligente por Proximidade (BLE)',
+            'Bloqueia a tela automaticamente se você se afastar do computador usando o Galaxy Watch (só arma depois de detectar o relógio por perto).');
+        g2.add(switchRow(settings, 'galaxy-watch-proximity-lock', 'Ativar bloqueio automático por afastamento',
+            'Exibe um aviso de 5 segundos antes de travar a tela quando o Watch sai do alcance'));
+        g2.add(spinRow(settings, 'galaxy-watch-rssi-threshold', 'Sensibilidade de distância (RSSI em dBm)',
+            'Valores maiores (ex.: -70) bloqueiam mais perto; valores menores (ex.: -85) permitem ir mais longe', -95, -50, 2));
+        g2.add(spinRow(settings, 'galaxy-watch-away-seconds', 'Tempo fora de alcance antes de bloquear (segundos)',
+            'Evita bloqueios acidentais se você apenas levantar por alguns segundos', 8, 120, 2));
     }
 
     // ---------------- Temas: estilo dos menus ----------------
@@ -539,7 +1286,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         this._trayGroup = newGroup(page, 'Itens da barra',
             'Itens ligados são escondidos atrás do botão ‹ ›. Arraste um item para fora do grupo para deixá-lo sempre visível.');
         this._fillTray(settings);
-        settings.connect('changed::tray-known', () => this._fillTray(settings));
+        const sigTrayId = settings.connect('changed::tray-known', () => this._fillTray(settings));
+        page.connect('destroy', () => settings.disconnect(sigTrayId));
 
         this._appsGroup = newGroup(page, 'Apps da bandeja',
             'Fixe apps FORA do grupo e escolha o ícone de cada um.');
@@ -598,6 +1346,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                     const row = new Adw.ActionRow({title: label, subtitle: `${c.latitude.toFixed(2)}, ${c.longitude.toFixed(2)}`,
                         activatable: true});
                     row.connect('activated', () => {
+                        settings.set_boolean('weather-auto-location', false);
+                        settings.set_string('weather-neighborhood', '');
                         settings.set_string('weather-name', c.name);
                         settings.set_double('weather-lat', c.latitude);
                         settings.set_double('weather-lon', c.longitude);
@@ -1225,6 +1975,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
     async _addAccountRows(group, settings) {
         try {
+            const {default: Goa} = await import('gi://Goa?version=1.0');
             Gio._promisify(Goa.Client, 'new', 'new_finish');
             const client = await Goa.Client.new(null);
             for (const obj of client.get_accounts()) {
@@ -1249,5 +2000,279 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         } catch (e) {
             console.error(`[meny] prefs/contas: ${e}`);
         }
+    }
+
+    // ── Experiência & UI Avançada ───────────────────────────────────────────
+    _buildLiveHud(page, settings) {
+        const gPill = newGroup(page, 'Ilha Dinâmica no Topo ("Live Pill")',
+            'Pílula central em vidro fosco que só aparece quando algo está acontecendo ao vivo (mídia, Pomodoro, downloads, reuniões ou Galaxy).');
+        gPill.add(switchRow(settings, 'live-pill-enabled', 'Ativar Ilha Dinâmica',
+            'Passe o mouse para controles rápidos de mídia ou clique para pausar/abrir o applet'));
+
+        const gHud = newGroup(page, 'HUD / OSD Redesenhado',
+            'Substitui o quadrado cinza padrão do GNOME por uma pílula translúcida no monitor principal para volume, brilho e teclado.');
+        gHud.add(switchRow(settings, 'hud-osd-enabled', 'Ativar HUD minimalista (gnome-blur)',
+            'Exibe barra suave e destaca o nome dos Galaxy Buds quando conectados'));
+        gHud.add(comboRow(settings, 'hud-osd-position', 'Posição do HUD', [
+            ['top', 'Topo central (recomendado)'],
+            ['bottom', 'Base central (acima da Dock)'],
+            ['right', 'Lateral direita'],
+        ]));
+    }
+
+    _buildSmartPrint(page, settings) {
+        const gCap = newGroup(page, 'Captura Inteligente nativa (Print + OCR + Fixar + Gemini)',
+            'Incorporada ao ShellDeck com estilo gnome-blur: selecione qualquer área da tela para copiar, extrair texto (OCR), fixar na tela ou enviar ao Gemini Vision.');
+        gCap.add(switchRow(settings, 'smart-print-enabled', 'Ativar Captura Inteligente',
+            'Desativa automaticamente a necessidade de extensões separadas de atalho do Print'));
+
+        const keyRow = new Adw.EntryRow({
+            title: 'Tecla global de ativação (padrão: Print)',
+            text: settings.get_string('smart-print-key') || 'Print',
+            show_apply_button: true,
+        });
+        keyRow.connect('apply', () => {
+            const v = keyRow.text.trim() || 'Print';
+            settings.set_string('smart-print-key', v);
+        });
+        gCap.add(keyRow);
+
+        const hasTess = !!GLib.find_program_in_path('tesseract');
+        gCap.add(comboRow(settings, 'smart-print-ocr-engine', 'Motor de OCR (extração de texto)', [
+            ['auto', 'Automático (Tesseract local ou Gemini Vision)'],
+            ['gemini', 'Gemini Vision (alta precisão via Keyring)'],
+            ['tesseract', 'Tesseract offline (local)'],
+        ], hasTess
+            ? 'Tesseract local detectado (offline instantâneo disponível)'
+            : 'Tesseract não instalado — modo Automático usa Gemini Vision sem precisar instalar nada'));
+
+        const dirRow = new Adw.ActionRow({
+            title: 'Pasta padrão ao salvar capturas',
+            subtitle: settings.get_string('smart-print-save-dir') || '~/Imagens/Capturas de tela',
+        });
+        const pickDir = new Gtk.Button({label: 'Escolher pasta…', valign: Gtk.Align.CENTER});
+        pickDir.connect('clicked', () => {
+            const dlg = new Gtk.FileDialog({title: 'Escolher pasta de capturas'});
+            dlg.select_folder(this._window, null, (d, res) => {
+                try {
+                    const p = d.select_folder_finish(res)?.get_path();
+                    if (!p) return;
+                    settings.set_string('smart-print-save-dir', p);
+                    dirRow.subtitle = p;
+                } catch (_e) {}
+            });
+        });
+        dirRow.add_suffix(pickDir);
+        gCap.add(dirRow);
+    }
+
+    _buildPaletteRadial(page, settings) {
+        const gPal = newGroup(page, 'Command Palette Universal (Super + K)',
+            'Busca instantânea estilo Raycast em gnome-blur: apps, janelas abertas, calculadora/conversor, Notas, Tarefas, ações Galaxy e "? pergunta" direto no Gemini.');
+        gPal.add(switchRow(settings, 'palette-enabled', 'Ativar Command Palette (Super + K)',
+            'Use "?" para perguntar ao Gemini, ">" para ações do ShellDeck ou digite cálculos e moedas (ex: 120 usd)'));
+
+        const gRad = newGroup(page, 'Menu Radial Translúcido sob o Cursor (Super + Shift + R)',
+            'Anel circular com 8 ações rápidas ao redor do ponteiro — ideal para mapear no botão de polegar do Logitech MX Master 3 (Solaar / LogiOps).');
+        gRad.add(switchRow(settings, 'radial-menu-enabled', 'Ativar Menu Radial (Super + Shift + R)',
+            'Gemini · Print+OCR · Modo Foco · Buds 4 Pro · DeX · Drop Shelf · Resumo · Próx. Área'));
+
+        const gShelf = newGroup(page, 'Prateleira Flutuante de Arquivos (Drop Shelf)',
+            'Bandeja temporária estilo Yoink/Dropover para segurar arquivos entre janelas e áreas de trabalho, compactar em ZIP ou enviar ao S26 Ultra.');
+        gShelf.add(switchRow(settings, 'drop-shelf-enabled', 'Ativar Prateleira Flutuante (Super + Shift + D)'));
+        gShelf.add(switchRow(settings, 'drop-shelf-edge', 'Abrir ao arrastar arquivos para a borda esquerda',
+            'Revela automaticamente a prateleira quando você arrasta um arquivo de qualquer app'));
+    }
+
+    _buildClockBrief(page, settings) {
+        const gClk = newGroup(page, 'Relógio Profundidade (iOS / Xiaomi) & Editorial',
+            'Integrado ao desktop abaixo das janelas normais e opcionalmente na Tela de Bloqueio (Super+L), com recorte automático do papel de parede na frente dos números.');
+        gClk.add(switchRow(settings, 'desktop-clock-enabled', 'Mostrar Relógio no Desktop'));
+        gClk.add(switchRow(settings, 'desktop-clock-lockscreen', 'Ativar também na Tela de Bloqueio (Super+L)',
+            'Exibe o relógio gigante atrás do recorte do papel de parede ao bloquear; na tela inicial de login (GDM) usa a mesma tipografia alta'));
+        gClk.add(comboRow(settings, 'desktop-clock-style', 'Estilo visual no Desktop', [
+            ['depth', 'Profundidade iOS / Xiaomi (recomendado)'],
+            ['editorial', 'Editorial (tipografia fina minimalista)'],
+            ['bauhaus', 'Bauhaus (relógio analógico geométrico)'],
+            ['glass', 'Cápsula Vidro Fosco (gnome-blur)'],
+            ['focus', 'Foco (mostra tarefas pendentes e próximo prazo)'],
+        ]));
+        gClk.add(switchRow(settings, 'desktop-clock-depth-enabled', 'Recorte de primeiro plano (Efeito de Profundidade)',
+            'Coloca árvores, montanhas, pessoas e objetos do papel de parede parcialmente na frente do relógio'));
+        gClk.add(comboRow(settings, 'desktop-clock-depth-engine', 'Motor de recorte automático', [
+            ['auto', 'Automático (IA Gemini + recorte local)'],
+            ['gemini', 'Gemini 2.5 Flash (semântico + bordas)'],
+            ['local', 'Local offline (rápido, sem internet)'],
+        ]));
+        gClk.add(spinRow(settings, 'desktop-clock-depth-stretch', 'Altura dos dígitos no modo Profundidade (%)',
+            '165% a 195% cria o visual alto estilo iOS / Xiaomi', 100, 240, 5));
+
+        const maskRow = new Adw.ActionRow({
+            title: 'Recorte PNG manual (opcional)',
+            subtitle: settings.get_string('desktop-clock-depth-custom-mask')
+                ? GLib.path_get_basename(settings.get_string('desktop-clock-depth-custom-mask'))
+                : 'Automático (gerado a partir do papel de parede atual)',
+        });
+        const pickMask = new Gtk.Button({label: 'Escolher PNG…', valign: Gtk.Align.CENTER});
+        pickMask.connect('clicked', () => {
+            const filter = new Gtk.FileFilter();
+            filter.set_name('PNG transparente');
+            filter.add_mime_type('image/png');
+            const filters = new Gio.ListStore({item_type: Gtk.FileFilter});
+            filters.append(filter);
+            const dlg = new Gtk.FileDialog({title: 'Escolher recorte PNG transparente', filters});
+            dlg.open(this._window, null, (d, res) => {
+                try {
+                    const p = d.open_finish(res)?.get_path();
+                    if (!p) return;
+                    settings.set_string('desktop-clock-depth-custom-mask', p);
+                    maskRow.subtitle = GLib.path_get_basename(p);
+                } catch (_e) {}
+            });
+        });
+        const clrMask = new Gtk.Button({
+            icon_name: 'edit-clear-symbolic',
+            valign: Gtk.Align.CENTER,
+            tooltip_text: 'Voltar ao recorte automático',
+        });
+        clrMask.add_css_class('flat');
+        clrMask.connect('clicked', () => {
+            settings.set_string('desktop-clock-depth-custom-mask', '');
+            maskRow.subtitle = 'Automático (gerado a partir do papel de parede atual)';
+        });
+        maskRow.add_suffix(pickMask);
+        maskRow.add_suffix(clrMask);
+        gClk.add(maskRow);
+
+        gClk.add(comboRow(settings, 'desktop-clock-position', 'Posição (estilos Editorial / Bauhaus / Glass / Foco)', [
+            ['top-center', 'Topo central'],
+            ['top-left', 'Canto superior esquerdo'],
+            ['top-right', 'Canto superior direito'],
+            ['center', 'Centro superior'],
+        ]));
+        gClk.add(switchRow(settings, 'desktop-clock-dim-windows', 'Esmaecer quando houver janelas abertas',
+            'Reduz suavemente a opacidade para manter o foco sem distrações'));
+
+        const gBrief = newGroup(page, 'Cartão "Resumo do Dia" (Morning Brief)',
+            'Saudação editorial no primeiro uso do dia com Clima, Tarefas, Prazos e Baterias do ecossistema Galaxy.');
+        gBrief.add(switchRow(settings, 'morning-brief-enabled', 'Exibir automaticamente no primeiro uso diário',
+            'Também pode ser aberto a qualquer momento pelo Super+K ou Menu Radial'));
+
+        const nameRow = new Adw.EntryRow({
+            title: 'Seu nome na saudação',
+            text: settings.get_string('morning-brief-name') || 'Bruno',
+            show_apply_button: true,
+        });
+        nameRow.connect('apply', () => settings.set_string('morning-brief-name', nameRow.text.trim()));
+        gBrief.add(nameRow);
+
+        const resetRow = new Adw.ActionRow({
+            title: 'Exibir novamente no próximo desbloqueio/login',
+            subtitle: settings.get_string('morning-brief-last-date')
+                ? `Última exibição automática: ${settings.get_string('morning-brief-last-date')}`
+                : 'Pronto para exibir hoje',
+        });
+        const resetBtn = new Gtk.Button({label: 'Resetar hoje', valign: Gtk.Align.CENTER});
+        resetBtn.connect('clicked', () => {
+            settings.set_string('morning-brief-last-date', '');
+            resetRow.subtitle = 'Pronto para exibir no próximo login ou desbloqueio';
+        });
+        resetRow.add_suffix(resetBtn);
+        gBrief.add(resetRow);
+    }
+
+    _buildWorkspaceEnv(page, settings) {
+        const gWp = newGroup(page, 'Papel de Parede por Área de Trabalho',
+            'Substitui nativamente a extensão Customised Workspaces. Áreas sem imagem definida mantêm o papel de parede padrão do GNOME.');
+        gWp.add(switchRow(settings, 'ws-wallpaper-enabled', 'Ativar papel de parede por área de trabalho'));
+
+        const readMap = () => {
+            try {
+                const m = JSON.parse(settings.get_string('ws-wallpapers') || '{}');
+                return m && typeof m === 'object' ? m : {};
+            } catch (_e) {
+                return {};
+            }
+        };
+        const saveMap = m => settings.set_string('ws-wallpapers', JSON.stringify(m));
+        const labelForUri = uri => {
+            if (!uri) return 'Padrão do sistema';
+            try {
+                const p = uri.startsWith('file://') ? Gio.File.new_for_uri(uri).get_path() : uri;
+                return p ? GLib.path_get_basename(p) : uri;
+            } catch (_e) {
+                return uri;
+            }
+        };
+
+        const defaultWallDir = GLib.build_filenamev([GLib.get_home_dir(), 'Cloud', 'Google Drive', 'Wallpapers']);
+        const workspaces = [
+            ['0', 'Área 1 (Pessoal)'],
+            ['1', 'Área 2 (Estudo)'],
+            ['2', 'Área 3 (Trabalho)'],
+            ['3', 'Área 4'],
+        ];
+
+        for (const [key, title] of workspaces) {
+            const cur = readMap()[key] || '';
+            const row = new Adw.ActionRow({title, subtitle: labelForUri(cur)});
+
+            const pickBtn = new Gtk.Button({label: 'Escolher…', valign: Gtk.Align.CENTER});
+            pickBtn.connect('clicked', () => {
+                const filter = new Gtk.FileFilter();
+                filter.set_name('Imagens');
+                filter.add_mime_type('image/*');
+                for (const pat of ['*.png', '*.jpg', '*.jpeg', '*.webp', '*.jxl', '*.avif'])
+                    filter.add_pattern(pat);
+                const allFilter = new Gtk.FileFilter();
+                allFilter.set_name('Todos os arquivos');
+                allFilter.add_pattern('*');
+                const filters = new Gio.ListStore({item_type: Gtk.FileFilter});
+                filters.append(filter);
+                filters.append(allFilter);
+
+                const dlg = new Gtk.FileDialog({title: `Papel de parede · ${title}`});
+                dlg.set_filters(filters);
+                dlg.set_default_filter(filter);
+                try {
+                    if (GLib.file_test(defaultWallDir, GLib.FileTest.IS_DIR))
+                        dlg.set_initial_folder(Gio.File.new_for_path(defaultWallDir));
+                } catch (_e) {}
+                dlg.open(this._window, null, (d, res) => {
+                    try {
+                        const f = d.open_finish(res);
+                        if (!f) return;
+                        const uri = f.get_uri();
+                        const m = readMap();
+                        m[key] = uri;
+                        saveMap(m);
+                        row.subtitle = labelForUri(uri);
+                    } catch (_e) {}
+                });
+            });
+
+            const clrBtn = new Gtk.Button({
+                icon_name: 'edit-clear-symbolic',
+                valign: Gtk.Align.CENTER,
+                tooltip_text: 'Usar padrão do sistema',
+            });
+            clrBtn.add_css_class('flat');
+            clrBtn.connect('clicked', () => {
+                const m = readMap();
+                delete m[key];
+                saveMap(m);
+                row.subtitle = 'Padrão do sistema';
+            });
+
+            row.add_suffix(pickBtn);
+            row.add_suffix(clrBtn);
+            gWp.add(row);
+        }
+
+        const gDim = newGroup(page, 'Foco Suave de Janela (Dim Inactive Windows)',
+            'Escurece discretamente as janelas em segundo plano para destacar a janela ativa.');
+        gDim.add(switchRow(settings, 'ws-dim-inactive', 'Escurecer janelas inativas'));
+        gDim.add(spinRow(settings, 'ws-dim-opacity', 'Intensidade do escurecimento (%)',
+            'Valores entre 10% e 18% ficam elegantes e sutis', 5, 35, 1));
     }
 }

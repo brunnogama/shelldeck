@@ -1,5 +1,8 @@
 WhiteSur-gtk-theme-*/
 WhiteSur-gtk-theme-*.zip
+__pycache__/
+*.pyc
+RELATORIO_AUDITORIA.md
 *.swp
 *~
 .DS_Store
