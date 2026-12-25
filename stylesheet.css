@@ -2099,6 +2099,289 @@
     height: 26px;
 }
 
+/* ── Redesign Control Center Glass (Hero MenuCard + Wi-Fi, Som, Bluetooth, E-mail, Clipboard, Casa, Tarefas, Notas) ── */
+.meny-card {
+    spacing: 10px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.meny-card-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.90);
+}
+.meny-card-active .meny-card-badge {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(100, 210, 255, 0.50);
+    color: #ffffff;
+}
+.meny-card-text {
+    spacing: 2px;
+}
+.meny-card-title {
+    font-weight: 800;
+    font-size: 0.96em;
+    color: #ffffff;
+}
+.meny-card-detail {
+    font-size: 0.74em;
+    color: rgba(255, 255, 255, 0.60);
+    opacity: 1;
+}
+.sd-card-ico-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: rgba(255, 255, 255, 0.86);
+}
+.sd-card-ico-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-card-ico-btn-on {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(100, 210, 255, 0.48);
+    color: #ffffff;
+}
+.sd-card-ico-btn-warn {
+    background-color: rgba(255, 159, 10, 0.24);
+    border-color: rgba(255, 159, 10, 0.50);
+    color: #ffd180;
+}
+.sd-card-ico-btn-danger:hover {
+    background-color: rgba(255, 69, 58, 0.28);
+    border-color: rgba(255, 69, 58, 0.50);
+    color: #ffffff;
+}
+
+/* Cartões agrupados, pílulas e barras comuns do redesign */
+.sd-cc-box {
+    spacing: 5px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.sd-cc-pill-row {
+    spacing: 5px;
+    margin-bottom: 6px;
+}
+.sd-cc-pill {
+    padding: 4px 8px;
+    border-radius: 99px;
+    font-size: 0.76em;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: rgba(255, 255, 255, 0.82);
+}
+.sd-cc-pill:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+}
+.sd-cc-pill-on {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(100, 210, 255, 0.50);
+    color: #ffffff;
+}
+.sd-cc-row {
+    spacing: 9px;
+    padding: 8px 10px;
+    border-radius: 13px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sd-cc-row:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+.sd-cc-row-active {
+    background-color: rgba(100, 210, 255, 0.14);
+    border-color: rgba(100, 210, 255, 0.34);
+}
+.sd-cc-ico-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.88);
+}
+.sd-cc-row-active .sd-cc-ico-badge {
+    background-color: rgba(100, 210, 255, 0.28);
+    color: #ffffff;
+}
+.sd-cc-title {
+    font-size: 0.86em;
+    font-weight: 700;
+    color: #ffffff;
+}
+.sd-cc-sub {
+    font-size: 0.72em;
+    color: rgba(255, 255, 255, 0.56);
+}
+.sd-cc-scroll {
+    max-height: 280px;
+}
+.sd-cc-list {
+    spacing: 5px;
+}
+.sd-cc-prog-track {
+    height: 5px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.10);
+    margin: 0 2px 6px;
+}
+.sd-cc-prog-fill {
+    height: 5px;
+    border-radius: 99px;
+    background-color: #64d2ff;
+}
+.sd-cc-footer {
+    spacing: 5px;
+    padding-top: 6px;
+    margin-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sd-cc-footer-hint {
+    font-size: 0.73em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.56);
+    padding: 0 4px;
+}
+
+/* Refinamentos modernos em Expanders, Mail, Casa, Tarefas, Notas e Clipboard */
+.meny-expander {
+    margin: 3px 0;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 2px;
+}
+.meny-expander-head {
+    padding: 7px 9px;
+    border-radius: 12px;
+}
+.meny-expander-content {
+    padding: 4px 6px 6px;
+    spacing: 4px;
+}
+.meny-expander-option {
+    padding: 7px 10px;
+    border-radius: 11px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.meny-expander-option:hover, .meny-expander-option:focus {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+.meny-expander-action {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin-right: 4px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.meny-expander-action:hover, .meny-expander-action:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+.painel-mail-list {
+    spacing: 5px;
+    padding: 2px 0;
+}
+.painel-mail-item {
+    padding: 9px 10px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    spacing: 10px;
+}
+.painel-mail-unread {
+    background-color: rgba(100, 210, 255, 0.09);
+    border-color: rgba(100, 210, 255, 0.24);
+}
+.painel-mail-item:hover, .painel-mail-item:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+.painel-mail-action {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.painel-mail-action:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+.casa-tile {
+    border-radius: 15px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    transition-duration: 140ms;
+}
+.casa-tile:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+.casa-tile.casa-on {
+    background-color: rgba(100, 210, 255, 0.18);
+    border-color: rgba(100, 210, 255, 0.42);
+}
+.meny-todo-add {
+    spacing: 6px;
+    padding: 2px 0 6px;
+}
+.meny-quick-entry {
+    border-radius: 12px;
+    padding: 7px 11px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+}
+.meny-quick-entry:focus {
+    background-color: rgba(255, 255, 255, 0.09);
+    border-color: rgba(100, 210, 255, 0.50);
+}
+.meny-todo-row {
+    padding: 8px 10px;
+    spacing: 6px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.meny-todo-row:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+.meny-notes-scroll {
+    border-radius: 14px;
+    padding: 10px 12px;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.meny-clip-item {
+    border-radius: 13px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.meny-clip-item:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
 /* ── Quick Look / Prévia Instantânea de Arquivos ── */
 .sd-ql-card {
     background-color: rgba(18, 20, 26, 0.88);
