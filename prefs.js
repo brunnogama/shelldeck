@@ -2040,7 +2040,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         wallRow.add_suffix(wallBtn);
         gdm.add(wallRow);
         gdm.add(spinRow(settings, 'gdm-blur', 'Blur do papel de parede (0 = nítido, 12–22 = vidro suave)',
-            'No estilo iOS/HyperOS, valores entre 14 e 22 criam o mesmo desfoque cinematográfico do cartão de senha', 0, 40));
+            'Aplica desfoque apenas na imagem de fundo (no Seamless Desktop o relógio continua 100% nítido)', 0, 40));
 
         logoG.add(comboRow(settings, 'gdm-logo-mode', 'Logo da tela de login', [
             ['padrao', 'Logo padrão do Fedora'], ['simbolo', 'Símbolo do Fedora (branco, só o ícone)'],
@@ -2073,7 +2073,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             const wall = settings.get_string('gdm-wallpaper');
             if (wall)
                 args.push('--wallpaper', wall);
-            args.push('--blur', styleArg === 'depth-seamless' ? '0' : `${settings.get_int('gdm-blur')}`);
+            args.push('--blur', `${settings.get_int('gdm-blur')}`);
             const mode = settings.get_string('gdm-logo-mode');
             const logo = settings.get_string('gdm-logo-file');
             if (mode === 'arquivo' && logo)

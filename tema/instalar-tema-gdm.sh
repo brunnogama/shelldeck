@@ -37,8 +37,10 @@ esac
 if [ -z "$BLUR" ]; then
   if [ "$ESTILO" = "whitesur" ] || [ "$ESTILO" = "depth-seamless" ]; then BLUR=0; else BLUR=16; fi
 fi
-# No modo Seamless Desktop o papel de parede é sempre nítido (1:1 com o Desktop)
-[ "$ESTILO" = "depth-seamless" ] && BLUR=0
+case "$BLUR" in
+  ''|*[!0-9]*|????*) echo "Valor de --blur inválido: $BLUR (use inteiro entre 0 e 40)"; exit 1 ;;
+esac
+[ "$BLUR" -gt 40 ] && BLUR=40
 
 # Backup versionado pelo pacote gnome-shell (evita restaurar gresource antigo após upgrade do sistema)
 SHELL_VER=$(rpm -q --qf '%{VERSION}-%{RELEASE}' gnome-shell 2>/dev/null || echo "unknown")
@@ -144,15 +146,17 @@ if [ -n "$WALL" ]; then
   : > "$OUT_BG"; [ -n "$CALLER_USER" ] && chown "$CALLER_USER" "$OUT_BG"
   run_im -- "${WALL}[0]" "${ARGS[@]}" "PNG32:${OUT_BG}"
   mv -f "$OUT_BG" "$TMP/background.png"
+  chmod 644 "$TMP/background.png"
   echo "Papel de parede aplicado (blur $BLUR)"
 elif [ "$BLUR" -gt 0 ] 2>/dev/null; then
   [ -n "$IM" ] || { echo "Instale o ImageMagick"; exit 1; }
   ARGS=(-blur "0x$BLUR")
-  [ "$ESTILO" != "whitesur" ] && ARGS+=(-modulate 82,106,100)
+  [ "$ESTILO" != "whitesur" ] && [ "$ESTILO" != "depth-seamless" ] && ARGS+=(-modulate 82,106,100)
   OUT_BG="$TMP/bg-out.png"
   : > "$OUT_BG"; [ -n "$CALLER_USER" ] && chown "$CALLER_USER" "$OUT_BG"
   run_im -- "$TMP/background.png" "${ARGS[@]}" "PNG32:${OUT_BG}"
   mv -f "$OUT_BG" "$TMP/background.png"
+  chmod 644 "$TMP/background.png"
   echo "Blur $BLUR aplicado ao papel de parede do tema"
 fi
 
@@ -278,8 +282,35 @@ PYEOF
   # Valida assinatura PNG e recusa symlinks antes de copiar para /usr/share/shelldeck-gdm como root
   for f in "$EXPORT_DIR"/mask*.png; do
     if [ ! -L "$f" ] && [ -f "$f" ]; then
-      if python3 -c 'import sys; d=open(sys.argv[1],"rb").read(8); sys.exit(0 if d==b"\x89PNG\r\n\x1a\n" else 1)' "$f" 2>/dev/null; then
-        install -m 644 "$f" "$GDM_DATA_DEST/$(basename "$f")"
+      DIMS=$(python3 -c 'import struct,sys
+d=open(sys.argv[1],"rb").read(24)
+if len(d)==24 and d[:8]==b"\x89PNG\r\n\x1a\n" and d[12:16]==b"IHDR":
+    w,h=struct.unpack(">II",d[16:24])
+    if 1<=w<=16384 and 1<=h<=16384: print(f"{w} {h}")
+' "$f" 2>/dev/null || true)
+      if [ -n "$DIMS" ]; then
+        SRC_MASK="$f"
+        if [ "$BLUR" -gt 0 ] && [ -n "$IM" ] && [ -f "$TMP/background.png" ]; then
+          MW=${DIMS%% *}
+          MH=${DIMS##* }
+          IN_MASK="$TMP/mask-in.png"
+          OUT_MASK="$TMP/mask-out.png"
+          cp -f "$f" "$IN_MASK"
+          chmod 644 "$IN_MASK" "$TMP/background.png"
+          rm -f "$OUT_MASK"
+          : > "$OUT_MASK"; [ -n "$CALLER_USER" ] && chown "$CALLER_USER" "$OUT_MASK"
+          # Reaproveita os pixels já desfocados do background.png preservando o recorte (canal alfa) da máscara,
+          # mantendo o relógio 100% nítido enquanto fundo + primeiro plano ficam com blur uniforme.
+          if run_im "$TMP/background.png" -resize "${MW}x${MH}^" -gravity center -extent "${MW}x${MH}" \
+               -alpha off \( "$IN_MASK" -alpha extract \) -compose CopyOpacity -composite "PNG32:${OUT_MASK}" 2>/dev/null && \
+             [ ! -L "$OUT_MASK" ] && [ -f "$OUT_MASK" ] && \
+             python3 -c 'import sys; d=open(sys.argv[1],"rb").read(8); sys.exit(0 if d==b"\x89PNG\r\n\x1a\n" else 1)' "$OUT_MASK" 2>/dev/null; then
+            SRC_MASK="$OUT_MASK"
+          fi
+          rm -f "$IN_MASK"
+        fi
+        install -m 644 "$SRC_MASK" "$GDM_DATA_DEST/$(basename "$f")"
+        rm -f "$TMP/mask-out.png"
       fi
     fi
   done
