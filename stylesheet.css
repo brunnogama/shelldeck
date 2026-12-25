@@ -4302,34 +4302,46 @@
 
 /* ================= ShellDeck Notificações Inteligentes por App ================= */
 .notification-banner.sd-notif {
-  background-color: rgba(20, 22, 28, 0.80);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 20px;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44);
+  background-color: rgba(20, 22, 28, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44) !important;
 }
 .notification-banner.sd-notif-whatsapp {
-  border-left: 3px solid #25d366;
+  background-color: rgba(18, 30, 24, 0.86) !important;
+  border: 1px solid rgba(37, 211, 102, 0.48) !important;
+  box-shadow: inset 4px 0 0 0 #25d366 !important;
 }
 .notification-banner.sd-notif-chat {
-  border-left: 3px solid #38bdf8;
+  background-color: rgba(18, 26, 34, 0.86) !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: inset 4px 0 0 0 #38bdf8 !important;
 }
 .notification-banner.sd-notif-calendar {
-  border-left: 3px solid #64d2ff;
+  background-color: rgba(18, 26, 36, 0.86) !important;
+  border: 1px solid rgba(100, 210, 255, 0.45) !important;
+  box-shadow: inset 4px 0 0 0 #64d2ff !important;
 }
 .notification-banner.sd-notif-urgent {
-  border-left: 3px solid #ff9f0a;
+  background-color: rgba(36, 26, 16, 0.88) !important;
+  border: 1px solid rgba(255, 159, 10, 0.56) !important;
+  box-shadow: inset 4px 0 0 0 #ff9f0a !important;
 }
 .notification-banner.sd-notif-ai {
-  border-left: 3px solid #a78bfa;
+  background-color: rgba(24, 20, 36, 0.88) !important;
+  border: 1px solid rgba(167, 139, 250, 0.50) !important;
+  box-shadow: inset 4px 0 0 0 #a78bfa !important;
 }
 .notification-banner.sd-notif-mail {
-  border-left: 3px solid #38bdf8;
+  background-color: rgba(18, 26, 36, 0.86) !important;
+  border: 1px solid rgba(56, 189, 248, 0.46) !important;
+  box-shadow: inset 4px 0 0 0 #38bdf8 !important;
 }
 .notification-banner.sd-notif-compact {
-  border-radius: 999px;
-  padding: 4px 10px;
-  background-color: rgba(20, 22, 28, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px !important;
+  padding: 4px 12px !important;
+  background-color: rgba(20, 22, 28, 0.80) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
 }
 .sd-notif-badge {
   font-size: 10px;
@@ -4343,23 +4355,37 @@
 }
 .sd-notif-badge-chat {
   color: #4ade80;
-  background-color: rgba(37, 211, 102, 0.20);
-  border-color: rgba(37, 211, 102, 0.42);
+  background-color: rgba(37, 211, 102, 0.22);
+  border-color: rgba(37, 211, 102, 0.48);
+}
+.sd-notif-badge-cal {
+  color: #7dd3fc;
+  background-color: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.48);
+}
+.sd-notif-badge-ai {
+  color: #c4b5fd;
+  background-color: rgba(167, 139, 250, 0.22);
+  border-color: rgba(167, 139, 250, 0.48);
 }
 .sd-notif-badge-warn {
   color: #ffd60a;
-  background-color: rgba(255, 214, 10, 0.20);
-  border-color: rgba(255, 214, 10, 0.42);
+  background-color: rgba(255, 214, 10, 0.22);
+  border-color: rgba(255, 214, 10, 0.48);
 }
 .sd-notif-badge-ok {
   color: #34d399;
-  background-color: rgba(52, 211, 153, 0.20);
-  border-color: rgba(52, 211, 153, 0.42);
+  background-color: rgba(52, 211, 153, 0.22);
+  border-color: rgba(52, 211, 153, 0.48);
 }
 .sd-notif-badge-err {
   color: #fb7185;
-  background-color: rgba(251, 113, 133, 0.22);
-  border-color: rgba(251, 113, 133, 0.44);
+  background-color: rgba(251, 113, 133, 0.24);
+  border-color: rgba(251, 113, 133, 0.50);
+}
+.sd-notif-mono {
+  font-family: monospace;
+  font-size: 11px;
 }
 .sd-notif-private {
   color: rgba(255, 255, 255, 0.54);
