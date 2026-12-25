@@ -49,10 +49,104 @@
   border: 1px solid rgba(0, 0, 0, 0.55);
 }
 
-/* bandeja agrupada */
+/* bandeja agrupada — barra lateral fixa no extremo direito (estilo "Mostrar área de trabalho" do Windows) */
 .meny-tray-row { spacing: 0; }
 .meny-tray-drawer { spacing: 0; }
 .meny-tray-toggle { padding: 0 6px; }
+.meny-tray-edge-bar {
+    padding: 0 5px 0 3px;
+    margin: 0;
+    border-radius: 0 0 0 8px;
+    background-color: transparent;
+    transition-duration: 130ms;
+}
+.meny-tray-edge-bar:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.meny-tray-edge-open {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+.meny-tray-edge-inner {
+    spacing: 5px;
+}
+.meny-tray-edge-line {
+    width: 1px;
+    margin: 5px 0;
+    background-color: rgba(255, 255, 255, 0.22);
+}
+.meny-tray-edge-col {
+    spacing: 3px;
+    padding: 0 2px;
+}
+.meny-tray-edge-handle {
+    width: 3px;
+    height: 12px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.54);
+    transition-duration: 130ms;
+}
+.meny-tray-edge-bar:hover .meny-tray-edge-handle,
+.meny-tray-edge-open .meny-tray-edge-handle {
+    background-color: #ffffff;
+    height: 15px;
+}
+.meny-tray-edge-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.88);
+}
+
+/* ── Applets Dinâmicos em Pílula Destacada (entre o Clima e os demais applets) ── */
+.sd-dynamic-pill {
+    margin: 3px 3px;
+    padding: 0 10px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition-duration: 150ms;
+}
+.sd-dynamic-pill:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+.sd-dynamic-pill-first {
+    margin-left: 12px;
+}
+.sd-dynamic-pill-reuniao {
+    background-color: rgba(255, 69, 58, 0.24);
+    border-color: rgba(255, 105, 97, 0.44);
+    color: #ffffff;
+}
+.sd-dynamic-pill-reuniao:hover {
+    background-color: rgba(255, 69, 58, 0.36);
+}
+.sd-dynamic-pill-downloads {
+    background-color: rgba(100, 210, 255, 0.22);
+    border-color: rgba(100, 210, 255, 0.42);
+    color: #ffffff;
+}
+.sd-dynamic-pill-media {
+    background-color: rgba(191, 90, 242, 0.22);
+    border-color: rgba(191, 90, 242, 0.42);
+    color: #ffffff;
+}
+.sd-dynamic-pill-monitores {
+    background-color: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+.sd-reuniao-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background-color: #ff453a;
+    margin-right: 2px;
+}
+.sd-reuniao-pill-lbl {
+    font-size: 0.80em;
+    font-weight: 700;
+    color: #ffffff;
+    padding-left: 2px;
+}
 
 /* lista de notificações dentro do sino: sem a linha/bordas da coluna do calendário */
 .painel-menu .meny-message-list:ltr, .painel-menu .meny-message-list:rtl {
@@ -2496,9 +2590,9 @@
     border-color: rgba(255, 255, 255, 0.15);
 }
 
-/* ── Launcher Spotlight Unificado (Control Center Glass Clean, sem contorno) ── */
+/* ── Launcher Spotlight Unificado (Vidro neutro padrão dos applets, sem contorno) ── */
 .sd-palette-search-ico {
-    color: rgba(100, 210, 255, 0.88);
+    color: rgba(255, 255, 255, 0.72);
 }
 .sd-palette-clear {
     width: 24px;
@@ -2511,14 +2605,16 @@
 }
 .sd-palette-chips .sd-cc-pill {
     border: none;
-    background-color: rgba(255, 255, 255, 0.055);
+    background-color: rgba(255, 255, 255, 0.065);
+    color: rgba(255, 255, 255, 0.78);
 }
 .sd-palette-chips .sd-cc-pill:hover {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
 }
 .sd-palette-chips .sd-cc-pill-on {
     border: none;
-    background-color: rgba(100, 210, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.22);
     color: #ffffff;
 }
 .sd-palette-emoji-ico {
@@ -2527,7 +2623,7 @@
     text-align: center;
 }
 .sd-palette-tag {
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: rgba(255, 255, 255, 0.08);
     border: none;
     border-radius: 99px;
     padding: 2px 8px;
@@ -2536,18 +2632,18 @@
     color: rgba(255, 255, 255, 0.62);
 }
 .sd-palette-row-on .sd-palette-tag {
-    background-color: rgba(100, 210, 255, 0.22);
-    color: #e6f8ff;
+    background-color: rgba(255, 255, 255, 0.17);
+    color: rgba(255, 255, 255, 0.94);
 }
 .sd-palette-ico-badge {
     width: 30px;
     height: 30px;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: rgba(255, 255, 255, 0.08);
     color: rgba(255, 255, 255, 0.88);
 }
 .sd-palette-row-on .sd-palette-ico-badge {
-    background-color: rgba(100, 210, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.18);
     color: #ffffff;
 }
 
@@ -2720,8 +2816,8 @@
 
 /* ── Espelho Rápido de Webcam ("Hand Mirror") ── */
 .sd-mirror-card {
-    background-color: rgba(16, 18, 24, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background-color: rgba(24, 24, 28, 0.80);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 24px;
     padding: 10px 12px 12px;
     spacing: 8px;
@@ -2978,17 +3074,17 @@
     font-weight: 600;
 }
 
-/* 4. Launcher Spotlight & Command Palette (Super / Super+K) — Clean sem contorno */
+/* 4. Launcher Spotlight & Command Palette (Super / Super+K) — Vidro neutro padrão dos applets */
 .sd-palette {
-    background-color: rgba(16, 18, 24, 0.86);
+    background-color: rgba(24, 24, 28, 0.74);
     border: none;
     border-radius: 24px;
     padding: 14px;
     spacing: 10px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.54);
 }
 .sd-palette-top {
-    background-color: rgba(255, 255, 255, 0.065);
+    background-color: rgba(255, 255, 255, 0.07);
     border: none;
     border-radius: 15px;
     padding: 8px 14px;
@@ -3014,7 +3110,7 @@
     spacing: 12px;
 }
 .sd-palette-preview {
-    background-color: rgba(255, 255, 255, 0.045);
+    background-color: rgba(255, 255, 255, 0.055);
     border: none;
     border-radius: 18px;
     padding: 12px;
@@ -3043,31 +3139,31 @@
     padding: 7px 10px;
     font-size: 0.78em;
     font-weight: 700;
-    background-color: rgba(255, 255, 255, 0.085);
+    background-color: rgba(255, 255, 255, 0.09);
     color: rgba(255, 255, 255, 0.90);
     transition-duration: 110ms;
 }
 .sd-pv-btn:hover {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: rgba(255, 255, 255, 0.17);
     color: #ffffff;
 }
 .sd-pv-btn-primary {
-    background-color: rgba(100, 210, 255, 0.24);
+    background-color: rgba(255, 255, 255, 0.22);
     color: #ffffff;
 }
 .sd-pv-btn-primary:hover {
-    background-color: rgba(100, 210, 255, 0.36);
+    background-color: rgba(255, 255, 255, 0.30);
 }
 .sd-pv-btn-danger {
-    background-color: rgba(255, 69, 58, 0.22);
+    background-color: rgba(255, 69, 58, 0.24);
     color: #ffb4ae;
 }
 .sd-pv-btn-danger:hover {
-    background-color: rgba(255, 69, 58, 0.36);
+    background-color: rgba(255, 69, 58, 0.38);
     color: #ffffff;
 }
 .sd-pv-win-frame {
-    background-color: rgba(0, 0, 0, 0.32);
+    background-color: rgba(0, 0, 0, 0.30);
     border: none;
     border-radius: 13px;
     padding: 6px;
@@ -3076,13 +3172,13 @@
     spacing: 6px;
 }
 .sd-pv-chip {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(255, 255, 255, 0.09);
     border: none;
     border-radius: 99px;
     padding: 3px 9px;
     font-size: 0.72em;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(255, 255, 255, 0.80);
 }
 .sd-pv-center {
     spacing: 10px;
@@ -3107,7 +3203,7 @@
     text-align: center;
 }
 .sd-pv-sub {
-    color: rgba(255, 255, 255, 0.54);
+    color: rgba(255, 255, 255, 0.56);
     font-size: 0.78em;
 }
 .sd-pv-desc {
@@ -3116,13 +3212,13 @@
     text-align: center;
 }
 .sd-pv-kicker {
-    color: rgba(100, 210, 255, 0.86);
+    color: rgba(255, 255, 255, 0.48);
     font-size: 0.68em;
     font-weight: 800;
     letter-spacing: 0.06em;
 }
 .sd-pv-accent-ico {
-    color: rgba(100, 210, 255, 0.92);
+    color: rgba(255, 255, 255, 0.88);
 }
 .sd-pv-dim-ico {
     color: rgba(255, 255, 255, 0.38);
@@ -3137,26 +3233,26 @@
     font-weight: 700;
 }
 .sd-pv-agora-clock {
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.94);
     font-size: 1.42em;
     font-weight: 800;
 }
 .sd-pv-card {
-    background-color: rgba(255, 255, 255, 0.055);
+    background-color: rgba(255, 255, 255, 0.065);
     border: none;
     border-radius: 14px;
     padding: 10px 12px;
     spacing: 11px;
 }
 .sd-pv-card-col {
-    background-color: rgba(255, 255, 255, 0.055);
+    background-color: rgba(255, 255, 255, 0.065);
     border: none;
     border-radius: 14px;
     padding: 10px 12px;
-    spacing: 7px;
+    spacing: 8px;
 }
 .sd-pv-card-btn {
-    background-color: rgba(255, 255, 255, 0.055);
+    background-color: rgba(255, 255, 255, 0.065);
     border: none;
     border-radius: 14px;
     padding: 10px 12px;
@@ -3164,7 +3260,7 @@
     transition-duration: 110ms;
 }
 .sd-pv-card-btn:hover {
-    background-color: rgba(255, 255, 255, 0.11);
+    background-color: rgba(255, 255, 255, 0.13);
 }
 .sd-pv-card-inner {
     spacing: 10px;
@@ -3175,45 +3271,72 @@
     font-weight: 700;
 }
 .sd-pv-card-sub {
-    color: rgba(255, 255, 255, 0.54);
+    color: rgba(255, 255, 255, 0.56);
     font-size: 0.76em;
 }
 .sd-pv-bat-row {
     spacing: 6px;
 }
 .sd-pv-bat-cell {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.06);
     border: none;
     border-radius: 11px;
-    padding: 7px 4px;
-    spacing: 2px;
+    padding: 8px 10px;
+    spacing: 6px;
+}
+.sd-pv-bat-top {
+    spacing: 6px;
 }
 .sd-pv-bat-ico {
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(255, 255, 255, 0.76);
 }
 .sd-pv-bat-val {
     color: #ffffff;
-    font-size: 0.84em;
+    font-size: 0.80em;
     font-weight: 700;
+    font-feature-settings: "tnum";
 }
 .sd-pv-bat-lbl {
-    color: rgba(255, 255, 255, 0.52);
-    font-size: 0.68em;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.76em;
+    font-weight: 600;
+}
+.sd-pv-bat-track {
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+.sd-pv-bat-fill {
+    border-radius: 99px;
 }
 .sd-pv-quick-pill {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.06);
     border: none;
     border-radius: 11px;
-    padding: 7px 4px;
+    padding: 6px 9px;
+    text-align: left;
     transition-duration: 110ms;
 }
 .sd-pv-quick-pill:hover {
-    background-color: rgba(100, 210, 255, 0.20);
+    background-color: rgba(255, 255, 255, 0.15);
+}
+.sd-pv-quick-inner {
+    spacing: 8px;
+}
+.sd-pv-quick-keycap {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background-color: rgba(255, 255, 255, 0.13);
 }
 .sd-pv-quick-key {
-    color: #9ae4ff;
-    font-size: 0.96em;
+    color: #ffffff;
+    font-size: 0.86em;
     font-weight: 800;
+}
+.sd-pv-quick-lbl {
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.80em;
+    font-weight: 600;
 }
 .sd-pv-swatch {
     min-height: 112px;
@@ -3257,7 +3380,7 @@
     background-color: rgba(0, 0, 0, 0.28);
 }
 .sd-pv-code-box {
-    background-color: rgba(8, 10, 15, 0.56);
+    background-color: rgba(14, 14, 17, 0.58);
     border: none;
     border-radius: 13px;
     padding: 9px 10px;
@@ -3281,12 +3404,12 @@
     width: 78px;
     padding: 10px 8px;
     border-radius: 18px;
-    background-color: rgba(100, 210, 255, 0.16);
+    background-color: rgba(255, 255, 255, 0.09);
     border: none;
     spacing: 1px;
 }
 .sd-pv-cal-dow {
-    color: rgba(100, 210, 255, 0.96);
+    color: rgba(255, 255, 255, 0.68);
     font-size: 0.70em;
     font-weight: 800;
 }
@@ -3296,7 +3419,7 @@
     font-weight: 800;
 }
 .sd-pv-cal-mon {
-    color: rgba(255, 255, 255, 0.64);
+    color: rgba(255, 255, 255, 0.62);
     font-size: 0.68em;
     font-weight: 700;
 }
@@ -3334,10 +3457,10 @@
     transition-duration: 100ms;
 }
 .sd-palette-row:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(255, 255, 255, 0.09);
 }
 .sd-palette-row-on {
-    background-color: rgba(100, 210, 255, 0.17);
+    background-color: rgba(255, 255, 255, 0.15);
     border: none;
 }
 .sd-palette-row-inner {

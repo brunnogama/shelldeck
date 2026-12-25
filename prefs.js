@@ -595,9 +595,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const comp = newGroup(page, 'Comportamento');
         comp.add(switchRow(settings, 'drag-enabled', 'Arrastar e soltar',
             'Segure o botão sobre um ícone e arraste para a esquerda, centro ou direita'));
-        comp.add(switchRow(settings, 'hide-quick-settings', 'Ocultar o menu padrão do GNOME',
-            'Esconde o botão com o restante dos atalhos (modo noturno, avião…). ' +
-            'Avisos de câmera, microfone e localização continuam aparecendo.'));
+        comp.add(switchRow(settings, 'hide-quick-settings', 'Ocultar totalmente o menu padrão do GNOME',
+            'Esconde completamente o botão padrão do sistema (incluindo ícones nativos de câmera, microfone e localização)'));
+        comp.add(switchRow(settings, 'dynamic-applets-pill', 'Destacar applets dinâmicos em pílula ao lado do Clima',
+            'Exibe applets que aparecem sob demanda (Reunião, Mídia, Downloads, Monitores) numa pílula destacada entre o Clima e os demais applets'));
 
         const reset = new Adw.ActionRow({
             title: 'Restaurar posições',

@@ -31,7 +31,11 @@
     </key>
     <key name="hide-quick-settings" type="b">
       <default>false</default>
-      <summary>Ocultar o menu padrão do GNOME (mantém avisos de câmera/microfone)</summary>
+      <summary>Ocultar completamente o menu padrão do GNOME na barra superior</summary>
+    </key>
+    <key name="dynamic-applets-pill" type="b">
+      <default>true</default>
+      <summary>Destacar applets dinâmicos (Reunião, Mídia, Downloads, Monitores) em pílula ao lado do Clima</summary>
     </key>
     <key name="menu-animation" type="b">
       <default>true</default>
