@@ -85,16 +85,22 @@
 
 /* ── Dock Flutuante de Applets Dinâmicos (centralizado no vão entre o Clima e os applets da direita) ── */
 .sd-dynamic-dock {
-    spacing: 6px;
+    spacing: 8px;
     color: #ffffff;
     font-size: 13px;
 }
 .sd-dynamic-dock .system-status-icon {
     icon-size: 15px;
 }
+.sd-dynamic-dock .panel-status-indicators-box {
+    padding: 0 12px;
+    spacing: 6px;
+}
 .sd-dynamic-pill {
+    -natural-hpadding: 0px;
+    -minimum-hpadding: 0px;
     margin: 3px 0;
-    padding: 0 10px;
+    padding: 0;
     border-radius: 99px;
     background-color: rgba(255, 255, 255, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.18);
