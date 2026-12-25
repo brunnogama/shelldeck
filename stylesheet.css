@@ -1065,6 +1065,103 @@
 }
 .sd-galaxy-step-title { font-size: 0.88em; font-weight: 700; color: #ffffff; }
 .sd-galaxy-step-desc { font-size: 0.78em; color: rgba(255, 255, 255, 0.72); }
+
+/* Galaxy Book Experience (Quick Share, Chamadas, Notificações, Galeria, Multi Control) */
+.sd-galaxy-scroll {
+    max-height: 540px;
+}
+.sd-galaxy-qs-popup,
+.sd-galaxy-call-popup {
+    padding: 14px 16px;
+    border-radius: 20px;
+    background-color: rgba(18, 22, 32, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
+    spacing: 10px;
+}
+.sd-galaxy-call-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 19px;
+    background-color: rgba(48, 209, 88, 0.28);
+    border: 1px solid rgba(48, 209, 88, 0.55);
+    color: #ffffff;
+}
+.sd-galaxy-call-mute {
+    background-color: rgba(255, 69, 58, 0.28);
+    border-color: rgba(255, 69, 58, 0.55);
+    color: #ffffff;
+}
+.sd-galaxy-call-mute:hover {
+    background-color: rgba(255, 69, 58, 0.44);
+}
+.sd-galaxy-banner {
+    spacing: 8px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background-color: rgba(48, 209, 88, 0.16);
+    border: 1px solid rgba(48, 209, 88, 0.36);
+}
+.sd-galaxy-notif-row {
+    spacing: 4px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.sd-galaxy-notif-title {
+    font-size: 0.84em;
+    font-weight: 700;
+    color: #ffffff;
+}
+.sd-galaxy-notif-time {
+    font-size: 0.72em;
+    color: rgba(255, 255, 255, 0.54);
+}
+.sd-galaxy-notif-body {
+    font-size: 0.78em;
+    color: rgba(255, 255, 255, 0.78);
+}
+.sd-galaxy-otp-btn {
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 0.78em;
+    font-weight: 700;
+    background-color: rgba(100, 210, 255, 0.22);
+    border: 1px solid rgba(100, 210, 255, 0.45);
+    color: #ffffff;
+}
+.sd-galaxy-otp-btn:hover {
+    background-color: rgba(100, 210, 255, 0.36);
+}
+.sd-galaxy-reply-entry {
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.82em;
+    background-color: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-galaxy-photo-row {
+    spacing: 4px;
+}
+.sd-galaxy-photo-act {
+    padding: 4px 6px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.86);
+}
+.sd-galaxy-photo-act:hover {
+    background-color: rgba(100, 210, 255, 0.22);
+    border-color: rgba(100, 210, 255, 0.42);
+}
+.sd-galaxy-mc-edge {
+    background-color: transparent;
+}
+.sd-galaxy-mc-edge:hover {
+    background-color: rgba(100, 210, 255, 0.55);
+}
 .sd-dw-picker {
     background-color: rgba(20, 22, 30, 0.62);
     border: 1px solid rgba(255, 255, 255, 0.18);
@@ -1703,6 +1800,82 @@
 }
 .sd-snooze-btn:hover {
     background-color: rgba(100, 210, 255, 0.28);
+}
+
+/* Barra compacta de ícones e histórico do applet de Notificações */
+.sd-notif-toolbar {
+    spacing: 5px;
+    padding: 6px 2px 2px;
+    margin-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sd-notif-toolbar-hint {
+    font-size: 0.74em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.56);
+    padding: 0 4px;
+}
+.sd-notif-ico-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.84);
+}
+.sd-notif-ico-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-notif-ico-btn:checked {
+    background-color: rgba(100, 210, 255, 0.26);
+    border-color: rgba(100, 210, 255, 0.52);
+    color: #ffffff;
+}
+.sd-notif-ico-alert {
+    border-color: rgba(255, 159, 10, 0.58);
+    color: #ffd180;
+}
+.sd-notif-clear-btn:hover {
+    background-color: rgba(255, 69, 58, 0.26);
+    border-color: rgba(255, 69, 58, 0.48);
+    color: #ffffff;
+}
+.sd-notif-sep {
+    width: 1px;
+    height: 16px;
+    margin: 0 2px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.sd-notif-panel {
+    spacing: 6px;
+    padding: 4px 2px;
+}
+.sd-notif-panel-hdr {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.72);
+    padding: 2px 4px;
+}
+.sd-notif-panel-scroll {
+    min-height: 14em;
+    max-height: 28em;
+}
+.sd-notif-hist-row {
+    spacing: 6px;
+}
+.sd-notif-hist-meta {
+    spacing: 6px;
+}
+.sd-notif-hist-app {
+    font-size: 0.72em;
+    font-weight: 700;
+    color: rgba(100, 210, 255, 0.88);
+}
+.sd-notif-hist-time {
+    font-size: 0.70em;
+    color: rgba(255, 255, 255, 0.46);
 }
 
 /* ── Quick Look / Prévia Instantânea de Arquivos ── */

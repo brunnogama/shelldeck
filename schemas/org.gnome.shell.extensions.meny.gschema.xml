@@ -582,7 +582,83 @@
       <summary>Apps rápidos do S26 Ultra para abrir em janela virtual independente</summary>
     </key>
 
+    <!-- Experiência Galaxy Book (GSConnect/KDE Connect, Galeria Sync, Quick Share, Clipboard, OTP, Multi Control, Hotspot) -->
+    <key name="galaxy-gsconnect-enabled" type="b">
+      <default>true</default>
+      <summary>Integrar com GSConnect / KDE Connect (notificações, chamadas, SFTP, Quick Share e clipboard)</summary>
+    </key>
+    <key name="galaxy-gsconnect-device-id" type="s">
+      <default>''</default>
+      <summary>ID do dispositivo no GSConnect (vazio = detecta automaticamente o Galaxy S26)</summary>
+    </key>
+    <key name="galaxy-gallery-autosync" type="b">
+      <default>true</default>
+      <summary>Sincronizar automaticamente novas fotos e prints do S26 para a pasta local de Fotos</summary>
+    </key>
+    <key name="galaxy-gallery-interval-min" type="i">
+      <default>5</default>
+      <range min="1" max="60"/>
+      <summary>Intervalo em minutos da sincronização automática da galeria via ADB</summary>
+    </key>
+    <key name="galaxy-gallery-organize-date" type="b">
+      <default>false</default>
+      <summary>Organizar fotos sincronizadas em subpastas Ano/Mês</summary>
+    </key>
+    <key name="galaxy-gallery-syncthing-url" type="s">
+      <default>'http://127.0.0.1:8384'</default>
+      <summary>URL local (localhost) do Syncthing para status e acesso rápido à sincronização bidirecional</summary>
+    </key>
+    <key name="galaxy-quickshare-popup" type="b">
+      <default>true</default>
+      <summary>Mostrar pop-up em vidro estilo One UI ao receber arquivo via Quick Share / GSConnect / Taildrop</summary>
+    </key>
+    <key name="galaxy-quickshare-taildrop" type="b">
+      <default>true</default>
+      <summary>Receber automaticamente arquivos enviados pelo S26 via Taildrop em ~/Downloads/Galaxy Drop</summary>
+    </key>
+    <key name="galaxy-clipboard-autosync" type="b">
+      <default>false</default>
+      <summary>Sincronizar área de transferência automaticamente entre PC e S26 (sempre filtrando senhas/tokens)</summary>
+    </key>
+    <key name="galaxy-otp-autocopy" type="b">
+      <default>true</default>
+      <summary>Detectar códigos 2FA/OTP em notificações do S26 e copiar automaticamente para o PC</summary>
+    </key>
+    <key name="galaxy-call-popup" type="b">
+      <default>true</default>
+      <summary>Exibir cartão flutuante em vidro estilo One UI quando o S26 receber chamadas</summary>
+    </key>
+    <key name="galaxy-multicontrol-mode" type="s">
+      <choices>
+        <choice value="uhid"/>
+        <choice value="otg"/>
+      </choices>
+      <default>'uhid'</default>
+      <summary>Modo do Multi Control (uhid via ADB/Wi-Fi ou otg via USB direto)</summary>
+    </key>
+    <key name="galaxy-multicontrol-edge" type="s">
+      <choices>
+        <choice value="off"/>
+        <choice value="right"/>
+        <choice value="left"/>
+      </choices>
+      <default>'off'</default>
+      <summary>Borda da tela que ativa o Multi Control ao encostar o cursor (off, right, left)</summary>
+    </key>
+    <key name="galaxy-hotspot-ssid" type="s">
+      <default>''</default>
+      <summary>Nome da rede Wi-Fi (SSID) do Roteador 5G do Galaxy S26 Ultra para Instant Hotspot 1-clique</summary>
+    </key>
+    <key name="galaxy-hotspot-auto-prompt" type="b">
+      <default>true</default>
+      <summary>Oferecer conexão rápida ao Hotspot 5G do S26 quando o notebook ficar sem internet</summary>
+    </key>
+
     <!-- Galaxy Buds 4 Pro -->
+    <key name="galaxy-buds-autoswitch" type="b">
+      <default>true</default>
+      <summary>Auto-Switch inteligente: puxa os Buds ao tocar mídia no PC e pausa o PC ao entrar chamada no S26</summary>
+    </key>
     <key name="galaxy-buds-mac" type="s">
       <default>''</default>
       <summary>Endereço MAC Bluetooth dos Galaxy Buds 4 Pro (vazio = auto-detecta Buds)</summary>

@@ -15,7 +15,10 @@ import {
     CAM_FACINGS,
     CAM_SIZES,
     DEX_PRESETS,
+    MULTICONTROL_EDGES,
+    MULTICONTROL_MODES,
     V4L2_SETUP_CMD,
+    isLocalSyncthingUrl,
     parsePinnedApps,
 } from './lib/galaxyConfig.js';
 import {
@@ -1045,6 +1048,35 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         guideRow.add_suffix(resetGuideBtn);
         g1.add(guideRow);
 
+        // GSConnect / KDE Connect (Experiência Galaxy Book em tempo real)
+        const gsInstalled = GLib.file_test(
+            GLib.build_filenamev([GLib.get_home_dir(), '.local/share/gnome-shell/extensions/gsconnect@andyholmes.github.io']),
+            GLib.FileTest.IS_DIR
+        ) || GLib.file_test('/usr/share/gnome-shell/extensions/gsconnect@andyholmes.github.io', GLib.FileTest.IS_DIR);
+
+        const gGs = newGroup(page, 'Integração GSConnect / KDE Connect (Tempo Real)',
+            'Instale o KDE Connect na Play Store do S26 Ultra e pareie com o GSConnect no Fedora para liberar Notificações, Chamadas, Códigos 2FA, SFTP sem fio, Quick Share e Área de Transferência.');
+        gGs.add(new Adw.ActionRow({
+            title: gsInstalled ? 'GSConnect detectado no sistema' : 'GSConnect não encontrado',
+            subtitle: gsInstalled
+                ? 'Ative a extensão GSConnect e pareie o KDE Connect do S26 para integração instantânea'
+                : 'Instale a extensão GSConnect (ou KDE Connect) para recursos em tempo real via Wi-Fi',
+        }));
+        gGs.add(switchRow(settings, 'galaxy-gsconnect-enabled', 'Usar ponte GSConnect / KDE Connect',
+            'Conecta automaticamente ao seu Galaxy S26 via D-Bus para notificações, chamadas, SFTP e Quick Share'));
+
+        const gsDevRow = new Adw.EntryRow({title: 'ID ou nome no GSConnect (opcional, vazio = automático)'});
+        gsDevRow.text = settings.get_string('galaxy-gsconnect-device-id');
+        gsDevRow.connect('changed', () => settings.set_string('galaxy-gsconnect-device-id', gsDevRow.text.trim()));
+        gGs.add(gsDevRow);
+
+        gGs.add(switchRow(settings, 'galaxy-call-popup', 'Cartão flutuante para chamadas recebidas',
+            'Exibe card em vidro estilo One UI quando o S26 tocar, com botão Silenciar e pausa automática de mídia'));
+        gGs.add(switchRow(settings, 'galaxy-otp-autocopy', 'Auto-OTP (copiar códigos 2FA automaticamente)',
+            'Detecta códigos de verificação (SMS/WhatsApp) recebidos no S26 e deixa prontos no Ctrl+V'));
+        gGs.add(switchRow(settings, 'galaxy-clipboard-autosync', 'Área de Transferência Universal automática',
+            'Envia automaticamente textos copiados no PC para o S26 via GSConnect (senhas, chaves e tokens são filtrados)'));
+
         const gHa = newGroup(page, 'Integração via Home Assistant Companion',
             'Instale o app Home Assistant no S26 Ultra e no Galaxy Watch para receber baterias, passos, BPM, sono, DND e "Encontrar S26" sem cabo USB.');
         const haStatus = new Adw.ActionRow({
@@ -1123,8 +1155,15 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         v4lRow.add_suffix(copyV4lBtn);
         gCam.add(v4lRow);
 
-        const gGal = newGroup(page, 'Galeria & Prints Recentes (Continuidade)',
-            'Puxe os últimos prints/fotos do S26 Ultra em 1 clique e arraste direto para qualquer conversa ou documento.');
+        const gGal = newGroup(page, 'Galeria Sincronizada (Fotos & Prints)',
+            'Sincroniza automaticamente fotos da câmera e capturas de tela do S26 para a pasta de Fotos do computador (Loupe / Arquivos / Quick Look).');
+        gGal.add(switchRow(settings, 'galaxy-gallery-autosync', 'Sincronização automática da Galeria (ADB)',
+            'Puxa automaticamente fotos e prints novos assim que o S26 entra no Wi-Fi ou USB, preservando EXIF e datas'));
+        gGal.add(spinRow(settings, 'galaxy-gallery-interval-min', 'Intervalo da sincronização (minutos)',
+            'Com que frequência verificar novas fotos enquanto o S26 estiver conectado', 1, 60, 1));
+        gGal.add(switchRow(settings, 'galaxy-gallery-organize-date', 'Organizar em subpastas Ano/Mês',
+            'Salva as fotos sincronizadas em subpastas (ex.: 2026/12) dentro da Galeria S26'));
+
         const galRow = new Adw.ActionRow({
             title: 'Pasta local de Fotos/Prints do S26',
             subtitle: settings.get_string('galaxy-s26-gallery-dir') || '~/Imagens/Galaxy S26',
@@ -1155,6 +1194,34 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         galRow.add_suffix(pickGalBtn);
         galRow.add_suffix(pinStackBtn);
         gGal.add(galRow);
+
+        const stUrlRow = new Adw.EntryRow({title: 'URL local do Syncthing (opcional, somente localhost)'});
+        stUrlRow.text = settings.get_string('galaxy-gallery-syncthing-url');
+        stUrlRow.connect('changed', () => {
+            const val = stUrlRow.text.trim();
+            if (!val || isLocalSyncthingUrl(val))
+                settings.set_string('galaxy-gallery-syncthing-url', val);
+        });
+        gGal.add(stUrlRow);
+
+        const gQs = newGroup(page, 'Quick Share Bidirecional (Celular ↔ PC)',
+            'Receba arquivos do S26 via GSConnect ou Taildrop com cartão flutuante estilo One UI, e envie arquivos do PC em 1 clique.');
+        gQs.add(switchRow(settings, 'galaxy-quickshare-popup', 'Pop-up estilo One UI ao receber arquivo',
+            'Mostra prévia e botões Abrir, Copiar, Prateleira e Pasta quando o S26 enviar um arquivo'));
+        gQs.add(switchRow(settings, 'galaxy-quickshare-taildrop', 'Receber automaticamente via Taildrop',
+            'Salva arquivos enviados pelo app Tailscale do S26 em ~/Downloads/Galaxy Drop automaticamente'));
+
+        const gMc = newGroup(page, 'Multi Control & Instant Hotspot 5G',
+            'Use mouse e teclado do notebook direto na tela do S26 Ultra e conecte ao Roteador 5G em 1 clique quando ficar sem Wi-Fi.');
+        gMc.add(comboRow(settings, 'galaxy-multicontrol-mode', 'Modo do Multi Control', MULTICONTROL_MODES));
+        gMc.add(comboRow(settings, 'galaxy-multicontrol-edge', 'Gatilho na borda da tela', MULTICONTROL_EDGES,
+            'Encostar o ponteiro na borda escolhida por 0,5 s ativa ou foca o Multi Control'));
+        const hsRow = new Adw.EntryRow({title: 'Nome da rede Wi-Fi (SSID) do Hotspot do S26'});
+        hsRow.text = settings.get_string('galaxy-hotspot-ssid');
+        hsRow.connect('changed', () => settings.set_string('galaxy-hotspot-ssid', hsRow.text.trim()));
+        gMc.add(hsRow);
+        gMc.add(switchRow(settings, 'galaxy-hotspot-auto-prompt', 'Oferecer Instant Hotspot quando ficar sem internet',
+            'Mostra atalho para ligar e conectar ao Roteador 5G do S26 se o Wi-Fi cair'));
 
         const gApps = newGroup(page, 'Apps do S26 em Janela Nativa',
             'Atalhos exibidos no cartão S26 Ultra para abrir cada app em uma janela independente.');
@@ -1210,6 +1277,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Mostra cartão translúcido com baterias (Esq / Dir / Estojo) e botões de ANC ao abrir/conectar'));
         g1.add(switchRow(settings, 'galaxy-buds-auto-anc', 'Ativar ANC automaticamente em Foco e Reunião',
             'Liga Cancelamento de Ruído ao iniciar Pomodoro ou câmera de reunião e restaura ao terminar'));
+        g1.add(switchRow(settings, 'galaxy-buds-autoswitch', 'Auto-Switch inteligente (PC ↔ S26)',
+            'Conecta os Buds ao PC quando você dá play em mídia local e pausa a mídia do PC quando o S26 toca chamada'));
 
         const g2 = newGroup(page, 'Controle Acústico & Equalizador',
             'Preferências sincronizadas com o protocolo Samsung RFCOMM dos Galaxy Buds Pro.');
