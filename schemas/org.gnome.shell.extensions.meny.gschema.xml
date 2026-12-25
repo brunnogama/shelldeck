@@ -1010,6 +1010,14 @@
       <default>true</default>
       <summary>Modo Descanso: ocultar pílulas e senha após 25s de inatividade no GDM</summary>
     </key>
+    <key name="smart-notifications-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar notificações dinâmicas por aplicativo (WhatsApp, Agenda, IA/Dev, E-mail, Sistema)</summary>
+    </key>
+    <key name="smart-notifications-privacy" type="b">
+      <default>false</default>
+      <summary>Modo Privacidade em notificações de mensagens (oculta o texto até passar o mouse)</summary>
+    </key>
     <key name="kbd-backlight-enabled" type="b">
       <default>true</default>
       <summary>Manter a iluminação do teclado ativada por padrão ao iniciar e despertar</summary>

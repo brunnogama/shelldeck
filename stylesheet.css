@@ -4299,3 +4299,94 @@
   font-size: 10px;
   color: rgba(255, 255, 255, 0.48);
 }
+
+/* ================= ShellDeck Notificações Inteligentes por App ================= */
+.notification-banner.sd-notif {
+  background-color: rgba(20, 22, 28, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44);
+}
+.notification-banner.sd-notif-whatsapp {
+  border-left: 3px solid #25d366;
+}
+.notification-banner.sd-notif-chat {
+  border-left: 3px solid #38bdf8;
+}
+.notification-banner.sd-notif-calendar {
+  border-left: 3px solid #64d2ff;
+}
+.notification-banner.sd-notif-urgent {
+  border-left: 3px solid #ff9f0a;
+}
+.notification-banner.sd-notif-ai {
+  border-left: 3px solid #a78bfa;
+}
+.notification-banner.sd-notif-mail {
+  border-left: 3px solid #38bdf8;
+}
+.notification-banner.sd-notif-compact {
+  border-radius: 999px;
+  padding: 4px 10px;
+  background-color: rgba(20, 22, 28, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.sd-notif-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  margin-right: 6px;
+  border-radius: 999px;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+}
+.sd-notif-badge-chat {
+  color: #4ade80;
+  background-color: rgba(37, 211, 102, 0.20);
+  border-color: rgba(37, 211, 102, 0.42);
+}
+.sd-notif-badge-warn {
+  color: #ffd60a;
+  background-color: rgba(255, 214, 10, 0.20);
+  border-color: rgba(255, 214, 10, 0.42);
+}
+.sd-notif-badge-ok {
+  color: #34d399;
+  background-color: rgba(52, 211, 153, 0.20);
+  border-color: rgba(52, 211, 153, 0.42);
+}
+.sd-notif-badge-err {
+  color: #fb7185;
+  background-color: rgba(251, 113, 133, 0.22);
+  border-color: rgba(251, 113, 133, 0.44);
+}
+.sd-notif-private {
+  color: rgba(255, 255, 255, 0.54);
+  font-style: italic;
+}
+.sd-notif-actions {
+  spacing: 6px;
+  margin-top: 8px;
+}
+.sd-notif-btn {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.sd-notif-btn:hover {
+  background-color: rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+}
+.sd-notif-btn-primary {
+  background-color: rgba(255, 255, 255, 0.20);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+.sd-notif-btn-primary:hover {
+  background-color: rgba(255, 255, 255, 0.30);
+}

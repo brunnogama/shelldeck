@@ -2119,6 +2119,13 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         caf.add(switchRow(settings, 'caffeine-always', 'Tela sempre ligada (Caffeine)',
             'Impede que a tela apague ou bloqueie por inatividade, enquanto o ShellDeck estiver ativo'));
 
+        const notifG = newGroup(page, 'Notificações Inteligentes por Aplicativo',
+            'Adapta cor de acento, badges e ações rápidas (Entrar no Meet, Ir para janela, Copiar) conforme o app.');
+        notifG.add(switchRow(settings, 'smart-notifications-enabled', 'Notificações dinâmicas por app',
+            'Estilos dedicados para WhatsApp/Mensagens, Agenda/Reuniões, Antigravity/Claude/Dev, E-mail e Pílula Galaxy/Sistema'));
+        notifG.add(switchRow(settings, 'smart-notifications-privacy', 'Modo Privacidade em mensagens',
+            'Oculta o conteúdo de WhatsApp/Telegram/Discord na notificação até você passar o mouse'));
+
         const sess = newGroup(page, 'Sessão & Janelas (estilo macOS)',
             'Salva automaticamente os apps, áreas de trabalho e posições das janelas para reabrir ao deslogar ou reiniciar.');
         sess.add(switchRow(settings, 'session-restore-enabled', 'Reabrir janelas ao iniciar sessão',

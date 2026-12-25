@@ -31,6 +31,7 @@ import {HandMirrorOverlay} from './lib/reuniaoApplet.js';
 import {ScratchpadController} from './lib/scratchpad.js';
 import {SessionRestoreController} from './lib/sessionRestore.js';
 import {SidePanelController} from './lib/sidePanel.js';
+import {SmartNotificationsController} from './lib/smartNotifications.js';
 import {SmartPrintController} from './lib/smartPrint.js';
 import {SnapZonesController} from './lib/snapZones.js';
 import {WindowPinPipController} from './lib/windowPinPip.js';
@@ -482,6 +483,12 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] hud osd: ${e.message}`);
         }
         try {
+            this._smartNotifications = new SmartNotificationsController(this._settings);
+            this._smartNotifications.enable();
+        } catch (e) {
+            console.error(`[meny] smart notifications: ${e.message}`);
+        }
+        try {
             this._livePill = new LivePillController(this._settings, () => this._manager);
             this._livePill.enable();
         } catch (e) {
@@ -641,6 +648,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_dropShelf');
         try { destroyQuickLook(); } catch (_e) {}
         safeKill('_smartPrint');
+        safeKill('_smartNotifications');
         safeKill('_livePill');
         safeKill('_hudOsd');
         safeKill('_desktopClock');
