@@ -28,61 +28,61 @@
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
 }
 
-/* Dock Unificado de Vidro Líquido (Avatar + Senha em uma única cápsula suave) */
+/* Linha flutuante limpa: Avatar circular + Pílula de senha em vidro líquido (sem bloco de fundo) */
 .sd-gdm-prompt-row {
     width: auto;
-    spacing: 8px;
-    padding: 7px 11px 7px 7px;
-    border-radius: 32px;
-    background-color: rgba(16, 18, 24, 0.50);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44);
+    spacing: 10px;
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
 }
 .sd-gdm-prompt-row .user-widget {
     spacing: 0;
 }
 .sd-gdm-prompt-row .sd-gdm-avatar,
 .sd-gdm-prompt-row .user-icon {
-    icon-size: 46px;
-    width: 46px;
-    height: 46px;
+    icon-size: 48px;
+    width: 48px;
+    height: 48px;
     background-size: cover;
     border-radius: 999px;
-    border: 1.5px solid rgba(255, 255, 255, 0.48);
-    background-color: rgba(24, 24, 28, 0.45);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background-color: transparent;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.40);
 }
 .sd-gdm-prompt-row .login-dialog-input-well {
     spacing: 4px;
     width: 286px;
 }
 .sd-gdm-prompt-row .login-dialog-button-box {
-    spacing: 8px;
-    padding-top: 6px;
+    spacing: 0;
+    padding-top: 7px;
 }
 .sd-gdm-prompt-row .login-dialog-prompt-entry {
-    min-width: 220px;
-    max-width: 256px;
+    min-width: 224px;
+    max-width: 260px;
     min-height: 20px;
     height: 20px;
-    padding: 6px 14px;
+    padding: 6px 15px;
     font-size: 0.93em;
     border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background-color: rgba(16, 18, 24, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     color: #ffffff;
     caret-color: #ffffff;
-    box-shadow: none !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
 }
 .sd-gdm-prompt-row .login-dialog-prompt-entry:hover {
-    background-color: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.26);
-    box-shadow: none !important;
+    background-color: rgba(20, 22, 30, 0.54);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
 }
 .sd-gdm-prompt-row .login-dialog-prompt-entry:focus {
-    background-color: rgba(255, 255, 255, 0.17);
-    border: 1px solid rgba(255, 255, 255, 0.38) !important;
-    box-shadow: none !important;
+    background-color: rgba(20, 22, 30, 0.60);
+    border: 1px solid rgba(255, 255, 255, 0.46) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42) !important;
 }
 .sd-gdm-prompt-row .login-dialog-prompt-entry StLabel.hint-text {
     color: rgba(255, 255, 255, 0.58);

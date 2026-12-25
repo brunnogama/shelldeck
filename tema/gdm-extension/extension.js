@@ -410,6 +410,7 @@ export default class ShellDeckGdmExtension extends Extension {
             try { this._powerBar.destroy(); } catch (_e) {}
             this._powerBar = null;
         }
+        this._switchUserBtn = null;
     }
 
     _buildOverlayWidgets() {
@@ -445,13 +446,14 @@ export default class ShellDeckGdmExtension extends Extension {
             btn.connect('clicked', cb);
             return btn;
         };
-        this._powerBar.add_child(mkPowerBtn('system-users-symbolic', 'Trocar usuário', () => {
+        this._switchUserBtn = mkPowerBtn('system-users-symbolic', 'Trocar usuário', () => {
             try {
                 const cancelBtn = this._styledDialog?._authPrompt?.cancelButton;
                 if (cancelBtn)
                     cancelBtn.emit('clicked', 1);
             } catch (_e) {}
-        }));
+        });
+        this._powerBar.add_child(this._switchUserBtn);
         const suspendBtn = mkPowerBtn('weather-clear-night-symbolic', 'Suspender', () => {
             try { sys?.activateSuspend(); } catch (_e) {}
         });
@@ -625,8 +627,19 @@ export default class ShellDeckGdmExtension extends Extension {
             addPill(bat.icon, `${bat.pct}%`);
         }
 
-        this._pillsRow.visible = this._pillsRow.get_n_children() > 0;
+        this._syncPillsVisibility();
         this._positionOverlayWidgets();
+    }
+
+    _syncPillsVisibility() {
+        const selVisible = Boolean(
+            this._styledDialog?._userSelectionBox?.visible &&
+            !this._styledDialog?._authPrompt?.visible
+        );
+        if (this._pillsRow)
+            this._pillsRow.visible = !selVisible && this._pillsRow.get_n_children() > 0;
+        if (this._switchUserBtn)
+            this._switchUserBtn.visible = !selVisible;
     }
 
     _watchDialog() {
@@ -789,9 +802,16 @@ export default class ShellDeckGdmExtension extends Extension {
                     });
                 };
                 ul.connectObject('item-added', scheduleAutoSelect, this);
-                dialog._userSelectionBox?.connectObject('notify::visible', scheduleAutoSelect, this);
+                dialog._userSelectionBox?.connectObject('notify::visible', () => {
+                    this._syncPillsVisibility();
+                    scheduleAutoSelect();
+                }, this);
+                dialog._authPrompt?.connectObject('notify::visible', () => {
+                    this._syncPillsVisibility();
+                }, this);
                 if (!this._autoSelectedOnce && dialog._userSelectionBox)
                     dialog._userSelectionBox.opacity = 0;
+                this._syncPillsVisibility();
                 scheduleAutoSelect();
             }
 
@@ -807,13 +827,13 @@ export default class ShellDeckGdmExtension extends Extension {
             return;
         const mon = Main.layoutManager.primaryMonitor;
         const h = mon ? mon.height : global.stage.height;
-        // Posiciona o dock de vidro líquido no quarto inferior (~80% da altura), logo abaixo das pílulas
+        // Posiciona avatar + campo de senha no quarto inferior (~80% da altura), logo abaixo das pílulas
         const offsetY = Math.round(h * 0.31);
         try {
             if (dialog._authPrompt)
                 dialog._authPrompt.translation_y = offsetY;
             if (dialog._userSelectionBox)
-                dialog._userSelectionBox.translation_y = Math.round(h * 0.28);
+                dialog._userSelectionBox.translation_y = Math.round(h * 0.18);
         } catch (_e) {}
     }
 
@@ -859,6 +879,7 @@ export default class ShellDeckGdmExtension extends Extension {
                 if (dialog._logoBin)
                     dialog._logoBin.visible = true;
                 if (dialog._authPrompt) {
+                    dialog._authPrompt.disconnectObject(this);
                     dialog._authPrompt.remove_style_class_name('sd-gdm-prompt-row');
                     dialog._authPrompt.orientation = Clutter.Orientation.VERTICAL;
                     dialog._authPrompt.translation_y = 0;
