@@ -2382,6 +2382,121 @@
     border-color: rgba(255, 255, 255, 0.15);
 }
 
+/* ── Redesign Control Center Glass: Clima, Agenda e Calendário ── */
+.sd-clima-body {
+    spacing: 6px;
+}
+.sd-clima-stats {
+    spacing: 6px;
+}
+.sd-clima-stat {
+    spacing: 3px;
+    padding: 8px 6px;
+    border-radius: 13px;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.sd-clima-stat-top {
+    spacing: 4px;
+}
+.sd-clima-stat-val {
+    font-size: 0.94em;
+    font-weight: 800;
+    color: #ffffff;
+}
+.sd-clima-sec-lbl {
+    font-size: 0.72em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.56);
+    padding: 0 2px 3px;
+}
+.sd-clima-hours {
+    spacing: 2px;
+}
+.sd-clima-hour-col {
+    spacing: 4px;
+    padding: 4px 2px;
+    border-radius: 10px;
+}
+.sd-clima-rain-pct {
+    font-size: 0.70em;
+    font-weight: 700;
+    color: #64d2ff;
+}
+.sd-clima-day {
+    spacing: 6px;
+    padding: 4px 2px;
+}
+.sd-clima-day-name {
+    font-size: 0.82em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.82);
+}
+.sd-clima-range-track {
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+.sd-clima-range-cool {
+    border-radius: 99px;
+    background-color: #64d2ff;
+}
+.sd-clima-range-warm {
+    border-radius: 99px;
+    background-color: #ff9f0a;
+}
+
+/* Agenda */
+.sd-agenda-time-pill {
+    padding: 4px 8px;
+    border-radius: 9px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    min-width: 48px;
+}
+.sd-cc-row-active .sd-agenda-time-pill {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(100, 210, 255, 0.45);
+}
+.sd-agenda-time-lbl {
+    font-size: 0.80em;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+/* Calendário do topo (popover DateMenu) */
+.sd-cal-agenda-card {
+    padding: 10px 12px 8px;
+    margin-left: 10px;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.datemenu-popover .calendar {
+    padding: 10px 12px;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.datemenu-popover .calendar-today {
+    background-color: rgba(100, 210, 255, 0.28);
+    border: 1px solid rgba(100, 210, 255, 0.56);
+    color: #ffffff;
+    font-weight: 800;
+}
+.datemenu-popover .calendar-day-base:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+.datemenu-popover .events-button {
+    border-radius: 13px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px 10px;
+}
+.datemenu-popover .events-button:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
 /* ── Quick Look / Prévia Instantânea de Arquivos ── */
 .sd-ql-card {
     background-color: rgba(18, 20, 26, 0.88);
