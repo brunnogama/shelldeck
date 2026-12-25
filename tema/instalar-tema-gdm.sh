@@ -323,12 +323,40 @@ if len(d)==24 and d[:8]==b"\x89PNG\r\n\x1a\n" and d[12:16]==b"IHDR":
   fi
   printf "[org/gnome/shell]\ndisable-user-extensions=false\nenabled-extensions=['shelldeck-gdm@brunogama']\n" > "$GDM_D/95-shelldeck-gdm"
   chmod 644 "$GDM_D/95-shelldeck-gdm"
-  command -v restorecon >/dev/null && restorecon -RF "$GDM_EXT_DEST" "$GDM_DATA_DEST" "$GDM_D/95-shelldeck-gdm" 2>/dev/null || true
+  # Diretório gravável apenas pelo usuário da sessão e legível pelo GDM para pílulas (clima, e-mails, agenda)
+  GDM_STATUS_DIR=/var/cache/shelldeck-gdm
+  install -d -m 755 "$GDM_STATUS_DIR"
+  if [ -n "$CALLER_USER" ]; then
+    chown "$CALLER_USER":root "$GDM_STATUS_DIR"
+    UH_CALLER=$(getent passwd "$CALLER_USER" | cut -d: -f6 || true)
+    if [ -n "$UH_CALLER" ] && [ -f "$UH_CALLER/.cache/shelldeck/weather-last.json" ] && [ ! -L "$UH_CALLER/.cache/shelldeck/weather-last.json" ]; then
+      sudo -u "$CALLER_USER" python3 -c '
+import json, os, sys
+src, dst = sys.argv[1], sys.argv[2]
+try:
+    w = json.load(open(src, encoding="utf-8"))
+    if isinstance(w, dict) and isinstance(w.get("temp"), (int, float)):
+        cur = {}
+        if os.path.isfile(dst):
+            try: cur = json.load(open(dst, encoding="utf-8"))
+            except Exception: cur = {}
+        cur["weather"] = {"temp": w["temp"], "desc": str(w.get("desc", ""))[:32], "icon": str(w.get("icon", "weather-few-clouds-symbolic")), "ts": w.get("ts", 0)}
+        tmp = dst + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(cur, f)
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, dst)
+except Exception:
+    pass
+' "$UH_CALLER/.cache/shelldeck/weather-last.json" "$GDM_STATUS_DIR/status.json" 2>/dev/null || true
+    fi
+  fi
+  command -v restorecon >/dev/null && restorecon -RF "$GDM_EXT_DEST" "$GDM_DATA_DEST" "$GDM_STATUS_DIR" "$GDM_D/95-shelldeck-gdm" 2>/dev/null || true
   dconf update
   echo "Extensão GDM Seamless Depth Clock instalada em $GDM_EXT_DEST"
 else
-  if [ -e "$GDM_D/95-shelldeck-gdm" ] || [ -d "$GDM_EXT_DEST" ] || [ -d "$GDM_DATA_DEST" ]; then
-    rm -rf "$GDM_D/95-shelldeck-gdm" "$GDM_EXT_DEST" "$GDM_DATA_DEST"
+  if [ -e "$GDM_D/95-shelldeck-gdm" ] || [ -d "$GDM_EXT_DEST" ] || [ -d "$GDM_DATA_DEST" ] || [ -d /var/cache/shelldeck-gdm ]; then
+    rm -rf "$GDM_D/95-shelldeck-gdm" "$GDM_EXT_DEST" "$GDM_DATA_DEST" /var/cache/shelldeck-gdm
     dconf update
   fi
 fi

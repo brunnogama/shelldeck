@@ -14,10 +14,12 @@ import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
 const DATA_DIR = '/usr/share/shelldeck-gdm';
 const CONFIG_PATH = `${DATA_DIR}/config.json`;
 const WALLPAPER_PATH = `${DATA_DIR}/wallpaper.png`;
+const STATUS_PATH = '/var/cache/shelldeck-gdm/status.json';
 const DEC = new TextDecoder();
 
 const DAYS_SHORT_PT = ['Dom.', 'Seg.', 'Ter.', 'Qua.', 'Qui.', 'Sex.', 'Sáb.'];
@@ -182,6 +184,8 @@ export default class ShellDeckGdmExtension extends Extension {
         this._cfg = {stretchPct: 175, placement: DEFAULT_PLACEMENT, masks: {}};
         this._backdrop = null;
         this._clockCanvas = null;
+        this._pillsRow = null;
+        this._powerBar = null;
         this._tickId = 0;
         this._dialogPollId = 0;
         this._autoSelectId = 0;
@@ -197,6 +201,7 @@ export default class ShellDeckGdmExtension extends Extension {
         this._hideTopPanel();
         this._loadConfigSync();
         this._rebuildBackdrop();
+        this._buildOverlayWidgets();
         this._watchDialog();
 
         this._tickId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 15, () => {
@@ -205,12 +210,14 @@ export default class ShellDeckGdmExtension extends Extension {
                 return GLib.SOURCE_REMOVE;
             }
             this._clockCanvas?.queue_repaint();
+            this._refreshStatusPills();
             return GLib.SOURCE_CONTINUE;
         });
 
         Main.layoutManager.connectObject('monitors-changed', () => {
             if (!this._destroyed) {
                 this._rebuildBackdrop();
+                this._positionOverlayWidgets();
                 this._positionDialog();
             }
         }, this);
@@ -394,6 +401,230 @@ export default class ShellDeckGdmExtension extends Extension {
         }
     }
 
+    _destroyOverlayWidgets() {
+        if (this._pillsRow) {
+            try { this._pillsRow.destroy(); } catch (_e) {}
+            this._pillsRow = null;
+        }
+        if (this._powerBar) {
+            try { this._powerBar.destroy(); } catch (_e) {}
+            this._powerBar = null;
+        }
+    }
+
+    _buildOverlayWidgets() {
+        this._destroyOverlayWidgets();
+        const lockGroup = Main.screenShield?._lockDialogGroup;
+        if (!lockGroup)
+            return;
+
+        // 1) Fila de pílulas Liquid Glass (Clima · E-mails · Agenda · Bateria) acima do dock
+        this._pillsRow = new St.BoxLayout({
+            style_class: 'sd-gdm-pills-row',
+            reactive: false,
+            visible: false,
+        });
+        this._pillsRow.connect('notify::width', () => this._positionOverlayWidgets());
+        lockGroup.add_child(this._pillsRow);
+
+        // 2) Cápsula discreta no canto inferior direito (Trocar usuário + Energia)
+        const sys = SystemActions.getDefault();
+        this._sysActions = sys;
+        this._powerBar = new St.BoxLayout({
+            style_class: 'sd-gdm-power-pill',
+            reactive: true,
+        });
+        const mkPowerBtn = (iconName, label, cb) => {
+            const btn = new St.Button({
+                style_class: 'sd-gdm-power-btn',
+                reactive: true,
+                can_focus: true,
+                accessible_name: label,
+            });
+            btn.set_child(new St.Icon({icon_name: iconName, icon_size: 15}));
+            btn.connect('clicked', cb);
+            return btn;
+        };
+        this._powerBar.add_child(mkPowerBtn('system-users-symbolic', 'Trocar usuário', () => {
+            try {
+                const cancelBtn = this._styledDialog?._authPrompt?.cancelButton;
+                if (cancelBtn)
+                    cancelBtn.emit('clicked', 1);
+            } catch (_e) {}
+        }));
+        const suspendBtn = mkPowerBtn('weather-clear-night-symbolic', 'Suspender', () => {
+            try { sys?.activateSuspend(); } catch (_e) {}
+        });
+        const restartBtn = mkPowerBtn('system-reboot-symbolic', 'Reiniciar', () => {
+            try { sys?.activateRestart(); } catch (_e) {}
+        });
+        const powerOffBtn = mkPowerBtn('system-shutdown-symbolic', 'Desligar', () => {
+            try { sys?.activatePowerOff(); } catch (_e) {}
+        });
+        this._powerBar.add_child(suspendBtn);
+        this._powerBar.add_child(restartBtn);
+        this._powerBar.add_child(powerOffBtn);
+
+        const syncPower = () => {
+            if (this._destroyed) return;
+            suspendBtn.visible = Boolean(sys?.can_suspend);
+            restartBtn.visible = Boolean(sys?.can_restart);
+            powerOffBtn.visible = Boolean(sys?.can_power_off);
+            this._positionOverlayWidgets();
+        };
+        sys?.connectObject(
+            'notify::can-suspend', syncPower,
+            'notify::can-restart', syncPower,
+            'notify::can-power-off', syncPower,
+            this
+        );
+        syncPower();
+
+        this._powerBar.connect('notify::width', () => this._positionOverlayWidgets());
+        this._powerBar.connect('notify::height', () => this._positionOverlayWidgets());
+        lockGroup.add_child(this._powerBar);
+
+        this._positionOverlayWidgets();
+        this._refreshStatusPills();
+    }
+
+    _positionOverlayWidgets() {
+        const mon = Main.layoutManager.primaryMonitor;
+        const mx = mon ? mon.x : 0;
+        const my = mon ? mon.y : 0;
+        const mw = mon ? mon.width : global.stage.width;
+        const mh = mon ? mon.height : global.stage.height;
+
+        if (this._pillsRow) {
+            const pw = this._pillsRow.width || this._pillsRow.get_preferred_width(-1)[1] || 0;
+            this._pillsRow.set_position(
+                mx + Math.round((mw - pw) / 2),
+                my + Math.round(mh * 0.61)
+            );
+        }
+        if (this._powerBar) {
+            const bw = this._powerBar.width || this._powerBar.get_preferred_width(-1)[1] || 140;
+            const bh = this._powerBar.height || this._powerBar.get_preferred_height(-1)[1] || 36;
+            this._powerBar.set_position(
+                mx + mw - bw - 22,
+                my + mh - bh - 20
+            );
+        }
+    }
+
+    _readBatteryAsync() {
+        return new Promise(resolve => {
+            try {
+                Gio.DBus.system.call(
+                    'org.freedesktop.UPower',
+                    '/org/freedesktop/UPower/devices/DisplayDevice',
+                    'org.freedesktop.DBus.Properties',
+                    'GetAll',
+                    new GLib.Variant('(s)', ['org.freedesktop.UPower.Device']),
+                    new GLib.VariantType('(a{sv})'),
+                    Gio.DBusCallFlags.NONE,
+                    1500,
+                    this._cancellable,
+                    (conn, res) => {
+                        try {
+                            const dict = conn.call_finish(res).deep_unpack()[0];
+                            const present = Boolean(dict?.IsPresent?.deep_unpack?.());
+                            const type = Number(dict?.Type?.deep_unpack?.() ?? 0);
+                            const pct = Math.round(Number(dict?.Percentage?.deep_unpack?.() ?? -1));
+                            const icon = String(dict?.IconName?.deep_unpack?.() ?? 'battery-good-symbolic');
+                            if (present && type === 2 && pct >= 0 && pct <= 100) {
+                                resolve({pct, icon});
+                                return;
+                            }
+                        } catch (_e) {}
+                        resolve(null);
+                    }
+                );
+            } catch (_e) {
+                resolve(null);
+            }
+        });
+    }
+
+    _readStatusJsonAsync() {
+        return new Promise(resolve => {
+            if (!GLib.file_test(STATUS_PATH, GLib.FileTest.IS_REGULAR)) {
+                resolve(null);
+                return;
+            }
+            try {
+                const f = Gio.File.new_for_path(STATUS_PATH);
+                const info = f.query_info('standard::size', Gio.FileQueryInfoFlags.NONE, null);
+                if (info.get_size() > 16384) {
+                    resolve(null);
+                    return;
+                }
+                f.load_contents_async(this._cancellable, (file, res) => {
+                    try {
+                        const [ok, bytes] = file.load_contents_finish(res);
+                        if (ok && bytes.length <= 16384) {
+                            const parsed = JSON.parse(DEC.decode(bytes));
+                            if (parsed && typeof parsed === 'object') {
+                                resolve(parsed);
+                                return;
+                            }
+                        }
+                    } catch (_e) {}
+                    resolve(null);
+                });
+            } catch (_e) {
+                resolve(null);
+            }
+        });
+    }
+
+    async _refreshStatusPills() {
+        if (this._destroyed || !this._pillsRow)
+            return;
+        const [status, bat] = await Promise.all([
+            this._readStatusJsonAsync(),
+            this._readBatteryAsync(),
+        ]);
+        if (this._destroyed || !this._pillsRow)
+            return;
+
+        this._pillsRow.destroy_all_children();
+        const now = Date.now();
+        const addPill = (iconName, text) => {
+            const pill = new St.BoxLayout({style_class: 'sd-gdm-pill', y_align: Clutter.ActorAlign.CENTER});
+            pill.add_child(new St.Icon({icon_name: iconName, icon_size: 14, style_class: 'sd-gdm-pill-icon'}));
+            pill.add_child(new St.Label({text, style_class: 'sd-gdm-pill-label', y_align: Clutter.ActorAlign.CENTER}));
+            this._pillsRow.add_child(pill);
+        };
+
+        // 1) Clima (cache < 12h)
+        const w = status?.weather;
+        if (w && Number.isFinite(w.temp) && (now - (w.ts || 0)) < 12 * 3600_000) {
+            const desc = w.desc ? ` · ${String(w.desc).slice(0, 22)}` : '';
+            addPill(String(w.icon || 'weather-few-clouds-symbolic'), `${Math.round(w.temp)}°C${desc}`);
+        }
+
+        // 2) E-mails não lidos (somente contagem privada, cache < 24h)
+        const m = status?.unreadMail;
+        if (m && Number.isFinite(m.count) && m.count > 0 && (now - (m.ts || 0)) < 24 * 3600_000) {
+            addPill('mail-unread-symbolic', `${m.count} ${m.count === 1 ? 'e-mail' : 'e-mails'}`);
+        }
+
+        // 3) Próximo compromisso da agenda (somente horário por privacidade na tela de login)
+        const ev = status?.nextEvent;
+        if (ev && ev.time && (!ev.endTs || ev.endTs > now) && (now - (ev.ts || 0)) < 24 * 3600_000) {
+            addPill('x-office-calendar-symbolic', String(ev.time).slice(0, 8));
+        }
+
+        // 4) Bateria ao vivo via UPower
+        if (bat) {
+            addPill(bat.icon, `${bat.pct}%`);
+        }
+
+        this._pillsRow.visible = this._pillsRow.get_n_children() > 0;
+        this._positionOverlayWidgets();
+    }
+
     _watchDialog() {
         const tryHook = () => {
             if (this._destroyed) return false;
@@ -467,6 +698,10 @@ export default class ShellDeckGdmExtension extends Extension {
                 }
                 if (ap._inputWell) {
                     ap._inputWell.y_align = Clutter.ActorAlign.START;
+                }
+                if (ap.cancelButton) {
+                    ap.cancelButton.opacity = 0;
+                    ap.cancelButton.reactive = false;
                 }
             }
 
@@ -590,7 +825,10 @@ export default class ShellDeckGdmExtension extends Extension {
 
         try { Main.layoutManager.disconnectObject(this); } catch (_e) {}
         try { Main.screenShield?._lockDialogGroup?.disconnectObject(this); } catch (_e) {}
+        try { this._sysActions?.disconnectObject(this); } catch (_e) {}
+        this._sysActions = null;
         this._restoreTopPanel();
+        this._destroyOverlayWidgets();
         this._destroyBackdrop();
 
         const dialog = this._styledDialog;
@@ -608,6 +846,10 @@ export default class ShellDeckGdmExtension extends Extension {
                     dialog._authPrompt._userWell?.disconnectObject(this);
                     if (dialog._authPrompt._userWell)
                         dialog._authPrompt._userWell.x_expand = true;
+                    if (dialog._authPrompt.cancelButton) {
+                        dialog._authPrompt.cancelButton.opacity = 255;
+                        dialog._authPrompt.cancelButton.reactive = true;
+                    }
                 }
                 if (dialog._userSelectionBox) {
                     dialog._userSelectionBox.opacity = 255;
