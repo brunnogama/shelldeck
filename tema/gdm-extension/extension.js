@@ -497,9 +497,13 @@ export default class ShellDeckGdmExtension extends Extension {
 
         if (this._pillsRow) {
             const pw = this._pillsRow.width || this._pillsRow.get_preferred_width(-1)[1] || 0;
+            const ph = this._pillsRow.height || this._pillsRow.get_preferred_height(-1)[1] || 30;
+            // Mantém folga fixa (~20 px) acima do topo do dock (~0.81·mh - 46) em qualquer resolução (768p–4K)
+            const dockTop = my + Math.round(mh * 0.81) - 46;
+            const pillsY = Math.max(my + 40, dockTop - ph - 20);
             this._pillsRow.set_position(
                 mx + Math.round((mw - pw) / 2),
-                my + Math.round(mh * 0.61)
+                pillsY
             );
         }
         if (this._powerBar) {
@@ -703,6 +707,21 @@ export default class ShellDeckGdmExtension extends Extension {
                     ap.cancelButton.opacity = 0;
                     ap.cancelButton.reactive = false;
                 }
+                // Colapsa apenas _message quando vazio (o próprio Shell já anima _capsLockWarningLabel para altura 0)
+                const msg = ap._message;
+                if (msg) {
+                    const syncMsgVis = () => {
+                        try {
+                            msg.visible = Boolean(msg.text && msg.text.trim().length > 0 && msg.opacity > 0);
+                        } catch (_e) {}
+                    };
+                    msg.connectObject(
+                        'notify::text', syncMsgVis,
+                        'notify::opacity', syncMsgVis,
+                        this
+                    );
+                    syncMsgVis();
+                }
             }
 
             // Se houver EXATAMENTE 1 usuário após o carregamento da lista, abre direto no Avatar + Senha
@@ -788,13 +807,13 @@ export default class ShellDeckGdmExtension extends Extension {
             return;
         const mon = Main.layoutManager.primaryMonitor;
         const h = mon ? mon.height : global.stage.height;
-        // Posiciona avatar + campo de senha no terço inferior (~72% da altura, logo abaixo do relógio)
-        const offsetY = Math.round(h * 0.23);
+        // Posiciona o dock de vidro líquido no quarto inferior (~80% da altura), logo abaixo das pílulas
+        const offsetY = Math.round(h * 0.31);
         try {
             if (dialog._authPrompt)
                 dialog._authPrompt.translation_y = offsetY;
             if (dialog._userSelectionBox)
-                dialog._userSelectionBox.translation_y = Math.round(h * 0.20);
+                dialog._userSelectionBox.translation_y = Math.round(h * 0.28);
         } catch (_e) {}
     }
 
@@ -849,6 +868,10 @@ export default class ShellDeckGdmExtension extends Extension {
                     if (dialog._authPrompt.cancelButton) {
                         dialog._authPrompt.cancelButton.opacity = 255;
                         dialog._authPrompt.cancelButton.reactive = true;
+                    }
+                    if (dialog._authPrompt._message) {
+                        try { dialog._authPrompt._message.disconnectObject(this); } catch (_e) {}
+                        dialog._authPrompt._message.visible = true;
                     }
                 }
                 if (dialog._userSelectionBox) {

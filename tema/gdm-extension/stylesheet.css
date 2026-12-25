@@ -13,7 +13,7 @@
 .sd-gdm-pill {
     spacing: 6px;
     padding: 6px 13px;
-    border-radius: 999px;
+    border-radius: 32px;
     background-color: rgba(18, 20, 26, 0.44);
     border: 1px solid rgba(255, 255, 255, 0.20);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
@@ -31,9 +31,9 @@
 /* Dock Unificado de Vidro Líquido (Avatar + Senha em uma única cápsula suave) */
 .sd-gdm-prompt-row {
     width: auto;
-    spacing: 10px;
+    spacing: 8px;
     padding: 7px 11px 7px 7px;
-    border-radius: 34px;
+    border-radius: 32px;
     background-color: rgba(16, 18, 24, 0.50);
     border: 1px solid rgba(255, 255, 255, 0.22);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44);
@@ -47,7 +47,7 @@
     width: 46px;
     height: 46px;
     background-size: cover;
-    border-radius: 999px;
+    border-radius: 32px;
     border: 1.5px solid rgba(255, 255, 255, 0.48);
     background-color: rgba(24, 24, 28, 0.45);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
@@ -67,7 +67,7 @@
     height: 20px;
     padding: 6px 14px;
     font-size: 0.93em;
-    border-radius: 999px;
+    border-radius: 32px;
     background-color: rgba(255, 255, 255, 0.10);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #ffffff;
@@ -115,7 +115,7 @@
 .sd-gdm-power-pill {
     spacing: 4px;
     padding: 4px 6px;
-    border-radius: 999px;
+    border-radius: 32px;
     background-color: rgba(18, 20, 26, 0.42);
     border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
@@ -126,7 +126,7 @@
     min-width: 30px;
     min-height: 30px;
     padding: 0;
-    border-radius: 999px;
+    border-radius: 32px;
     background-color: transparent;
     color: rgba(255, 255, 255, 0.78);
 }
