@@ -34,7 +34,7 @@ CUSTOM_LOGO_DIR = os.path.join(CONFIG_DIR, 'iptv', 'logos')
 CACHE_LOGO_DIR = os.path.join(GLib.get_user_cache_dir(), 'shelldeck', 'iptv', 'logos')
 ALLOWED_SCHEMES = ('http', 'https', 'rtsp', 'rtmp')
 USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) ShellDeck-IPTV/1.0'
-MAX_PLAYLIST_BYTES = 48 * 1024 * 1024
+MAX_PLAYLIST_BYTES = 128 * 1024 * 1024
 MAX_LOGO_BYTES = 2 * 1024 * 1024
 
 CSS = """
@@ -231,12 +231,22 @@ button.sd-iptv-action-btn.primary {
 button.sd-iptv-action-btn.primary:hover {
     background-color: rgba(255, 255, 255, 0.32);
 }
-.sd-iptv-vol scale trough {
+scale.sd-iptv-vol trough {
     min-height: 4px;
     border-radius: 999px;
     background-color: rgba(255, 255, 255, 0.24);
 }
-.sd-iptv-vol scale highlight {
+scale.sd-iptv-vol highlight {
+    border-radius: 999px;
+    background-color: #ffffff;
+}
+progressbar.sd-iptv-progress trough {
+    min-height: 6px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+progressbar.sd-iptv-progress progress {
+    min-height: 6px;
     border-radius: 999px;
     background-color: #ffffff;
 }
@@ -247,6 +257,10 @@ def ensure_dirs():
     os.makedirs(CONFIG_DIR, mode=0o700, exist_ok=True)
     os.makedirs(CUSTOM_LOGO_DIR, mode=0o700, exist_ok=True)
     os.makedirs(CACHE_LOGO_DIR, mode=0o700, exist_ok=True)
+
+
+def _redact_creds(text: str) -> str:
+    return re.sub(r'((?:username|password|pass|token|key)=)[^&\s"\']+', r'\1***', str(text or ''), flags=re.IGNORECASE)
 
 
 def is_valid_stream_url(url: str) -> bool:
@@ -319,8 +333,8 @@ def default_data():
         'recent': [],
         'lastChannelId': '',
         'pipMode': True,
-        'alwaysOnTop': True,
-        'sticky': True,
+        'alwaysOnTop': False,
+        'sticky': False,
         'volume': 0.85,
         'muted': False,
     }
@@ -409,11 +423,17 @@ ATTR_RE = re.compile(r'''([a-zA-Z0-9_-]+)=(?:"([^"]*)"|'([^']*)')''')
 M3U_HEADER_RE = re.compile(r'#ext(?:inf|m3u)', re.IGNORECASE)
 
 
-def parse_m3u(text: str, source_id: str):
+def parse_m3u(text: str, source_id: str, on_progress=None, cancel_ev=None):
     channels = []
     seen = set()
     pending = None
-    for raw_line in text.splitlines():
+    lines = text.splitlines()
+    total_lines = max(1, len(lines))
+    for idx, raw_line in enumerate(lines):
+        if cancel_ev is not None and cancel_ev.is_set():
+            raise InterruptedError('Cancelado pelo usuário')
+        if on_progress is not None and (idx % 4000 == 0):
+            on_progress(idx / total_lines, len(channels))
         line = raw_line.strip()
         if not line:
             continue
@@ -458,10 +478,12 @@ def parse_m3u(text: str, source_id: str):
                         'sourceId': source_id,
                     })
             pending = None
+    if on_progress is not None:
+        on_progress(1.0, len(channels))
     return channels
 
 
-def fetch_url_bytes(url: str, max_bytes: int, timeout: int = 12, require_public: bool = True) -> bytes:
+def fetch_url_bytes(url: str, max_bytes: int, timeout: int = 12, require_public: bool = True, on_progress=None, cancel_ev=None) -> bytes:
     ok = is_safe_public_http_url(url) if require_public else is_valid_http_url(url)
     if not ok:
         raise ValueError('URL bloqueada ou inválida (use http:// ou https:// público)')
@@ -470,14 +492,26 @@ def fetch_url_bytes(url: str, max_bytes: int, timeout: int = 12, require_public:
     opener = urllib.request.build_opener(_SafeRedirectHandler(redir_public))
     req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT, 'Accept': '*/*'})
     with opener.open(req, timeout=timeout) as resp:
+        cl_raw = resp.headers.get('Content-Length') if resp.headers else None
+        total = int(cl_raw) if (cl_raw and cl_raw.isdigit()) else 0
+        if total > max_bytes:
+            raise ValueError(f'Arquivo excede o limite máximo ({max_bytes // (1024 * 1024)} MB)')
         buf = bytearray()
+        last_report = 0
         while True:
+            if cancel_ev is not None and cancel_ev.is_set():
+                raise InterruptedError('Download cancelado')
             chunk = resp.read(65536)
             if not chunk:
                 break
             buf.extend(chunk)
             if len(buf) > max_bytes:
-                raise ValueError('Arquivo excede o tamanho máximo permitido')
+                raise ValueError(f'Arquivo excede o limite máximo ({max_bytes // (1024 * 1024)} MB)')
+            if on_progress is not None and (len(buf) - last_report >= 131072 or len(buf) == total):
+                last_report = len(buf)
+                on_progress(len(buf), total)
+        if on_progress is not None:
+            on_progress(len(buf), total or len(buf))
         return bytes(buf)
 
 
@@ -831,9 +865,15 @@ class IptvWindow(Adw.ApplicationWindow):
         src_scroll.set_child(self.sources_box)
         self.sb_stack.add_named(src_scroll, 'sources')
 
+        self.sb_progress = Gtk.ProgressBar()
+        self.sb_progress.add_css_class('sd-iptv-progress')
+        self.sb_progress.set_visible(False)
+        self.sidebar.append(self.sb_progress)
+
         self.sb_status = Gtk.Label(label='', xalign=0)
         self.sb_status.add_css_class('dim-label')
         self.sb_status.add_css_class('caption')
+        self.sb_status.set_ellipsize(3)
         self.sidebar.append(self.sb_status)
 
         self._sync_mute_icon()
@@ -1139,11 +1179,31 @@ class IptvWindow(Adw.ApplicationWindow):
             return
         if self.pipeline:
             self.pipeline.set_state(Gst.State.NULL)
+        safe_msg = _redact_creds(message)
+        low = safe_msg.lower()
+        fatal_codec = any(k in low for k in ('missing', 'no decoder', 'codec', 'not-negotiated'))
+        if fatal_codec:
+            self.center_spinner.stop()
+            self.center_spinner.set_visible(False)
+            self.hud_badge.set_label('CODEC')
+            self.hud_badge.add_css_class('sd-iptv-badge-warn')
+            self.hud_badge.set_visible(True)
+            self.center_label.set_label(
+                f'Codec/formato não suportado pelo GStreamer.\n{safe_msg}\n\n'
+                'No Fedora, instale os codecs H.264/HEVC:\n'
+                'sudo dnf install gstreamer1-plugin-libav'
+            )
+            self.retry_btn.set_visible(True)
+            self.import_center_btn.set_visible(False)
+            self.url_center_btn.set_visible(False)
+            self.center_box.set_visible(True)
+            self._show_hud()
+            return
         if self.current_channel and self.retry_count < 2:
             self.retry_count += 1
             self.center_spinner.start()
             self.center_spinner.set_visible(True)
-            self.center_label.set_label(f'Reconectando ({self.retry_count}/2)…')
+            self.center_label.set_label(f'Reconectando ({self.retry_count}/2)…\n{safe_msg}')
             self.retry_btn.set_visible(False)
             self.center_box.set_visible(True)
             self.retry_id = GLib.timeout_add(2200, self._auto_retry_cb)
@@ -1154,7 +1214,7 @@ class IptvWindow(Adw.ApplicationWindow):
         self.hud_badge.set_label('OFFLINE')
         self.hud_badge.add_css_class('sd-iptv-badge-warn')
         self.hud_badge.set_visible(True)
-        self.center_label.set_label(f'Não foi possível abrir o stream.\n{message}')
+        self.center_label.set_label(f'Não foi possível abrir o stream.\n{safe_msg}')
         self.retry_btn.set_visible(True)
         self.import_center_btn.set_visible(False)
         self.url_center_btn.set_visible(False)
@@ -1341,24 +1401,84 @@ class IptvWindow(Adw.ApplicationWindow):
         if not os.path.isfile(path):
             return
         try:
-            with open(path, 'rb') as f:
-                raw = f.read(MAX_PLAYLIST_BYTES + 1)
-            if len(raw) > MAX_PLAYLIST_BYTES:
-                self.sb_status.set_label('Arquivo muito grande (máx. 48 MB).')
-                return
-            name = os.path.splitext(os.path.basename(path))[0]
-            sid = hashlib.sha1(f'file:{os.path.abspath(path)}'.encode('utf-8')).hexdigest()[:12]
-            parsed = parse_m3u(decode_playlist(raw), sid)
-            if not parsed:
-                self.sb_status.set_label(f'Nenhum canal válido encontrado em "{name}".')
-                return
-            self._upsert_source({'id': sid, 'name': name, 'type': 'file', 'location': os.path.abspath(path), 'enabled': True}, parsed)
-            self._switch_tab('all')
-            self.sb_status.set_label(f'Importados {len(parsed)} canais de "{name}".')
-            if not self.current_channel:
-                self.toggle_sidebar(True)
-        except Exception as e:
-            self.sb_status.set_label(f'Erro ao ler arquivo: {e}')
+            fsize = os.path.getsize(path)
+        except OSError as e:
+            self.sb_status.set_label(f'Erro ao acessar arquivo: {e}')
+            return
+        if fsize > MAX_PLAYLIST_BYTES:
+            mb = fsize / (1024 * 1024)
+            lim = MAX_PLAYLIST_BYTES // (1024 * 1024)
+            self.sb_status.set_label(f'Arquivo muito grande ({mb:.1f} MB — máx. {lim} MB).')
+            return
+
+        name = os.path.splitext(os.path.basename(path))[0]
+        self.toggle_sidebar(True)
+        self.sb_progress.set_fraction(0.0)
+        self.sb_progress.set_visible(True)
+        self.sb_status.set_label(f'Lendo "{name}"…')
+
+        def _set_prog(frac, text):
+            def _u():
+                self.sb_progress.set_visible(True)
+                if frac is None:
+                    self.sb_progress.pulse()
+                else:
+                    self.sb_progress.set_fraction(max(0.0, min(1.0, frac)))
+                self.sb_status.set_label(text)
+                return False
+            GLib.idle_add(_u)
+
+        def _worker():
+            try:
+                buf = bytearray()
+                last_rep = 0
+                with open(path, 'rb') as f:
+                    while True:
+                        chunk = f.read(262144)
+                        if not chunk:
+                            break
+                        buf.extend(chunk)
+                        if len(buf) > MAX_PLAYLIST_BYTES:
+                            raise ValueError(f'Arquivo excede o limite ({MAX_PLAYLIST_BYTES // (1024 * 1024)} MB).')
+                        if len(buf) - last_rep >= 524288 or len(buf) >= fsize:
+                            last_rep = len(buf)
+                            frac = 0.45 * (len(buf) / max(1, fsize))
+                            _set_prog(frac, f'Lendo… {len(buf) / (1024 * 1024):.1f} / {fsize / (1024 * 1024):.1f} MB')
+
+                _set_prog(0.48, 'Decodificando lista…')
+                text = decode_playlist(bytes(buf))
+                sid = hashlib.sha1(f'file:{os.path.abspath(path)}'.encode('utf-8')).hexdigest()[:12]
+
+                def _on_parse(p_frac, count):
+                    _set_prog(0.50 + 0.45 * p_frac, f'Analisando… {count} canais')
+
+                parsed = parse_m3u(text, sid, on_progress=_on_parse)
+                if not parsed:
+                    def _empty():
+                        self.sb_progress.set_visible(False)
+                        self.sb_status.set_label(f'Nenhum canal válido encontrado em "{name}".')
+                        return False
+                    GLib.idle_add(_empty)
+                    return
+
+                _set_prog(0.97, f'Salvando {len(parsed)} canais…')
+                src = {'id': sid, 'name': name, 'type': 'file', 'location': os.path.abspath(path), 'enabled': True}
+
+                def _done():
+                    self._upsert_source(src, parsed)
+                    self._switch_tab('all')
+                    self.sb_progress.set_visible(False)
+                    self.sb_status.set_label(f'Importados {len(parsed)} canais de "{name}".')
+                    return False
+                GLib.idle_add(_done)
+            except Exception as e:
+                def _err():
+                    self.sb_progress.set_visible(False)
+                    self.sb_status.set_label(f'Erro ao ler arquivo: {e}')
+                    return False
+                GLib.idle_add(_err)
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def open_add_url_dialog(self):
         dlg = Adw.Window(title='Adicionar lista .m3u ou canal', transient_for=self, modal=True, default_width=460)
@@ -1374,30 +1494,53 @@ class IptvWindow(Adw.ApplicationWindow):
         dlg.set_content(outer)
 
         name_entry = Gtk.Entry(placeholder_text='Ex.: Canais Abertos BR')
-        url_entry = Gtk.Entry(placeholder_text='https://.../lista.m3u ou URL direta de stream')
-        status_lbl = Gtk.Label(label='', xalign=0)
+        name_entry.add_css_class('sd-iptv-input')
+        url_entry = Gtk.Entry(placeholder_text='https://.../lista.m3u ou URL completa get.php?...')
+        url_entry.add_css_class('sd-iptv-input')
+        progress = Gtk.ProgressBar()
+        progress.add_css_class('sd-iptv-progress')
+        progress.set_visible(False)
+        status_lbl = Gtk.Label(label='', xalign=0, wrap=True)
         status_lbl.add_css_class('dim-label')
 
         box.append(Gtk.Label(label='Nome da lista ou canal', xalign=0))
         box.append(name_entry)
-        box.append(Gtk.Label(label='URL (.m3u / .m3u8 / stream)', xalign=0))
+        box.append(Gtk.Label(label='URL completa (.m3u / .m3u8 / stream)', xalign=0))
         box.append(url_entry)
 
         hint = Gtk.Label(
-            label='Dica: você pode colar uma lista M3U (ex.: canais abertos oficiais) ou o link direto de um stream HLS.',
+            label='Dica: cole a URL completa da lista .m3u/.m3u8 (não apenas o domínio) ou o link direto de um stream.',
             xalign=0,
             wrap=True,
         )
         hint.add_css_class('caption')
         hint.add_css_class('dim-label')
         box.append(hint)
+        box.append(progress)
         box.append(status_lbl)
+
+        cancel_ev = threading.Event()
+        pulse_id = [0]
+
+        def _stop_pulse():
+            if pulse_id[0]:
+                GLib.source_remove(pulse_id[0])
+                pulse_id[0] = 0
+
+        def _on_cancel(*_):
+            cancel_ev.set()
+            _stop_pulse()
+            dlg.close()
+
+        dlg.connect('close-request', lambda *_: (cancel_ev.set(), _stop_pulse(), False)[2])
 
         btn_row = Gtk.Box(spacing=8, halign=Gtk.Align.END)
         cancel_btn = Gtk.Button(label='Cancelar')
-        cancel_btn.connect('clicked', lambda *_: dlg.close())
+        cancel_btn.add_css_class('sd-iptv-action-btn')
+        cancel_btn.connect('clicked', _on_cancel)
         add_btn = Gtk.Button(label='Adicionar')
-        add_btn.add_css_class('suggested-action')
+        add_btn.add_css_class('sd-iptv-action-btn')
+        add_btn.add_css_class('primary')
         btn_row.append(cancel_btn)
         btn_row.append(add_btn)
         box.append(btn_row)
@@ -1408,19 +1551,64 @@ class IptvWindow(Adw.ApplicationWindow):
             if not is_valid_stream_url(url):
                 status_lbl.set_label('Informe uma URL válida (http://, https://, rtsp:// ou rtmp://).')
                 return
+            cancel_ev.clear()
             add_btn.set_sensitive(False)
-            status_lbl.set_label('Carregando…')
+            progress.set_visible(True)
+            progress.set_fraction(0.0)
+            status_lbl.set_label('Conectando ao servidor…')
+
+            got_bytes = [False]
+
+            def _pulse():
+                if cancel_ev.is_set():
+                    pulse_id[0] = 0
+                    return GLib.SOURCE_REMOVE
+                if not got_bytes[0]:
+                    progress.pulse()
+                return GLib.SOURCE_CONTINUE
+
+            _stop_pulse()
+            pulse_id[0] = GLib.timeout_add(120, _pulse)
+
+            def _ui_prog(frac, text):
+                def _u():
+                    if cancel_ev.is_set():
+                        return False
+                    if frac is not None:
+                        progress.set_fraction(max(0.0, min(1.0, frac)))
+                    else:
+                        progress.pulse()
+                    status_lbl.set_label(text)
+                    return False
+                GLib.idle_add(_u)
 
             def _worker():
                 try:
                     sid = hashlib.sha1(f'url:{url}'.encode('utf-8')).hexdigest()[:12]
                     parsed = []
                     if is_valid_http_url(url):
-                        raw = fetch_url_bytes(url, MAX_PLAYLIST_BYTES, timeout=30, require_public=False)
+                        def _dl_prog(done_b, total_b):
+                            got_bytes[0] = True
+                            mb = done_b / (1024 * 1024)
+                            if total_b > 0:
+                                _ui_prog(0.65 * (done_b / total_b), f'Baixando… {mb:.1f} / {total_b / (1024 * 1024):.1f} MB')
+                            else:
+                                _ui_prog(None, f'Baixando… {mb:.1f} MB')
+
+                        raw = fetch_url_bytes(
+                            url, MAX_PLAYLIST_BYTES, timeout=20, require_public=False,
+                            on_progress=_dl_prog, cancel_ev=cancel_ev,
+                        )
+                        got_bytes[0] = True
+                        _ui_prog(0.70, 'Analisando lista…')
                         text = decode_playlist(raw)
                         head = text.lstrip()[:4096]
                         if M3U_HEADER_RE.search(head):
-                            parsed = parse_m3u(text, sid)
+                            parsed = parse_m3u(
+                                text, sid,
+                                on_progress=lambda pf, cnt: _ui_prog(0.70 + 0.25 * pf, f'Analisando… {cnt} canais'),
+                                cancel_ev=cancel_ev,
+                            )
                         elif head[:256].lower().startswith(('<!doctype html', '<html')):
                             raise ValueError('A URL retornou uma página HTML, não uma lista .m3u/.m3u8 nem um stream.')
                     if not parsed:
@@ -1436,15 +1624,22 @@ class IptvWindow(Adw.ApplicationWindow):
                     src = {'id': sid, 'name': name, 'type': 'url', 'location': url, 'enabled': True}
 
                     def _done():
+                        _stop_pulse()
+                        if cancel_ev.is_set():
+                            return False
                         self._upsert_source(src, parsed)
                         self._switch_tab('all')
                         self.sb_status.set_label(f'Adicionados {len(parsed)} canais de "{name}".')
                         dlg.close()
                         return False
                     GLib.idle_add(_done)
+                except InterruptedError:
+                    GLib.idle_add(lambda: (_stop_pulse(), False)[1])
                 except Exception as e:
                     def _err():
+                        _stop_pulse()
                         add_btn.set_sensitive(True)
+                        progress.set_visible(False)
                         status_lbl.set_label(f'Erro: {e}')
                         return False
                     GLib.idle_add(_err)
