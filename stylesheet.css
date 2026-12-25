@@ -1878,6 +1878,227 @@
     color: rgba(255, 255, 255, 0.46);
 }
 
+/* ── Menu de Sessão moderno (Foto do usuário + Grade 2×2 + Confirmação Inline + Timer) ── */
+.sd-sess-bar-box {
+    spacing: 4px;
+}
+.sd-sess-bar-timer {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: #ffd180;
+}
+.sd-sess-menu {
+    min-width: 296px;
+}
+.sd-sess-hero {
+    spacing: 11px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.sd-sess-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 23px;
+    background-color: rgba(100, 210, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+}
+.sd-sess-avatar-photo {
+    border-radius: 22px;
+}
+.sd-sess-avatar-initials {
+    font-size: 1.05em;
+    font-weight: 800;
+    color: #ffffff;
+}
+.sd-sess-hero-col {
+    spacing: 2px;
+}
+.sd-sess-name {
+    font-size: 0.96em;
+    font-weight: 800;
+    color: #ffffff;
+}
+.sd-sess-sub {
+    font-size: 0.74em;
+    color: rgba(255, 255, 255, 0.58);
+}
+.sd-sess-hero-acts {
+    spacing: 4px;
+}
+.sd-sess-grid-row {
+    spacing: 6px;
+    margin-bottom: 6px;
+}
+.sd-sess-tile {
+    padding: 12px 8px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.065);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: rgba(255, 255, 255, 0.90);
+    transition-duration: 140ms;
+}
+.sd-sess-tile-inner {
+    spacing: 5px;
+}
+.sd-sess-tile-lbl {
+    font-size: 0.80em;
+    font-weight: 700;
+}
+.sd-sess-tile-lock:hover {
+    background-color: rgba(100, 210, 255, 0.22);
+    border-color: rgba(100, 210, 255, 0.45);
+    color: #ffffff;
+}
+.sd-sess-tile-suspend:hover {
+    background-color: rgba(155, 130, 255, 0.24);
+    border-color: rgba(155, 130, 255, 0.48);
+    color: #ffffff;
+}
+.sd-sess-tile-reboot:hover {
+    background-color: rgba(255, 159, 10, 0.24);
+    border-color: rgba(255, 159, 10, 0.48);
+    color: #ffffff;
+}
+.sd-sess-tile-power:hover {
+    background-color: rgba(255, 69, 58, 0.26);
+    border-color: rgba(255, 69, 58, 0.52);
+    color: #ffffff;
+}
+.sd-sess-confirm {
+    spacing: 6px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    border-radius: 14px;
+    background-color: rgba(255, 69, 58, 0.14);
+    border: 1px solid rgba(255, 69, 58, 0.34);
+}
+.sd-sess-confirm-title {
+    font-size: 0.86em;
+    font-weight: 800;
+    color: #ffffff;
+}
+.sd-sess-confirm-sub {
+    font-size: 0.74em;
+    color: rgba(255, 255, 255, 0.72);
+}
+.sd-sess-confirm-acts,
+.sd-sess-pill-row {
+    spacing: 6px;
+}
+.sd-sess-pill {
+    padding: 5px 10px;
+    border-radius: 99px;
+    font-size: 0.78em;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-sess-pill:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+.sd-sess-pill-on {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(100, 210, 255, 0.48);
+    color: #ffffff;
+}
+.sd-sess-confirm-danger {
+    background-color: rgba(255, 69, 58, 0.42);
+    border-color: rgba(255, 69, 58, 0.68);
+    color: #ffffff;
+}
+.sd-sess-confirm-danger:hover {
+    background-color: rgba(255, 69, 58, 0.60);
+}
+.sd-sess-confirm-warn {
+    background-color: rgba(255, 159, 10, 0.38);
+    border-color: rgba(255, 159, 10, 0.64);
+    color: #ffffff;
+}
+.sd-sess-confirm-warn:hover {
+    background-color: rgba(255, 159, 10, 0.56);
+}
+.sd-sess-card {
+    spacing: 6px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sd-sess-card-title {
+    font-size: 0.84em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-sess-card-sub {
+    font-size: 0.72em;
+    color: rgba(255, 255, 255, 0.54);
+}
+.sd-sess-timer-banner {
+    spacing: 6px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background-color: rgba(255, 159, 10, 0.16);
+    border: 1px solid rgba(255, 159, 10, 0.38);
+    color: #ffe0a8;
+}
+.sd-sess-timer-lbl {
+    font-size: 0.80em;
+    font-weight: 700;
+    color: #ffe8bd;
+}
+.sd-sess-timer-drawer {
+    spacing: 6px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.sd-sess-footer {
+    spacing: 5px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sd-sess-footer-hint {
+    font-size: 0.74em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.56);
+    padding: 0 4px;
+}
+.sd-sess-ico-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.84);
+}
+.sd-sess-ico-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-sess-ico-btn:checked {
+    background-color: rgba(100, 210, 255, 0.26);
+    border-color: rgba(100, 210, 255, 0.52);
+    color: #ffffff;
+}
+.sd-sess-ico-active {
+    border-color: rgba(255, 159, 10, 0.60);
+    background-color: rgba(255, 159, 10, 0.22);
+    color: #ffd180;
+}
+.sd-sess-mini-ico {
+    width: 26px;
+    height: 26px;
+}
+
 /* ── Quick Look / Prévia Instantânea de Arquivos ── */
 .sd-ql-card {
     background-color: rgba(18, 20, 26, 0.88);
@@ -2462,10 +2683,6 @@
     border: 1px solid transparent;
     background-color: transparent;
     transition-duration: 160ms;
-}
-.sd-dclock-handle-hover {
-    border-color: rgba(255, 255, 255, 0.24);
-    background-color: rgba(255, 255, 255, 0.04);
 }
 .sd-dclock-handle-drag {
     border-color: rgba(100, 210, 255, 0.56);
