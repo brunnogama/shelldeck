@@ -937,5 +937,14 @@
       <default>false</default>
       <summary>Migração única para ativar o applet de Portas Locais (Dev HUD)</summary>
     </key>
+    <key name="kbd-backlight-enabled" type="b">
+      <default>true</default>
+      <summary>Manter a iluminação do teclado ativada por padrão ao iniciar e despertar</summary>
+    </key>
+    <key name="kbd-backlight-level" type="i">
+      <default>0</default>
+      <range min="0" max="100"/>
+      <summary>Último nível de brilho usado na iluminação do teclado (0 = máximo do hardware)</summary>
+    </key>
   </schema>
 </schemalist>
