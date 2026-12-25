@@ -84,6 +84,11 @@
 }
 
 /* ── Dock Flutuante de Applets Dinâmicos (centralizado no vão entre o Clima e os applets da direita) ── */
+/* Garante que indicadores simbólicos da barra (Wi-Fi, Bluetooth, Som) herdem sempre a cor do painel */
+#panel .painel-applet .panel-status-indicators-box .system-status-icon,
+#panel .painel-applet .panel-status-indicators-box StIcon {
+    -st-icon-style: symbolic;
+}
 .sd-dynamic-dock {
     spacing: 8px;
     color: #ffffff;
