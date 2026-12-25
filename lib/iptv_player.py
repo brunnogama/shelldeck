@@ -29,11 +29,12 @@ from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gst, Gtk  # noqa: E402
 APP_ID = 'br.com.shelldeck.IptvPlayer'
 CONFIG_DIR = os.path.join(GLib.get_user_config_dir(), 'shelldeck')
 DATA_PATH = os.path.join(CONFIG_DIR, 'iptv.json')
+CHANNELS_PATH = os.path.join(CONFIG_DIR, 'iptv-channels.json')
 CUSTOM_LOGO_DIR = os.path.join(CONFIG_DIR, 'iptv', 'logos')
 CACHE_LOGO_DIR = os.path.join(GLib.get_user_cache_dir(), 'shelldeck', 'iptv', 'logos')
 ALLOWED_SCHEMES = ('http', 'https', 'rtsp', 'rtmp')
 USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) ShellDeck-IPTV/1.0'
-MAX_PLAYLIST_BYTES = 16 * 1024 * 1024
+MAX_PLAYLIST_BYTES = 48 * 1024 * 1024
 MAX_LOGO_BYTES = 2 * 1024 * 1024
 
 CSS = """
@@ -310,6 +311,8 @@ def default_data():
     return {
         'sources': [],
         'channels': [],
+        'quickChannels': [],
+        'totalChannels': 0,
         'favorites': [],
         'customLogos': {},
         'customNames': {},
@@ -323,30 +326,13 @@ def default_data():
     }
 
 
-def load_data():
-    ensure_dirs()
-    base = default_data()
-    if not os.path.isfile(DATA_PATH):
-        return base
-    try:
-        with open(DATA_PATH, 'r', encoding='utf-8') as f:
-            raw = json.load(f)
-        if isinstance(raw, dict):
-            for k in base:
-                if k in raw and type(raw[k]) is type(base[k]):
-                    base[k] = raw[k]
-    except Exception as e:
-        print(f'[shelldeck-iptv] erro lendo dados: {e}', file=sys.stderr)
-    return base
-
-
-def save_data(data):
+def _atomic_write_json(path: str, payload):
     ensure_dirs()
     fd, tmp = tempfile.mkstemp(prefix='.iptv-', suffix='.json', dir=CONFIG_DIR)
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
-        os.replace(tmp, DATA_PATH)
+            json.dump(payload, f, ensure_ascii=False)
+        os.replace(tmp, path)
     except Exception:
         try:
             os.unlink(tmp)
@@ -355,7 +341,72 @@ def save_data(data):
         raise
 
 
-ATTR_RE = re.compile(r'([a-zA-Z0-9_-]+)="([^"]*)"')
+def _build_quick_channels(data):
+    """Subconjunto leve (favoritos + recentes + primeiros 120) para o applet do GNOME Shell nunca travar."""
+    all_ch = data.get('channels', [])
+    by_id = {c['id']: c for c in all_ch if isinstance(c, dict) and 'id' in c}
+    picked = []
+    seen = set()
+    for cid in list(data.get('favorites', [])) + list(data.get('recent', [])):
+        if cid in by_id and cid not in seen:
+            picked.append(by_id[cid])
+            seen.add(cid)
+    for c in all_ch:
+        if len(picked) >= 240:
+            break
+        cid = c.get('id')
+        if cid and cid not in seen:
+            picked.append(c)
+            seen.add(cid)
+    return picked
+
+
+def load_data():
+    ensure_dirs()
+    base = default_data()
+    if os.path.isfile(DATA_PATH):
+        try:
+            with open(DATA_PATH, 'r', encoding='utf-8') as f:
+                raw = json.load(f)
+            if isinstance(raw, dict):
+                for k in base:
+                    if k in raw and type(raw[k]) is type(base[k]):
+                        base[k] = raw[k]
+        except Exception as e:
+            print(f'[shelldeck-iptv] erro lendo dados: {e}', file=sys.stderr)
+
+    # Canais completos ficam em iptv-channels.json (evita travar o GNOME Shell com listas de dezenas de MB)
+    if os.path.isfile(CHANNELS_PATH):
+        try:
+            with open(CHANNELS_PATH, 'r', encoding='utf-8') as f:
+                chs = json.load(f)
+            if isinstance(chs, list):
+                base['channels'] = chs
+        except Exception as e:
+            print(f'[shelldeck-iptv] erro lendo canais: {e}', file=sys.stderr)
+    elif base['channels']:
+        # Migração automática de versão anterior
+        try:
+            _atomic_write_json(CHANNELS_PATH, base['channels'])
+        except Exception:
+            pass
+    base['totalChannels'] = len(base['channels'])
+    return base
+
+
+def save_data(data, save_channels: bool = False):
+    ensure_dirs()
+    channels = data.get('channels', [])
+    if save_channels:
+        _atomic_write_json(CHANNELS_PATH, channels)
+    meta = {k: v for k, v in data.items() if k != 'channels'}
+    meta['totalChannels'] = len(channels)
+    meta['quickChannels'] = _build_quick_channels(data)
+    _atomic_write_json(DATA_PATH, meta)
+
+
+ATTR_RE = re.compile(r'''([a-zA-Z0-9_-]+)=(?:"([^"]*)"|'([^']*)')''')
+M3U_HEADER_RE = re.compile(r'#ext(?:inf|m3u)', re.IGNORECASE)
 
 
 def parse_m3u(text: str, source_id: str):
@@ -366,8 +417,9 @@ def parse_m3u(text: str, source_id: str):
         line = raw_line.strip()
         if not line:
             continue
-        if line.startswith('#EXTINF:'):
-            attrs = dict(ATTR_RE.findall(line))
+        upper = line.upper()
+        if upper.startswith('#EXTINF:'):
+            attrs = {k.lower(): (v1 if v1 != '' else v2) for k, v1, v2 in ATTR_RE.findall(line)}
             comma = line.rfind(',')
             title = line[comma + 1:].strip() if comma >= 0 else ''
             if not title:
@@ -381,6 +433,13 @@ def parse_m3u(text: str, source_id: str):
                 'logo': logo,
                 'group': group,
             }
+        elif upper.startswith('#EXTGRP:'):
+            grp = line.split(':', 1)[1].strip()
+            if grp:
+                if pending is None:
+                    pending = {'name': '', 'logo': '', 'group': grp}
+                else:
+                    pending['group'] = grp
         elif line.startswith('#'):
             continue
         else:
@@ -388,12 +447,13 @@ def parse_m3u(text: str, source_id: str):
                 cid = channel_id_for(line)
                 if cid not in seen:
                     seen.add(cid)
-                    meta = pending or {'name': os.path.basename(urllib.parse.urlparse(line).path) or line, 'logo': '', 'group': 'Geral'}
+                    fallback_name = os.path.basename(urllib.parse.urlparse(line).path) or line
+                    meta = pending or {'name': fallback_name, 'logo': '', 'group': 'Geral'}
                     channels.append({
                         'id': cid,
-                        'name': meta['name'],
+                        'name': meta['name'] or fallback_name,
                         'url': line,
-                        'group': meta['group'],
+                        'group': meta['group'] or 'Geral',
                         'logo': meta['logo'],
                         'sourceId': source_id,
                     })
@@ -405,8 +465,10 @@ def fetch_url_bytes(url: str, max_bytes: int, timeout: int = 12, require_public:
     ok = is_safe_public_http_url(url) if require_public else is_valid_http_url(url)
     if not ok:
         raise ValueError('URL bloqueada ou inválida (use http:// ou https:// público)')
-    opener = urllib.request.build_opener(_SafeRedirectHandler(require_public))
-    req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+    # Se a URL inicial já for pública, exige que redirecionamentos também permaneçam públicos
+    redir_public = True if require_public else is_safe_public_http_url(url)
+    opener = urllib.request.build_opener(_SafeRedirectHandler(redir_public))
+    req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT, 'Accept': '*/*'})
     with opener.open(req, timeout=timeout) as resp:
         buf = bytearray()
         while True:
@@ -501,6 +563,10 @@ class IptvWindow(Adw.ApplicationWindow):
         self.search_text = ''
         self.filtered_channels = []
 
+        self._loaded_mtimes = (
+            os.path.getmtime(DATA_PATH) if os.path.isfile(DATA_PATH) else 0,
+            os.path.getmtime(CHANNELS_PATH) if os.path.isfile(CHANNELS_PATH) else 0,
+        )
         self._init_gstreamer()
         self._build_ui()
         self._apply_mode(initial=True)
@@ -1278,14 +1344,18 @@ class IptvWindow(Adw.ApplicationWindow):
             with open(path, 'rb') as f:
                 raw = f.read(MAX_PLAYLIST_BYTES + 1)
             if len(raw) > MAX_PLAYLIST_BYTES:
-                self.sb_status.set_label('Arquivo muito grande (máx. 16 MB).')
+                self.sb_status.set_label('Arquivo muito grande (máx. 48 MB).')
                 return
             name = os.path.splitext(os.path.basename(path))[0]
             sid = hashlib.sha1(f'file:{os.path.abspath(path)}'.encode('utf-8')).hexdigest()[:12]
             parsed = parse_m3u(decode_playlist(raw), sid)
+            if not parsed:
+                self.sb_status.set_label(f'Nenhum canal válido encontrado em "{name}".')
+                return
             self._upsert_source({'id': sid, 'name': name, 'type': 'file', 'location': os.path.abspath(path), 'enabled': True}, parsed)
+            self._switch_tab('all')
             self.sb_status.set_label(f'Importados {len(parsed)} canais de "{name}".')
-            if parsed and not self.current_channel:
+            if not self.current_channel:
                 self.toggle_sidebar(True)
         except Exception as e:
             self.sb_status.set_label(f'Erro ao ler arquivo: {e}')
@@ -1346,10 +1416,13 @@ class IptvWindow(Adw.ApplicationWindow):
                     sid = hashlib.sha1(f'url:{url}'.encode('utf-8')).hexdigest()[:12]
                     parsed = []
                     if is_valid_http_url(url):
-                        raw = fetch_url_bytes(url, MAX_PLAYLIST_BYTES, timeout=15, require_public=False)
+                        raw = fetch_url_bytes(url, MAX_PLAYLIST_BYTES, timeout=30, require_public=False)
                         text = decode_playlist(raw)
-                        if '#EXTINF' in text or '#EXTM3U' in text:
+                        head = text.lstrip()[:4096]
+                        if M3U_HEADER_RE.search(head):
                             parsed = parse_m3u(text, sid)
+                        elif head[:256].lower().startswith(('<!doctype html', '<html')):
+                            raise ValueError('A URL retornou uma página HTML, não uma lista .m3u/.m3u8 nem um stream.')
                     if not parsed:
                         # Trata como canal único direto (HLS .m3u8 de stream ou rtsp/rtmp)
                         parsed = [{
@@ -1364,6 +1437,7 @@ class IptvWindow(Adw.ApplicationWindow):
 
                     def _done():
                         self._upsert_source(src, parsed)
+                        self._switch_tab('all')
                         self.sb_status.set_label(f'Adicionados {len(parsed)} canais de "{name}".')
                         dlg.close()
                         return False
@@ -1392,7 +1466,7 @@ class IptvWindow(Adw.ApplicationWindow):
                 kept.append(c)
                 existing_ids.add(c['id'])
         self.data['channels'] = kept
-        save_data(self.data)
+        save_data(self.data, save_channels=True)
         self._rebuild_groups()
         self._rebuild_channel_list()
         self._rebuild_sources_list()
@@ -1400,7 +1474,7 @@ class IptvWindow(Adw.ApplicationWindow):
     def remove_source(self, sid: str):
         self.data['sources'] = [s for s in self.data.get('sources', []) if s['id'] != sid]
         self.data['channels'] = [c for c in self.data.get('channels', []) if c.get('sourceId') != sid]
-        save_data(self.data)
+        save_data(self.data, save_channels=True)
         self._rebuild_groups()
         self._rebuild_channel_list()
         self._rebuild_sources_list()
@@ -1421,13 +1495,15 @@ class IptvWindow(Adw.ApplicationWindow):
                             raw = f.read(MAX_PLAYLIST_BYTES)
                         parsed = parse_m3u(decode_playlist(raw), src['id'])
                     elif src['type'] == 'url' and is_valid_http_url(src['location']):
-                        raw = fetch_url_bytes(src['location'], MAX_PLAYLIST_BYTES, timeout=15, require_public=False)
+                        raw = fetch_url_bytes(src['location'], MAX_PLAYLIST_BYTES, timeout=30, require_public=False)
                         text = decode_playlist(raw)
-                        if '#EXTINF' in text or '#EXTM3U' in text:
+                        if M3U_HEADER_RE.search(text.lstrip()[:4096]):
                             parsed = parse_m3u(text, src['id'])
                         else:
                             continue
                     else:
+                        continue
+                    if not parsed:
                         continue
                     GLib.idle_add(lambda s=src, p=parsed: self._upsert_source(s, p) or False)
                     updated += len(parsed)
@@ -1438,6 +1514,13 @@ class IptvWindow(Adw.ApplicationWindow):
         threading.Thread(target=_worker, daemon=True).start()
 
     # ---- Sidebar UI ----
+
+    def _switch_tab(self, tid: str):
+        btn = self.tab_buttons.get(tid)
+        if btn and not btn.get_active():
+            btn.set_active(True)
+        elif btn:
+            self._on_tab_toggled(btn, tid)
 
     def _on_tab_toggled(self, btn, tid):
         if not btn.get_active():
@@ -1687,9 +1770,20 @@ class IptvApp(Adw.Application):
             return 0
 
         win = self._ensure_win()
-        win.data = load_data()
-        win._rebuild_channel_list()
-        win._rebuild_sources_list()
+        is_quick_ctrl = (
+            (args.toggle_pause or args.toggle_mute or args.next or args.prev or args.toggle_pip)
+            and not (args.play or args.url or args.manage or args.import_file or args.add_url)
+        )
+        if not is_quick_ctrl:
+            cur_mtimes = (
+                os.path.getmtime(DATA_PATH) if os.path.isfile(DATA_PATH) else 0,
+                os.path.getmtime(CHANNELS_PATH) if os.path.isfile(CHANNELS_PATH) else 0,
+            )
+            if cur_mtimes != getattr(win, '_loaded_mtimes', None):
+                win.data = load_data()
+                win._loaded_mtimes = cur_mtimes
+                win._rebuild_channel_list()
+                win._rebuild_sources_list()
 
         if args.pip:
             win.toggle_pip_mode(True)
