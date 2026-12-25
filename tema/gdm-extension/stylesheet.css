@@ -31,7 +31,7 @@
 /* Linha flutuante limpa: Avatar circular + Pílula de senha em vidro líquido (sem bloco de fundo) */
 .sd-gdm-prompt-row {
     width: auto;
-    spacing: 10px;
+    spacing: 12px;
     padding: 0;
     border-radius: 0;
     background-color: transparent;
@@ -41,6 +41,7 @@
 .sd-gdm-prompt-row .user-widget {
     spacing: 0;
 }
+.sd-gdm-avatar,
 .sd-gdm-prompt-row .sd-gdm-avatar,
 .sd-gdm-prompt-row .user-icon {
     icon-size: 58px;
@@ -54,15 +55,15 @@
 }
 .sd-gdm-prompt-row .login-dialog-input-well {
     spacing: 4px;
-    width: 286px;
+    width: 254px;
 }
 .sd-gdm-prompt-row .login-dialog-button-box {
     spacing: 0;
-    padding-top: 13px;
+    padding-top: 12px;
 }
 .sd-gdm-prompt-row .login-dialog-prompt-entry {
-    min-width: 224px;
-    max-width: 260px;
+    min-width: 220px;
+    max-width: 244px;
     min-height: 20px;
     height: 20px;
     padding: 6px 15px;
@@ -131,7 +132,150 @@
     color: rgba(255, 255, 255, 0.78);
 }
 .sd-gdm-power-btn:hover,
-.sd-gdm-power-btn:focus {
-    background-color: rgba(255, 255, 255, 0.18);
+.sd-gdm-power-btn:focus,
+.sd-gdm-power-btn-active {
+    background-color: rgba(255, 255, 255, 0.20);
     color: #ffffff;
+}
+
+/* Seletor de usuários Liquid Glass + criador de usuário inline */
+.sd-gdm-user-picker {
+    spacing: 10px;
+}
+.sd-gdm-user-cards-row {
+    spacing: 14px;
+}
+.sd-gdm-user-card {
+    padding: 10px 14px;
+    border-radius: 22px;
+    background-color: rgba(18, 20, 26, 0.44);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    min-width: 96px;
+    transition-duration: 140ms;
+}
+.sd-gdm-user-card:hover,
+.sd-gdm-user-card:focus {
+    background-color: rgba(24, 28, 38, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.56);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44);
+}
+.sd-gdm-user-card-inner {
+    spacing: 8px;
+}
+.sd-gdm-user-card-name {
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 12px;
+    font-weight: 600;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+.sd-gdm-action-avatar {
+    width: 58px;
+    height: 58px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1.5px solid rgba(255, 255, 255, 0.34);
+    color: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+/* Formulário Liquid Glass para criar novo usuário */
+.sd-gdm-create-box {
+    spacing: 10px;
+    padding: 16px 20px;
+    width: 310px;
+    border-radius: 26px;
+    background-color: rgba(16, 18, 24, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+}
+.sd-gdm-create-header {
+    spacing: 8px;
+}
+.sd-gdm-create-title {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+.sd-gdm-create-entry {
+    min-height: 20px;
+    padding: 7px 14px;
+    font-size: 0.90em;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    caret-color: #ffffff;
+}
+.sd-gdm-create-entry:focus {
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.50);
+}
+.sd-gdm-create-entry StLabel.hint-text {
+    color: rgba(255, 255, 255, 0.54);
+}
+.sd-gdm-role-row {
+    spacing: 8px;
+}
+.sd-gdm-role-btn {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.sd-gdm-role-btn:hover,
+.sd-gdm-role-btn:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-gdm-role-btn-active {
+    background-color: rgba(255, 255, 255, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.52);
+    color: #ffffff;
+}
+.sd-gdm-create-hint {
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 11px;
+    text-align: center;
+}
+.sd-gdm-create-status {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.60);
+}
+.sd-gdm-create-error {
+    color: #ffd60a;
+}
+.sd-gdm-create-actions {
+    spacing: 10px;
+    padding-top: 2px;
+}
+.sd-gdm-create-btn {
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.sd-gdm-create-btn:hover,
+.sd-gdm-create-btn:focus {
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+.sd-gdm-create-btn-primary {
+    background-color: rgba(255, 255, 255, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    color: #ffffff;
+}
+.sd-gdm-create-btn-primary:hover,
+.sd-gdm-create-btn-primary:focus {
+    background-color: rgba(255, 255, 255, 0.36);
 }

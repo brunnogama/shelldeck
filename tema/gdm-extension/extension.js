@@ -15,12 +15,83 @@ import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
+import * as UserWidget from 'resource:///org/gnome/shell/ui/userWidget.js';
 
 const DATA_DIR = '/usr/share/shelldeck-gdm';
 const CONFIG_PATH = `${DATA_DIR}/config.json`;
 const WALLPAPER_PATH = `${DATA_DIR}/wallpaper.png`;
 const STATUS_PATH = '/var/cache/shelldeck-gdm/status.json';
 const DEC = new TextDecoder();
+const USERNAME_RE = /^[a-z_][a-z0-9_-]{0,31}$/;
+const FULLNAME_FORBIDDEN_RE = /[:,=\r\n\x00-\x1f]/;
+const RESERVED_USERNAMES = new Set([
+    'root', 'gdm', 'nobody', 'daemon', 'bin', 'sys', 'sync', 'games',
+    'man', 'lp', 'mail', 'news', 'uucp', 'proxy', 'www-data', 'backup',
+    'list', 'irc', 'gnats', 'systemd-network', 'systemd-resolve', 'dbus',
+]);
+
+function hashPasswordAsync(password, cancellable) {
+    return new Promise((resolve, reject) => {
+        try {
+            const proc = new Gio.Subprocess({
+                argv: ['/usr/bin/openssl', 'passwd', '-6', '-stdin'],
+                flags: Gio.SubprocessFlags.STDIN_PIPE |
+                    Gio.SubprocessFlags.STDOUT_PIPE |
+                    Gio.SubprocessFlags.STDERR_PIPE,
+            });
+            proc.init(cancellable);
+            proc.communicate_utf8_async(`${password}\n`, cancellable, (p, res) => {
+                try {
+                    const [, stdout, stderr] = p.communicate_utf8_finish(res);
+                    if (!p.get_successful()) {
+                        reject(new Error((stderr || '').trim() || 'openssl failed'));
+                        return;
+                    }
+                    const hash = (stdout || '').trim();
+                    if (!hash.startsWith('$6$')) {
+                        reject(new Error('invalid password hash'));
+                        return;
+                    }
+                    resolve(hash);
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        } catch (e) {
+            reject(e);
+        }
+    });
+}
+
+function sanitizeUsername(name) {
+    return String(name || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '')
+        .replace(/^[^a-z_]+/, '')
+        .slice(0, 32);
+}
+
+function dbusCallAsync(bus, dest, path, iface, method, params, replyType, flags, timeoutMs, cancellable) {
+    return new Promise((resolve, reject) => {
+        try {
+            bus.call(
+                dest, path, iface, method, params, replyType,
+                flags, timeoutMs, cancellable,
+                (conn, res) => {
+                    try {
+                        resolve(conn.call_finish(res));
+                    } catch (e) {
+                        reject(e);
+                    }
+                }
+            );
+        } catch (e) {
+            reject(e);
+        }
+    });
+}
 
 const DAYS_SHORT_PT = ['Dom.', 'Seg.', 'Ter.', 'Qua.', 'Qui.', 'Sex.', 'Sáb.'];
 const MONTHS_SHORT_PT = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
@@ -185,11 +256,17 @@ export default class ShellDeckGdmExtension extends Extension {
         this._backdrop = null;
         this._clockCanvas = null;
         this._pillsRow = null;
+        this._userPicker = null;
         this._powerBar = null;
+        this._createUserMode = false;
+        this._createBusy = false;
+        this._lastUserName = null;
+        this._pickerFirstFocus = null;
         this._tickId = 0;
         this._dialogPollId = 0;
         this._autoSelectId = 0;
         this._revealIdleId = 0;
+        this._focusIdleId = 0;
         this._panelHoverId = 0;
         this._panelKeyId = 0;
         this._panelReveal = false;
@@ -251,14 +328,26 @@ export default class ShellDeckGdmExtension extends Extension {
             return Clutter.EVENT_PROPAGATE;
         });
 
-        // Acessibilidade por teclado: F10 alterna visibilidade da barra superior (energia/acessibilidade/teclado)
+        // Acessibilidade por teclado: F10 alterna barra superior; Esc fecha o seletor Liquid Glass
         this._panelKeyId = global.stage.connect('captured-event', (_s, ev) => {
             if (this._destroyed || ev.type() !== Clutter.EventType.KEY_PRESS)
                 return Clutter.EVENT_PROPAGATE;
-            if (ev.get_key_symbol() === Clutter.KEY_F10) {
+            const sym = ev.get_key_symbol();
+            if (sym === Clutter.KEY_F10) {
                 this._panelReveal = !this._panelReveal;
                 panelBox.visible = this._panelReveal;
                 return Clutter.EVENT_STOP;
+            }
+            if (sym === Clutter.KEY_Escape && this._userPicker?.visible) {
+                if (this._createBusy)
+                    return Clutter.EVENT_STOP;
+                if (this._createUserMode) {
+                    this._createUserMode = false;
+                    this._rebuildUserPicker();
+                    return Clutter.EVENT_STOP;
+                }
+                if (this._returnToLastUser())
+                    return Clutter.EVENT_STOP;
             }
             return Clutter.EVENT_PROPAGATE;
         });
@@ -406,11 +495,18 @@ export default class ShellDeckGdmExtension extends Extension {
             try { this._pillsRow.destroy(); } catch (_e) {}
             this._pillsRow = null;
         }
+        if (this._userPicker) {
+            try { this._userPicker.destroy(); } catch (_e) {}
+            this._userPicker = null;
+        }
         if (this._powerBar) {
             try { this._powerBar.destroy(); } catch (_e) {}
             this._powerBar = null;
         }
         this._switchUserBtn = null;
+        this._pickerFirstFocus = null;
+        this._createUserMode = false;
+        this._createBusy = false;
     }
 
     _buildOverlayWidgets() {
@@ -426,9 +522,36 @@ export default class ShellDeckGdmExtension extends Extension {
             visible: false,
         });
         this._pillsRow.connect('notify::width', () => this._positionOverlayWidgets());
+        this._pillsRow.connect('notify::height', () => this._positionOverlayWidgets());
         lockGroup.add_child(this._pillsRow);
 
-        // 2) Cápsula discreta no canto inferior direito (Trocar usuário + Energia)
+        // 2) Seletor de usuários + criador de usuário no tema Liquid Glass atual
+        this._userPicker = new St.BoxLayout({
+            style_class: 'sd-gdm-user-picker',
+            orientation: Clutter.Orientation.VERTICAL,
+            x_align: Clutter.ActorAlign.CENTER,
+            reactive: true,
+            visible: false,
+        });
+        this._userPicker.connect('notify::width', () => this._positionOverlayWidgets());
+        this._userPicker.connect('notify::height', () => this._positionOverlayWidgets());
+        this._userPicker.connect('key-press-event', (_actor, ev) => {
+            if (ev.get_key_symbol() === Clutter.KEY_Escape) {
+                if (this._createBusy)
+                    return Clutter.EVENT_STOP;
+                if (this._createUserMode) {
+                    this._createUserMode = false;
+                    this._rebuildUserPicker();
+                    return Clutter.EVENT_STOP;
+                }
+                if (this._returnToLastUser())
+                    return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+        lockGroup.add_child(this._userPicker);
+
+        // 3) Cápsula discreta no canto inferior direito (Trocar usuário + Energia)
         const sys = SystemActions.getDefault();
         this._sysActions = sys;
         this._powerBar = new St.BoxLayout({
@@ -447,11 +570,7 @@ export default class ShellDeckGdmExtension extends Extension {
             return btn;
         };
         this._switchUserBtn = mkPowerBtn('system-users-symbolic', 'Trocar usuário', () => {
-            try {
-                const cancelBtn = this._styledDialog?._authPrompt?.cancelButton;
-                if (cancelBtn)
-                    cancelBtn.emit('clicked', 1);
-            } catch (_e) {}
+            this._toggleUserPicker();
         });
         this._powerBar.add_child(this._switchUserBtn);
         const suspendBtn = mkPowerBtn('weather-clear-night-symbolic', 'Suspender', () => {
@@ -490,19 +609,37 @@ export default class ShellDeckGdmExtension extends Extension {
         this._refreshStatusPills();
     }
 
-    _positionOverlayWidgets() {
+    _getPromptLayoutMetrics() {
         const mon = Main.layoutManager.primaryMonitor;
         const mx = mon ? mon.x : 0;
         const my = mon ? mon.y : 0;
         const mw = mon ? mon.width : global.stage.width;
         const mh = mon ? mon.height : global.stage.height;
+        const bottomMargin = Math.max(36, Math.round(mh * 0.044));
+        const avatarH = 58;
+        const promptTopRel = mh - bottomMargin - avatarH;
+        return {mx, my, mw, mh, bottomMargin, avatarH, promptTopRel};
+    }
 
+    _positionOverlayWidgets() {
+        const {mx, my, mw, mh, bottomMargin, promptTopRel} = this._getPromptLayoutMetrics();
+        let dockTop = my + promptTopRel;
+
+        if (this._userPicker) {
+            const uw = this._userPicker.width || this._userPicker.get_preferred_width(-1)[1] || 0;
+            const uh = this._userPicker.height || this._userPicker.get_preferred_height(-1)[1] || 96;
+            const pickerY = Math.max(my + 60, my + mh - bottomMargin - uh);
+            this._userPicker.set_position(
+                mx + Math.round((mw - uw) / 2),
+                pickerY
+            );
+            if (this._userPicker.visible)
+                dockTop = pickerY;
+        }
         if (this._pillsRow) {
             const pw = this._pillsRow.width || this._pillsRow.get_preferred_width(-1)[1] || 0;
             const ph = this._pillsRow.height || this._pillsRow.get_preferred_height(-1)[1] || 30;
-            // Mantém folga fixa (~20 px) acima do topo do avatar/senha (~0.85·mh - 58) em qualquer resolução
-            const dockTop = my + Math.round(mh * 0.85) - 58;
-            const pillsY = Math.max(my + 40, dockTop - ph - 20);
+            const pillsY = Math.max(my + 40, dockTop - ph - 14);
             this._pillsRow.set_position(
                 mx + Math.round((mw - pw) / 2),
                 pillsY
@@ -516,6 +653,494 @@ export default class ShellDeckGdmExtension extends Extension {
                 my + mh - bh - 20
             );
         }
+    }
+
+    _returnToLastUser() {
+        const ul = this._styledDialog?._userList;
+        if (!ul?._items)
+            return false;
+        let target = null;
+        if (this._lastUserName) {
+            for (const item of ul._items.values()) {
+                if (item?.user?.get_user_name?.() === this._lastUserName) {
+                    target = item;
+                    break;
+                }
+            }
+        }
+        if (!target)
+            target = ul._items.values().next().value || null;
+        if (!target)
+            return false;
+        try {
+            ul.emit('activate', target);
+            return true;
+        } catch (_e) {
+            return false;
+        }
+    }
+
+    _toggleUserPicker() {
+        const dialog = this._styledDialog;
+        if (!dialog)
+            return;
+        if (this._userPicker?.visible) {
+            if (this._createUserMode) {
+                this._createUserMode = false;
+                this._rebuildUserPicker();
+                return;
+            }
+            this._returnToLastUser();
+            return;
+        }
+        if (dialog._userName)
+            this._lastUserName = dialog._userName;
+        this._createUserMode = false;
+        try {
+            const cancelBtn = dialog._authPrompt?.cancelButton;
+            if (cancelBtn)
+                cancelBtn.emit('clicked', 1);
+            else if (typeof dialog._showUserList === 'function')
+                dialog._showUserList();
+        } catch (_e) {}
+    }
+
+    _focusPickerSoon() {
+        if (this._focusIdleId) {
+            GLib.source_remove(this._focusIdleId);
+            this._focusIdleId = 0;
+        }
+        this._focusIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._focusIdleId = 0;
+            const target = this._pickerFirstFocus;
+            if (!this._destroyed && this._userPicker?.visible && target && target.get_stage()) {
+                try { target.grab_key_focus(); } catch (_e) {}
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _rebuildUserPicker() {
+        if (this._destroyed || !this._userPicker)
+            return;
+        this._pickerFirstFocus = null;
+        this._userPicker.destroy_all_children();
+
+        if (this._createUserMode) {
+            this._buildCreateUserForm();
+            this._syncPillsVisibility();
+            this._positionOverlayWidgets();
+            return;
+        }
+
+        const dialog = this._styledDialog;
+        const ul = dialog?._userList;
+        const row = new St.BoxLayout({
+            style_class: 'sd-gdm-user-cards-row',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        this._userPicker.add_child(row);
+
+        let firstBtn = null;
+        if (ul?._items) {
+            for (const item of ul._items.values()) {
+                const user = item?.user;
+                if (!user)
+                    continue;
+                const uname = user.get_user_name?.() || '';
+                const displayName = user.get_real_name?.() || uname || 'Usuário';
+                const card = new St.Button({
+                    style_class: 'sd-gdm-user-card',
+                    reactive: true,
+                    can_focus: true,
+                    accessible_name: displayName,
+                });
+                if (user.is_logged_in?.())
+                    card.add_style_pseudo_class('logged-in');
+                const box = new St.BoxLayout({
+                    orientation: Clutter.Orientation.VERTICAL,
+                    x_align: Clutter.ActorAlign.CENTER,
+                    style_class: 'sd-gdm-user-card-inner',
+                });
+                const avatar = new UserWidget.Avatar(user, {
+                    styleClass: 'user-icon sd-gdm-avatar',
+                    iconSize: 58,
+                });
+                avatar.x_align = Clutter.ActorAlign.CENTER;
+                avatar.update();
+                box.add_child(avatar);
+                box.add_child(new St.Label({
+                    text: displayName,
+                    style_class: 'sd-gdm-user-card-name',
+                    x_align: Clutter.ActorAlign.CENTER,
+                }));
+                card.set_child(box);
+                card.connect('clicked', () => {
+                    this._lastUserName = uname;
+                    try { ul.emit('activate', item); } catch (_e) {}
+                });
+                row.add_child(card);
+                if (!firstBtn)
+                    firstBtn = card;
+            }
+        }
+
+        // Botão "+ Novo usuário" no mesmo estilo Liquid Glass
+        const addCard = new St.Button({
+            style_class: 'sd-gdm-user-card sd-gdm-user-card-action',
+            reactive: true,
+            can_focus: true,
+            accessible_name: 'Novo usuário',
+        });
+        const addBox = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            x_align: Clutter.ActorAlign.CENTER,
+            style_class: 'sd-gdm-user-card-inner',
+        });
+        const addCircle = new St.Bin({
+            style_class: 'sd-gdm-action-avatar',
+            x_align: Clutter.ActorAlign.CENTER,
+            child: new St.Icon({icon_name: 'list-add-symbolic', icon_size: 22}),
+        });
+        addBox.add_child(addCircle);
+        addBox.add_child(new St.Label({
+            text: 'Novo usuário',
+            style_class: 'sd-gdm-user-card-name',
+            x_align: Clutter.ActorAlign.CENTER,
+        }));
+        addCard.set_child(addBox);
+        addCard.connect('clicked', () => {
+            this._createUserMode = true;
+            this._rebuildUserPicker();
+        });
+        row.add_child(addCard);
+
+        // Botão "Outro usuário" (login manual de conta não listada / domínio)
+        if (dialog?._notListedButton) {
+            const otherCard = new St.Button({
+                style_class: 'sd-gdm-user-card sd-gdm-user-card-action',
+                reactive: true,
+                can_focus: true,
+                accessible_name: 'Outro usuário',
+            });
+            const otherBox = new St.BoxLayout({
+                orientation: Clutter.Orientation.VERTICAL,
+                x_align: Clutter.ActorAlign.CENTER,
+                style_class: 'sd-gdm-user-card-inner',
+            });
+            const otherCircle = new St.Bin({
+                style_class: 'sd-gdm-action-avatar',
+                x_align: Clutter.ActorAlign.CENTER,
+                child: new St.Icon({icon_name: 'avatar-default-symbolic', icon_size: 20}),
+            });
+            otherBox.add_child(otherCircle);
+            otherBox.add_child(new St.Label({
+                text: 'Outro',
+                style_class: 'sd-gdm-user-card-name',
+                x_align: Clutter.ActorAlign.CENTER,
+            }));
+            otherCard.set_child(otherBox);
+            otherCard.connect('clicked', () => {
+                try {
+                    if (typeof dialog._hideUserListAskForUsernameAndBeginVerification === 'function')
+                        dialog._hideUserListAskForUsernameAndBeginVerification();
+                    else
+                        dialog._notListedButton.emit('clicked', 1);
+                } catch (_e) {}
+            });
+            row.add_child(otherCard);
+        }
+
+        this._pickerFirstFocus = firstBtn || addCard;
+        this._syncPillsVisibility();
+        this._positionOverlayWidgets();
+        if (this._userPicker.visible)
+            this._focusPickerSoon();
+    }
+
+    _buildCreateUserForm() {
+        const panel = new St.BoxLayout({
+            style_class: 'sd-gdm-create-box',
+            orientation: Clutter.Orientation.VERTICAL,
+        });
+        this._userPicker.add_child(panel);
+
+        const header = new St.BoxLayout({
+            style_class: 'sd-gdm-create-header',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        header.add_child(new St.Icon({
+            icon_name: 'contact-new-symbolic',
+            icon_size: 16,
+            style_class: 'sd-gdm-pill-icon',
+        }));
+        header.add_child(new St.Label({
+            text: 'Criar novo usuário',
+            style_class: 'sd-gdm-create-title',
+            y_align: Clutter.ActorAlign.CENTER,
+        }));
+        panel.add_child(header);
+
+        const fullNameEntry = new St.Entry({
+            style_class: 'sd-gdm-create-entry',
+            hint_text: 'Nome completo',
+            can_focus: true,
+        });
+        const usernameEntry = new St.Entry({
+            style_class: 'sd-gdm-create-entry',
+            hint_text: 'Nome de usuário (ex.: maria)',
+            can_focus: true,
+        });
+        const passwordEntry = new St.PasswordEntry({
+            style_class: 'sd-gdm-create-entry',
+            hint_text: 'Senha (mín. 4 caracteres)',
+            can_focus: true,
+        });
+        const confirmEntry = new St.PasswordEntry({
+            style_class: 'sd-gdm-create-entry',
+            hint_text: 'Confirmar senha',
+            can_focus: true,
+        });
+
+        let userEditedUsername = false;
+        let syncingUsername = false;
+        fullNameEntry.clutter_text.connect('text-changed', () => {
+            if (userEditedUsername)
+                return;
+            syncingUsername = true;
+            usernameEntry.set_text(sanitizeUsername(fullNameEntry.get_text()));
+            syncingUsername = false;
+        });
+        usernameEntry.clutter_text.connect('text-changed', () => {
+            if (!syncingUsername)
+                userEditedUsername = usernameEntry.get_text().trim().length > 0;
+        });
+
+        panel.add_child(fullNameEntry);
+        panel.add_child(usernameEntry);
+        panel.add_child(passwordEntry);
+        panel.add_child(confirmEntry);
+
+        let isAdmin = false;
+        const roleRow = new St.BoxLayout({
+            style_class: 'sd-gdm-role-row',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        const stdBtn = new St.Button({
+            label: 'Padrão',
+            style_class: 'sd-gdm-role-btn sd-gdm-role-btn-active',
+            reactive: true,
+            can_focus: true,
+        });
+        const admBtn = new St.Button({
+            label: 'Administrador',
+            style_class: 'sd-gdm-role-btn',
+            reactive: true,
+            can_focus: true,
+        });
+        const syncRoleBtns = () => {
+            if (isAdmin) {
+                stdBtn.remove_style_class_name('sd-gdm-role-btn-active');
+                admBtn.add_style_class_name('sd-gdm-role-btn-active');
+            } else {
+                admBtn.remove_style_class_name('sd-gdm-role-btn-active');
+                stdBtn.add_style_class_name('sd-gdm-role-btn-active');
+            }
+        };
+        stdBtn.connect('clicked', () => { isAdmin = false; syncRoleBtns(); });
+        admBtn.connect('clicked', () => { isAdmin = true; syncRoleBtns(); });
+        roleRow.add_child(stdBtn);
+        roleRow.add_child(admBtn);
+        panel.add_child(roleRow);
+
+        const hintLabel = new St.Label({
+            text: 'Requer autorização de administrador para criar a conta',
+            style_class: 'sd-gdm-create-hint',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        hintLabel.clutter_text.line_wrap = true;
+        panel.add_child(hintLabel);
+
+        const statusLabel = new St.Label({
+            text: '',
+            style_class: 'sd-gdm-create-status sd-gdm-create-error',
+            x_align: Clutter.ActorAlign.CENTER,
+            visible: false,
+        });
+        statusLabel.clutter_text.line_wrap = true;
+        panel.add_child(statusLabel);
+
+        const actions = new St.BoxLayout({
+            style_class: 'sd-gdm-create-actions',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        const cancelBtn = new St.Button({
+            label: 'Cancelar',
+            style_class: 'sd-gdm-create-btn',
+            reactive: true,
+            can_focus: true,
+        });
+        const createBtn = new St.Button({
+            label: 'Criar usuário',
+            style_class: 'sd-gdm-create-btn sd-gdm-create-btn-primary',
+            reactive: true,
+            can_focus: true,
+        });
+        actions.add_child(cancelBtn);
+        actions.add_child(createBtn);
+        panel.add_child(actions);
+
+        const setStatus = (msg, isError = true) => {
+            if (this._destroyed || !statusLabel.get_stage())
+                return;
+            statusLabel.text = msg;
+            statusLabel.visible = Boolean(msg);
+            if (isError)
+                statusLabel.add_style_class_name('sd-gdm-create-error');
+            else
+                statusLabel.remove_style_class_name('sd-gdm-create-error');
+            this._positionOverlayWidgets();
+        };
+
+        const submit = async () => {
+            if (this._createBusy || this._destroyed)
+                return;
+            const fullName = fullNameEntry.get_text().trim();
+            const username = usernameEntry.get_text().trim().toLowerCase();
+            const password = passwordEntry.get_text();
+            const confirm = confirmEntry.get_text();
+
+            if (fullName.length > 64 || FULLNAME_FORBIDDEN_RE.test(fullName)) {
+                setStatus('Nome completo inválido (evite :, =, vírgula e quebras de linha).');
+                return;
+            }
+            if (!USERNAME_RE.test(username)) {
+                setStatus('Use letras minúsculas, números, _ ou - (começando por letra).');
+                return;
+            }
+            if (RESERVED_USERNAMES.has(username)) {
+                setStatus('Este nome de usuário é reservado pelo sistema.');
+                return;
+            }
+            if (!password || password.length < 4 || /[\r\n]/.test(password)) {
+                setStatus('Informe uma senha com pelo menos 4 caracteres.');
+                return;
+            }
+            if (password !== confirm) {
+                setStatus('As senhas não coincidem.');
+                return;
+            }
+            const ul = this._styledDialog?._userList;
+            if (ul?._items) {
+                for (const item of ul._items.values()) {
+                    if (item?.user?.get_user_name?.() === username) {
+                        setStatus('Este nome de usuário já existe.');
+                        return;
+                    }
+                }
+            }
+            this._createBusy = true;
+            createBtn.reactive = false;
+            cancelBtn.reactive = false;
+            setStatus('Gerando hash seguro da senha...', false);
+            try {
+                const pwHash = await hashPasswordAsync(password, this._cancellable);
+                if (this._destroyed)
+                    return;
+                setStatus('Solicitando autorização de administrador...', false);
+                const res = await dbusCallAsync(
+                    Gio.DBus.system,
+                    'org.freedesktop.Accounts',
+                    '/org/freedesktop/Accounts',
+                    'org.freedesktop.Accounts',
+                    'CreateUser',
+                    new GLib.Variant('(ssi)', [username, fullName || username, isAdmin ? 1 : 0]),
+                    new GLib.VariantType('(o)'),
+                    Gio.DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION,
+                    60000,
+                    this._cancellable
+                );
+                if (this._destroyed)
+                    return;
+                const [userPath] = res.deep_unpack();
+                if (!userPath)
+                    throw new Error('empty userPath');
+
+                setStatus('Definindo senha da nova conta...', false);
+                await dbusCallAsync(
+                    Gio.DBus.system,
+                    'org.freedesktop.Accounts',
+                    userPath,
+                    'org.freedesktop.Accounts.User',
+                    'SetPassword',
+                    new GLib.Variant('(ss)', [pwHash, '']),
+                    null,
+                    Gio.DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION,
+                    15000,
+                    this._cancellable
+                );
+                if (this._destroyed)
+                    return;
+                await dbusCallAsync(
+                    Gio.DBus.system,
+                    'org.freedesktop.Accounts',
+                    userPath,
+                    'org.freedesktop.Accounts.User',
+                    'SetLocked',
+                    new GLib.Variant('(b)', [false]),
+                    null,
+                    Gio.DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION,
+                    15000,
+                    this._cancellable
+                );
+                if (this._destroyed)
+                    return;
+                passwordEntry.set_text('');
+                confirmEntry.set_text('');
+                this._createBusy = false;
+                this._createUserMode = false;
+                this._lastUserName = username;
+                this._rebuildUserPicker();
+            } catch (e) {
+                this._createBusy = false;
+                if (this._destroyed || !createBtn.get_stage())
+                    return;
+                createBtn.reactive = true;
+                cancelBtn.reactive = true;
+                const msg = String(e?.message || '');
+                if (/NotAuthorized|dismiss|cancel/i.test(msg))
+                    setStatus('Autorização cancelada ou negada.');
+                else if (/already exists|UserExists/i.test(msg))
+                    setStatus('Este nome de usuário já existe.');
+                else if (/InvalidName|reserved/i.test(msg))
+                    setStatus('Nome de usuário reservado ou inválido.');
+                else
+                    setStatus('Não foi possível concluir a criação ou definir a senha.');
+            }
+        };
+
+        cancelBtn.connect('clicked', () => {
+            if (this._createBusy)
+                return;
+            passwordEntry.set_text('');
+            confirmEntry.set_text('');
+            this._createUserMode = false;
+            this._rebuildUserPicker();
+        });
+        createBtn.connect('clicked', () => { submit().catch(() => {}); });
+        fullNameEntry.clutter_text.connect('activate', () => {
+            try { usernameEntry.grab_key_focus(); } catch (_e) {}
+        });
+        usernameEntry.clutter_text.connect('activate', () => {
+            try { passwordEntry.grab_key_focus(); } catch (_e) {}
+        });
+        passwordEntry.clutter_text.connect('activate', () => {
+            try { confirmEntry.grab_key_focus(); } catch (_e) {}
+        });
+        confirmEntry.clutter_text.connect('activate', () => { submit().catch(() => {}); });
+
+        this._pickerFirstFocus = fullNameEntry;
+        this._focusPickerSoon();
     }
 
     _readBatteryAsync() {
@@ -632,14 +1257,36 @@ export default class ShellDeckGdmExtension extends Extension {
     }
 
     _syncPillsVisibility() {
-        const selVisible = Boolean(
-            this._styledDialog?._userSelectionBox?.visible &&
-            !this._styledDialog?._authPrompt?.visible
+        const dialog = this._styledDialog;
+        const promptActive = Boolean(
+            dialog?._authPrompt?.visible &&
+            (dialog?._authPrompt?.opacity ?? 255) > 0
         );
-        if (this._pillsRow)
-            this._pillsRow.visible = !selVisible && this._pillsRow.get_n_children() > 0;
-        if (this._switchUserBtn)
-            this._switchUserBtn.visible = !selVisible;
+        const selVisible = Boolean(
+            dialog?._userSelectionBox?.visible &&
+            !promptActive
+        );
+        if (this._userPicker) {
+            const shouldShowPicker = selVisible && this._autoSelectedOnce;
+            const wasVisible = this._userPicker.visible;
+            this._userPicker.visible = shouldShowPicker;
+            if (!shouldShowPicker)
+                this._createUserMode = false;
+            else if (!wasVisible)
+                this._rebuildUserPicker();
+        }
+        if (this._pillsRow) {
+            const hideForCreate = Boolean(this._userPicker?.visible && this._createUserMode);
+            this._pillsRow.visible = !hideForCreate && this._pillsRow.get_n_children() > 0;
+        }
+        if (this._switchUserBtn) {
+            this._switchUserBtn.visible = true;
+            if (this._userPicker?.visible)
+                this._switchUserBtn.add_style_class_name('sd-gdm-power-btn-active');
+            else
+                this._switchUserBtn.remove_style_class_name('sd-gdm-power-btn-active');
+        }
+        this._positionOverlayWidgets();
     }
 
     _watchDialog() {
@@ -737,13 +1384,14 @@ export default class ShellDeckGdmExtension extends Extension {
                 }
             }
 
-            // Se houver EXATAMENTE 1 usuário após o carregamento da lista, abre direto no Avatar + Senha
-            // mantendo a caixa de seleção oculta (opacity = 0) durante a checagem para evitar piscar a UI antiga.
+            // Mantém a caixa antiga de seleção oculta (substituída pelo seletor Liquid Glass)
+            // e, se houver EXATAMENTE 1 usuário após o carregamento, abre direto no Avatar + Senha.
             const ul = dialog._userList;
             if (ul) {
                 const revealSelection = () => {
-                    if (dialog._userSelectionBox)
-                        dialog._userSelectionBox.opacity = 255;
+                    this._syncPillsVisibility();
+                    if (this._userPicker?.visible)
+                        this._rebuildUserPicker();
                 };
 
                 const scheduleAutoSelect = () => {
@@ -767,21 +1415,22 @@ export default class ShellDeckGdmExtension extends Extension {
                             if (tries < 120)
                                 return GLib.SOURCE_CONTINUE;
                             this._autoSelectId = 0;
+                            this._autoSelectedOnce = true;
                             revealSelection();
                             return GLib.SOURCE_REMOVE;
                         }
                         this._autoSelectId = 0;
                         const count = ul.numItems?.() ?? 0;
                         if (count !== 1) {
-                            // 2+ usuários (ou lista vazia): nunca faz auto-seleção e mostra a lista normalmente
+                            // 2+ usuários (ou lista vazia): mostra o seletor Liquid Glass
                             this._autoSelectedOnce = true;
                             revealSelection();
                         } else if (dialog._userSelectionBox?.visible && !dialog._authPrompt?.visible) {
                             const first = ul._items?.values?.().next?.().value;
                             if (first) {
                                 this._autoSelectedOnce = true;
+                                this._lastUserName = first.user?.get_user_name?.() || null;
                                 try { ul.emit('activate', first); } catch (_e) {}
-                                // Restaura opacidade após trocar para o prompt de senha (caso o usuário clique em Voltar)
                                 if (this._revealIdleId) {
                                     GLib.source_remove(this._revealIdleId);
                                     this._revealIdleId = 0;
@@ -793,24 +1442,74 @@ export default class ShellDeckGdmExtension extends Extension {
                                     return GLib.SOURCE_REMOVE;
                                 });
                             } else {
+                                this._autoSelectedOnce = true;
                                 revealSelection();
                             }
                         } else {
+                            this._autoSelectedOnce = true;
                             revealSelection();
                         }
                         return GLib.SOURCE_REMOVE;
                     });
                 };
-                ul.connectObject('item-added', scheduleAutoSelect, this);
-                dialog._userSelectionBox?.connectObject('notify::visible', () => {
-                    this._syncPillsVisibility();
-                    scheduleAutoSelect();
-                }, this);
-                dialog._authPrompt?.connectObject('notify::visible', () => {
-                    this._syncPillsVisibility();
-                }, this);
-                if (!this._autoSelectedOnce && dialog._userSelectionBox)
+                ul.connectObject(
+                    'item-added', () => {
+                        scheduleAutoSelect();
+                        if (this._userPicker?.visible && !this._createUserMode)
+                            this._rebuildUserPicker();
+                    },
+                    'item-removed', () => {
+                        if (this._userPicker?.visible && !this._createUserMode)
+                            this._rebuildUserPicker();
+                    },
+                    this
+                );
+                dialog._userSelectionBox?.connectObject(
+                    'notify::visible', () => {
+                        if (dialog._userSelectionBox) {
+                            dialog._userSelectionBox.remove_transition('opacity');
+                            dialog._userSelectionBox.opacity = 0;
+                            dialog._userSelectionBox.reactive = false;
+                        }
+                        this._syncPillsVisibility();
+                        scheduleAutoSelect();
+                    },
+                    'notify::opacity', () => {
+                        if (!this._destroyed && dialog._userSelectionBox && dialog._userSelectionBox.opacity !== 0) {
+                            dialog._userSelectionBox.remove_transition('opacity');
+                            dialog._userSelectionBox.opacity = 0;
+                        }
+                    },
+                    this
+                );
+                dialog._authPrompt?.connectObject(
+                    'notify::visible', () => {
+                        if (dialog._authPrompt?.visible && dialog._userName)
+                            this._lastUserName = dialog._userName;
+                        this._syncPillsVisibility();
+                        this._positionDialog();
+                    },
+                    'notify::opacity', () => {
+                        this._syncPillsVisibility();
+                    },
+                    'notify::allocation', () => {
+                        this._positionDialog();
+                    },
+                    this
+                );
+                if (dialog._userSelectionBox) {
+                    dialog._userSelectionBox.remove_transition('opacity');
                     dialog._userSelectionBox.opacity = 0;
+                    dialog._userSelectionBox.reactive = false;
+                }
+                // Evita que o foco de teclado fique preso na lista nativa oculta
+                global.stage.connectObject('notify::key-focus', () => {
+                    if (this._destroyed || !this._userPicker?.visible)
+                        return;
+                    const kf = global.stage.key_focus;
+                    if (kf && dialog._userSelectionBox?.contains?.(kf))
+                        this._focusPickerSoon();
+                }, this);
                 this._syncPillsVisibility();
                 scheduleAutoSelect();
             }
@@ -825,16 +1524,23 @@ export default class ShellDeckGdmExtension extends Extension {
         const dialog = this._styledDialog;
         if (!dialog)
             return;
-        const mon = Main.layoutManager.primaryMonitor;
-        const h = mon ? mon.height : global.stage.height;
-        // Posiciona avatar + campo de senha mais abaixo (~85% da altura), logo abaixo das pílulas
-        const offsetY = Math.round(h * 0.35);
+        const {my, mh, promptTopRel} = this._getPromptLayoutMetrics();
         try {
-            if (dialog._authPrompt)
-                dialog._authPrompt.translation_y = offsetY;
+            const ap = dialog._authPrompt;
+            if (ap && ap.get_stage()) {
+                // Usa a coordenada real transformada na tela (descontando translation_y atual)
+                // para posicionar exatamente em my + promptTopRel mesmo quando ap.y === 0.
+                const [, curScreenY] = ap.get_transformed_position();
+                const curTy = Number.isFinite(ap.translation_y) ? ap.translation_y : 0;
+                const baseScreenY = Number.isFinite(curScreenY) ? (curScreenY - curTy) : my;
+                const nextTy = Math.round(my + promptTopRel - baseScreenY);
+                if (ap.translation_y !== nextTy)
+                    ap.translation_y = nextTy;
+            }
             if (dialog._userSelectionBox)
-                dialog._userSelectionBox.translation_y = Math.round(h * 0.18);
+                dialog._userSelectionBox.translation_y = Math.round(mh * 0.18);
         } catch (_e) {}
+        this._positionOverlayWidgets();
     }
 
     disable() {
@@ -861,9 +1567,14 @@ export default class ShellDeckGdmExtension extends Extension {
             GLib.source_remove(this._revealIdleId);
             this._revealIdleId = 0;
         }
+        if (this._focusIdleId) {
+            GLib.source_remove(this._focusIdleId);
+            this._focusIdleId = 0;
+        }
 
         try { Main.layoutManager.disconnectObject(this); } catch (_e) {}
         try { Main.screenShield?._lockDialogGroup?.disconnectObject(this); } catch (_e) {}
+        try { global.stage.disconnectObject(this); } catch (_e) {}
         try { this._sysActions?.disconnectObject(this); } catch (_e) {}
         this._sysActions = null;
         this._restoreTopPanel();
@@ -897,6 +1608,7 @@ export default class ShellDeckGdmExtension extends Extension {
                 }
                 if (dialog._userSelectionBox) {
                     dialog._userSelectionBox.opacity = 255;
+                    dialog._userSelectionBox.reactive = true;
                     dialog._userSelectionBox.translation_y = 0;
                     dialog._userSelectionBox.disconnectObject(this);
                 }
