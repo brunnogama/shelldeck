@@ -3008,7 +3008,319 @@
     box-shadow: none;
 }
 .sd-palette-scroll {
-    max-height: 368px;
+    padding-right: 4px;
+}
+.sd-palette-split {
+    spacing: 12px;
+}
+.sd-palette-preview {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: none;
+    border-radius: 18px;
+    padding: 12px;
+    spacing: 10px;
+}
+.sd-palette-color-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.sd-pv-scroll {
+    padding-right: 2px;
+}
+.sd-pv-body {
+    spacing: 10px;
+}
+.sd-pv-actions {
+    spacing: 6px;
+    padding-top: 2px;
+}
+.sd-pv-btn {
+    border: none;
+    border-radius: 11px;
+    padding: 7px 10px;
+    font-size: 0.78em;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.085);
+    color: rgba(255, 255, 255, 0.90);
+    transition-duration: 110ms;
+}
+.sd-pv-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-pv-btn-primary {
+    background-color: rgba(100, 210, 255, 0.24);
+    color: #ffffff;
+}
+.sd-pv-btn-primary:hover {
+    background-color: rgba(100, 210, 255, 0.36);
+}
+.sd-pv-btn-danger {
+    background-color: rgba(255, 69, 58, 0.22);
+    color: #ffb4ae;
+}
+.sd-pv-btn-danger:hover {
+    background-color: rgba(255, 69, 58, 0.36);
+    color: #ffffff;
+}
+.sd-pv-win-frame {
+    background-color: rgba(0, 0, 0, 0.32);
+    border: none;
+    border-radius: 13px;
+    padding: 6px;
+}
+.sd-pv-chips {
+    spacing: 6px;
+}
+.sd-pv-chip {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: none;
+    border-radius: 99px;
+    padding: 3px 9px;
+    font-size: 0.72em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+}
+.sd-pv-center {
+    spacing: 10px;
+    padding: 16px 6px;
+}
+.sd-pv-hero {
+    spacing: 8px;
+    padding: 6px 0 2px;
+}
+.sd-pv-hero-box {
+    padding: 12px 0;
+}
+.sd-pv-title {
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 0.98em;
+    font-weight: 700;
+}
+.sd-pv-title-center {
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 1.02em;
+    font-weight: 700;
+    text-align: center;
+}
+.sd-pv-sub {
+    color: rgba(255, 255, 255, 0.54);
+    font-size: 0.78em;
+}
+.sd-pv-desc {
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 0.82em;
+    text-align: center;
+}
+.sd-pv-kicker {
+    color: rgba(100, 210, 255, 0.86);
+    font-size: 0.68em;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+.sd-pv-accent-ico {
+    color: rgba(100, 210, 255, 0.92);
+}
+.sd-pv-dim-ico {
+    color: rgba(255, 255, 255, 0.38);
+}
+.sd-pv-agora-hdr {
+    padding: 2px 4px 4px;
+    spacing: 8px;
+}
+.sd-pv-agora-greet {
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 1.06em;
+    font-weight: 700;
+}
+.sd-pv-agora-clock {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 1.42em;
+    font-weight: 800;
+}
+.sd-pv-card {
+    background-color: rgba(255, 255, 255, 0.055);
+    border: none;
+    border-radius: 14px;
+    padding: 10px 12px;
+    spacing: 11px;
+}
+.sd-pv-card-col {
+    background-color: rgba(255, 255, 255, 0.055);
+    border: none;
+    border-radius: 14px;
+    padding: 10px 12px;
+    spacing: 7px;
+}
+.sd-pv-card-btn {
+    background-color: rgba(255, 255, 255, 0.055);
+    border: none;
+    border-radius: 14px;
+    padding: 10px 12px;
+    text-align: left;
+    transition-duration: 110ms;
+}
+.sd-pv-card-btn:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+}
+.sd-pv-card-inner {
+    spacing: 10px;
+}
+.sd-pv-card-title {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 0.88em;
+    font-weight: 700;
+}
+.sd-pv-card-sub {
+    color: rgba(255, 255, 255, 0.54);
+    font-size: 0.76em;
+}
+.sd-pv-bat-row {
+    spacing: 6px;
+}
+.sd-pv-bat-cell {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: none;
+    border-radius: 11px;
+    padding: 7px 4px;
+    spacing: 2px;
+}
+.sd-pv-bat-ico {
+    color: rgba(255, 255, 255, 0.72);
+}
+.sd-pv-bat-val {
+    color: #ffffff;
+    font-size: 0.84em;
+    font-weight: 700;
+}
+.sd-pv-bat-lbl {
+    color: rgba(255, 255, 255, 0.52);
+    font-size: 0.68em;
+}
+.sd-pv-quick-pill {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: none;
+    border-radius: 11px;
+    padding: 7px 4px;
+    transition-duration: 110ms;
+}
+.sd-pv-quick-pill:hover {
+    background-color: rgba(100, 210, 255, 0.20);
+}
+.sd-pv-quick-key {
+    color: #9ae4ff;
+    font-size: 0.96em;
+    font-weight: 800;
+}
+.sd-pv-swatch {
+    min-height: 112px;
+    border-radius: 16px;
+    border: none;
+    padding: 14px;
+    spacing: 4px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+}
+.sd-pv-swatch-hex {
+    font-size: 1.48em;
+    font-weight: 800;
+}
+.sd-pv-swatch-sub {
+    font-size: 0.74em;
+    font-weight: 600;
+}
+.sd-pv-kv-row {
+    spacing: 8px;
+}
+.sd-pv-kv-val {
+    color: rgba(255, 255, 255, 0.94);
+    font-family: monospace;
+    font-size: 0.84em;
+    font-weight: 600;
+}
+.sd-pv-file-hdr {
+    spacing: 10px;
+}
+.sd-pv-dir-row {
+    spacing: 8px;
+    padding: 2px 0;
+}
+.sd-pv-dir-lbl {
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 0.80em;
+}
+.sd-pv-img {
+    border-radius: 13px;
+    border: none;
+    background-color: rgba(0, 0, 0, 0.28);
+}
+.sd-pv-code-box {
+    background-color: rgba(8, 10, 15, 0.56);
+    border: none;
+    border-radius: 13px;
+    padding: 9px 10px;
+}
+.sd-pv-code {
+    font-family: monospace;
+    font-size: 0.74em;
+    color: rgba(255, 255, 255, 0.88);
+}
+.sd-pv-text-block {
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.82em;
+}
+.sd-pv-big-val {
+    color: #ffffff;
+    font-size: 2.05em;
+    font-weight: 800;
+    text-align: center;
+}
+.sd-pv-cal-badge {
+    width: 78px;
+    padding: 10px 8px;
+    border-radius: 18px;
+    background-color: rgba(100, 210, 255, 0.16);
+    border: none;
+    spacing: 1px;
+}
+.sd-pv-cal-dow {
+    color: rgba(100, 210, 255, 0.96);
+    font-size: 0.70em;
+    font-weight: 800;
+}
+.sd-pv-cal-day {
+    color: #ffffff;
+    font-size: 1.9em;
+    font-weight: 800;
+}
+.sd-pv-cal-mon {
+    color: rgba(255, 255, 255, 0.64);
+    font-size: 0.68em;
+    font-weight: 700;
+}
+.sd-pv-state-on {
+    background-color: rgba(48, 209, 88, 0.24);
+    color: #8df0a8;
+    border: none;
+    border-radius: 99px;
+    padding: 4px 12px;
+    font-size: 0.72em;
+    font-weight: 800;
+}
+.sd-pv-state-off {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.58);
+    border: none;
+    border-radius: 99px;
+    padding: 4px 12px;
+    font-size: 0.72em;
+    font-weight: 800;
+}
+.sd-pv-emoji-big {
+    font-size: 62px;
+    text-align: center;
 }
 .sd-palette-list {
     spacing: 4px;

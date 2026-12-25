@@ -2487,7 +2487,9 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gPal.add(switchRow(settings, 'palette-super-key', 'Abrir ao pressionar a tecla Super (padrão Spotlight)',
             'Intercepta a tecla Super (substitui a extensão Super Launcher) — pressione Super novamente para fechar'));
         gPal.add(switchRow(settings, 'palette-system-search', 'Integrar Google (Maps, Agenda, Contatos, Drive, Gmail) e Arquivos',
-            'Busca inteligente em Google Agenda, Maps, Contatos, Drive, Gmail, Keep, Tradutor e arquivos/configurações locais'));
+            'Busca inteligente em Google Agenda, Maps, Contatos, Drive, Gmail, Keep, Tradutor, YouTube, GitHub e arquivos locais'));
+        gPal.add(switchRow(settings, 'palette-preview-panel', 'Painel lateral de visualização ao vivo',
+            'Exibe prévia em tempo real à direita (janelas, apps, arquivos, cores, cópias, agenda e painel "Agora") em tamanho fixo'));
         gPal.add(shortcutRow(settings, 'palette-shortcut', 'Atalho secundário do Launcher',
             'Atalho adicional para abrir o Launcher Spotlight', [
                 ['<Super>k', 'Super + K (padrão)'],
