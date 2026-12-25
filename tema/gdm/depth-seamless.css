@@ -1,0 +1,96 @@
+/* ==========================================================================
+ * ShellDeck — Tema GDM "Seamless Desktop" (papel de parede nítido + relógio
+ * dinâmico com profundidade + avatar e campo de senha minimalistas lado a lado)
+ * ========================================================================== */
+
+#lockDialogGroup {
+  background-color: #0e1016;
+  background-image: url("resource:///org/gnome/shell/theme/background.png");
+  background-size: cover;
+}
+
+#panel.login-screen,
+#panel.unlock-screen {
+  background-color: rgba(20, 22, 26, 0.38);
+  box-shadow: none;
+  border: none;
+  padding: 2px 8px;
+}
+
+#panel.login-screen .panel-button,
+#panel.unlock-screen .panel-button {
+  color: rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.login-dialog {
+  background-color: transparent;
+}
+
+.login-dialog-user-selection-box {
+  background-gradient-direction: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
+  border-radius: 999px;
+  padding: 10px 18px;
+  background-color: rgba(20, 22, 28, 0.36);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  box-shadow: none;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.50);
+  transition-duration: 140ms;
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected {
+  background-color: rgba(24, 26, 32, 0.52);
+  border: 1.5px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: none !important;
+}
+
+.login-dialog-not-listed-button {
+  margin-top: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.76);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+.login-dialog-not-listed-button:hover,
+.login-dialog-not-listed-button:focus {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.login-dialog-button.login-dialog-auth-menu-button,
+.login-dialog-button.login-dialog-session-list-button,
+.login-dialog-button.a11y-button,
+.login-dialog-button.switch-user-button {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 999px;
+  background-color: rgba(20, 22, 28, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: rgba(255, 255, 255, 0.90);
+  box-shadow: none;
+  padding: 0;
+}
+
+.login-dialog-button.login-dialog-auth-menu-button:hover,
+.login-dialog-button.login-dialog-session-list-button:hover,
+.login-dialog-button.a11y-button:hover,
+.login-dialog-button.switch-user-button:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}

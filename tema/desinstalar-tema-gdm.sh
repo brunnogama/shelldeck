@@ -17,5 +17,8 @@ elif [ -e "$DEST.meny-original" ]; then
 else
   echo "Sem backup; para reinstalar o original: sudo dnf reinstall gnome-shell"
 fi
-rm -f /etc/dconf/db/gdm.d/90-meny-logo /usr/share/pixmaps/meny-gdm-logo.png
+rm -rf /etc/dconf/db/gdm.d/90-meny-logo /etc/dconf/db/gdm.d/95-shelldeck-gdm \
+       /usr/share/pixmaps/meny-gdm-logo.png \
+       /usr/share/gnome-shell/extensions/shelldeck-gdm@brunogama \
+       /usr/share/shelldeck-gdm
 dconf update 2>/dev/null || true

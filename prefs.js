@@ -1986,9 +1986,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Aplica na tela de login inicial ao ligar o computador o mesmo estilo escolhido para a Tela de Bloqueio ' +
             '(faz backup automático do tema original do sistema).');
         gdm.add(comboRow(settings, 'gdm-theme-style', 'Estilo visual do GDM', [
-            ['glass-card',    'iOS / HyperOS — Cartão de Vidro Líquido (v1)'],
-            ['hyperos-float', 'iOS / HyperOS — Flutuante Limpo (sem caixa)'],
-            ['whitesur',      'WhiteSur Clássico (original)'],
+            ['depth-seamless', 'Seamless Desktop — Relógio com Profundidade + Avatar e Senha'],
+            ['glass-card',     'iOS / HyperOS — Cartão de Vidro Líquido (v1)'],
+            ['hyperos-float',  'iOS / HyperOS — Flutuante Limpo (sem caixa)'],
+            ['whitesur',       'WhiteSur Clássico (original)'],
         ]));
         const logoG = newGroup(page, 'Logo');
         const aplicar = newGroup(page, 'Aplicar',
@@ -2066,13 +2067,13 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const actions = new Adw.ActionRow({title: 'Aplicar na tela de login'});
         const inst = new Gtk.Button({label: 'Aplicar', valign: Gtk.Align.CENTER, css_classes: ['suggested-action']});
         inst.connect('clicked', () => {
-            const rawStyle = settings.get_string('gdm-theme-style') || 'glass-card';
+            const rawStyle = settings.get_string('gdm-theme-style') || 'depth-seamless';
             const styleArg = rawStyle === 'hyperos' ? 'glass-card' : rawStyle;
             const args = ['--estilo', styleArg];
             const wall = settings.get_string('gdm-wallpaper');
             if (wall)
                 args.push('--wallpaper', wall);
-            args.push('--blur', `${settings.get_int('gdm-blur')}`);
+            args.push('--blur', styleArg === 'depth-seamless' ? '0' : `${settings.get_int('gdm-blur')}`);
             const mode = settings.get_string('gdm-logo-mode');
             const logo = settings.get_string('gdm-logo-file');
             if (mode === 'arquivo' && logo)

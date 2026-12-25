@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Instala o tema ShellDeck na TELA DE LOGIN (GDM):
-#   --estilo glass-card    (padrão: iOS / HyperOS Cartão de Vidro Líquido v1)
-#   --estilo hyperos-float (iOS / HyperOS Flutuante limpo sem caixa)
-#   --estilo whitesur      (WhiteSur clássico original)
-#   sudo bash instalar-tema-gdm.sh [--estilo glass-card|hyperos-float|whitesur] [--wallpaper ARQUIVO] [--blur N] [--logo ARQUIVO | --logo-simbolo | --logo-padrao] [--sessao-padrao]
+#   --estilo depth-seamless (Seamless Desktop: relógio dinâmico com profundidade + avatar e senha)
+#   --estilo glass-card     (iOS / HyperOS Cartão de Vidro Líquido v1)
+#   --estilo hyperos-float  (iOS / HyperOS Flutuante limpo sem caixa)
+#   --estilo whitesur       (WhiteSur clássico original)
+#   sudo bash instalar-tema-gdm.sh [--estilo depth-seamless|glass-card|hyperos-float|whitesur] [--wallpaper ARQUIVO] [--blur N] [--logo ARQUIVO | --logo-simbolo | --logo-padrao] [--sessao-padrao]
 set -eu
 [ "$EUID" -eq 0 ] || { echo "Rode com sudo: sudo bash $0"; exit 1; }
 DIR=$(dirname "$(readlink -f "$0")")
@@ -29,13 +30,15 @@ done
 # Compatibilidade com valor legado 'hyperos' + validação imediata antes de qualquer backup
 [ "$ESTILO" = "hyperos" ] && ESTILO="glass-card"
 case "$ESTILO" in
-  glass-card|hyperos-float|whitesur) ;;
-  *) echo "Estilo desconhecido: $ESTILO (use glass-card, hyperos-float ou whitesur)"; exit 1 ;;
+  depth-seamless|glass-card|hyperos-float|whitesur) ;;
+  *) echo "Estilo desconhecido: $ESTILO (use depth-seamless, glass-card, hyperos-float ou whitesur)"; exit 1 ;;
 esac
 
 if [ -z "$BLUR" ]; then
-  if [ "$ESTILO" = "whitesur" ]; then BLUR=0; else BLUR=16; fi
+  if [ "$ESTILO" = "whitesur" ] || [ "$ESTILO" = "depth-seamless" ]; then BLUR=0; else BLUR=16; fi
 fi
+# No modo Seamless Desktop o papel de parede é sempre nítido (1:1 com o Desktop)
+[ "$ESTILO" = "depth-seamless" ] && BLUR=0
 
 # Backup versionado pelo pacote gnome-shell (evita restaurar gresource antigo após upgrade do sistema)
 SHELL_VER=$(rpm -q --qf '%{VERSION}-%{RELEASE}' gnome-shell 2>/dev/null || echo "unknown")
@@ -109,10 +112,11 @@ cp "$DIR"/gdm/* "$TMP"/
 # Aplica o CSS extra conforme o estilo escolhido (whitesur mantém o tema WhiteSur puro original)
 EXTRA_CSS=""
 case "$ESTILO" in
-  glass-card)    EXTRA_CSS="$TMP/hyperos-card.css" ;;
-  hyperos-float) EXTRA_CSS="$TMP/hyperos-login.css" ;;
-  whitesur)      EXTRA_CSS="" ;;
-  *) echo "Estilo desconhecido: $ESTILO (use glass-card, hyperos-float ou whitesur)"; exit 1 ;;
+  depth-seamless) EXTRA_CSS="$TMP/depth-seamless.css" ;;
+  glass-card)     EXTRA_CSS="$TMP/hyperos-card.css" ;;
+  hyperos-float)  EXTRA_CSS="$TMP/hyperos-login.css" ;;
+  whitesur)       EXTRA_CSS="" ;;
+  *) echo "Estilo desconhecido: $ESTILO (use depth-seamless, glass-card, hyperos-float ou whitesur)"; exit 1 ;;
 esac
 
 if [ -n "$EXTRA_CSS" ] && [ -f "$EXTRA_CSS" ]; then
@@ -132,7 +136,7 @@ if [ -n "$WALL" ]; then
   [ -f "$WALL" ] && [ -r "$WALL" ] || { echo "Não consigo ler $WALL"; exit 1; }
   ARGS=(-resize '3440x1600>')
   [ "$BLUR" -gt 0 ] 2>/dev/null && ARGS+=(-blur "0x$BLUR")
-  if [ "$ESTILO" != "whitesur" ]; then
+  if [ "$ESTILO" != "whitesur" ] && [ "$ESTILO" != "depth-seamless" ]; then
     # Escurecimento suave para destacar o vidro/texto sobre o papel de parede
     ARGS+=(-modulate 82,106,100)
   fi
@@ -158,8 +162,147 @@ install -m 644 "$TMP/novo.gresource" "$DEST.new"
 mv -f "$DEST.new" "$DEST"
 command -v restorecon >/dev/null && restorecon -F "$DEST" 2>/dev/null || true
 
-# logo da tela de login (configuração do GDM)
+# Extensão exclusiva do GDM para o estilo Seamless Desktop (relógio com profundidade + avatar/senha lado a lado)
 GDM_D=/etc/dconf/db/gdm.d
+GDM_EXT_DEST=/usr/share/gnome-shell/extensions/shelldeck-gdm@brunogama
+GDM_DATA_DEST=/usr/share/shelldeck-gdm
+if [ "$ESTILO" = "depth-seamless" ]; then
+  install -d -m 755 "$GDM_EXT_DEST" "$GDM_DATA_DEST" "$GDM_D"
+  install -m 644 "$DIR/gdm-extension/metadata.json" "$GDM_EXT_DEST/metadata.json"
+  install -m 644 "$DIR/gdm-extension/extension.js" "$GDM_EXT_DEST/extension.js"
+  install -m 644 "$DIR/gdm-extension/stylesheet.css" "$GDM_EXT_DEST/stylesheet.css"
+  install -m 644 "$TMP/background.png" "$GDM_DATA_DEST/wallpaper.png"
+  rm -f "$GDM_DATA_DEST"/mask*.png "$GDM_DATA_DEST/config.json"
+
+  # Exporta posição do relógio, stretch e máscaras de profundidade do usuário (lendo como CALLER_USER)
+  EXPORT_DIR="$TMP/gdm-export"
+  install -d -m 755 "$EXPORT_DIR"
+  [ -n "$CALLER_USER" ] && chown "$CALLER_USER" "$EXPORT_DIR"
+  if [ -n "$CALLER_USER" ]; then
+    SCHEMADIR="$DIR/../schemas"
+    sudo -H -u "$CALLER_USER" python3 - "$WALL" "$SCHEMADIR" "$EXPORT_DIR" <<'PYEOF' || echo "Aviso: falha ao exportar metadados do relógio; usando padrão."
+import ast, hashlib, json, os, pwd, shutil, subprocess, sys
+
+wall, schemadir, out_dir = sys.argv[1], sys.argv[2], sys.argv[3]
+home = pwd.getpwuid(os.getuid()).pw_dir
+cache_dir = os.path.join(home, ".cache", "shelldeck", "depth-masks")
+
+def gget(key, default):
+    try:
+        r = subprocess.run(
+            ["gsettings", "--schemadir", schemadir, "get", "org.gnome.shell.extensions.meny", key],
+            capture_output=True, text=True, timeout=3
+        )
+        if r.returncode == 0:
+            v = r.stdout.strip()
+            if (v.startswith("'") and v.endswith("'")) or (v.startswith('"') and v.endswith('"')):
+                try:
+                    return str(ast.literal_eval(v))
+                except Exception:
+                    return v[1:-1]
+            return v
+    except Exception:
+        pass
+    return default
+
+try:
+    stretch = int(gget("desktop-clock-depth-stretch", "175"))
+except Exception:
+    stretch = 175
+engine = gget("desktop-clock-depth-engine", "auto")
+custom_mask = gget("desktop-clock-depth-custom-mask", "").strip()
+custom_pos_raw = gget("desktop-clock-custom-positions", "{}")
+try:
+    custom_pos = json.loads(custom_pos_raw)
+except Exception:
+    custom_pos = {}
+
+placement = None
+if wall and isinstance(custom_pos, dict) and wall in custom_pos and isinstance(custom_pos[wall], dict):
+    placement = custom_pos[wall]
+
+masks = {}
+if custom_mask and os.path.isfile(custom_mask):
+    shutil.copy2(custom_mask, os.path.join(out_dir, "mask.png"))
+    masks["default"] = "mask.png"
+elif wall and os.path.isfile(wall) and os.path.isdir(cache_dir):
+    mtime = str(int(os.path.getmtime(wall)))
+    best_default = None
+    best_mtime = -1
+    for fname in os.listdir(cache_dir):
+        if not fname.endswith(".png.json"):
+            continue
+        jpath = os.path.join(cache_dir, fname)
+        try:
+            with open(jpath, "r", encoding="utf-8") as f:
+                meta = json.load(f)
+        except Exception:
+            continue
+        if not meta.get("ok") or not meta.get("hasSubject"):
+            continue
+        mw, mh = int(meta.get("width") or 0), int(meta.get("height") or 0)
+        if mw < 200 or mh < 200:
+            continue
+        key = f"{wall}|{mtime}|{mw}x{mh}|{engine}|s{stretch}|v6"
+        h = hashlib.sha256(key.encode("utf-8")).hexdigest()[:24]
+        if fname != f"{h}.png.json":
+            continue
+        png_src = os.path.join(cache_dir, f"{h}.png")
+        if not os.path.isfile(png_src):
+            continue
+        res_key = f"{mw}x{mh}"
+        dst_name = f"mask-{res_key}.png"
+        shutil.copy2(png_src, os.path.join(out_dir, dst_name))
+        masks[res_key] = dst_name
+        jm = os.path.getmtime(png_src)
+        if jm > best_mtime:
+            best_mtime = jm
+            best_default = (dst_name, meta.get("placement"))
+    if best_default:
+        shutil.copy2(os.path.join(out_dir, best_default[0]), os.path.join(out_dir, "mask.png"))
+        masks["default"] = "mask.png"
+        if not placement and isinstance(best_default[1], dict):
+            placement = best_default[1]
+
+cfg = {
+    "stretchPct": max(100, min(240, stretch)),
+    "placement": placement or {"cx": 0.5, "topY": 0.14, "scale": 1.0, "bgLum": 95},
+    "masks": masks,
+}
+with open(os.path.join(out_dir, "config.json"), "w", encoding="utf-8") as f:
+    json.dump(cfg, f)
+PYEOF
+  fi
+  chown root:root "$EXPORT_DIR"
+  chmod 700 "$EXPORT_DIR"
+  # Valida assinatura PNG e recusa symlinks antes de copiar para /usr/share/shelldeck-gdm como root
+  for f in "$EXPORT_DIR"/mask*.png; do
+    if [ ! -L "$f" ] && [ -f "$f" ]; then
+      if python3 -c 'import sys; d=open(sys.argv[1],"rb").read(8); sys.exit(0 if d==b"\x89PNG\r\n\x1a\n" else 1)' "$f" 2>/dev/null; then
+        install -m 644 "$f" "$GDM_DATA_DEST/$(basename "$f")"
+      fi
+    fi
+  done
+  if [ ! -L "$EXPORT_DIR/config.json" ] && [ -f "$EXPORT_DIR/config.json" ] && \
+     python3 -c 'import json,sys; json.load(open(sys.argv[1],encoding="utf-8"))' "$EXPORT_DIR/config.json" 2>/dev/null; then
+    install -m 644 "$EXPORT_DIR/config.json" "$GDM_DATA_DEST/config.json"
+  else
+    printf '{"stretchPct":175,"placement":{"cx":0.5,"topY":0.14,"scale":1.0,"bgLum":95},"masks":{}}\n' > "$GDM_DATA_DEST/config.json"
+    chmod 644 "$GDM_DATA_DEST/config.json"
+  fi
+  printf "[org/gnome/shell]\ndisable-user-extensions=false\nenabled-extensions=['shelldeck-gdm@brunogama']\n" > "$GDM_D/95-shelldeck-gdm"
+  chmod 644 "$GDM_D/95-shelldeck-gdm"
+  command -v restorecon >/dev/null && restorecon -RF "$GDM_EXT_DEST" "$GDM_DATA_DEST" "$GDM_D/95-shelldeck-gdm" 2>/dev/null || true
+  dconf update
+  echo "Extensão GDM Seamless Depth Clock instalada em $GDM_EXT_DEST"
+else
+  if [ -e "$GDM_D/95-shelldeck-gdm" ] || [ -d "$GDM_EXT_DEST" ] || [ -d "$GDM_DATA_DEST" ]; then
+    rm -rf "$GDM_D/95-shelldeck-gdm" "$GDM_EXT_DEST" "$GDM_DATA_DEST"
+    dconf update
+  fi
+fi
+
+# logo da tela de login (configuração do GDM)
 case "$LOGOMODE" in
   arquivo)
     [ -n "$IM" ] || { echo "Instale o ImageMagick"; exit 1; }

@@ -1,0 +1,7 @@
+{
+  "uuid": "shelldeck-gdm@brunogama",
+  "name": "ShellDeck GDM Depth Clock",
+  "description": "Relógio dinâmico com profundidade idêntico ao Desktop na tela de login (GDM), sem barra superior e com avatar + campo de senha lado a lado.",
+  "shell-version": ["50", "51"],
+  "session-modes": ["gdm"]
+}

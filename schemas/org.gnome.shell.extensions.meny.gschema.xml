@@ -98,8 +98,8 @@
       <summary>Mostrar a velocidade de rede na barra</summary>
     </key>
     <key name="gdm-theme-style" type="s">
-      <default>'hyperos-float'</default>
-      <summary>Estilo visual do tema GDM: hyperos-float (Flutuante minimalista sem caixa), glass-card (Vidro Líquido v1) ou whitesur (WhiteSur clássico)</summary>
+      <default>'depth-seamless'</default>
+      <summary>Estilo visual do tema GDM: depth-seamless (Relógio com profundidade + Avatar/Senha igual ao Desktop), hyperos-float, glass-card ou whitesur</summary>
     </key>
     <key name="gdm-wallpaper" type="s">
       <default>''</default>

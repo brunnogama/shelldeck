@@ -1,0 +1,83 @@
+/* ShellDeck GDM Depth Clock — Estilos do prompt horizontal minimalista (Avatar + Senha) */
+.sd-gdm-seamless-group {
+    background-color: #0e1016;
+}
+.sd-gdm-seamless {
+    background-color: transparent;
+}
+
+/* Linha horizontal: Avatar circular à esquerda + Campo de senha em pílula à direita */
+.sd-gdm-prompt-row {
+    width: auto;
+    spacing: 16px;
+    padding: 4px;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+.sd-gdm-prompt-row .user-widget {
+    spacing: 0;
+}
+.sd-gdm-prompt-row .sd-gdm-avatar,
+.sd-gdm-prompt-row .user-icon {
+    icon-size: 52px;
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.86);
+    background-color: rgba(24, 24, 28, 0.45);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+}
+.sd-gdm-prompt-row .login-dialog-input-well {
+    spacing: 6px;
+    width: 268px;
+}
+.sd-gdm-prompt-row .login-dialog-button-box {
+    spacing: 8px;
+}
+.sd-gdm-prompt-row .login-dialog-prompt-entry {
+    min-width: 224px;
+    height: 42px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background-color: rgba(20, 22, 28, 0.38);
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    color: #ffffff;
+    caret-color: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+}
+.sd-gdm-prompt-row .login-dialog-prompt-entry:hover {
+    background-color: rgba(24, 26, 32, 0.48);
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+}
+.sd-gdm-prompt-row .login-dialog-prompt-entry:focus {
+    background-color: rgba(24, 26, 32, 0.56);
+    border: 1.8px solid #ffffff;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.44);
+}
+.sd-gdm-prompt-row .login-dialog-prompt-entry StLabel.hint-text {
+    color: rgba(255, 255, 255, 0.62);
+}
+.sd-gdm-prompt-row .login-dialog-button.cancel-button {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    border-radius: 999px;
+    background-color: rgba(20, 22, 28, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-gdm-prompt-row .login-dialog-button.cancel-button:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+.sd-gdm-prompt-row .login-dialog-message,
+.sd-gdm-prompt-row .login-dialog-message-hint {
+    color: rgba(255, 255, 255, 0.90);
+    font-size: 0.84em;
+    text-align: left;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+}
+.sd-gdm-prompt-row .login-dialog-message-warning {
+    color: #ffd60a;
+}
