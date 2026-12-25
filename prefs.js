@@ -1,4 +1,5 @@
 import Adw from 'gi://Adw';
+import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
@@ -68,6 +69,75 @@ const APPLETS = [
 // Escapa '&', '<' e '>' pois Adw.PreferencesGroup e Adw.ActionRow interpretam Pango markup
 function escMarkup(s) {
     return s ? GLib.markup_escape_text(String(s), -1) : '';
+}
+
+function stripAccents(s) {
+    return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function unescapeMarkup(s) {
+    return String(s || '')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&amp;/g, '&');
+}
+
+function shortcutRow(settings, key, title, subtitle = '', presets = []) {
+    const cur = (settings.get_strv(key)?.[0] || '').trim();
+    const row = new Adw.EntryRow({
+        title: escMarkup(title),
+        text: cur,
+        show_apply_button: true,
+    });
+    if (subtitle)
+        row.set_tooltip_text(subtitle);
+
+    const applyVal = raw => {
+        const val = (raw || '').trim();
+        if (!val) {
+            row.remove_css_class('error');
+            settings.set_strv(key, []);
+            return;
+        }
+        try {
+            const [ok, keyval] = Gtk.accelerator_parse(val);
+            if (!ok || !keyval) {
+                row.add_css_class('error');
+                return;
+            }
+        } catch (_e) {}
+        row.remove_css_class('error');
+        const extras = (settings.get_strv(key) || []).slice(1).filter(x => x && x !== val);
+        settings.set_strv(key, [val, ...extras]);
+    };
+    row.connect('apply', () => applyVal(row.text));
+    row.connect('changed', () => row.remove_css_class('error'));
+
+    if (presets.length) {
+        const menu = new Gio.Menu();
+        const grp = new Gio.SimpleActionGroup();
+        presets.forEach(([accel, label], i) => {
+            const act = new Gio.SimpleAction({name: `p${i}`});
+            act.connect('activate', () => {
+                row.text = accel;
+                applyVal(accel);
+            });
+            grp.add_action(act);
+            menu.append(label, `sc.p${i}`);
+        });
+        row.insert_action_group('sc', grp);
+        const btn = new Gtk.MenuButton({
+            icon_name: 'go-down-symbolic',
+            valign: Gtk.Align.CENTER,
+            menu_model: menu,
+            tooltip_text: 'Escolher atalho pronto',
+        });
+        btn.add_css_class('flat');
+        row.add_suffix(btn);
+    }
+    return row;
 }
 
 function switchRow(settings, key, title, subtitle = '') {
@@ -152,7 +222,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
         shell.section = 'Geral';
         const geral = newPage(host, 'Visão geral', 'preferences-system-symbolic');
-        const dockPage = newPage(host, 'Dock', 'view-app-grid-symbolic');
+        const dockPage = newPage(host, 'Dock', 'view-grid-symbolic');
         const sidePanelPage = newPage(host, 'Painel Lateral', 'sidebar-show-right-symbolic');
         const desktopPage = newPage(host, 'Desktop', 'preferences-desktop-wallpaper-symbolic');
         if (emb['hotCornersEngine'])
@@ -164,9 +234,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const galaxyWatchPage = newPage(host, 'Galaxy Watch', 'alarm-symbolic');
 
         shell.section = 'Experiência & UI';
+        const launcherPage = newPage(host, 'Launcher (Super)', 'system-search-symbolic');
+        const windowsPage = newPage(host, 'Janelas & Foco', 'focus-windows-symbolic');
+        const cursorPage = newPage(host, 'Cursor, Radial & Shelf', 'input-keyboard-symbolic');
         const liveHudPage = newPage(host, 'Ilha Dinâmica & HUD', 'audio-x-generic-symbolic');
         const smartPrintPage = newPage(host, 'Captura (Print + OCR)', 'camera-photo-symbolic');
-        const paletteRadialPage = newPage(host, 'Palette, Radial & Shelf', 'system-search-symbolic');
         const clockBriefPage = newPage(host, 'Relógio & Resumo', 'preferences-system-time-symbolic');
         const wsEnvPage = newPage(host, 'Overview & Workspaces', 'preferences-desktop-wallpaper-symbolic');
 
@@ -194,9 +266,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         this._buildGalaxyS26(galaxyS26Page, settings);
         this._buildGalaxyBuds(galaxyBudsPage, settings);
         this._buildGalaxyWatch(galaxyWatchPage, settings);
+        this._buildLauncher(launcherPage, settings);
+        this._buildWindowsFocus(windowsPage, settings);
+        this._buildCursorRadialShelf(cursorPage, settings);
         this._buildLiveHud(liveHudPage, settings);
         this._buildSmartPrint(smartPrintPage, settings);
-        this._buildPaletteRadial(paletteRadialPage, settings);
         this._buildClockBrief(clockBriefPage, settings);
         this._buildWorkspaceEnv(wsEnvPage, settings);
         this._buildEstilo(estilo, settings);
@@ -213,14 +287,17 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         shell.section = 'Applets';
         if (emb['music-pill'])
             shell.addPage(emb['music-pill']);
-        window.set_default_size(1100, 700); // o Blur my Shell redimensiona a janela
+        window.set_resizable(true);
+        window.set_default_size(1160, 740); // o Blur my Shell redimensiona a janela
         window.search_enabled = false;
+        shell.buildSearchIndex();
         shell.selectFirst();
     }
 
     /**
      * Troca o conteúdo da janela por um painel dividido: menu lateral à
-     * esquerda (agrupado por seção) e as páginas à direita.
+     * esquerda (com busca global e agrupado por seção) e as páginas à direita,
+     * com botão explícito para maximizar/restaurar a janela.
      */
     _buildShell(window) {
         const stack = new Gtk.Stack({transition_type: Gtk.StackTransitionType.CROSSFADE, hexpand: true, vexpand: true});
@@ -228,25 +305,80 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.SINGLE});
         list.add_css_class('navigation-sidebar');
 
+        const searchList = new Gtk.ListBox({
+            selection_mode: Gtk.SelectionMode.SINGLE,
+            activate_on_single_click: true,
+        });
+        searchList.add_css_class('navigation-sidebar');
+
+        const sideStack = new Gtk.Stack({transition_type: Gtk.StackTransitionType.CROSSFADE, vexpand: true});
+        sideStack.add_named(new Gtk.ScrolledWindow({
+            hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true, child: list,
+        }), 'nav');
+        sideStack.add_named(new Gtk.ScrolledWindow({
+            hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true, child: searchList,
+        }), 'search');
+
+        const searchEntry = new Gtk.SearchEntry({
+            placeholder_text: 'Buscar configuração…',
+            hexpand: true,
+            margin_start: 10,
+            margin_end: 10,
+            margin_top: 4,
+            margin_bottom: 6,
+        });
+
         const sideHeader = new Adw.HeaderBar();
         sideHeader.set_title_widget(new Adw.WindowTitle({title: 'ShellDeck', subtitle: 'Configurações'}));
         const sideView = new Adw.ToolbarView();
         sideView.add_top_bar(sideHeader);
-        sideView.set_content(new Gtk.ScrolledWindow({
-            hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true, child: list,
-        }));
+        sideView.add_top_bar(searchEntry);
+        sideView.set_content(sideStack);
 
         const contentHeader = new Adw.HeaderBar();
         contentHeader.set_title_widget(title);
+        // Botão explícito de Maximizar / Restaurar (funciona mesmo quando button-layout oculta maximize)
+        const maxBtn = new Gtk.Button({
+            icon_name: window.is_maximized() ? 'window-restore-symbolic' : 'window-maximize-symbolic',
+            tooltip_text: 'Maximizar / Restaurar janela',
+            valign: Gtk.Align.CENTER,
+        });
+        maxBtn.add_css_class('flat');
+        maxBtn.connect('clicked', () => {
+            if (window.is_maximized())
+                window.unmaximize();
+            else
+                window.maximize();
+        });
+        const maxSig = window.connect('notify::maximized', () => {
+            maxBtn.icon_name = window.is_maximized() ? 'window-restore-symbolic' : 'window-maximize-symbolic';
+        });
+        window.connect('destroy', () => {
+            try { window.disconnect(maxSig); } catch (_e) {}
+        });
+        contentHeader.pack_end(maxBtn);
+
         const contentView = new Adw.ToolbarView();
         contentView.add_top_bar(contentHeader);
         contentView.set_content(stack);
 
         const split = new Adw.NavigationSplitView({
-            min_sidebar_width: 210, max_sidebar_width: 280, sidebar_width_fraction: 0.26,
+            min_sidebar_width: 240, max_sidebar_width: 310, sidebar_width_fraction: 0.27,
             sidebar: new Adw.NavigationPage({title: 'ShellDeck', child: sideView}),
             content: new Adw.NavigationPage({title: 'Configurações', child: contentView}),
         });
+
+        // Atalho Ctrl+F na janela foca a busca de configurações
+        const keyCtl = new Gtk.EventControllerKey();
+        keyCtl.connect('key-pressed', (_c, keyval, _kc, state) => {
+            if ((state & Gdk.ModifierType.CONTROL_MASK) !== 0 &&
+                (keyval === Gdk.KEY_f || keyval === Gdk.KEY_F)) {
+                searchEntry.grab_focus();
+                return true;
+            }
+            return false;
+        });
+        window.add_controller(keyCtl);
 
         list.set_header_func((row, before) => {
             if (!before || before._section !== row._section) {
@@ -264,6 +396,115 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
         let count = 0;
         const rows = [];
+        const pageMeta = [];
+        let searchIndex = [];
+
+        const collectWidgets = (widget, pageInfo, groupTitle = '') => {
+            if (!widget) return;
+            if (widget instanceof Adw.PreferencesGroup) {
+                const gt = unescapeMarkup(widget.title || '');
+                const gd = unescapeMarkup(widget.description || '');
+                if (gt) {
+                    searchIndex.push({
+                        ...pageInfo,
+                        title: gt,
+                        sub: gd || `${pageInfo.section} · ${pageInfo.title}`,
+                        hay: stripAccents(`${gt} ${gd} ${pageInfo.title} ${pageInfo.section}`),
+                        widget,
+                    });
+                }
+                for (let c = widget.get_first_child(); c; c = c.get_next_sibling())
+                    collectWidgets(c, pageInfo, gt);
+                return;
+            }
+            if (widget instanceof Adw.PreferencesRow) {
+                const rt = unescapeMarkup(widget.title || '');
+                const rs = typeof widget.subtitle === 'string' ? unescapeMarkup(widget.subtitle) : '';
+                if (rt) {
+                    searchIndex.push({
+                        ...pageInfo,
+                        title: rt,
+                        sub: rs || (groupTitle ? `${pageInfo.title} · ${groupTitle}` : `${pageInfo.section} · ${pageInfo.title}`),
+                        hay: stripAccents(`${rt} ${rs} ${groupTitle} ${pageInfo.title} ${pageInfo.section}`),
+                        widget,
+                    });
+                }
+            }
+            for (let c = widget.get_first_child?.(); c; c = c.get_next_sibling?.())
+                collectWidgets(c, pageInfo, groupTitle);
+        };
+
+        const openPageByRow = (navRow, focusWidget = null) => {
+            if (!navRow) return;
+            list.select_row(navRow);
+            stack.set_visible_child_name(navRow._name);
+            title.title = navRow._title;
+            title.subtitle = navRow._section;
+            split.show_content = true;
+            if (focusWidget) {
+                GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                    try { focusWidget.grab_focus(); } catch (_e) {}
+                    return GLib.SOURCE_REMOVE;
+                });
+            }
+        };
+
+        const updateSearch = () => {
+            const raw = searchEntry.text.trim();
+            if (!raw) {
+                sideStack.set_visible_child_name('nav');
+                return;
+            }
+            sideStack.set_visible_child_name('search');
+            let child;
+            while ((child = searchList.get_first_child()))
+                searchList.remove(child);
+
+            const terms = stripAccents(raw).split(/\s+/).filter(Boolean);
+            const matches = searchIndex.filter(it => terms.every(t => it.hay.includes(t))).slice(0, 40);
+
+            if (!matches.length) {
+                const empty = new Gtk.Label({
+                    label: 'Nenhuma configuração encontrada',
+                    margin_top: 18,
+                    margin_bottom: 18,
+                    margin_start: 12,
+                    margin_end: 12,
+                });
+                empty.add_css_class('dim-label');
+                searchList.append(new Gtk.ListBoxRow({activatable: false, selectable: false, child: empty}));
+                return;
+            }
+
+            for (const m of matches) {
+                const box = new Gtk.Box({
+                    orientation: Gtk.Orientation.VERTICAL,
+                    spacing: 2,
+                    margin_top: 6,
+                    margin_bottom: 6,
+                    margin_start: 10,
+                    margin_end: 10,
+                });
+                const tLbl = new Gtk.Label({label: m.title, xalign: 0, ellipsize: 3});
+                tLbl.add_css_class('heading');
+                const sLbl = new Gtk.Label({label: `${m.section} → ${m.pageTitle}`, xalign: 0, ellipsize: 3});
+                sLbl.add_css_class('caption');
+                sLbl.add_css_class('dim-label');
+                box.append(tLbl);
+                box.append(sLbl);
+                const r = new Gtk.ListBoxRow({child: box});
+                r._match = m;
+                searchList.append(r);
+            }
+        };
+
+        searchEntry.connect('search-changed', updateSearch);
+        searchEntry.connect('stop-search', () => { searchEntry.text = ''; });
+        searchList.connect('row-activated', (_l, row) => {
+            if (!row?._match) return;
+            openPageByRow(row._match.navRow, row._match.widget);
+        });
+
         const shell = {
             section: 'ShellDeck',
             addPage: page => {
@@ -282,6 +523,19 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 this._firstSection ??= shell.section;
                 list.append(row);
                 rows.push(row);
+                pageMeta.push({page, navRow: row, pageTitle: clean, title: clean, section: shell.section});
+            },
+            buildSearchIndex: () => {
+                searchIndex = [];
+                for (const pm of pageMeta) {
+                    searchIndex.push({
+                        ...pm,
+                        sub: pm.section,
+                        hay: stripAccents(`${pm.pageTitle} ${pm.section}`),
+                        widget: null,
+                    });
+                    collectWidgets(pm.page, pm);
+                }
             },
             selectFirst: () => {
                 if (rows[0])
@@ -303,6 +557,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         } catch (e) {
             console.error(`[meny] menu lateral indisponível, usando abas: ${e.message}`);
             shell.addPage = page => window.add(page);
+            shell.buildSearchIndex = () => {};
             shell.selectFirst = () => {};
         }
         return shell;
@@ -2223,32 +2478,207 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gCap.add(dirRow);
     }
 
-    _buildPaletteRadial(page, settings) {
+    // ── Launcher Spotlight (Super) + Gerenciador de Snippets ────────────────
+    _buildLauncher(page, settings) {
         const gPal = newGroup(page, 'Launcher Spotlight & Command Palette (Super / Super + K)',
             'Incorpora nativamente o Super Launcher em Control Center Glass: busca de apps por uso, janelas abertas, calculadora, moedas, unidades, fusos horários, ;snippets, :emojis, Notas/Tarefas e "? pergunta" direto no Gemini.');
         gPal.add(switchRow(settings, 'palette-enabled', 'Ativar Launcher Spotlight & Command Palette',
             'Use ";" para snippets, ":" para emojis, ">" para ações rápidas ou "?" para perguntar ao Gemini'));
         gPal.add(switchRow(settings, 'palette-super-key', 'Abrir ao pressionar a tecla Super (padrão Spotlight)',
             'Intercepta a tecla Super (substitui a extensão Super Launcher) — pressione Super novamente para fechar'));
+        gPal.add(shortcutRow(settings, 'palette-shortcut', 'Atalho secundário do Launcher',
+            'Atalho adicional para abrir o Launcher Spotlight', [
+                ['<Super>k', 'Super + K (padrão)'],
+                ['<Alt>space', 'Alt + Espaço'],
+                ['<Control>space', 'Ctrl + Espaço'],
+            ]));
         gPal.add(spinRow(settings, 'palette-max-results', 'Máximo de resultados visíveis',
             'Quantidade de itens listados simultaneamente na busca', 5, 15, 1));
 
+        // Gerenciador visual de Snippets (;) salvos em ~/.local/share/meny/snippets.json
+        const gSnip = newGroup(page, 'Snippets & Textos Rápidos (digite ";" no Launcher)',
+            'Crie abreviações que expandem automaticamente {data}, {hora}, {iso} e {clipboard} ao selecionar no Launcher.');
+        const snipsDir = GLib.build_filenamev([GLib.get_user_data_dir(), 'meny']);
+        const snipsPath = GLib.build_filenamev([snipsDir, 'snippets.json']);
+        let snipsCorrupt = false;
+        const loadSnips = () => {
+            snipsCorrupt = false;
+            try {
+                if (!GLib.file_test(snipsPath, GLib.FileTest.IS_REGULAR)) return [];
+                const [ok, bytes] = GLib.file_get_contents(snipsPath);
+                if (!ok) return [];
+                const parsed = JSON.parse(new TextDecoder().decode(bytes));
+                if (!Array.isArray(parsed)) {
+                    snipsCorrupt = true;
+                    return [];
+                }
+                return parsed
+                    .filter(s => s && typeof s === 'object')
+                    .map(s => ({
+                        label: String(s.label ?? ''),
+                        text: String(s.text ?? ''),
+                    }))
+                    .filter(s => s.label || s.text);
+            } catch (_e) {
+                snipsCorrupt = true;
+                return [];
+            }
+        };
+        const saveSnips = arr => {
+            try {
+                GLib.mkdir_with_parents(snipsDir, 0o700);
+                const f = Gio.File.new_for_path(snipsPath);
+                if (snipsCorrupt && GLib.file_test(snipsPath, GLib.FileTest.IS_REGULAR)) {
+                    try {
+                        const bak = Gio.File.new_for_path(`${snipsPath}.bak`);
+                        f.copy(bak, Gio.FileCopyFlags.OVERWRITE, null, null);
+                    } catch (_e) {}
+                    snipsCorrupt = false;
+                }
+                const stream = f.replace(null, false, Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION, null);
+                stream.write_bytes(new GLib.Bytes(new TextEncoder().encode(JSON.stringify(arr, null, 2))), null);
+                stream.close(null);
+            } catch (e) {
+                console.error(`[meny] snippets save: ${e.message}`);
+            }
+        };
+
+        const lblEntry = new Adw.EntryRow({title: escMarkup('Nome ou gatilho (ex.: ;email ou ;pix)')});
+        const txtEntry = new Adw.EntryRow({title: escMarkup('Texto do snippet (aceita {data}, {hora}, {iso}, {clipboard})')});
+        const addBtn = new Gtk.Button({label: 'Adicionar', valign: Gtk.Align.CENTER});
+        addBtn.add_css_class('suggested-action');
+        txtEntry.add_suffix(addBtn);
+        gSnip.add(lblEntry);
+        gSnip.add(txtEntry);
+
+        const snipRows = [];
+        const rebuildSnips = () => {
+            for (const r of snipRows.splice(0))
+                gSnip.remove(r);
+            const list = loadSnips();
+            if (!list.length) {
+                const empty = new Adw.ActionRow({
+                    title: escMarkup('Nenhum snippet personalizado ainda'),
+                    subtitle: escMarkup('Os snippets padrão (;data, ;hora, ;iso, ;ok, ;reuniao) já vêm prontos no Launcher'),
+                });
+                gSnip.add(empty);
+                snipRows.push(empty);
+                return;
+            }
+            list.forEach(s => {
+                const r = new Adw.ActionRow({
+                    title: escMarkup(s.label || '(sem nome)'),
+                    subtitle: escMarkup(s.text.slice(0, 80)),
+                });
+                const rm = new Gtk.Button({icon_name: 'user-trash-symbolic', valign: Gtk.Align.CENTER});
+                rm.add_css_class('flat');
+                rm.connect('clicked', () => {
+                    const cur = loadSnips();
+                    const pos = cur.findIndex(item => item.label === s.label && item.text === s.text);
+                    if (pos >= 0) {
+                        cur.splice(pos, 1);
+                        saveSnips(cur);
+                    }
+                    rebuildSnips();
+                });
+                r.add_suffix(rm);
+                gSnip.add(r);
+                snipRows.push(r);
+            });
+        };
+        addBtn.connect('clicked', () => {
+            const label = lblEntry.text.trim();
+            const text = txtEntry.text.trim();
+            if (!label || !text) return;
+            const cur = loadSnips();
+            cur.push({label, text});
+            saveSnips(cur);
+            lblEntry.text = '';
+            txtEntry.text = '';
+            rebuildSnips();
+        });
+        rebuildSnips();
+    }
+
+    // ── Janelas & Foco (Alt+Tab, Scratchpad, Pin/PiP, Focus Dim, Snap, Sessão) ──
+    _buildWindowsFocus(page, settings) {
         const gSw = newGroup(page, 'Alt+Tab Moderno em Vidro com Prévia ao Vivo',
-            'Substitui o Alt+Tab padrão por cartões Control Center Glass com miniaturas ao vivo, busca (/), fechar (W), minimizar (M) e fixar no topo (T).');
+            'Substitui o Alt+Tab padrão por cartões Control Center Glass com miniaturas ao vivo, filtro (/), fechar (W), minimizar (M) e fixar no topo (T).');
         gSw.add(switchRow(settings, 'alt-tab-enabled', 'Ativar Alt+Tab em vidro ao vivo'));
         gSw.add(switchRow(settings, 'alt-tab-all-workspaces', 'Mostrar janelas de todas as áreas de trabalho',
             'Exibe um selo colorido indicando em qual área cada janela está'));
 
-        const gScr = newGroup(page, 'App Scratchpad / Gaveta Quake-Style (Super + `)',
-            'Desliza um aplicativo escolhido por cima de qualquer área de trabalho e recolhe devolvendo o foco.');
-        gScr.add(switchRow(settings, 'scratchpad-enabled', 'Ativar gaveta Scratchpad (Super + `)'));
-        const appRow = new Adw.EntryRow({
-            title: escMarkup('Aplicativo .desktop (ex.: org.gnome.Ptyxis.desktop)'),
-            text: settings.get_string('scratchpad-app') || 'org.gnome.Ptyxis.desktop',
+        const gScr = newGroup(page, 'App Scratchpad / Gaveta Quake-Style',
+            'Pressione o atalho em qualquer área de trabalho para deslizar seu aplicativo escolhido por cima da tela; pressione novamente para recolher e voltar o foco.');
+        gScr.add(switchRow(settings, 'scratchpad-enabled', 'Ativar gaveta Scratchpad'));
+
+        // Seletor visual com todos os aplicativos instalados no sistema
+        const installedApps = [];
+        const seenIds = new Set();
+        try {
+            for (const info of Gio.AppInfo.get_all()) {
+                if (!info?.should_show?.()) continue;
+                const id = info.get_id?.();
+                const name = info.get_name?.();
+                if (!id || !name || seenIds.has(id)) continue;
+                seenIds.add(id);
+                installedApps.push([id, `${name}  (${id.replace(/\.desktop$/, '')})`]);
+            }
+            installedApps.sort((a, b) => a[1].localeCompare(b[1]));
+        } catch (_e) {}
+
+        const curApp = (settings.get_string('scratchpad-app') || 'org.gnome.Ptyxis.desktop').trim();
+        if (curApp && !seenIds.has(curApp))
+            installedApps.unshift([curApp, curApp]);
+
+        const appEntry = new Adw.EntryRow({
+            title: escMarkup('ID .desktop personalizado (opcional)'),
+            text: curApp,
             show_apply_button: true,
         });
-        appRow.connect('apply', () => settings.set_string('scratchpad-app', appRow.text.trim() || 'org.gnome.Ptyxis.desktop'));
-        gScr.add(appRow);
+
+        if (installedApps.length) {
+            const appCombo = new Adw.ComboRow({
+                title: escMarkup('Aplicativo da gaveta'),
+                subtitle: escMarkup('Escolha qualquer app instalado (Terminal, Obsidian, WhatsApp, Calculadora…)'),
+                model: Gtk.StringList.new(installedApps.map(a => a[1])),
+            });
+            const selIdx = installedApps.findIndex(a => a[0] === curApp);
+            appCombo.selected = selIdx >= 0 ? selIdx : 0;
+            let syncingApp = false;
+            appCombo.connect('notify::selected', () => {
+                if (syncingApp) return;
+                const chosen = installedApps[appCombo.selected]?.[0];
+                if (!chosen) return;
+                syncingApp = true;
+                settings.set_string('scratchpad-app', chosen);
+                appEntry.text = chosen;
+                syncingApp = false;
+            });
+            appEntry.connect('apply', () => {
+                const v = appEntry.text.trim() || 'org.gnome.Ptyxis.desktop';
+                settings.set_string('scratchpad-app', v);
+                const idx = installedApps.findIndex(a => a[0] === v);
+                if (idx >= 0) {
+                    syncingApp = true;
+                    appCombo.selected = idx;
+                    syncingApp = false;
+                }
+            });
+            gScr.add(appCombo);
+        } else {
+            appEntry.connect('apply', () => settings.set_string('scratchpad-app', appEntry.text.trim() || 'org.gnome.Ptyxis.desktop'));
+        }
+        gScr.add(appEntry);
+
+        gScr.add(shortcutRow(settings, 'scratchpad-shortcut', 'Atalho do Scratchpad',
+            'No teclado ABNT2, "<Super>grave" é Super + tecla de aspas/crase acima do Tab', [
+                ['<Super>grave', 'Super + ` / \' (tecla acima do Tab · padrão)'],
+                ['<Super>F12', 'Super + F12'],
+                ['<Alt>grave', 'Alt + ` / \''],
+                ['<Super><Shift>t', 'Super + Shift + T'],
+                ['<Control><Alt>space', 'Ctrl + Alt + Espaço'],
+            ]));
         gScr.add(comboRow(settings, 'scratchpad-position', 'Posição da gaveta', [
             ['top', 'Topo central (estilo Quake)'],
             ['center', 'Centro da tela'],
@@ -2258,9 +2688,52 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gScr.add(spinRow(settings, 'scratchpad-height-pct', 'Altura da gaveta (%)', '', 35, 90, 2));
 
         const gPin = newGroup(page, 'Sempre no Topo & Recortar PiP ao Vivo',
-            'Super+Ctrl+T fixa qualquer janela sempre acima com borda luminosa; Super+Ctrl+P recorta qualquer região em uma mini janela PiP ao vivo.');
-        gPin.add(switchRow(settings, 'window-pin-enabled', 'Ativar Sempre no Topo (Super+Ctrl+T) e PiP de Região (Super+Ctrl+P)'));
+            'Fixe qualquer janela sempre acima das outras com borda ciano ou recorte uma região de janela em uma mini janela PiP ao vivo.');
+        gPin.add(switchRow(settings, 'window-pin-enabled', 'Ativar Sempre no Topo e PiP de Região'));
+        gPin.add(shortcutRow(settings, 'window-pin-shortcut', 'Atalho: Fixar / Desfixar janela no topo', '', [
+            ['<Super><Control>t', 'Super + Ctrl + T (padrão)'],
+            ['<Alt>F11', 'Alt + F11'],
+            ['<Super><Alt>p', 'Super + Alt + P'],
+        ]));
+        gPin.add(shortcutRow(settings, 'region-pip-shortcut', 'Atalho: Recortar região em PiP ao vivo', '', [
+            ['<Super><Control>p', 'Super + Ctrl + P (padrão)'],
+            ['<Super><Shift>p', 'Super + Shift + P'],
+        ]));
 
+        const gDim = newGroup(page, 'Focus Dim ("HazeOver")',
+            'Escurece suavemente janelas em segundo plano e monitores secundários (respeitando vídeos em tela cheia) para destacar apenas a janela ativa.');
+        gDim.add(switchRow(settings, 'ws-dim-inactive', 'Ativar Focus Dim agora'));
+        gDim.add(shortcutRow(settings, 'ws-dim-shortcut', 'Atalho para ligar/desligar Focus Dim', '', [
+            ['<Super><Alt>d', 'Super + Alt + D (padrão)'],
+            ['<Super><Shift>f', 'Super + Shift + F'],
+        ]));
+        gDim.add(spinRow(settings, 'ws-dim-opacity', 'Intensidade do escurecimento (%)',
+            'Valores entre 16% e 32% criam ótimo contraste em ultrawide', 5, 55, 2));
+        gDim.add(switchRow(settings, 'ws-dim-other-monitors', 'Aplicar véu escuro nos outros monitores',
+            'Escurece automaticamente o monitor secundário sem janela focada (ignora tela cheia)'));
+        gDim.add(switchRow(settings, 'ws-dim-auto-focus', 'Ativar automaticamente no Modo Foco / Pomodoro',
+            'Liga o Focus Dim ao entrar em Pomodoro ou Foco e restaura ao encerrar'));
+
+        const gSnap = newGroup(page, 'Snap Zones Visuais (Widescreen & 16:9)',
+            'Segure Shift ao arrastar uma janela para ver zonas translúcidas (Tab alterna o layout em tempo real).');
+        gSnap.add(switchRow(settings, 'snap-zones-enabled', 'Ativar Snap Zones ao segurar Shift'));
+        gSnap.add(comboRow(settings, 'snap-zones-layout', 'Layout padrão', [
+            ['auto', 'Automático (3 Colunas em 21:9 · 50/50 em 16:9)'],
+            ['3cols', '3 Colunas (33% | 34% | 33%)'],
+            ['focus', 'Foco Central (25% | 50% | 25%)'],
+            ['60-40', 'Principal 60 / 40'],
+            ['50-50', 'Metades 50 / 50'],
+            ['grid2x2', 'Grade 2×2'],
+        ]));
+
+        const gSess = newGroup(page, 'Sessão & Janelas ao Reiniciar (estilo macOS)',
+            'Reabre automaticamente suas janelas nos respectivos workspaces e monitores ao fazer login novamente.');
+        gSess.add(switchRow(settings, 'session-restore-enabled', 'Reabrir janelas ao deslogar ou reiniciar',
+            'Você também pode salvar ou restaurar manualmente no menu de Sessão da barra superior'));
+    }
+
+    // ── Cursor, Keycaster, Menu Radial & Drop Shelf ─────────────────────────
+    _buildCursorRadialShelf(page, settings) {
         const gCur = newGroup(page, 'Achar Cursor & Modo Apresentação (Keycaster)',
             'Halo luminoso ao redor do ponteiro para monitores ultrawide/duplos e pílula de atalhos + anel de cliques para apresentações e gravações.');
         gCur.add(switchRow(settings, 'find-cursor-enabled', 'Ativar Achar Cursor (halo luminoso)'));
@@ -2271,16 +2744,24 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gCur.add(switchRow(settings, 'keycaster-clicks', 'Destacar cliques do mouse no Modo Apresentação',
             'Pulsa um anel ciano (clique esquerdo) ou âmbar (botão direito)'));
 
-        const gRad = newGroup(page, 'Menu Radial Translúcido sob o Cursor (Super + Shift + R)',
+        const gRad = newGroup(page, 'Menu Radial Translúcido sob o Cursor',
             'Anel circular com 8 ações rápidas ao redor do ponteiro — ideal para mapear no botão de polegar do Logitech MX Master 3 (Solaar / LogiOps).');
-        gRad.add(switchRow(settings, 'radial-menu-enabled', 'Ativar Menu Radial (Super + Shift + R)',
+        gRad.add(switchRow(settings, 'radial-menu-enabled', 'Ativar Menu Radial sob o Cursor',
             'Gemini · Print+OCR · Modo Foco · Buds 4 Pro · DeX · Drop Shelf · Resumo · Próx. Área'));
+        gRad.add(shortcutRow(settings, 'radial-menu-shortcut', 'Atalho do Menu Radial', '', [
+            ['<Super><Shift>r', 'Super + Shift + R (padrão)'],
+            ['<Alt>r', 'Alt + R'],
+        ]));
 
         const gShelf = newGroup(page, 'Prateleira Flutuante de Arquivos (Drop Shelf)',
             'Bandeja temporária estilo Yoink/Dropover para segurar arquivos entre janelas e áreas de trabalho, compactar em ZIP ou enviar ao S26 Ultra.');
-        gShelf.add(switchRow(settings, 'drop-shelf-enabled', 'Ativar Prateleira Flutuante (Super + Shift + D)'));
+        gShelf.add(switchRow(settings, 'drop-shelf-enabled', 'Ativar Prateleira Flutuante'));
         gShelf.add(switchRow(settings, 'drop-shelf-edge', 'Abrir ao arrastar arquivos para a borda esquerda',
             'Revela automaticamente a prateleira quando você arrasta um arquivo de qualquer app'));
+        gShelf.add(shortcutRow(settings, 'drop-shelf-shortcut', 'Atalho da Prateleira Flutuante', '', [
+            ['<Super><Shift>d', 'Super + Shift + D (padrão)'],
+            ['<Super><Alt>s', 'Super + Alt + S'],
+        ]));
     }
 
     _buildClockBrief(page, settings) {
@@ -2518,32 +2999,5 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             row.add_suffix(clrBtn);
             gWp.add(row);
         }
-
-        const gDim = newGroup(page, 'Focus Dim ("HazeOver") — Super + Alt + D',
-            'Escurece suavemente janelas em segundo plano e monitores secundários para destacar apenas a janela ativa.');
-        gDim.add(switchRow(settings, 'ws-dim-inactive', 'Ativar Focus Dim agora (Super + Alt + D)'));
-        gDim.add(spinRow(settings, 'ws-dim-opacity', 'Intensidade do escurecimento (%)',
-            'Valores entre 16% e 32% criam ótimo contraste em ultrawide', 5, 55, 2));
-        gDim.add(switchRow(settings, 'ws-dim-other-monitors', 'Aplicar véu escuro nos outros monitores',
-            'Escurece automaticamente o monitor secundário que não contém a janela focada'));
-        gDim.add(switchRow(settings, 'ws-dim-auto-focus', 'Ativar automaticamente no Modo Foco / Pomodoro',
-            'Liga o Focus Dim ao entrar em foco e restaura ao encerrar'));
-
-        const gSnap = newGroup(page, 'Snap Zones Visuais (Widescreen & 16:9)',
-            'Segure Shift ao arrastar uma janela para ver zonas translúcidas (Tab alterna o layout em tempo real).');
-        gSnap.add(switchRow(settings, 'snap-zones-enabled', 'Ativar Snap Zones ao segurar Shift'));
-        gSnap.add(comboRow(settings, 'snap-zones-layout', 'Layout padrão', [
-            ['auto', 'Automático (3 Colunas em 21:9 · 50/50 em 16:9)'],
-            ['3cols', '3 Colunas (33% | 34% | 33%)'],
-            ['focus', 'Foco Central (25% | 50% | 25%)'],
-            ['60-40', 'Principal 60 / 40'],
-            ['50-50', 'Metades 50 / 50'],
-            ['grid2x2', 'Grade 2×2'],
-        ]));
-
-        const gSess = newGroup(page, 'Sessão & Janelas ao Reiniciar (estilo macOS)',
-            'Reabre automaticamente suas janelas nos respectivos workspaces e monitores ao fazer login novamente.');
-        gSess.add(switchRow(settings, 'session-restore-enabled', 'Reabrir janelas ao deslogar ou reiniciar',
-            'Você também pode salvar ou restaurar manualmente no menu de Sessão da barra superior'));
     }
 }
