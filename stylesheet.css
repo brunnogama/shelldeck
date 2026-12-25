@@ -49,12 +49,12 @@
   border: 1px solid rgba(0, 0, 0, 0.55);
 }
 
-/* bandeja agrupada — barra lateral fixa no extremo direito (estilo "Mostrar área de trabalho" do Windows) */
+/* bandeja agrupada — fixada no extremo direito com linha vertical + chevron vazado simbólico */
 .meny-tray-row { spacing: 0; }
 .meny-tray-drawer { spacing: 0; }
 .meny-tray-toggle { padding: 0 6px; }
 .meny-tray-edge-bar {
-    padding: 0 5px 0 3px;
+    padding: 0 7px 0 4px;
     margin: 0;
     border-radius: 0 0 0 8px;
     background-color: transparent;
@@ -67,50 +67,42 @@
     background-color: rgba(255, 255, 255, 0.20);
 }
 .meny-tray-edge-inner {
-    spacing: 5px;
+    spacing: 6px;
 }
 .meny-tray-edge-line {
     width: 1px;
     margin: 5px 0;
     background-color: rgba(255, 255, 255, 0.22);
 }
-.meny-tray-edge-col {
-    spacing: 3px;
-    padding: 0 2px;
-}
-.meny-tray-edge-handle {
-    width: 3px;
-    height: 12px;
-    border-radius: 99px;
-    background-color: rgba(255, 255, 255, 0.54);
+.meny-tray-edge-chevron {
+    color: rgba(255, 255, 255, 0.72);
     transition-duration: 130ms;
 }
-.meny-tray-edge-bar:hover .meny-tray-edge-handle,
-.meny-tray-edge-open .meny-tray-edge-handle {
-    background-color: #ffffff;
-    height: 15px;
-}
-.meny-tray-edge-dot {
-    width: 4px;
-    height: 4px;
-    border-radius: 99px;
-    background-color: rgba(255, 255, 255, 0.88);
+.meny-tray-edge-bar:hover .meny-tray-edge-chevron,
+.meny-tray-edge-open .meny-tray-edge-chevron {
+    color: #ffffff;
 }
 
-/* ── Applets Dinâmicos em Pílula Destacada (entre o Clima e os demais applets) ── */
+/* ── Dock Flutuante de Applets Dinâmicos (centralizado no vão entre o Clima e os applets da direita) ── */
+.sd-dynamic-dock {
+    spacing: 6px;
+    color: #ffffff;
+    font-size: 13px;
+}
+.sd-dynamic-dock .system-status-icon {
+    icon-size: 15px;
+}
 .sd-dynamic-pill {
-    margin: 3px 3px;
+    margin: 3px 0;
     padding: 0 10px;
     border-radius: 99px;
     background-color: rgba(255, 255, 255, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
     transition-duration: 150ms;
 }
 .sd-dynamic-pill:hover {
     background-color: rgba(255, 255, 255, 0.20);
-}
-.sd-dynamic-pill-first {
-    margin-left: 12px;
 }
 .sd-dynamic-pill-reuniao {
     background-color: rgba(255, 69, 58, 0.24);
@@ -2479,6 +2471,17 @@
 .sd-clima-body {
     spacing: 6px;
 }
+.sd-clima-hero-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.sd-clima-hero-canvas {
+    width: 42px;
+    height: 42px;
+}
 .sd-clima-stats {
     spacing: 6px;
 }
@@ -3104,7 +3107,7 @@
     box-shadow: none;
 }
 .sd-palette-scroll {
-    padding-right: 4px;
+    padding-right: 0;
 }
 .sd-palette-split {
     spacing: 12px;
@@ -3113,8 +3116,8 @@
     background-color: rgba(255, 255, 255, 0.055);
     border: none;
     border-radius: 18px;
-    padding: 12px;
-    spacing: 10px;
+    padding: 10px;
+    spacing: 7px;
 }
 .sd-palette-color-dot {
     width: 24px;
@@ -3124,10 +3127,10 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .sd-pv-scroll {
-    padding-right: 2px;
+    padding-right: 0;
 }
 .sd-pv-body {
-    spacing: 10px;
+    spacing: 7px;
 }
 .sd-pv-actions {
     spacing: 6px;
@@ -3224,38 +3227,38 @@
     color: rgba(255, 255, 255, 0.38);
 }
 .sd-pv-agora-hdr {
-    padding: 2px 4px 4px;
-    spacing: 8px;
+    padding: 0 2px 2px;
+    spacing: 6px;
 }
 .sd-pv-agora-greet {
     color: rgba(255, 255, 255, 0.96);
-    font-size: 1.06em;
+    font-size: 1.0em;
     font-weight: 700;
 }
 .sd-pv-agora-clock {
     color: rgba(255, 255, 255, 0.94);
-    font-size: 1.42em;
+    font-size: 1.28em;
     font-weight: 800;
 }
 .sd-pv-card {
     background-color: rgba(255, 255, 255, 0.065);
     border: none;
-    border-radius: 14px;
-    padding: 10px 12px;
-    spacing: 11px;
+    border-radius: 13px;
+    padding: 8px 10px;
+    spacing: 10px;
 }
 .sd-pv-card-col {
     background-color: rgba(255, 255, 255, 0.065);
     border: none;
-    border-radius: 14px;
-    padding: 10px 12px;
-    spacing: 8px;
+    border-radius: 13px;
+    padding: 8px 10px;
+    spacing: 6px;
 }
 .sd-pv-card-btn {
     background-color: rgba(255, 255, 255, 0.065);
     border: none;
-    border-radius: 14px;
-    padding: 10px 12px;
+    border-radius: 13px;
+    padding: 8px 10px;
     text-align: left;
     transition-duration: 110ms;
 }
@@ -3263,42 +3266,42 @@
     background-color: rgba(255, 255, 255, 0.13);
 }
 .sd-pv-card-inner {
-    spacing: 10px;
+    spacing: 9px;
 }
 .sd-pv-card-title {
     color: rgba(255, 255, 255, 0.95);
-    font-size: 0.88em;
+    font-size: 0.86em;
     font-weight: 700;
 }
 .sd-pv-card-sub {
     color: rgba(255, 255, 255, 0.56);
-    font-size: 0.76em;
+    font-size: 0.74em;
 }
 .sd-pv-bat-row {
-    spacing: 6px;
+    spacing: 5px;
 }
 .sd-pv-bat-cell {
     background-color: rgba(255, 255, 255, 0.06);
     border: none;
-    border-radius: 11px;
-    padding: 8px 10px;
-    spacing: 6px;
+    border-radius: 10px;
+    padding: 6px 8px;
+    spacing: 4px;
 }
 .sd-pv-bat-top {
-    spacing: 6px;
+    spacing: 5px;
 }
 .sd-pv-bat-ico {
     color: rgba(255, 255, 255, 0.76);
 }
 .sd-pv-bat-val {
     color: #ffffff;
-    font-size: 0.80em;
+    font-size: 0.78em;
     font-weight: 700;
     font-feature-settings: "tnum";
 }
 .sd-pv-bat-lbl {
     color: rgba(255, 255, 255, 0.78);
-    font-size: 0.76em;
+    font-size: 0.74em;
     font-weight: 600;
 }
 .sd-pv-bat-track {
@@ -3311,8 +3314,8 @@
 .sd-pv-quick-pill {
     background-color: rgba(255, 255, 255, 0.06);
     border: none;
-    border-radius: 11px;
-    padding: 6px 9px;
+    border-radius: 10px;
+    padding: 5px 8px;
     text-align: left;
     transition-duration: 110ms;
 }
@@ -3320,22 +3323,22 @@
     background-color: rgba(255, 255, 255, 0.15);
 }
 .sd-pv-quick-inner {
-    spacing: 8px;
+    spacing: 7px;
 }
 .sd-pv-quick-keycap {
-    width: 22px;
-    height: 22px;
-    border-radius: 7px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
     background-color: rgba(255, 255, 255, 0.13);
 }
 .sd-pv-quick-key {
     color: #ffffff;
-    font-size: 0.86em;
+    font-size: 0.82em;
     font-weight: 800;
 }
 .sd-pv-quick-lbl {
     color: rgba(255, 255, 255, 0.86);
-    font-size: 0.80em;
+    font-size: 0.78em;
     font-weight: 600;
 }
 .sd-pv-swatch {
@@ -3446,13 +3449,13 @@
     text-align: center;
 }
 .sd-palette-list {
-    spacing: 4px;
+    spacing: 3px;
 }
 .sd-palette-row {
     background-color: transparent;
     border: none;
-    border-radius: 13px;
-    padding: 9px 12px;
+    border-radius: 12px;
+    padding: 7px 10px;
     text-align: left;
     transition-duration: 100ms;
 }
