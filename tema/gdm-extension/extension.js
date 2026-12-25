@@ -267,6 +267,7 @@ export default class ShellDeckGdmExtension extends Extension {
         this._autoSelectId = 0;
         this._revealIdleId = 0;
         this._focusIdleId = 0;
+        this._rebuildPickerIdleId = 0;
         this._panelHoverId = 0;
         this._panelKeyId = 0;
         this._panelReveal = false;
@@ -646,10 +647,10 @@ export default class ShellDeckGdmExtension extends Extension {
             );
         }
         if (this._powerBar) {
-            const bw = this._powerBar.width || this._powerBar.get_preferred_width(-1)[1] || 140;
             const bh = this._powerBar.height || this._powerBar.get_preferred_height(-1)[1] || 36;
+            // Fica no canto inferior esquerdo para não sobrepor o _bottomButtonGroup nativo (sessão/a11y) no canto inferior direito
             this._powerBar.set_position(
-                mx + mw - bw - 22,
+                mx + 22,
                 my + mh - bh - 20
             );
         }
@@ -709,6 +710,10 @@ export default class ShellDeckGdmExtension extends Extension {
         if (this._focusIdleId) {
             GLib.source_remove(this._focusIdleId);
             this._focusIdleId = 0;
+        }
+        if (this._rebuildPickerIdleId) {
+            GLib.source_remove(this._rebuildPickerIdleId);
+            this._rebuildPickerIdleId = 0;
         }
         this._focusIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this._focusIdleId = 0;
@@ -1458,9 +1463,20 @@ export default class ShellDeckGdmExtension extends Extension {
                         if (this._userPicker?.visible && !this._createUserMode)
                             this._rebuildUserPicker();
                     },
-                    'item-removed', () => {
-                        if (this._userPicker?.visible && !this._createUserMode)
-                            this._rebuildUserPicker();
+                    this
+                );
+                ul._box?.connectObject(
+                    'child-removed', () => {
+                        if (this._rebuildPickerIdleId) {
+                            GLib.source_remove(this._rebuildPickerIdleId);
+                            this._rebuildPickerIdleId = 0;
+                        }
+                        this._rebuildPickerIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                            this._rebuildPickerIdleId = 0;
+                            if (!this._destroyed && this._userPicker?.visible && !this._createUserMode)
+                                this._rebuildUserPicker();
+                            return GLib.SOURCE_REMOVE;
+                        });
                     },
                     this
                 );
@@ -1571,6 +1587,10 @@ export default class ShellDeckGdmExtension extends Extension {
             GLib.source_remove(this._focusIdleId);
             this._focusIdleId = 0;
         }
+        if (this._rebuildPickerIdleId) {
+            GLib.source_remove(this._rebuildPickerIdleId);
+            this._rebuildPickerIdleId = 0;
+        }
 
         try { Main.layoutManager.disconnectObject(this); } catch (_e) {}
         try { Main.screenShield?._lockDialogGroup?.disconnectObject(this); } catch (_e) {}
@@ -1612,6 +1632,7 @@ export default class ShellDeckGdmExtension extends Extension {
                     dialog._userSelectionBox.translation_y = 0;
                     dialog._userSelectionBox.disconnectObject(this);
                 }
+                dialog._userList?._box?.disconnectObject(this);
                 dialog._userList?.disconnectObject(this);
             } catch (_e) {}
         }
