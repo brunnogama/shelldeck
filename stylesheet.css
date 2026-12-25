@@ -2366,6 +2366,35 @@
     padding: 4px 6px 6px;
     spacing: 4px;
 }
+.meny-expander-content .quick-toggle-menu,
+.meny-expander-content .popup-menu-content {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.meny-expander-content .popup-menu-boxpointer,
+.meny-expander-content .popup-sub-menu {
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: transparent !important;
+}
+.meny-expander-content .popup-menu-item {
+    border-radius: 10px !important;
+    padding: 7px 10px !important;
+    margin: 1px 0 !important;
+    spacing: 8px !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
+}
+.meny-expander-content .popup-menu-item:hover,
+.meny-expander-content .popup-menu-item:focus {
+    background-color: rgba(255, 255, 255, 0.13) !important;
+}
+.meny-expander-content .popup-separator-menu-item {
+    padding: 4px 0 !important;
+    margin: 0 !important;
+}
 .meny-expander-option {
     padding: 7px 10px;
     border-radius: 11px;
