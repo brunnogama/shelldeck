@@ -84,24 +84,6 @@ function loadImageContentAsync(path, targetW, targetH, cover, cancellable) {
     });
 }
 
-function readJsonAsync(path, cancellable) {
-    return new Promise(resolve => {
-        try {
-            const f = Gio.File.new_for_path(path);
-            f.load_contents_async(cancellable, (file, res) => {
-                try {
-                    const [ok, bytes] = file.load_contents_finish(res);
-                    resolve(ok ? JSON.parse(DEC.decode(bytes)) : null);
-                } catch (_e) {
-                    resolve(null);
-                }
-            });
-        } catch (_e) {
-            resolve(null);
-        }
-    });
-}
-
 // Mesma fórmula PangoCairo de lib/depthClockCore.js (garante alinhamento 1:1 com o Desktop)
 function drawDepthClock(cr, w, h, opts = {}) {
     const now = new Date();
@@ -203,6 +185,7 @@ export default class ShellDeckGdmExtension extends Extension {
         this._tickId = 0;
         this._dialogPollId = 0;
         this._autoSelectId = 0;
+        this._revealIdleId = 0;
         this._panelHoverId = 0;
         this._panelKeyId = 0;
         this._panelReveal = false;
@@ -212,8 +195,18 @@ export default class ShellDeckGdmExtension extends Extension {
         this._bgCanc = null;
 
         this._hideTopPanel();
-        this._loadConfigAndBuild();
+        this._loadConfigSync();
+        this._rebuildBackdrop();
         this._watchDialog();
+
+        this._tickId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 15, () => {
+            if (this._destroyed) {
+                this._tickId = 0;
+                return GLib.SOURCE_REMOVE;
+            }
+            this._clockCanvas?.queue_repaint();
+            return GLib.SOURCE_CONTINUE;
+        });
 
         Main.layoutManager.connectObject('monitors-changed', () => {
             if (!this._destroyed) {
@@ -281,28 +274,25 @@ export default class ShellDeckGdmExtension extends Extension {
         }
     }
 
-    async _loadConfigAndBuild() {
-        const canc = this._cancellable;
-        const cfg = await readJsonAsync(CONFIG_PATH, canc);
-        if (this._destroyed || canc.is_cancelled())
-            return;
-        if (cfg && typeof cfg === 'object') {
-            this._cfg = {
-                stretchPct: Number.isFinite(cfg.stretchPct) ? cfg.stretchPct : 175,
-                placement: cfg.placement && typeof cfg.placement === 'object' ? cfg.placement : DEFAULT_PLACEMENT,
-                masks: cfg.masks && typeof cfg.masks === 'object' ? cfg.masks : {},
-            };
-        }
-        this._rebuildBackdrop();
-        this._positionDialog();
-        this._tickId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 15, () => {
-            if (this._destroyed) {
-                this._tickId = 0;
-                return GLib.SOURCE_REMOVE;
+    // Lê o pequeno config.json (~200 bytes em /usr/share/shelldeck-gdm) no frame 0
+    // para desenhar o relógio de profundidade imediatamente, sem piscar a UI antiga antes.
+    _loadConfigSync() {
+        try {
+            const f = Gio.File.new_for_path(CONFIG_PATH);
+            if (f.query_exists(null)) {
+                const [ok, bytes] = f.load_contents(null);
+                if (ok) {
+                    const cfg = JSON.parse(DEC.decode(bytes));
+                    if (cfg && typeof cfg === 'object') {
+                        this._cfg = {
+                            stretchPct: Number.isFinite(cfg.stretchPct) ? cfg.stretchPct : 175,
+                            placement: cfg.placement && typeof cfg.placement === 'object' ? cfg.placement : DEFAULT_PLACEMENT,
+                            masks: cfg.masks && typeof cfg.masks === 'object' ? cfg.masks : {},
+                        };
+                    }
+                }
             }
-            this._clockCanvas?.queue_repaint();
-            return GLib.SOURCE_CONTINUE;
-        });
+        } catch (_e) {}
     }
 
     _destroyBackdrop() {
@@ -417,10 +407,19 @@ export default class ShellDeckGdmExtension extends Extension {
         if (tryHook())
             return;
 
+        // Reage imediatamente no mesmo frame em que o LoginDialog entra no lockDialogGroup
+        const lockGroup = Main.screenShield?._lockDialogGroup;
+        if (lockGroup) {
+            lockGroup.connectObject('child-added', () => {
+                if (!this._destroyed)
+                    tryHook();
+            }, this);
+        }
+
         let tries = 0;
-        this._dialogPollId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
+        this._dialogPollId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
             tries++;
-            if (this._destroyed || tryHook() || tries >= 50) {
+            if (this._destroyed || tryHook() || tries >= 250) {
                 this._dialogPollId = 0;
                 return GLib.SOURCE_REMOVE;
             }
@@ -471,46 +470,74 @@ export default class ShellDeckGdmExtension extends Extension {
                 }
             }
 
-            // Se houver EXATAMENTE 1 usuário após o carregamento completo da lista, abre direto no Avatar + Senha
+            // Se houver EXATAMENTE 1 usuário após o carregamento da lista, abre direto no Avatar + Senha
+            // mantendo a caixa de seleção oculta (opacity = 0) durante a checagem para evitar piscar a UI antiga.
             const ul = dialog._userList;
             if (ul) {
+                const revealSelection = () => {
+                    if (dialog._userSelectionBox)
+                        dialog._userSelectionBox.opacity = 255;
+                };
+
                 const scheduleAutoSelect = () => {
-                    if (this._destroyed || this._autoSelectedOnce)
+                    if (this._destroyed || this._autoSelectedOnce) {
+                        revealSelection();
                         return;
+                    }
                     if (this._autoSelectId) {
                         GLib.source_remove(this._autoSelectId);
                         this._autoSelectId = 0;
                     }
                     let tries = 0;
-                    this._autoSelectId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
+                    this._autoSelectId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 25, () => {
                         tries++;
                         if (this._destroyed || this._autoSelectedOnce) {
                             this._autoSelectId = 0;
+                            revealSelection();
                             return GLib.SOURCE_REMOVE;
                         }
                         if (!dialog._userListLoaded) {
-                            if (tries < 20)
+                            if (tries < 120)
                                 return GLib.SOURCE_CONTINUE;
                             this._autoSelectId = 0;
+                            revealSelection();
                             return GLib.SOURCE_REMOVE;
                         }
                         this._autoSelectId = 0;
                         const count = ul.numItems?.() ?? 0;
                         if (count !== 1) {
-                            // 2+ usuários (ou lista vazia): nunca faz auto-seleção
+                            // 2+ usuários (ou lista vazia): nunca faz auto-seleção e mostra a lista normalmente
                             this._autoSelectedOnce = true;
+                            revealSelection();
                         } else if (dialog._userSelectionBox?.visible && !dialog._authPrompt?.visible) {
                             const first = ul._items?.values?.().next?.().value;
                             if (first) {
                                 this._autoSelectedOnce = true;
                                 try { ul.emit('activate', first); } catch (_e) {}
+                                // Restaura opacidade após trocar para o prompt de senha (caso o usuário clique em Voltar)
+                                if (this._revealIdleId) {
+                                    GLib.source_remove(this._revealIdleId);
+                                    this._revealIdleId = 0;
+                                }
+                                this._revealIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                                    this._revealIdleId = 0;
+                                    if (!this._destroyed)
+                                        revealSelection();
+                                    return GLib.SOURCE_REMOVE;
+                                });
+                            } else {
+                                revealSelection();
                             }
+                        } else {
+                            revealSelection();
                         }
                         return GLib.SOURCE_REMOVE;
                     });
                 };
                 ul.connectObject('item-added', scheduleAutoSelect, this);
                 dialog._userSelectionBox?.connectObject('notify::visible', scheduleAutoSelect, this);
+                if (!this._autoSelectedOnce && dialog._userSelectionBox)
+                    dialog._userSelectionBox.opacity = 0;
                 scheduleAutoSelect();
             }
 
@@ -556,8 +583,13 @@ export default class ShellDeckGdmExtension extends Extension {
             GLib.source_remove(this._autoSelectId);
             this._autoSelectId = 0;
         }
+        if (this._revealIdleId) {
+            GLib.source_remove(this._revealIdleId);
+            this._revealIdleId = 0;
+        }
 
         try { Main.layoutManager.disconnectObject(this); } catch (_e) {}
+        try { Main.screenShield?._lockDialogGroup?.disconnectObject(this); } catch (_e) {}
         this._restoreTopPanel();
         this._destroyBackdrop();
 
@@ -578,6 +610,7 @@ export default class ShellDeckGdmExtension extends Extension {
                         dialog._authPrompt._userWell.x_expand = true;
                 }
                 if (dialog._userSelectionBox) {
+                    dialog._userSelectionBox.opacity = 255;
                     dialog._userSelectionBox.translation_y = 0;
                     dialog._userSelectionBox.disconnectObject(this);
                 }

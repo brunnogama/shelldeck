@@ -11,10 +11,16 @@
 
 #panel.login-screen,
 #panel.unlock-screen {
-  background-color: rgba(20, 22, 26, 0.38);
+  background-color: transparent;
   box-shadow: none;
   border: none;
   padding: 2px 8px;
+}
+
+.login-dialog-logo-bin {
+  height: 0;
+  padding: 0;
+  margin: 0;
 }
 
 #panel.login-screen .panel-button,
