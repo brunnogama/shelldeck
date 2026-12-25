@@ -4301,47 +4301,24 @@
 }
 
 /* ================= ShellDeck Notificações Inteligentes por App ================= */
-.notification-banner.sd-notif {
-  background-color: rgba(20, 22, 28, 0.82) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44) !important;
-}
-.notification-banner.sd-notif-whatsapp {
-  background-color: rgba(18, 30, 24, 0.86) !important;
-  border: 1px solid rgba(37, 211, 102, 0.48) !important;
-  box-shadow: inset 4px 0 0 0 #25d366 !important;
-}
-.notification-banner.sd-notif-chat {
-  background-color: rgba(18, 26, 34, 0.86) !important;
-  border: 1px solid rgba(56, 189, 248, 0.45) !important;
-  box-shadow: inset 4px 0 0 0 #38bdf8 !important;
-}
-.notification-banner.sd-notif-calendar {
-  background-color: rgba(18, 26, 36, 0.86) !important;
-  border: 1px solid rgba(100, 210, 255, 0.45) !important;
-  box-shadow: inset 4px 0 0 0 #64d2ff !important;
-}
-.notification-banner.sd-notif-urgent {
-  background-color: rgba(36, 26, 16, 0.88) !important;
-  border: 1px solid rgba(255, 159, 10, 0.56) !important;
-  box-shadow: inset 4px 0 0 0 #ff9f0a !important;
-}
-.notification-banner.sd-notif-ai {
-  background-color: rgba(24, 20, 36, 0.88) !important;
-  border: 1px solid rgba(167, 139, 250, 0.50) !important;
-  box-shadow: inset 4px 0 0 0 #a78bfa !important;
-}
+.notification-banner.sd-notif,
+.notification-banner.sd-notif-whatsapp,
+.notification-banner.sd-notif-chat,
+.notification-banner.sd-notif-calendar,
+.notification-banner.sd-notif-urgent,
+.notification-banner.sd-notif-ai,
 .notification-banner.sd-notif-mail {
-  background-color: rgba(18, 26, 36, 0.86) !important;
-  border: 1px solid rgba(56, 189, 248, 0.46) !important;
-  box-shadow: inset 4px 0 0 0 #38bdf8 !important;
+  background-color: rgba(24, 24, 28, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
 }
 .notification-banner.sd-notif-compact {
   border-radius: 999px !important;
   padding: 4px 12px !important;
-  background-color: rgba(20, 22, 28, 0.80) !important;
-  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  background-color: rgba(24, 24, 28, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
 }
 .sd-notif-badge {
   font-size: 10px;
