@@ -2497,6 +2497,280 @@
     border-color: rgba(255, 255, 255, 0.15);
 }
 
+/* ── Launcher Spotlight Unificado (Control Center Glass) ── */
+.sd-palette-search-ico {
+    color: rgba(100, 210, 255, 0.90);
+}
+.sd-palette-clear {
+    width: 24px;
+    height: 24px;
+}
+.sd-palette-kbd {
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 7px;
+    padding: 2px 7px;
+    font-size: 0.72em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.65);
+}
+.sd-palette-chips {
+    spacing: 5px;
+    padding: 0 2px;
+}
+.sd-palette-emoji-ico {
+    font-size: 20px;
+    width: 28px;
+    text-align: center;
+}
+.sd-palette-tag {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 99px;
+    padding: 2px 7px;
+    font-size: 0.66em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.68);
+}
+.sd-palette-row-on .sd-palette-tag {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(100, 210, 255, 0.45);
+    color: #dff6ff;
+}
+.sd-palette-idx {
+    font-size: 0.72em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.36);
+    padding-left: 4px;
+}
+
+/* ── Alt+Tab Moderno em Vidro com Prévia ao Vivo ── */
+.sd-switcher {
+    background-color: rgba(16, 18, 24, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    padding: 14px 16px 12px;
+    spacing: 10px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58);
+}
+.sd-switcher-hdr {
+    spacing: 8px;
+    padding: 0 2px;
+}
+.sd-switcher-entry {
+    border-radius: 11px;
+    padding: 5px 10px;
+    font-size: 0.84em;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: #ffffff;
+}
+.sd-switcher-entry:focus {
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(100, 210, 255, 0.54);
+}
+.sd-switcher-scroll {
+    padding: 2px 0;
+}
+.sd-switcher-strip {
+    spacing: 10px;
+    padding: 2px;
+}
+.sd-switcher-card {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 8px;
+    transition-duration: 110ms;
+}
+.sd-switcher-card:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.18);
+}
+.sd-switcher-card-on {
+    background-color: rgba(100, 210, 255, 0.17);
+    border: 1.5px solid rgba(100, 210, 255, 0.56);
+    box-shadow: 0 6px 22px rgba(100, 210, 255, 0.18);
+}
+.sd-switcher-card-inner {
+    spacing: 7px;
+}
+.sd-switcher-thumb {
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sd-switcher-ws {
+    background-color: rgba(16, 18, 24, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 99px;
+    padding: 2px 7px;
+    font-size: 0.68em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.88);
+}
+.sd-switcher-ws-other {
+    background-color: rgba(100, 210, 255, 0.30);
+    border-color: rgba(100, 210, 255, 0.62);
+    color: #ffffff;
+}
+.sd-switcher-pin {
+    width: 18px;
+    height: 18px;
+    border-radius: 99px;
+    background-color: rgba(100, 210, 255, 0.88);
+    color: #09131c;
+}
+.sd-switcher-meta {
+    spacing: 8px;
+    padding: 0 2px;
+}
+
+/* ── Scratchpad Quake-Style ── */
+.sd-scratch-backdrop {
+    background-color: rgba(0, 0, 0, 0.34);
+}
+
+/* ── Sempre no Topo (Borda Neon 2px) & PiP ao Vivo ── */
+.sd-pin-border {
+    border: 2px solid rgba(100, 210, 255, 0.82);
+    border-radius: 14px;
+    background-color: transparent;
+}
+.sd-pin-border-badge {
+    background-color: rgba(100, 210, 255, 0.90);
+    color: #08131d;
+    border-radius: 99px;
+    padding: 1px 7px;
+    font-size: 0.62em;
+    font-weight: 800;
+}
+.sd-pip-sel-hint {
+    background-color: rgba(16, 18, 24, 0.86);
+    border: 1px solid rgba(100, 210, 255, 0.42);
+    border-radius: 99px;
+    padding: 7px 16px;
+    color: #ffffff;
+    font-size: 0.84em;
+    font-weight: 600;
+}
+.sd-pip-card {
+    background-color: rgba(16, 18, 24, 0.88);
+    border: 1px solid rgba(100, 210, 255, 0.36);
+    border-radius: 16px;
+    padding: 6px;
+    spacing: 6px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56);
+}
+.sd-pip-hdr {
+    spacing: 4px;
+    padding: 0 2px;
+}
+.sd-pip-title {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.78em;
+    font-weight: 700;
+    padding-left: 4px;
+}
+.sd-pip-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 99px;
+    padding: 0;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-pip-btn:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+.sd-pip-viewport {
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+/* ── Mixer de Volume por Aplicativo (Som) ── */
+.sd-mixer-section {
+    spacing: 4px;
+    padding-top: 4px;
+}
+.sd-mixer-row {
+    spacing: 4px;
+    padding: 8px 10px;
+}
+.sd-mixer-top {
+    spacing: 8px;
+}
+.sd-mixer-pct {
+    min-width: 34px;
+    text-align: right;
+    font-weight: 700;
+}
+.sd-mixer-mute {
+    width: 26px;
+    height: 26px;
+}
+
+/* ── Espelho Rápido de Webcam ("Hand Mirror") ── */
+.sd-mirror-card {
+    background-color: rgba(16, 18, 24, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 24px;
+    padding: 10px 12px 12px;
+    spacing: 8px;
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.56);
+}
+.sd-mirror-hdr {
+    spacing: 6px;
+    padding: 0 2px;
+}
+.sd-mirror-stage {
+    border-radius: 18px;
+    background-color: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.sd-mirror-frame {
+    border-radius: 18px;
+}
+.sd-mirror-status {
+    font-size: 0.78em;
+    color: rgba(255, 255, 255, 0.68);
+}
+.sd-mirror-mic-track {
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.10);
+}
+.sd-mirror-mic-fill {
+    border-radius: 99px;
+    background-color: #30d158;
+}
+
+/* ── Keycaster (Modo Apresentação) ── */
+.sd-keycaster-pill {
+    background-color: rgba(16, 18, 24, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 8px 14px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.50);
+}
+.sd-keycaster-caps {
+    spacing: 6px;
+}
+.sd-keycaster-cap {
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 9px;
+    padding: 4px 10px;
+    font-size: 0.96em;
+    font-weight: 800;
+    color: #ffffff;
+}
+.sd-keycaster-plus {
+    font-size: 0.86em;
+    font-weight: 700;
+    color: rgba(100, 210, 255, 0.85);
+}
+
 /* ── Quick Look / Prévia Instantânea de Arquivos ── */
 .sd-ql-card {
     background-color: rgba(18, 20, 26, 0.88);

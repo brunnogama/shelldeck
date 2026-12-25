@@ -2224,10 +2224,52 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
     }
 
     _buildPaletteRadial(page, settings) {
-        const gPal = newGroup(page, 'Command Palette Universal (Super + K)',
-            'Busca instantânea estilo Raycast em gnome-blur: apps, janelas abertas, calculadora/conversor, Notas, Tarefas, ações Galaxy e "? pergunta" direto no Gemini.');
-        gPal.add(switchRow(settings, 'palette-enabled', 'Ativar Command Palette (Super + K)',
-            'Use "?" para perguntar ao Gemini, ">" para ações do ShellDeck ou digite cálculos e moedas (ex: 120 usd)'));
+        const gPal = newGroup(page, 'Launcher Spotlight & Command Palette (Super / Super + K)',
+            'Incorpora nativamente o Super Launcher em Control Center Glass: busca de apps por uso, janelas abertas, calculadora, moedas, unidades, fusos horários, ;snippets, :emojis, Notas/Tarefas e "? pergunta" direto no Gemini.');
+        gPal.add(switchRow(settings, 'palette-enabled', 'Ativar Launcher Spotlight & Command Palette',
+            'Use ";" para snippets, ":" para emojis, ">" para ações rápidas ou "?" para perguntar ao Gemini'));
+        gPal.add(switchRow(settings, 'palette-super-key', 'Abrir ao pressionar a tecla Super (padrão Spotlight)',
+            'Intercepta a tecla Super (substitui a extensão Super Launcher) — pressione Super novamente para fechar'));
+        gPal.add(spinRow(settings, 'palette-max-results', 'Máximo de resultados visíveis',
+            'Quantidade de itens listados simultaneamente na busca', 5, 15, 1));
+
+        const gSw = newGroup(page, 'Alt+Tab Moderno em Vidro com Prévia ao Vivo',
+            'Substitui o Alt+Tab padrão por cartões Control Center Glass com miniaturas ao vivo, busca (/), fechar (W), minimizar (M) e fixar no topo (T).');
+        gSw.add(switchRow(settings, 'alt-tab-enabled', 'Ativar Alt+Tab em vidro ao vivo'));
+        gSw.add(switchRow(settings, 'alt-tab-all-workspaces', 'Mostrar janelas de todas as áreas de trabalho',
+            'Exibe um selo colorido indicando em qual área cada janela está'));
+
+        const gScr = newGroup(page, 'App Scratchpad / Gaveta Quake-Style (Super + `)',
+            'Desliza um aplicativo escolhido por cima de qualquer área de trabalho e recolhe devolvendo o foco.');
+        gScr.add(switchRow(settings, 'scratchpad-enabled', 'Ativar gaveta Scratchpad (Super + `)'));
+        const appRow = new Adw.EntryRow({
+            title: escMarkup('Aplicativo .desktop (ex.: org.gnome.Ptyxis.desktop)'),
+            text: settings.get_string('scratchpad-app') || 'org.gnome.Ptyxis.desktop',
+            show_apply_button: true,
+        });
+        appRow.connect('apply', () => settings.set_string('scratchpad-app', appRow.text.trim() || 'org.gnome.Ptyxis.desktop'));
+        gScr.add(appRow);
+        gScr.add(comboRow(settings, 'scratchpad-position', 'Posição da gaveta', [
+            ['top', 'Topo central (estilo Quake)'],
+            ['center', 'Centro da tela'],
+            ['right', 'Lateral direita'],
+        ]));
+        gScr.add(spinRow(settings, 'scratchpad-width-pct', 'Largura da gaveta (%)', '', 35, 95, 2));
+        gScr.add(spinRow(settings, 'scratchpad-height-pct', 'Altura da gaveta (%)', '', 35, 90, 2));
+
+        const gPin = newGroup(page, 'Sempre no Topo & Recortar PiP ao Vivo',
+            'Super+Ctrl+T fixa qualquer janela sempre acima com borda luminosa; Super+Ctrl+P recorta qualquer região em uma mini janela PiP ao vivo.');
+        gPin.add(switchRow(settings, 'window-pin-enabled', 'Ativar Sempre no Topo (Super+Ctrl+T) e PiP de Região (Super+Ctrl+P)'));
+
+        const gCur = newGroup(page, 'Achar Cursor & Modo Apresentação (Keycaster)',
+            'Halo luminoso ao redor do ponteiro para monitores ultrawide/duplos e pílula de atalhos + anel de cliques para apresentações e gravações.');
+        gCur.add(switchRow(settings, 'find-cursor-enabled', 'Ativar Achar Cursor (halo luminoso)'));
+        gCur.add(switchRow(settings, 'find-cursor-shake', 'Acionar ao sacudir o mouse rapidamente'));
+        gCur.add(switchRow(settings, 'find-cursor-ctrl', 'Acionar com duplo toque rápido na tecla Ctrl'));
+        gCur.add(switchRow(settings, 'keycaster-enabled', 'Modo Apresentação (Keycaster)',
+            'Mostra atalhos pressionados em pílula de vidro (nunca exibe texto livre nem senhas)'));
+        gCur.add(switchRow(settings, 'keycaster-clicks', 'Destacar cliques do mouse no Modo Apresentação',
+            'Pulsa um anel ciano (clique esquerdo) ou âmbar (botão direito)'));
 
         const gRad = newGroup(page, 'Menu Radial Translúcido sob o Cursor (Super + Shift + R)',
             'Anel circular com 8 ações rápidas ao redor do ponteiro — ideal para mapear no botão de polegar do Logitech MX Master 3 (Solaar / LogiOps).');
@@ -2477,11 +2519,15 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             gWp.add(row);
         }
 
-        const gDim = newGroup(page, 'Foco Suave de Janela (Dim Inactive Windows)',
-            'Escurece discretamente as janelas em segundo plano para destacar a janela ativa.');
-        gDim.add(switchRow(settings, 'ws-dim-inactive', 'Escurecer janelas inativas'));
+        const gDim = newGroup(page, 'Focus Dim ("HazeOver") — Super + Alt + D',
+            'Escurece suavemente janelas em segundo plano e monitores secundários para destacar apenas a janela ativa.');
+        gDim.add(switchRow(settings, 'ws-dim-inactive', 'Ativar Focus Dim agora (Super + Alt + D)'));
         gDim.add(spinRow(settings, 'ws-dim-opacity', 'Intensidade do escurecimento (%)',
-            'Valores entre 10% e 18% ficam elegantes e sutis', 5, 35, 1));
+            'Valores entre 16% e 32% criam ótimo contraste em ultrawide', 5, 55, 2));
+        gDim.add(switchRow(settings, 'ws-dim-other-monitors', 'Aplicar véu escuro nos outros monitores',
+            'Escurece automaticamente o monitor secundário que não contém a janela focada'));
+        gDim.add(switchRow(settings, 'ws-dim-auto-focus', 'Ativar automaticamente no Modo Foco / Pomodoro',
+            'Liga o Focus Dim ao entrar em foco e restaura ao encerrar'));
 
         const gSnap = newGroup(page, 'Snap Zones Visuais (Widescreen & 16:9)',
             'Segure Shift ao arrastar uma janela para ver zonas translúcidas (Tab alterna o layout em tempo real).');

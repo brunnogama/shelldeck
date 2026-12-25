@@ -765,11 +765,20 @@
     </key>
     <key name="palette-enabled" type="b">
       <default>true</default>
-      <summary>Command Palette Universal (Super+K)</summary>
+      <summary>Launcher Spotlight &amp; Command Palette Universal (Super / Super+K)</summary>
+    </key>
+    <key name="palette-super-key" type="b">
+      <default>true</default>
+      <summary>Abrir o Launcher Spotlight ao pressionar a tecla Super (incorpora Super Launcher)</summary>
+    </key>
+    <key name="palette-max-results" type="i">
+      <default>9</default>
+      <range min="5" max="15"/>
+      <summary>Quantidade máxima de resultados exibidos no Launcher Spotlight</summary>
     </key>
     <key name="palette-shortcut" type="as">
       <default>['&lt;Super&gt;k']</default>
-      <summary>Atalho da Command Palette Universal</summary>
+      <summary>Atalho secundário do Launcher Spotlight &amp; Command Palette</summary>
     </key>
     <key name="smart-print-enabled" type="b">
       <default>true</default>
@@ -867,12 +876,24 @@
     </key>
     <key name="ws-dim-inactive" type="b">
       <default>false</default>
-      <summary>Foco Suave de Janela: escurece levemente janelas inativas em segundo plano</summary>
+      <summary>Focus Dim (HazeOver): escurece suavemente janelas inativas em segundo plano</summary>
     </key>
     <key name="ws-dim-opacity" type="i">
-      <default>14</default>
-      <range min="5" max="35"/>
+      <default>18</default>
+      <range min="5" max="55"/>
       <summary>Intensidade do escurecimento de janelas inativas (%)</summary>
+    </key>
+    <key name="ws-dim-other-monitors" type="b">
+      <default>true</default>
+      <summary>Aplicar véu escuro suave nos outros monitores sem janela em foco</summary>
+    </key>
+    <key name="ws-dim-auto-focus" type="b">
+      <default>true</default>
+      <summary>Ativar Focus Dim automaticamente durante Pomodoro ou Modo Foco</summary>
+    </key>
+    <key name="ws-dim-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;d']</default>
+      <summary>Atalho para ligar/desligar Focus Dim (HazeOver)</summary>
     </key>
     <key name="overview-thumb-scale" type="s">
       <choices>
@@ -945,6 +966,85 @@
       <default>0</default>
       <range min="0" max="100"/>
       <summary>Último nível de brilho usado na iluminação do teclado (0 = máximo do hardware)</summary>
+    </key>
+
+    <!-- Alt+Tab Moderno em Vidro com Prévia ao Vivo -->
+    <key name="alt-tab-enabled" type="b">
+      <default>true</default>
+      <summary>Substituir Alt+Tab padrão por switcher em vidro com prévias ao vivo</summary>
+    </key>
+    <key name="alt-tab-all-workspaces" type="b">
+      <default>true</default>
+      <summary>Exibir janelas de todas as áreas de trabalho no Alt+Tab em vidro</summary>
+    </key>
+
+    <!-- App Scratchpad / Gaveta Quake-Style -->
+    <key name="scratchpad-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar gaveta flutuante sob demanda (Scratchpad Quake-Style)</summary>
+    </key>
+    <key name="scratchpad-shortcut" type="as">
+      <default>['&lt;Super&gt;grave']</default>
+      <summary>Atalho para abrir/recolher o app Scratchpad</summary>
+    </key>
+    <key name="scratchpad-app" type="s">
+      <default>'org.gnome.Ptyxis.desktop'</default>
+      <summary>Aplicativo .desktop usado na gaveta Scratchpad</summary>
+    </key>
+    <key name="scratchpad-position" type="s">
+      <choices>
+        <choice value="top"/>
+        <choice value="center"/>
+        <choice value="right"/>
+      </choices>
+      <default>'top'</default>
+      <summary>Posição da gaveta Scratchpad na tela (top, center, right)</summary>
+    </key>
+    <key name="scratchpad-width-pct" type="i">
+      <default>68</default>
+      <range min="35" max="95"/>
+      <summary>Largura da gaveta Scratchpad (% da tela)</summary>
+    </key>
+    <key name="scratchpad-height-pct" type="i">
+      <default>60</default>
+      <range min="35" max="90"/>
+      <summary>Altura da gaveta Scratchpad (% da tela)</summary>
+    </key>
+
+    <!-- Sempre no Topo (borda neon) + PiP de Qualquer Região -->
+    <key name="window-pin-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar Sempre no Topo (borda de destaque) e Recortar PiP ao vivo</summary>
+    </key>
+    <key name="window-pin-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Control&gt;t']</default>
+      <summary>Atalho para fixar/desfixar janela sempre no topo</summary>
+    </key>
+    <key name="region-pip-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Control&gt;p']</default>
+      <summary>Atalho para recortar qualquer região de janela em PiP ao vivo</summary>
+    </key>
+
+    <!-- Achar Cursor & Modo Apresentação (Keycaster) -->
+    <key name="find-cursor-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar halo luminoso para localizar o cursor</summary>
+    </key>
+    <key name="find-cursor-shake" type="b">
+      <default>true</default>
+      <summary>Ativar halo ao sacudir o mouse rapidamente</summary>
+    </key>
+    <key name="find-cursor-ctrl" type="b">
+      <default>true</default>
+      <summary>Ativar halo ao pressionar Ctrl duas vezes rapidamente</summary>
+    </key>
+    <key name="keycaster-enabled" type="b">
+      <default>false</default>
+      <summary>Modo Apresentação (Keycaster): exibe atalhos pressionados em pílula flutuante</summary>
+    </key>
+    <key name="keycaster-clicks" type="b">
+      <default>true</default>
+      <summary>Destacar cliques do mouse com anel sutil no Modo Apresentação</summary>
     </key>
   </schema>
 </schemalist>

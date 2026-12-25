@@ -12,22 +12,27 @@ import {EmbeddedExtensions} from './lib/embedded.js';
 import {closeHttp} from './lib/http.js';
 
 import {CommandPaletteController} from './lib/commandPalette.js';
+import {CursorKeycasterController} from './lib/cursorKeycaster.js';
 import {DesktopClockController} from './lib/desktopClock.js';
 import {DesktopWidgetsController} from './lib/desktopWidgets.js';
 import {ShellDeckDock} from './lib/dock.js';
 import {DropShelfController} from './lib/dropShelf.js';
 import {GalaxyHub} from './lib/galaxyHub.js';
 import {GeminiOverlay} from './lib/geminiOverlay.js';
+import {GlassSwitcherController} from './lib/glassSwitcher.js';
 import {HudOsdController} from './lib/hudOsd.js';
 import {LivePillController} from './lib/livePill.js';
 import {ShellDeckLockScreenController} from './lib/lockScreen.js';
 import {MorningBriefController} from './lib/morningBrief.js';
 import {closeQuickLook, destroyQuickLook} from './lib/quickLook.js';
 import {RadialMenuController} from './lib/radialMenu.js';
+import {HandMirrorOverlay} from './lib/reuniaoApplet.js';
+import {ScratchpadController} from './lib/scratchpad.js';
 import {SessionRestoreController} from './lib/sessionRestore.js';
 import {SidePanelController} from './lib/sidePanel.js';
 import {SmartPrintController} from './lib/smartPrint.js';
 import {SnapZonesController} from './lib/snapZones.js';
+import {WindowPinPipController} from './lib/windowPinPip.js';
 import {WorkspaceEnvController} from './lib/workspaceEnv.js';
 
 const REBUILD_KEYS = ['applets', 'drag-enabled', 'calendar-tweaks',
@@ -88,6 +93,12 @@ export default class PainelTopoExtension extends Extension {
         if (Main.sessionMode.isLocked || Main.sessionMode.currentMode === 'unlock-dialog') {
             // Isola 100% da UI de sessão ao bloquear a tela (a nova Tela de Bloqueio ShellDeck assume)
             try { this._palette?.close?.(); } catch (_e) {}
+            try { this._glassSwitcher?.setLocked?.(true); } catch (_e) {}
+            try { this._scratchpad?.setLocked?.(true); } catch (_e) {}
+            try { this._windowPinPip?.setLocked?.(true); } catch (_e) {}
+            try { this._cursorKeycaster?.setLocked?.(true); } catch (_e) {}
+            try { this._handMirror?.close?.(); } catch (_e) {}
+            try { this._workspaceEnv?.setLocked?.(true); } catch (_e) {}
             try { this._radialMenu?.close?.(); } catch (_e) {}
             try { this._smartPrint?.setLocked?.(true); } catch (_e) {}
             try { this._geminiOverlay?.close?.(); } catch (_e) {}
@@ -109,6 +120,11 @@ export default class PainelTopoExtension extends Extension {
             try { this._embedded?.setLocked?.(false); } catch (_e) {}
             try { this._manager?.setLocked?.(false); } catch (_e) {}
             try { this._smartPrint?.setLocked?.(false); } catch (_e) {}
+            try { this._glassSwitcher?.setLocked?.(false); } catch (_e) {}
+            try { this._scratchpad?.setLocked?.(false); } catch (_e) {}
+            try { this._windowPinPip?.setLocked?.(false); } catch (_e) {}
+            try { this._cursorKeycaster?.setLocked?.(false); } catch (_e) {}
+            try { this._workspaceEnv?.setLocked?.(false); } catch (_e) {}
             try { this._livePill?.setLocked?.(false); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(false); } catch (_e) {}
             try { this._dock?.setLocked?.(false); } catch (_e) {}
@@ -472,6 +488,35 @@ export default class PainelTopoExtension extends Extension {
         } catch (e) {
             console.error(`[meny] session restore: ${e.message}`);
         }
+        try {
+            this._glassSwitcher = new GlassSwitcherController(this._settings);
+            this._glassSwitcher.enable();
+        } catch (e) {
+            console.error(`[meny] glass switcher: ${e.message}`);
+        }
+        try {
+            this._scratchpad = new ScratchpadController(this._settings);
+            this._scratchpad.enable();
+        } catch (e) {
+            console.error(`[meny] scratchpad: ${e.message}`);
+        }
+        try {
+            this._windowPinPip = new WindowPinPipController(this._settings);
+            this._windowPinPip.enable();
+        } catch (e) {
+            console.error(`[meny] window pin/pip: ${e.message}`);
+        }
+        try {
+            this._cursorKeycaster = new CursorKeycasterController(this._settings);
+            this._cursorKeycaster.enable();
+        } catch (e) {
+            console.error(`[meny] cursor keycaster: ${e.message}`);
+        }
+        try {
+            this._handMirror = new HandMirrorOverlay();
+        } catch (e) {
+            console.error(`[meny] hand mirror: ${e.message}`);
+        }
         if (global._shelldeck) {
             Object.assign(global._shelldeck, {
                 dock: this._dock,
@@ -486,6 +531,12 @@ export default class PainelTopoExtension extends Extension {
                 morningBrief: this._morningBrief,
                 snapZones: this._snapZones,
                 sessionRestore: this._sessionRestore,
+                glassSwitcher: this._glassSwitcher,
+                scratchpad: this._scratchpad,
+                windowPinPip: this._windowPinPip,
+                cursorKeycaster: this._cursorKeycaster,
+                toggleHandMirror: () => this._handMirror?.toggle?.(),
+                isHandMirrorOpen: () => Boolean(this._handMirror?.isOpen),
             });
         }
 
@@ -520,47 +571,44 @@ export default class PainelTopoExtension extends Extension {
     _stop() {
         this._started = false;
         this._generation = (this._generation ?? 0) + 1;
-        this._sessionRestore?.destroy();
-        this._sessionRestore = null;
-        this._snapZones?.destroy();
-        this._snapZones = null;
-        this._morningBrief?.destroy();
-        this._morningBrief = null;
-        this._palette?.destroy();
-        this._palette = null;
-        this._radialMenu?.destroy();
-        this._radialMenu = null;
-        this._dropShelf?.destroy();
-        this._dropShelf = null;
+        const safeKill = (prop, method = 'destroy') => {
+            const obj = this[prop];
+            this[prop] = null;
+            if (!obj) return;
+            try {
+                obj[method]?.();
+            } catch (e) {
+                console.error(`[meny] stop ${prop}: ${e.message}`);
+            }
+        };
+        // Destrói o Launcher primeiro para garantir desbloqueio imediato da tecla Super (overlay-key)
+        safeKill('_palette');
+        safeKill('_glassSwitcher');
+        safeKill('_handMirror');
+        safeKill('_cursorKeycaster');
+        safeKill('_windowPinPip');
+        safeKill('_scratchpad');
+        safeKill('_sessionRestore');
+        safeKill('_snapZones');
+        safeKill('_morningBrief');
+        safeKill('_radialMenu');
+        safeKill('_dropShelf');
         try { destroyQuickLook(); } catch (_e) {}
-        this._smartPrint?.destroy();
-        this._smartPrint = null;
-        this._livePill?.destroy();
-        this._livePill = null;
-        this._hudOsd?.destroy();
-        this._hudOsd = null;
-        this._desktopClock?.destroy();
-        this._desktopClock = null;
-        this._workspaceEnv?.destroy();
-        this._workspaceEnv = null;
-        this._dock?.destroy();
-        this._dock = null;
-        this._geminiOverlay?.destroy();
-        this._geminiOverlay = null;
-        this._desktopWidgets?.destroy();
-        this._desktopWidgets = null;
-        this._sidePanel?.destroy();
-        this._sidePanel = null;
-        this._embedded?.disable();
-        this._embedded = null;
+        safeKill('_smartPrint');
+        safeKill('_livePill');
+        safeKill('_hudOsd');
+        safeKill('_desktopClock');
+        safeKill('_workspaceEnv');
+        safeKill('_dock');
+        safeKill('_geminiOverlay');
+        safeKill('_desktopWidgets');
+        safeKill('_sidePanel');
+        safeKill('_embedded', 'disable');
         // Mantém global._shelldeck ativo enquanto os applets (Pomodoro/Reunião) liberam o Modo Foco no disable()
-        this._manager?.disable();
-        this._manager = null;
-        this._galaxy?.destroy();
-        this._galaxy = null;
+        safeKill('_manager', 'disable');
+        safeKill('_galaxy');
         delete global._shelldeck;
-        this._calendar?.disable();
-        this._calendar = null;
+        safeKill('_calendar', 'disable');
     }
 
     disable() {
