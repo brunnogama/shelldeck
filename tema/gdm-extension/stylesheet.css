@@ -43,14 +43,14 @@
 }
 .sd-gdm-prompt-row .sd-gdm-avatar,
 .sd-gdm-prompt-row .user-icon {
-    icon-size: 48px;
-    width: 48px;
-    height: 48px;
+    icon-size: 58px;
+    width: 58px;
+    height: 58px;
     background-size: cover;
     border-radius: 999px;
-    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    border: 1.8px solid rgba(255, 255, 255, 0.58);
     background-color: transparent;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.40);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
 }
 .sd-gdm-prompt-row .login-dialog-input-well {
     spacing: 4px;
@@ -58,7 +58,7 @@
 }
 .sd-gdm-prompt-row .login-dialog-button-box {
     spacing: 0;
-    padding-top: 7px;
+    padding-top: 13px;
 }
 .sd-gdm-prompt-row .login-dialog-prompt-entry {
     min-width: 224px;

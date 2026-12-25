@@ -500,8 +500,8 @@ export default class ShellDeckGdmExtension extends Extension {
         if (this._pillsRow) {
             const pw = this._pillsRow.width || this._pillsRow.get_preferred_width(-1)[1] || 0;
             const ph = this._pillsRow.height || this._pillsRow.get_preferred_height(-1)[1] || 30;
-            // Mantém folga fixa (~20 px) acima do topo do dock (~0.81·mh - 46) em qualquer resolução (768p–4K)
-            const dockTop = my + Math.round(mh * 0.81) - 46;
+            // Mantém folga fixa (~20 px) acima do topo do avatar/senha (~0.85·mh - 58) em qualquer resolução
+            const dockTop = my + Math.round(mh * 0.85) - 58;
             const pillsY = Math.max(my + 40, dockTop - ph - 20);
             this._pillsRow.set_position(
                 mx + Math.round((mw - pw) / 2),
@@ -827,8 +827,8 @@ export default class ShellDeckGdmExtension extends Extension {
             return;
         const mon = Main.layoutManager.primaryMonitor;
         const h = mon ? mon.height : global.stage.height;
-        // Posiciona avatar + campo de senha no quarto inferior (~80% da altura), logo abaixo das pílulas
-        const offsetY = Math.round(h * 0.31);
+        // Posiciona avatar + campo de senha mais abaixo (~85% da altura), logo abaixo das pílulas
+        const offsetY = Math.round(h * 0.35);
         try {
             if (dialog._authPrompt)
                 dialog._authPrompt.translation_y = offsetY;
