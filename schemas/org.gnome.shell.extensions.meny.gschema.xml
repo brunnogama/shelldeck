@@ -970,6 +970,10 @@
       <default>false</default>
       <summary>Migração única para ativar o applet de Portas Locais (Dev HUD)</summary>
     </key>
+    <key name="iptv-migrated" type="b">
+      <default>false</default>
+      <summary>Migração única para ativar o applet IPTV &amp; Player PiP</summary>
+    </key>
     <key name="kbd-backlight-enabled" type="b">
       <default>true</default>
       <summary>Manter a iluminação do teclado ativada por padrão ao iniciar e despertar</summary>

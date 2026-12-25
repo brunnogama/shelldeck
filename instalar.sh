@@ -87,7 +87,12 @@ if [ "$SKIP_PKGS" -eq 0 ] && command -v dnf >/dev/null; then
     python3-pillow
     gstreamer1-plugins-base
     gstreamer1-plugins-good
+    gstreamer1-plugins-bad-free
+    gstreamer1-libav
+    gstreamer1-plugin-gtk4
     pipewire-gstreamer
+    libadwaita
+    python3-gobject
     tesseract
     tesseract-langpack-por
     poppler-utils

@@ -268,6 +268,13 @@ export default class PainelTopoExtension extends Extension {
                 if (!cur.includes('devports'))
                     this._settings.set_strv('applets', [...cur, 'devports']);
             }
+            // ativa o applet IPTV & Player PiP automaticamente uma vez
+            if (!this._settings.get_boolean('iptv-migrated')) {
+                this._settings.set_boolean('iptv-migrated', true);
+                const cur = this._settings.get_strv('applets');
+                if (!cur.includes('iptv'))
+                    this._settings.set_strv('applets', [...cur, 'iptv']);
+            }
             // os applets "Tela e energia" e "Saúde da bateria" foram fundidos ao de Energia (bateria)
             {
                 const cur = this._settings.get_strv('applets');
@@ -326,6 +333,7 @@ export default class PainelTopoExtension extends Extension {
             whatsapp: ['./lib/whatsappApplet.js', 'WhatsappApplet'],
             gemini: ['./lib/geminiApplet.js', 'GeminiApplet'],
             devports: ['./lib/devPortsApplet.js', 'DevPortsApplet'],
+            iptv: ['./lib/iptvApplet.js', 'IptvApplet'],
         };
         for (const [id, [path, cls]] of Object.entries(LAZY)) {
             if (!wanted.includes(id))

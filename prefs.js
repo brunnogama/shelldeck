@@ -42,6 +42,7 @@ const APPLETS = [
     ['discos', 'Discos e montagens', 'Pendrives, HDs externos, montagens de rede com ejeção em 1 clique e espaço livre'],
     ['containers', 'Containers e serviços', 'Containers Podman/Docker e serviços systemd favoritos com ligar/parar'],
     ['devports', 'Portas Locais (Dev HUD)', 'Detecta servidores locais (3000, 5173, 8000, 5432…) para abrir, copiar URL ou matar PID'],
+    ['iptv', 'IPTV & Player PiP', 'Listas .m3u/.m3u8, logos personalizados, favoritos e player nativo flutuante com encaixe em cantos, Ultrawide e múltiplos monitores'],
     ['celular', 'Celular e tablet (espelhar)', 'Espelha e controla dispositivos Android por USB ou Wi-Fi (scrcpy + adb)'],
     ['galaxy', 'Ecossistema Galaxy (S26 · Buds · Watch)', 'Hub unificado: baterias em anéis, Modo DeX, Webcam 4K, ANC dos Buds e Saúde do Watch'],
     ['reuniao', 'Reunião (Teams e Meet)', 'Atalhos para silenciar o microfone e ligar/desligar a câmera'],
