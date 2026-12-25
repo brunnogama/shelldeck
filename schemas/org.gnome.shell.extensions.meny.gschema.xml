@@ -776,6 +776,10 @@
       <range min="5" max="15"/>
       <summary>Quantidade máxima de resultados exibidos no Launcher Spotlight</summary>
     </key>
+    <key name="palette-system-search" type="b">
+      <default>true</default>
+      <summary>Integrar busca com Google (Maps, Agenda, Contatos, Drive, Gmail, Keep, Tradutor) e Arquivos/Configurações locais</summary>
+    </key>
     <key name="palette-shortcut" type="as">
       <default>['&lt;Super&gt;k']</default>
       <summary>Atalho secundário do Launcher Spotlight &amp; Command Palette</summary>

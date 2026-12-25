@@ -537,6 +537,10 @@ export default class PainelTopoExtension extends Extension {
                 cursorKeycaster: this._cursorKeycaster,
                 toggleHandMirror: () => this._handMirror?.toggle?.(),
                 isHandMirrorOpen: () => Boolean(this._handMirror?.isOpen),
+                getAgendaEvents: () => {
+                    const ag = this._manager?.applets?.find(a => a.appletId === 'agenda');
+                    return ag?._events ?? [];
+                },
             });
         }
 
