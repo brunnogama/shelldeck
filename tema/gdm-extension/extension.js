@@ -8,6 +8,7 @@ import Cogl from 'gi://Cogl';
 import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
@@ -268,6 +269,7 @@ export default class ShellDeckGdmExtension extends Extension {
         this._revealIdleId = 0;
         this._focusIdleId = 0;
         this._rebuildPickerIdleId = 0;
+        this._beforeRedrawId = 0;
         this._panelHoverId = 0;
         this._panelKeyId = 0;
         this._panelReveal = false;
@@ -714,6 +716,10 @@ export default class ShellDeckGdmExtension extends Extension {
         if (this._rebuildPickerIdleId) {
             GLib.source_remove(this._rebuildPickerIdleId);
             this._rebuildPickerIdleId = 0;
+        }
+        if (this._beforeRedrawId) {
+            try { global.compositor?.get_laters?.()?.remove(this._beforeRedrawId); } catch (_e) {}
+            this._beforeRedrawId = 0;
         }
         this._focusIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this._focusIdleId = 0;
@@ -1295,9 +1301,11 @@ export default class ShellDeckGdmExtension extends Extension {
     }
 
     _watchDialog() {
-        const tryHook = () => {
+        const tryHook = (candidate = null) => {
             if (this._destroyed) return false;
-            const dlg = Main.screenShield?._dialog;
+            const dlg = (candidate && (candidate._authPrompt || candidate._userSelectionBox))
+                ? candidate
+                : Main.screenShield?._dialog;
             if (dlg) {
                 this._hookDialog(dlg);
                 return true;
@@ -1307,12 +1315,33 @@ export default class ShellDeckGdmExtension extends Extension {
         if (tryHook())
             return;
 
-        // Reage imediatamente no mesmo frame em que o LoginDialog entra no lockDialogGroup
+        // Reage sincronamente no mesmo instante em que o LoginDialog entra no lockDialogGroup (antes do 1º frame)
         const lockGroup = Main.screenShield?._lockDialogGroup;
         if (lockGroup) {
-            lockGroup.connectObject('child-added', () => {
-                if (!this._destroyed)
-                    tryHook();
+            for (const child of lockGroup.get_children()) {
+                if (tryHook(child))
+                    return;
+            }
+            lockGroup.connectObject('child-added', (_grp, child) => {
+                if (this._destroyed) return;
+                if (tryHook(child)) return;
+                // LoginDialog chama add_child(this) antes de criar _authPrompt/_userSelectionBox:
+                // BEFORE_REDRAW dispara logo após o construtor terminar, ainda antes do 1º frame pintado.
+                try {
+                    const laters = global.compositor?.get_laters?.();
+                    if (laters) {
+                        if (this._beforeRedrawId) {
+                            laters.remove(this._beforeRedrawId);
+                            this._beforeRedrawId = 0;
+                        }
+                        this._beforeRedrawId = laters.add(Meta.LaterType.BEFORE_REDRAW, () => {
+                            this._beforeRedrawId = 0;
+                            if (!this._destroyed)
+                                tryHook(child);
+                            return false;
+                        });
+                    }
+                } catch (_e) {}
             }, this);
         }
 
@@ -1590,6 +1619,10 @@ export default class ShellDeckGdmExtension extends Extension {
         if (this._rebuildPickerIdleId) {
             GLib.source_remove(this._rebuildPickerIdleId);
             this._rebuildPickerIdleId = 0;
+        }
+        if (this._beforeRedrawId) {
+            try { global.compositor?.get_laters?.()?.remove(this._beforeRedrawId); } catch (_e) {}
+            this._beforeRedrawId = 0;
         }
 
         try { Main.layoutManager.disconnectObject(this); } catch (_e) {}
