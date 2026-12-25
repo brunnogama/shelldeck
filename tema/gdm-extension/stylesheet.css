@@ -1,4 +1,9 @@
 /* ShellDeck GDM Depth Clock — Opção 1: Liquid Glass Dock + Pílulas Informativas */
+#panel.login-screen .panel-button,
+#panel.unlock-screen .panel-button {
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
 .sd-gdm-seamless-group {
     background-color: #0e1016;
 }
@@ -29,6 +34,39 @@
 }
 .sd-gdm-ico-storm {
     color: #ff9f0a;
+}
+.sd-gdm-ico-mail {
+    color: #38bdf8;
+}
+.sd-gdm-ico-cal {
+    color: #ff6b81;
+}
+.sd-gdm-ico-bat-ok {
+    color: #34d399;
+}
+.sd-gdm-ico-bat-mid {
+    color: #ffd60a;
+}
+.sd-gdm-ico-bat-low {
+    color: #ff453a;
+}
+.sd-gdm-ico-galaxy {
+    color: #a78bfa;
+}
+.sd-gdm-ico-upd {
+    color: #5ac8fa;
+}
+.sd-gdm-ico-net-on {
+    color: #34d399;
+}
+.sd-gdm-ico-net-off {
+    color: #ff6961;
+}
+.sd-gdm-ico-bio {
+    color: #64d2ff;
+}
+.sd-gdm-ico-warn {
+    color: #ffd60a;
 }
 .sd-gdm-pill-warn {
     background-color: rgba(255, 214, 10, 0.22);

@@ -25,9 +25,9 @@
 
 #panel.login-screen .panel-button,
 #panel.unlock-screen .panel-button {
-  color: rgba(255, 255, 255, 0.92);
+  color: transparent;
   border-radius: 999px;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  text-shadow: none;
 }
 
 .login-dialog {
@@ -82,8 +82,8 @@
   background-color: transparent;
   border: none;
   box-shadow: none;
-  color: rgba(255, 255, 255, 0.76);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  color: transparent;
+  text-shadow: none;
 }
 
 .login-dialog-not-listed-button:hover,

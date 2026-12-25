@@ -158,6 +158,97 @@ function loadImageContentAsync(path, targetW, targetH, cover, cancellable) {
     });
 }
 
+function paintMiniWeatherIcon(cr, w, h, iconName, phase) {
+    const s = Math.min(w, h);
+    const cx = w / 2;
+    const cy = h / 2;
+    const ico = String(iconName || '');
+    const isNight = /night/i.test(ico);
+    const isRain = /rain|shower/i.test(ico);
+    const isStorm = /storm|thunder/i.test(ico);
+    const isCloud = /cloud|overcast|fog/i.test(ico);
+
+    cr.save();
+    if (!isCloud && !isRain && !isStorm) {
+        if (isNight) {
+            // Lua crescente + estrelinha piscando suavemente
+            cr.setSourceRGBA(0.92, 0.95, 1.0, 0.95);
+            cr.arc(cx - s * 0.06, cy, s * 0.34, 0.35 * Math.PI, 1.65 * Math.PI);
+            cr.arcNegative(cx + s * 0.08, cy - s * 0.04, s * 0.28, 1.55 * Math.PI, 0.45 * Math.PI);
+            cr.closePath();
+            cr.fill();
+            const tw = 0.55 + 0.45 * Math.sin(phase * 1.4);
+            cr.setSourceRGBA(1.0, 0.84, 0.04, tw);
+            cr.arc(cx + s * 0.28, cy - s * 0.24, s * 0.09, 0, Math.PI * 2);
+            cr.fill();
+        } else {
+            // Sol dourado com raios girando suavemente
+            cr.setSourceRGBA(1.0, 0.72, 0.05, 0.90);
+            cr.setLineWidth(Math.max(1.2, s * 0.09));
+            cr.setLineCap(Cairo.LineCap.ROUND);
+            for (let i = 0; i < 8; i++) {
+                const a = phase * 0.45 + (i * Math.PI) / 4;
+                cr.moveTo(cx + Math.cos(a) * s * 0.30, cy + Math.sin(a) * s * 0.30);
+                cr.lineTo(cx + Math.cos(a) * s * 0.44, cy + Math.sin(a) * s * 0.44);
+            }
+            cr.stroke();
+            cr.setSourceRGBA(1.0, 0.84, 0.04, 1.0);
+            cr.arc(cx, cy, s * 0.23, 0, Math.PI * 2);
+            cr.fill();
+        }
+    } else {
+        // Sol/Lua espiando atrás da nuvem (quando parcialmente nublado)
+        if (/few|scattered/i.test(ico) && !isRain && !isStorm) {
+            if (isNight)
+                cr.setSourceRGBA(0.88, 0.93, 1.0, 0.88);
+            else
+                cr.setSourceRGBA(1.0, 0.84, 0.04, 0.96);
+            cr.arc(cx + s * 0.16, cy - s * 0.16, s * 0.21, 0, Math.PI * 2);
+            cr.fill();
+        }
+        // Nuvem flutuando suavemente
+        const bob = Math.sin(phase * 1.1) * s * 0.04;
+        const ny = cy + s * 0.06 + bob;
+        if (isStorm)
+            cr.setSourceRGBA(0.70, 0.78, 0.90, 0.96);
+        else if (isRain)
+            cr.setSourceRGBA(0.82, 0.90, 0.98, 0.96);
+        else
+            cr.setSourceRGBA(0.95, 0.97, 1.0, 0.96);
+        cr.arc(cx - s * 0.16, ny, s * 0.18, 0, Math.PI * 2);
+        cr.arc(cx + s * 0.04, ny - s * 0.09, s * 0.22, 0, Math.PI * 2);
+        cr.arc(cx + s * 0.22, ny + s * 0.02, s * 0.15, 0, Math.PI * 2);
+        cr.fill();
+        cr.rectangle(cx - s * 0.18, ny, s * 0.40, s * 0.17);
+        cr.fill();
+
+        if (isRain || isStorm) {
+            // Gotinhas caindo animadas
+            cr.setSourceRGBA(0.39, 0.82, 1.0, 0.95);
+            cr.setLineWidth(Math.max(1.1, s * 0.08));
+            cr.setLineCap(Cairo.LineCap.ROUND);
+            for (let i = 0; i < 3; i++) {
+                const t = ((phase * 0.65) + i * 0.33) % 1.0;
+                const dx = cx - s * 0.18 + i * s * 0.18;
+                const dy = ny + s * 0.16 + t * s * 0.20;
+                cr.moveTo(dx, dy);
+                cr.lineTo(dx - s * 0.04, dy + s * 0.10);
+            }
+            cr.stroke();
+        }
+        if (isStorm && Math.sin(phase * 2.2) > 0.45) {
+            cr.setSourceRGBA(1.0, 0.84, 0.04, 1.0);
+            cr.setLineWidth(Math.max(1.2, s * 0.09));
+            cr.moveTo(cx + s * 0.04, ny + s * 0.12);
+            cr.lineTo(cx - s * 0.04, ny + s * 0.26);
+            cr.lineTo(cx + s * 0.05, ny + s * 0.26);
+            cr.lineTo(cx - s * 0.02, ny + s * 0.40);
+            cr.stroke();
+        }
+    }
+    cr.restore();
+}
+
 function greetingForNow(now) {
     const h = now.getHours();
     if (h >= 5 && h < 12) return 'Bom dia';
@@ -282,6 +373,9 @@ export default class ShellDeckGdmExtension extends Extension {
         this._avatarErrTimerId = 0;
         this._avatarActor = null;
         this._keymap = null;
+        this._pillAnimId = 0;
+        this._pillAnimPhase = 0;
+        this._weatherAnimArea = null;
         this._tickId = 0;
         this._dialogPollId = 0;
         this._autoSelectId = 0;
@@ -520,6 +614,8 @@ export default class ShellDeckGdmExtension extends Extension {
     }
 
     _destroyOverlayWidgets() {
+        this._stopPillAnim();
+        this._weatherAnimArea = null;
         if (this._pillsRow) {
             try { this._pillsRow.destroy(); } catch (_e) {}
             this._pillsRow = null;
@@ -742,7 +838,34 @@ export default class ShellDeckGdmExtension extends Extension {
         });
     }
 
+    _startPillAnim() {
+        if (this._destroyed || this._pillAnimId || !this._weatherAnimArea)
+            return;
+        this._pillAnimId = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, 60, () => {
+            if (this._destroyed || !this._weatherAnimArea || !this._weatherAnimArea.get_stage()) {
+                this._pillAnimId = 0;
+                return GLib.SOURCE_REMOVE;
+            }
+            if (this._pillsRow?.visible && !this._idleHidden) {
+                this._pillAnimPhase = (this._pillAnimPhase + 0.11) % (Math.PI * 200);
+                this._weatherAnimArea.queue_repaint();
+            }
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
+    _stopPillAnim() {
+        if (this._pillAnimId) {
+            GLib.source_remove(this._pillAnimId);
+            this._pillAnimId = 0;
+        }
+    }
+
     _setIdleFade(hidden) {
+        if (hidden)
+            this._stopPillAnim();
+        else
+            this._startPillAnim();
         const targetOp = hidden ? 0 : 255;
         const dur = hidden ? 420 : 180;
         const ap = this._styledDialog?._authPrompt;
@@ -1400,14 +1523,18 @@ export default class ShellDeckGdmExtension extends Extension {
         }
         const prefs = this._gdmPrefs;
 
+        this._stopPillAnim();
+        this._weatherAnimArea = null;
         this._pillsRow.destroy_all_children();
         const now = Date.now();
-        const addPill = (iconName, text, {pillClass = '', iconClass = ''} = {}) => {
+        const addPill = (iconName, text, {pillClass = '', iconClass = '', customIcon = null} = {}) => {
             const pill = new St.BoxLayout({
                 style_class: pillClass ? `sd-gdm-pill ${pillClass}` : 'sd-gdm-pill',
                 y_align: Clutter.ActorAlign.CENTER,
             });
-            if (iconName) {
+            if (customIcon) {
+                pill.add_child(customIcon);
+            } else if (iconName) {
                 pill.add_child(new St.Icon({
                     icon_name: iconName,
                     icon_size: 14,
@@ -1419,33 +1546,42 @@ export default class ShellDeckGdmExtension extends Extension {
             this._pillsRow.add_child(pill);
         };
 
-        // 1) Clima (cache < 12h) com cor semântica sutil no ícone
+        // 1) Clima (cache < 12h) com ícone Cairo colorido e animado (16×16)
         const w = status?.weather;
         if (prefs.weather !== false && w && Number.isFinite(w.temp) && (now - (w.ts || 0)) < 12 * 3600_000) {
             const desc = w.desc ? ` · ${String(w.desc).slice(0, 22)}` : '';
             const icoName = String(w.icon || 'weather-few-clouds-symbolic');
-            let icoCls = '';
-            if (/clear|sun/i.test(icoName) && !/night/i.test(icoName)) icoCls = 'sd-gdm-ico-sun';
-            else if (/storm|thunder/i.test(icoName)) icoCls = 'sd-gdm-ico-storm';
-            else if (/rain|shower/i.test(icoName)) icoCls = 'sd-gdm-ico-rain';
-            addPill(icoName, `${Math.round(w.temp)}°C${desc}`, {iconClass: icoCls});
+            const wArea = new St.DrawingArea({width: 16, height: 16, y_align: Clutter.ActorAlign.CENTER});
+            wArea.connect('repaint', area => {
+                const cr = area.get_context();
+                try {
+                    const [aw, ah] = area.get_surface_size();
+                    paintMiniWeatherIcon(cr, aw, ah, icoName, this._pillAnimPhase);
+                } finally {
+                    cr.$dispose();
+                }
+            });
+            this._weatherAnimArea = wArea;
+            addPill(null, `${Math.round(w.temp)}°C${desc}`, {customIcon: wArea});
+            this._startPillAnim();
         }
 
         // 2) E-mails não lidos (somente contagem privada, cache < 24h)
         const m = status?.unreadMail;
         if (prefs.mail !== false && m && Number.isFinite(m.count) && m.count > 0 && (now - (m.ts || 0)) < 24 * 3600_000) {
-            addPill('mail-unread-symbolic', `${m.count} ${m.count === 1 ? 'e-mail' : 'e-mails'}`);
+            addPill('mail-unread-symbolic', `${m.count} ${m.count === 1 ? 'e-mail' : 'e-mails'}`, {iconClass: 'sd-gdm-ico-mail'});
         }
 
         // 3) Próximo compromisso da agenda (somente horário por privacidade na tela de login)
         const ev = status?.nextEvent;
         if (prefs.agenda !== false && ev && ev.time && (!ev.endTs || ev.endTs > now) && (now - (ev.ts || 0)) < 24 * 3600_000) {
-            addPill('x-office-calendar-symbolic', String(ev.time).slice(0, 8));
+            addPill('x-office-calendar-symbolic', String(ev.time).slice(0, 8), {iconClass: 'sd-gdm-ico-cal'});
         }
 
-        // 4) Bateria do notebook ao vivo via UPower
+        // 4) Bateria do notebook ao vivo via UPower (cor dinâmica por nível)
         if (prefs.battery !== false && bat) {
-            addPill(bat.icon, `${bat.pct}%`);
+            const batCls = bat.pct <= 20 ? 'sd-gdm-ico-bat-low' : (bat.pct <= 40 ? 'sd-gdm-ico-bat-mid' : 'sd-gdm-ico-bat-ok');
+            addPill(bat.icon, `${bat.pct}%`, {iconClass: batCls});
         }
 
         // 5) Baterias Galaxy (celular / Buds, cache < 12h)
@@ -1455,13 +1591,13 @@ export default class ShellDeckGdmExtension extends Extension {
             if (Number.isFinite(gal.phone)) parts.push(`${gal.phone}%`);
             if (Number.isFinite(gal.buds)) parts.push(`Buds ${gal.buds}%`);
             if (parts.length > 0)
-                addPill('phone-symbolic', parts.join(' · '));
+                addPill('phone-symbolic', parts.join(' · '), {iconClass: 'sd-gdm-ico-galaxy'});
         }
 
         // 6) Atualizações pendentes do Fedora (cache < 24h)
         const upd = status?.updates;
         if (prefs.updates !== false && upd && Number.isFinite(upd.count) && upd.count > 0 && (now - (upd.ts || 0)) < 24 * 3600_000) {
-            addPill('software-update-available-symbolic', `${upd.count} ${upd.count === 1 ? 'update' : 'updates'}`);
+            addPill('software-update-available-symbolic', `${upd.count} ${upd.count === 1 ? 'update' : 'updates'}`, {iconClass: 'sd-gdm-ico-upd'});
         }
 
         // 7) Status de rede (ícone discreto sem expor SSID/IP)
@@ -1469,20 +1605,24 @@ export default class ShellDeckGdmExtension extends Extension {
             try {
                 const nm = Gio.NetworkMonitor.get_default();
                 const online = Boolean(nm?.get_network_available?.());
-                addPill(online ? 'network-wireless-symbolic' : 'network-offline-symbolic', '');
+                addPill(
+                    online ? 'network-wireless-symbolic' : 'network-offline-symbolic',
+                    '',
+                    {iconClass: online ? 'sd-gdm-ico-net-on' : 'sd-gdm-ico-net-off'}
+                );
             } catch (_e) {}
         }
 
         // 8) Biometria (fprintd) quando ativa na mensagem do AuthPrompt
         const msgTxt = String(this._styledDialog?._authPrompt?._message?.text || '');
         if (/fingerprint|digital|impressão/i.test(msgTxt)) {
-            addPill('fingerprint-symbolic', 'Digital', {pillClass: 'sd-gdm-pill-bio'});
+            addPill('fingerprint-symbolic', 'Digital', {pillClass: 'sd-gdm-pill-bio', iconClass: 'sd-gdm-ico-bio'});
         }
 
         // 9) Caps Lock ativo (badge âmbar compacto)
         try {
             if (this._keymap?.get_caps_lock_state?.())
-                addPill('caps-lock-symbolic', 'CAPS', {pillClass: 'sd-gdm-pill-warn'});
+                addPill('caps-lock-symbolic', 'CAPS', {pillClass: 'sd-gdm-pill-warn', iconClass: 'sd-gdm-ico-warn'});
         } catch (_e) {}
 
         this._syncPillsVisibility();
@@ -1598,6 +1738,9 @@ export default class ShellDeckGdmExtension extends Extension {
                 ap.add_style_class_name('sd-gdm-prompt-row');
                 ap.orientation = Clutter.Orientation.HORIZONTAL;
                 ap.y_align = Clutter.ActorAlign.START;
+                // Pré-posiciona na parte inferior antes do 1º frame de show() (evita piscar no centro sobre o relógio)
+                const {mh} = this._getPromptLayoutMetrics();
+                ap.translation_y = Math.round(mh * 0.35);
 
                 const tuneUserWell = () => {
                     try {
