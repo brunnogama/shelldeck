@@ -9,6 +9,7 @@ import {AppletManager, registerApplet} from './lib/appletManager.js';
 import {enableMenuBlur} from './lib/blur.js';
 import {CalendarTweaks} from './lib/calendar.js';
 import {EmbeddedExtensions} from './lib/embedded.js';
+import {publishGdmStatus} from './lib/gdmStatusSync.js';
 import {closeHttp} from './lib/http.js';
 
 import {CommandPaletteController} from './lib/commandPalette.js';
@@ -59,6 +60,39 @@ export default class PainelTopoExtension extends Extension {
 
         this._settings.connectObject('changed::visual-style',
             () => this._applyStyle(), this);
+
+        const GDM_PREF_KEYS = [
+            'gdm-show-weather', 'gdm-show-mail', 'gdm-show-agenda',
+            'gdm-show-battery', 'gdm-show-galaxy', 'gdm-show-updates',
+            'gdm-show-network', 'gdm-show-greeting', 'gdm-idle-clean',
+        ];
+        const syncGdmPrefs = () => {
+            if (!this._settings) return;
+            const prefs = {
+                weather: this._settings.get_boolean('gdm-show-weather'),
+                mail: this._settings.get_boolean('gdm-show-mail'),
+                agenda: this._settings.get_boolean('gdm-show-agenda'),
+                battery: this._settings.get_boolean('gdm-show-battery'),
+                galaxy: this._settings.get_boolean('gdm-show-galaxy'),
+                updates: this._settings.get_boolean('gdm-show-updates'),
+                network: this._settings.get_boolean('gdm-show-network'),
+                greeting: this._settings.get_boolean('gdm-show-greeting'),
+                idleClean: this._settings.get_boolean('gdm-idle-clean'),
+            };
+            // Privacidade real: limpa do status.json qualquer dado cuja pílula foi desativada
+            const patch = {prefs};
+            if (!prefs.weather) patch.weather = null;
+            if (!prefs.mail) patch.unreadMail = null;
+            if (!prefs.agenda) patch.nextEvent = null;
+            if (!prefs.galaxy) patch.galaxy = null;
+            if (!prefs.updates) patch.updates = null;
+            publishGdmStatus(patch);
+        };
+        this._settings.connectObject(
+            ...GDM_PREF_KEYS.flatMap(k => [`changed::${k}`, syncGdmPrefs]),
+            this
+        );
+        syncGdmPrefs();
 
         if (Main.sessionMode.currentMode === 'unlock-dialog') {
             this._lockScreen.onLocked();

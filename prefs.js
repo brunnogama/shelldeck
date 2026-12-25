@@ -2043,6 +2043,27 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gdm.add(spinRow(settings, 'gdm-blur', 'Blur do papel de parede (0 = nítido, 12–22 = vidro suave)',
             'Aplica desfoque apenas na imagem de fundo (no Seamless Desktop o relógio continua 100% nítido)', 0, 40));
 
+        const gdmPillsG = newGroup(page, 'Pílulas & Comportamento do GDM (Privacidade)',
+            'Escolha o que aparece na tela de login inicial — alterações são sincronizadas automaticamente com o GDM.');
+        gdmPillsG.add(switchRow(settings, 'gdm-show-weather', 'Pílula de Clima',
+            'Temperatura e condição a partir do cache local'));
+        gdmPillsG.add(switchRow(settings, 'gdm-show-mail', 'E-mails não lidos (somente contagem)',
+            'Mostra apenas o número de não lidos, sem assunto nem remetente'));
+        gdmPillsG.add(switchRow(settings, 'gdm-show-agenda', 'Horário do próximo compromisso',
+            'Mostra somente a hora (HH:MM), sem título privado'));
+        gdmPillsG.add(switchRow(settings, 'gdm-show-battery', 'Bateria do notebook',
+            'Carga em tempo real via UPower'));
+        gdmPillsG.add(switchRow(settings, 'gdm-show-galaxy', 'Baterias Galaxy (celular e Buds)',
+            'Último nível conhecido pelo Galaxy Hub'));
+        gdmPillsG.add(switchRow(settings, 'gdm-show-updates', 'Atualizações pendentes do Fedora',
+            'Exibe contagem discreta quando houver pacotes disponíveis'));
+        gdmPillsG.add(switchRow(settings, 'gdm-show-network', 'Status de Rede / Wi-Fi',
+            'Ícone discreto de conectado/offline sem expor nome da rede'));
+        gdmPillsG.add(switchRow(settings, 'gdm-show-greeting', 'Saudação contextual',
+            'Exibe "Bom dia", "Boa tarde" ou "Boa noite" acima da data'));
+        gdmPillsG.add(switchRow(settings, 'gdm-idle-clean', 'Modo Descanso (Idle Clean)',
+            'Oculta pílulas e campo de senha após 25 s sem atividade; qualquer tecla restaura e já digita'));
+
         logoG.add(comboRow(settings, 'gdm-logo-mode', 'Logo da tela de login', [
             ['padrao', 'Logo padrão do Fedora'], ['simbolo', 'Símbolo do Fedora (branco, só o ícone)'],
             ['arquivo', 'Imagem minha…']]));

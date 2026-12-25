@@ -21,6 +21,23 @@
 .sd-gdm-pill-icon {
     color: rgba(255, 255, 255, 0.90);
 }
+.sd-gdm-ico-sun {
+    color: #ffd60a;
+}
+.sd-gdm-ico-rain {
+    color: #64d2ff;
+}
+.sd-gdm-ico-storm {
+    color: #ff9f0a;
+}
+.sd-gdm-pill-warn {
+    background-color: rgba(255, 214, 10, 0.22);
+    border: 1px solid rgba(255, 214, 10, 0.52);
+}
+.sd-gdm-pill-bio {
+    background-color: rgba(100, 210, 255, 0.20);
+    border: 1px solid rgba(100, 210, 255, 0.48);
+}
 .sd-gdm-pill-label {
     color: rgba(255, 255, 255, 0.94);
     font-size: 12px;
@@ -52,6 +69,19 @@
     border: 1.8px solid rgba(255, 255, 255, 0.58);
     background-color: transparent;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    transition-duration: 200ms;
+}
+.sd-gdm-avatar-verifying {
+    border: 2px solid rgba(100, 210, 255, 0.92) !important;
+    box-shadow: 0 0 22px rgba(100, 210, 255, 0.48) !important;
+}
+.sd-gdm-avatar-ok {
+    border: 2px solid rgba(48, 209, 88, 0.95) !important;
+    box-shadow: 0 0 24px rgba(48, 209, 88, 0.52) !important;
+}
+.sd-gdm-avatar-error {
+    border: 2px solid rgba(255, 214, 10, 0.95) !important;
+    box-shadow: 0 0 22px rgba(255, 214, 10, 0.45) !important;
 }
 .sd-gdm-prompt-row .login-dialog-input-well {
     spacing: 4px;
@@ -136,6 +166,26 @@
 .sd-gdm-power-btn-active {
     background-color: rgba(255, 255, 255, 0.20);
     color: #ffffff;
+}
+.sd-gdm-power-btn-box {
+    spacing: 5px;
+    padding: 0 4px;
+}
+.sd-gdm-power-btn-confirm {
+    width: auto;
+    padding: 0 10px;
+    background-color: rgba(255, 69, 58, 0.38);
+    border: 1px solid rgba(255, 105, 97, 0.62);
+    color: #ffffff;
+}
+.sd-gdm-power-confirm-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffffff;
+}
+.sd-gdm-native-bottom {
+    padding: 20px 22px;
+    spacing: 8px;
 }
 
 /* Seletor de usuários Liquid Glass + criador de usuário inline */

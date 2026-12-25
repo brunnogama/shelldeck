@@ -158,12 +158,20 @@ function loadImageContentAsync(path, targetW, targetH, cover, cancellable) {
     });
 }
 
+function greetingForNow(now) {
+    const h = now.getHours();
+    if (h >= 5 && h < 12) return 'Bom dia';
+    if (h >= 12 && h < 18) return 'Boa tarde';
+    return 'Boa noite';
+}
+
 // Mesma fórmula PangoCairo de lib/depthClockCore.js (garante alinhamento 1:1 com o Desktop)
 function drawDepthClock(cr, w, h, opts = {}) {
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
-    const dateStr = `${DAYS_SHORT_PT[now.getDay()]} ${now.getDate()} de ${MONTHS_SHORT_PT[now.getMonth()]}`;
+    const rawDate = `${DAYS_SHORT_PT[now.getDay()]} ${now.getDate()} de ${MONTHS_SHORT_PT[now.getMonth()]}`;
+    const dateStr = opts.showGreeting !== false ? `${greetingForNow(now)} · ${rawDate}` : rawDate;
 
     const stretchPct = Math.max(100, Math.min(240, Number.isFinite(opts.stretchPct) ? opts.stretchPct : 175));
     const stretchY = stretchPct / 100.0;
@@ -263,6 +271,17 @@ export default class ShellDeckGdmExtension extends Extension {
         this._createBusy = false;
         this._lastUserName = null;
         this._pickerFirstFocus = null;
+        this._gdmPrefs = {
+            weather: true, mail: true, agenda: true, battery: true,
+            galaxy: true, updates: true, network: true, greeting: true, idleClean: true,
+        };
+        this._idleHidden = false;
+        this._idleTimerId = 0;
+        this._powerConfirmId = 0;
+        this._powerConfirmAction = null;
+        this._avatarErrTimerId = 0;
+        this._avatarActor = null;
+        this._keymap = null;
         this._tickId = 0;
         this._dialogPollId = 0;
         this._autoSelectId = 0;
@@ -317,6 +336,7 @@ export default class ShellDeckGdmExtension extends Extension {
         this._panelHoverId = global.stage.connect('motion-event', (_s, ev) => {
             if (this._destroyed)
                 return Clutter.EVENT_PROPAGATE;
+            this._noteUserActivity();
             const [, y] = ev.get_coords();
             const mon = Main.layoutManager.primaryMonitor;
             const topY = mon ? mon.y : 0;
@@ -331,9 +351,14 @@ export default class ShellDeckGdmExtension extends Extension {
             return Clutter.EVENT_PROPAGATE;
         });
 
-        // Acessibilidade por teclado: F10 alterna barra superior; Esc fecha o seletor Liquid Glass
+        // Acessibilidade por teclado: F10 alterna barra superior; Esc fecha o seletor Liquid Glass; atividade acorda Modo Descanso
         this._panelKeyId = global.stage.connect('captured-event', (_s, ev) => {
-            if (this._destroyed || ev.type() !== Clutter.EventType.KEY_PRESS)
+            if (this._destroyed)
+                return Clutter.EVENT_PROPAGATE;
+            const et = ev.type();
+            if (et === Clutter.EventType.KEY_PRESS || et === Clutter.EventType.BUTTON_PRESS)
+                this._noteUserActivity();
+            if (et !== Clutter.EventType.KEY_PRESS)
                 return Clutter.EVENT_PROPAGATE;
             const sym = ev.get_key_symbol();
             if (sym === Clutter.KEY_F10) {
@@ -462,6 +487,7 @@ export default class ShellDeckGdmExtension extends Extension {
                     drawDepthClock(cr, w, h, {
                         stretchPct: this._cfg.stretchPct,
                         placement: this._cfg.placement,
+                        showGreeting: this._gdmPrefs.greeting !== false,
                     });
                 } finally {
                     cr.$dispose();
@@ -577,14 +603,40 @@ export default class ShellDeckGdmExtension extends Extension {
         });
         this._powerBar.add_child(this._switchUserBtn);
         const suspendBtn = mkPowerBtn('weather-clear-night-symbolic', 'Suspender', () => {
+            this._resetPowerConfirm();
             try { sys?.activateSuspend(); } catch (_e) {}
         });
-        const restartBtn = mkPowerBtn('system-reboot-symbolic', 'Reiniciar', () => {
-            try { sys?.activateRestart(); } catch (_e) {}
-        });
-        const powerOffBtn = mkPowerBtn('system-shutdown-symbolic', 'Desligar', () => {
-            try { sys?.activatePowerOff(); } catch (_e) {}
-        });
+
+        // Confirmação em 2 cliques para Reiniciar e Desligar (evita clique acidental na tela de login)
+        const mkConfirmPowerBtn = (actionKey, iconName, label, confirmText, execFn) => {
+            const btn = new St.Button({
+                style_class: 'sd-gdm-power-btn',
+                reactive: true,
+                can_focus: true,
+                accessible_name: label,
+            });
+            const box = new St.BoxLayout({style_class: 'sd-gdm-power-btn-box', y_align: Clutter.ActorAlign.CENTER});
+            const ico = new St.Icon({icon_name: iconName, icon_size: 15});
+            const txt = new St.Label({text: confirmText, style_class: 'sd-gdm-power-confirm-lbl', y_align: Clutter.ActorAlign.CENTER, visible: false});
+            box.add_child(ico);
+            box.add_child(txt);
+            btn.set_child(box);
+            btn._confirmLabel = txt;
+            btn._actionKey = actionKey;
+            btn.connect('clicked', () => {
+                if (this._powerConfirmAction === actionKey) {
+                    this._resetPowerConfirm();
+                    try { execFn(); } catch (_e) {}
+                    return;
+                }
+                this._armPowerConfirm(actionKey, btn);
+            });
+            return btn;
+        };
+
+        const restartBtn = mkConfirmPowerBtn('restart', 'system-reboot-symbolic', 'Reiniciar', 'Confirmar?', () => sys?.activateRestart());
+        const powerOffBtn = mkConfirmPowerBtn('poweroff', 'system-shutdown-symbolic', 'Desligar', 'Confirmar?', () => sys?.activatePowerOff());
+        this._confirmPowerBtns = [restartBtn, powerOffBtn];
         this._powerBar.add_child(suspendBtn);
         this._powerBar.add_child(restartBtn);
         this._powerBar.add_child(powerOffBtn);
@@ -608,8 +660,102 @@ export default class ShellDeckGdmExtension extends Extension {
         this._powerBar.connect('notify::height', () => this._positionOverlayWidgets());
         lockGroup.add_child(this._powerBar);
 
+        // Escuta estado de Caps Lock em tempo real para exibir pílula discreta (API GNOME 51)
+        try {
+            const seat = global.stage?.get_context?.()?.get_backend?.()?.get_default_seat?.();
+            this._keymap = seat?.get_keymap?.() ?? null;
+            this._keymap?.connectObject('state-changed', () => {
+                if (!this._destroyed)
+                    this._refreshStatusPills();
+            }, this);
+        } catch (_e) {}
+
+        // Entrada cinematográfica suave
+        this._powerBar.opacity = 0;
+        this._powerBar.ease({opacity: 255, duration: 280, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+
         this._positionOverlayWidgets();
         this._refreshStatusPills();
+        this._resetIdleTimer();
+    }
+
+    _armPowerConfirm(actionKey, activeBtn) {
+        this._resetPowerConfirm();
+        this._powerConfirmAction = actionKey;
+        if (activeBtn) {
+            activeBtn.add_style_class_name('sd-gdm-power-btn-confirm');
+            if (activeBtn._confirmLabel)
+                activeBtn._confirmLabel.visible = true;
+        }
+        this._powerConfirmId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 4, () => {
+            this._powerConfirmId = 0;
+            this._resetPowerConfirm();
+            return GLib.SOURCE_REMOVE;
+        });
+        this._positionOverlayWidgets();
+    }
+
+    _resetPowerConfirm() {
+        if (this._powerConfirmId) {
+            GLib.source_remove(this._powerConfirmId);
+            this._powerConfirmId = 0;
+        }
+        this._powerConfirmAction = null;
+        for (const b of this._confirmPowerBtns || []) {
+            try {
+                b.remove_style_class_name('sd-gdm-power-btn-confirm');
+                if (b._confirmLabel)
+                    b._confirmLabel.visible = false;
+            } catch (_e) {}
+        }
+    }
+
+    // Modo Descanso (Idle Clean): oculta suavemente pílulas e senha após 25 s sem atividade
+    _noteUserActivity() {
+        if (this._destroyed)
+            return;
+        if (this._idleHidden) {
+            this._idleHidden = false;
+            this._setIdleFade(false);
+        }
+        this._resetIdleTimer();
+    }
+
+    _resetIdleTimer() {
+        if (this._idleTimerId) {
+            GLib.source_remove(this._idleTimerId);
+            this._idleTimerId = 0;
+        }
+        if (this._destroyed || this._gdmPrefs.idleClean === false)
+            return;
+        this._idleTimerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 25, () => {
+            this._idleTimerId = 0;
+            if (this._destroyed || this._gdmPrefs.idleClean === false)
+                return GLib.SOURCE_REMOVE;
+            const ap = this._styledDialog?._authPrompt;
+            const hasTyped = Boolean(ap?._entry?.get_text?.()?.length);
+            if (!this._userPicker?.visible && !this._createUserMode && !hasTyped && ap?.visible) {
+                this._idleHidden = true;
+                this._setIdleFade(true);
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _setIdleFade(hidden) {
+        const targetOp = hidden ? 0 : 255;
+        const dur = hidden ? 420 : 180;
+        const ap = this._styledDialog?._authPrompt;
+        if (this._powerBar)
+            this._powerBar.reactive = !hidden;
+        for (const actor of [this._pillsRow, this._powerBar, ap]) {
+            if (!actor || (hidden && !actor.visible))
+                continue;
+            try {
+                actor.remove_transition('opacity');
+                actor.ease({opacity: targetOp, duration: dur, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            } catch (_e) {}
+        }
     }
 
     _getPromptLayoutMetrics() {
@@ -721,6 +867,18 @@ export default class ShellDeckGdmExtension extends Extension {
             try { global.compositor?.get_laters?.()?.remove(this._beforeRedrawId); } catch (_e) {}
             this._beforeRedrawId = 0;
         }
+        if (this._idleTimerId) {
+            GLib.source_remove(this._idleTimerId);
+            this._idleTimerId = 0;
+        }
+        if (this._avatarErrTimerId) {
+            GLib.source_remove(this._avatarErrTimerId);
+            this._avatarErrTimerId = 0;
+        }
+        this._resetPowerConfirm();
+        try { this._keymap?.disconnectObject(this); } catch (_e) {}
+        this._keymap = null;
+        this._avatarActor = null;
         this._focusIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this._focusIdleId = 0;
             const target = this._pickerFirstFocus;
@@ -1230,38 +1388,102 @@ export default class ShellDeckGdmExtension extends Extension {
         if (this._destroyed || !this._pillsRow)
             return;
 
+        if (status?.prefs && typeof status.prefs === 'object') {
+            const prevGreet = this._gdmPrefs.greeting;
+            this._gdmPrefs = {...this._gdmPrefs, ...status.prefs};
+            if (this._gdmPrefs.greeting !== prevGreet)
+                this._clockCanvas?.queue_repaint();
+            if (this._gdmPrefs.idleClean === false && this._idleHidden) {
+                this._idleHidden = false;
+                this._setIdleFade(false);
+            }
+        }
+        const prefs = this._gdmPrefs;
+
         this._pillsRow.destroy_all_children();
         const now = Date.now();
-        const addPill = (iconName, text) => {
-            const pill = new St.BoxLayout({style_class: 'sd-gdm-pill', y_align: Clutter.ActorAlign.CENTER});
-            pill.add_child(new St.Icon({icon_name: iconName, icon_size: 14, style_class: 'sd-gdm-pill-icon'}));
-            pill.add_child(new St.Label({text, style_class: 'sd-gdm-pill-label', y_align: Clutter.ActorAlign.CENTER}));
+        const addPill = (iconName, text, {pillClass = '', iconClass = ''} = {}) => {
+            const pill = new St.BoxLayout({
+                style_class: pillClass ? `sd-gdm-pill ${pillClass}` : 'sd-gdm-pill',
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            if (iconName) {
+                pill.add_child(new St.Icon({
+                    icon_name: iconName,
+                    icon_size: 14,
+                    style_class: iconClass ? `sd-gdm-pill-icon ${iconClass}` : 'sd-gdm-pill-icon',
+                }));
+            }
+            if (text)
+                pill.add_child(new St.Label({text, style_class: 'sd-gdm-pill-label', y_align: Clutter.ActorAlign.CENTER}));
             this._pillsRow.add_child(pill);
         };
 
-        // 1) Clima (cache < 12h)
+        // 1) Clima (cache < 12h) com cor semântica sutil no ícone
         const w = status?.weather;
-        if (w && Number.isFinite(w.temp) && (now - (w.ts || 0)) < 12 * 3600_000) {
+        if (prefs.weather !== false && w && Number.isFinite(w.temp) && (now - (w.ts || 0)) < 12 * 3600_000) {
             const desc = w.desc ? ` · ${String(w.desc).slice(0, 22)}` : '';
-            addPill(String(w.icon || 'weather-few-clouds-symbolic'), `${Math.round(w.temp)}°C${desc}`);
+            const icoName = String(w.icon || 'weather-few-clouds-symbolic');
+            let icoCls = '';
+            if (/clear|sun/i.test(icoName) && !/night/i.test(icoName)) icoCls = 'sd-gdm-ico-sun';
+            else if (/storm|thunder/i.test(icoName)) icoCls = 'sd-gdm-ico-storm';
+            else if (/rain|shower/i.test(icoName)) icoCls = 'sd-gdm-ico-rain';
+            addPill(icoName, `${Math.round(w.temp)}°C${desc}`, {iconClass: icoCls});
         }
 
         // 2) E-mails não lidos (somente contagem privada, cache < 24h)
         const m = status?.unreadMail;
-        if (m && Number.isFinite(m.count) && m.count > 0 && (now - (m.ts || 0)) < 24 * 3600_000) {
+        if (prefs.mail !== false && m && Number.isFinite(m.count) && m.count > 0 && (now - (m.ts || 0)) < 24 * 3600_000) {
             addPill('mail-unread-symbolic', `${m.count} ${m.count === 1 ? 'e-mail' : 'e-mails'}`);
         }
 
         // 3) Próximo compromisso da agenda (somente horário por privacidade na tela de login)
         const ev = status?.nextEvent;
-        if (ev && ev.time && (!ev.endTs || ev.endTs > now) && (now - (ev.ts || 0)) < 24 * 3600_000) {
+        if (prefs.agenda !== false && ev && ev.time && (!ev.endTs || ev.endTs > now) && (now - (ev.ts || 0)) < 24 * 3600_000) {
             addPill('x-office-calendar-symbolic', String(ev.time).slice(0, 8));
         }
 
-        // 4) Bateria ao vivo via UPower
-        if (bat) {
+        // 4) Bateria do notebook ao vivo via UPower
+        if (prefs.battery !== false && bat) {
             addPill(bat.icon, `${bat.pct}%`);
         }
+
+        // 5) Baterias Galaxy (celular / Buds, cache < 12h)
+        const gal = status?.galaxy;
+        if (prefs.galaxy !== false && gal && (now - (gal.ts || 0)) < 12 * 3600_000) {
+            const parts = [];
+            if (Number.isFinite(gal.phone)) parts.push(`${gal.phone}%`);
+            if (Number.isFinite(gal.buds)) parts.push(`Buds ${gal.buds}%`);
+            if (parts.length > 0)
+                addPill('phone-symbolic', parts.join(' · '));
+        }
+
+        // 6) Atualizações pendentes do Fedora (cache < 24h)
+        const upd = status?.updates;
+        if (prefs.updates !== false && upd && Number.isFinite(upd.count) && upd.count > 0 && (now - (upd.ts || 0)) < 24 * 3600_000) {
+            addPill('software-update-available-symbolic', `${upd.count} ${upd.count === 1 ? 'update' : 'updates'}`);
+        }
+
+        // 7) Status de rede (ícone discreto sem expor SSID/IP)
+        if (prefs.network !== false) {
+            try {
+                const nm = Gio.NetworkMonitor.get_default();
+                const online = Boolean(nm?.get_network_available?.());
+                addPill(online ? 'network-wireless-symbolic' : 'network-offline-symbolic', '');
+            } catch (_e) {}
+        }
+
+        // 8) Biometria (fprintd) quando ativa na mensagem do AuthPrompt
+        const msgTxt = String(this._styledDialog?._authPrompt?._message?.text || '');
+        if (/fingerprint|digital|impressão/i.test(msgTxt)) {
+            addPill('fingerprint-symbolic', 'Digital', {pillClass: 'sd-gdm-pill-bio'});
+        }
+
+        // 9) Caps Lock ativo (badge âmbar compacto)
+        try {
+            if (this._keymap?.get_caps_lock_state?.())
+                addPill('caps-lock-symbolic', 'CAPS', {pillClass: 'sd-gdm-pill-warn'});
+        } catch (_e) {}
 
         this._syncPillsVisibility();
         this._positionOverlayWidgets();
@@ -1368,6 +1590,8 @@ export default class ShellDeckGdmExtension extends Extension {
                 Main.screenShield._lockDialogGroup.set_child_at_index(this._backdrop, 0);
             if (dialog._logoBin)
                 dialog._logoBin.visible = false;
+            if (dialog._bottomButtonGroup)
+                dialog._bottomButtonGroup.add_style_class_name('sd-gdm-native-bottom');
 
             const ap = dialog._authPrompt;
             if (ap) {
@@ -1385,6 +1609,7 @@ export default class ShellDeckGdmExtension extends Extension {
                         if (uw._avatar) {
                             uw._avatar.y_align = Clutter.ActorAlign.START;
                             uw._avatar.add_style_class_name('sd-gdm-avatar');
+                            this._avatarActor = uw._avatar;
                         }
                     } catch (_e) {}
                 };
@@ -1401,12 +1626,52 @@ export default class ShellDeckGdmExtension extends Extension {
                     ap.cancelButton.opacity = 0;
                     ap.cancelButton.reactive = false;
                 }
+                // Anel vivo no avatar (GNOME 51 AuthPromptStatus: 1=VERIFYING, 2=FAILED, 3=SUCCEEDED, 5=IN_PROGRESS)
+                const flashAvatarError = () => {
+                    const av = this._avatarActor;
+                    if (!av) return;
+                    av.add_style_class_name('sd-gdm-avatar-error');
+                    if (this._avatarErrTimerId) {
+                        GLib.source_remove(this._avatarErrTimerId);
+                        this._avatarErrTimerId = 0;
+                    }
+                    this._avatarErrTimerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1800, () => {
+                        this._avatarErrTimerId = 0;
+                        try { this._avatarActor?.remove_style_class_name('sd-gdm-avatar-error'); } catch (_e) {}
+                        return GLib.SOURCE_REMOVE;
+                    });
+                };
+                const syncAvatarState = () => {
+                    const av = this._avatarActor;
+                    if (!av) return;
+                    const st = ap.verificationStatus;
+                    av.remove_style_class_name('sd-gdm-avatar-verifying');
+                    av.remove_style_class_name('sd-gdm-avatar-ok');
+                    if (st === 1 || st === 5) // VERIFYING / VERIFICATION_IN_PROGRESS
+                        av.add_style_class_name('sd-gdm-avatar-verifying');
+                    else if (st === 3) // VERIFICATION_SUCCEEDED
+                        av.add_style_class_name('sd-gdm-avatar-ok');
+                    else if (st === 2) // VERIFICATION_FAILED
+                        flashAvatarError();
+                };
+                ap.connectObject('notify::verification-status', syncAvatarState, this);
+
                 // Colapsa apenas _message quando vazio (o próprio Shell já anima _capsLockWarningLabel para altura 0)
                 const msg = ap._message;
                 if (msg) {
+                    let prevBio = false;
                     const syncMsgVis = () => {
                         try {
-                            msg.visible = Boolean(msg.text && msg.text.trim().length > 0 && msg.opacity > 0);
+                            const txt = msg.text || '';
+                            const hasTxt = Boolean(txt.trim().length > 0 && msg.opacity > 0);
+                            msg.visible = hasTxt;
+                            if (hasTxt && msg.has_style_class_name?.('login-dialog-message-warning'))
+                                flashAvatarError();
+                            const isBio = /fingerprint|digital|impressão/i.test(txt);
+                            if (isBio !== prevBio) {
+                                prevBio = isBio;
+                                this._refreshStatusPills();
+                            }
                         } catch (_e) {}
                     };
                     msg.connectObject(
@@ -1624,6 +1889,18 @@ export default class ShellDeckGdmExtension extends Extension {
             try { global.compositor?.get_laters?.()?.remove(this._beforeRedrawId); } catch (_e) {}
             this._beforeRedrawId = 0;
         }
+        if (this._idleTimerId) {
+            GLib.source_remove(this._idleTimerId);
+            this._idleTimerId = 0;
+        }
+        if (this._avatarErrTimerId) {
+            GLib.source_remove(this._avatarErrTimerId);
+            this._avatarErrTimerId = 0;
+        }
+        this._resetPowerConfirm();
+        try { this._keymap?.disconnectObject(this); } catch (_e) {}
+        this._keymap = null;
+        this._avatarActor = null;
 
         try { Main.layoutManager.disconnectObject(this); } catch (_e) {}
         try { Main.screenShield?._lockDialogGroup?.disconnectObject(this); } catch (_e) {}
@@ -1642,7 +1919,10 @@ export default class ShellDeckGdmExtension extends Extension {
                 Main.screenShield?._lockDialogGroup?.remove_style_class_name('sd-gdm-seamless-group');
                 if (dialog._logoBin)
                     dialog._logoBin.visible = true;
+                if (dialog._bottomButtonGroup)
+                    dialog._bottomButtonGroup.remove_style_class_name('sd-gdm-native-bottom');
                 if (dialog._authPrompt) {
+                    dialog._authPrompt.opacity = 255;
                     dialog._authPrompt.disconnectObject(this);
                     dialog._authPrompt.remove_style_class_name('sd-gdm-prompt-row');
                     dialog._authPrompt.orientation = Clutter.Orientation.VERTICAL;

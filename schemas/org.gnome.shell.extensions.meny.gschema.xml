@@ -974,6 +974,42 @@
       <default>false</default>
       <summary>Migração única para ativar o applet IPTV &amp; Player PiP</summary>
     </key>
+    <key name="gdm-show-weather" type="b">
+      <default>true</default>
+      <summary>Exibir pílula de clima na tela de login GDM</summary>
+    </key>
+    <key name="gdm-show-mail" type="b">
+      <default>true</default>
+      <summary>Exibir contagem de e-mails não lidos na tela de login GDM</summary>
+    </key>
+    <key name="gdm-show-agenda" type="b">
+      <default>true</default>
+      <summary>Exibir horário do próximo compromisso na tela de login GDM</summary>
+    </key>
+    <key name="gdm-show-battery" type="b">
+      <default>true</default>
+      <summary>Exibir bateria do notebook na tela de login GDM</summary>
+    </key>
+    <key name="gdm-show-galaxy" type="b">
+      <default>true</default>
+      <summary>Exibir baterias Galaxy (celular/Buds) na tela de login GDM</summary>
+    </key>
+    <key name="gdm-show-updates" type="b">
+      <default>true</default>
+      <summary>Exibir pílula de atualizações pendentes na tela de login GDM</summary>
+    </key>
+    <key name="gdm-show-network" type="b">
+      <default>true</default>
+      <summary>Exibir indicador de rede/Wi-Fi na tela de login GDM</summary>
+    </key>
+    <key name="gdm-show-greeting" type="b">
+      <default>true</default>
+      <summary>Exibir saudação contextual (Bom dia/Boa tarde/Boa noite) no GDM</summary>
+    </key>
+    <key name="gdm-idle-clean" type="b">
+      <default>true</default>
+      <summary>Modo Descanso: ocultar pílulas e senha após 25s de inatividade no GDM</summary>
+    </key>
     <key name="kbd-backlight-enabled" type="b">
       <default>true</default>
       <summary>Manter a iluminação do teclado ativada por padrão ao iniciar e despertar</summary>
