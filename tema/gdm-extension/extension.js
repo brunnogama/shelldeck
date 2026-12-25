@@ -317,7 +317,7 @@ export default class ShellDeckGdmExtension extends Extension {
 
     _rebuildBackdrop() {
         this._destroyBackdrop();
-        const lockGroup = Main.layoutManager.lockDialogGroup;
+        const lockGroup = Main.screenShield?._lockDialogGroup;
         if (!lockGroup)
             return;
 
@@ -380,6 +380,7 @@ export default class ShellDeckGdmExtension extends Extension {
             });
             root.add_child(clock);
             this._clockCanvas = clock;
+            clock.queue_repaint();
 
             // Camada 3: Máscara de primeiro plano (montanhas/sujeito sobre o relógio)
             const resKey = `${mon.width}x${mon.height}`;
@@ -434,7 +435,9 @@ export default class ShellDeckGdmExtension extends Extension {
 
         try {
             dialog.add_style_class_name('sd-gdm-seamless');
-            Main.layoutManager.lockDialogGroup?.add_style_class_name('sd-gdm-seamless-group');
+            Main.screenShield?._lockDialogGroup?.add_style_class_name('sd-gdm-seamless-group');
+            if (this._backdrop && this._backdrop.get_parent() === Main.screenShield?._lockDialogGroup)
+                Main.screenShield._lockDialogGroup.set_child_at_index(this._backdrop, 0);
             if (dialog._logoBin)
                 dialog._logoBin.visible = false;
 
@@ -442,29 +445,29 @@ export default class ShellDeckGdmExtension extends Extension {
             if (ap) {
                 ap.add_style_class_name('sd-gdm-prompt-row');
                 ap.orientation = Clutter.Orientation.HORIZONTAL;
-                ap.y_align = Clutter.ActorAlign.CENTER;
+                ap.y_align = Clutter.ActorAlign.START;
 
                 const tuneUserWell = () => {
                     try {
                         const uw = ap._userWell?.get_child?.();
                         if (!uw) return;
-                        uw.y_align = Clutter.ActorAlign.CENTER;
+                        uw.y_align = Clutter.ActorAlign.START;
                         if (uw._label)
                             uw._label.visible = false;
                         if (uw._avatar) {
-                            uw._avatar.y_align = Clutter.ActorAlign.CENTER;
+                            uw._avatar.y_align = Clutter.ActorAlign.START;
                             uw._avatar.add_style_class_name('sd-gdm-avatar');
                         }
                     } catch (_e) {}
                 };
                 if (ap._userWell) {
                     ap._userWell.x_expand = false;
-                    ap._userWell.y_align = Clutter.ActorAlign.CENTER;
+                    ap._userWell.y_align = Clutter.ActorAlign.START;
                     ap._userWell.connectObject('notify::child', tuneUserWell, this);
                     tuneUserWell();
                 }
                 if (ap._inputWell) {
-                    ap._inputWell.y_align = Clutter.ActorAlign.CENTER;
+                    ap._inputWell.y_align = Clutter.ActorAlign.START;
                 }
             }
 
@@ -492,15 +495,16 @@ export default class ShellDeckGdmExtension extends Extension {
                             return GLib.SOURCE_REMOVE;
                         }
                         this._autoSelectId = 0;
-                        if (ul.numItems?.() === 1 && dialog._userSelectionBox?.visible && !dialog._authPrompt?.visible) {
+                        const count = ul.numItems?.() ?? 0;
+                        if (count !== 1) {
+                            // 2+ usuários (ou lista vazia): nunca faz auto-seleção
+                            this._autoSelectedOnce = true;
+                        } else if (dialog._userSelectionBox?.visible && !dialog._authPrompt?.visible) {
                             const first = ul._items?.values?.().next?.().value;
                             if (first) {
                                 this._autoSelectedOnce = true;
                                 try { ul.emit('activate', first); } catch (_e) {}
                             }
-                        } else {
-                            // 2+ usuários (ou lista vazia): nunca faz auto-seleção
-                            this._autoSelectedOnce = true;
                         }
                         return GLib.SOURCE_REMOVE;
                     });
@@ -562,7 +566,7 @@ export default class ShellDeckGdmExtension extends Extension {
         if (dialog) {
             try {
                 dialog.remove_style_class_name('sd-gdm-seamless');
-                Main.layoutManager.lockDialogGroup?.remove_style_class_name('sd-gdm-seamless-group');
+                Main.screenShield?._lockDialogGroup?.remove_style_class_name('sd-gdm-seamless-group');
                 if (dialog._logoBin)
                     dialog._logoBin.visible = true;
                 if (dialog._authPrompt) {

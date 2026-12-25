@@ -6,10 +6,10 @@
     background-color: transparent;
 }
 
-/* Linha horizontal: Avatar circular à esquerda + Campo de senha em pílula à direita */
+/* Linha horizontal compacta: Avatar circular alinhado ao topo com a pílula de senha */
 .sd-gdm-prompt-row {
     width: auto;
-    spacing: 16px;
+    spacing: 10px;
     padding: 4px;
     background-color: transparent;
     border: none;
@@ -20,61 +20,65 @@
 }
 .sd-gdm-prompt-row .sd-gdm-avatar,
 .sd-gdm-prompt-row .user-icon {
-    icon-size: 52px;
-    width: 52px;
-    height: 52px;
+    icon-size: 40px;
+    width: 40px;
+    height: 40px;
     border-radius: 999px;
-    border: 2px solid rgba(255, 255, 255, 0.86);
+    border: 1.8px solid rgba(255, 255, 255, 0.86);
     background-color: rgba(24, 24, 28, 0.45);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
 }
 .sd-gdm-prompt-row .login-dialog-input-well {
-    spacing: 6px;
-    width: 268px;
+    spacing: 4px;
+    width: 226px;
 }
 .sd-gdm-prompt-row .login-dialog-button-box {
-    spacing: 8px;
+    spacing: 6px;
+    padding-top: 1px;
 }
 .sd-gdm-prompt-row .login-dialog-prompt-entry {
-    min-width: 224px;
-    height: 42px;
-    padding: 8px 16px;
+    min-width: 172px;
+    max-width: 196px;
+    height: 38px;
+    padding: 6px 14px;
+    font-size: 0.94em;
     border-radius: 999px;
-    background-color: rgba(20, 22, 28, 0.38);
+    background-color: rgba(20, 22, 28, 0.40);
     border: 1.5px solid rgba(255, 255, 255, 0.72);
     color: #ffffff;
     caret-color: #ffffff;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
 }
 .sd-gdm-prompt-row .login-dialog-prompt-entry:hover {
-    background-color: rgba(24, 26, 32, 0.48);
+    background-color: rgba(24, 26, 32, 0.50);
     border: 1.5px solid rgba(255, 255, 255, 0.88);
 }
 .sd-gdm-prompt-row .login-dialog-prompt-entry:focus {
-    background-color: rgba(24, 26, 32, 0.56);
-    border: 1.8px solid #ffffff;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.44);
+    background-color: rgba(24, 26, 32, 0.58);
+    border: 1.6px solid #ffffff;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.44);
 }
 .sd-gdm-prompt-row .login-dialog-prompt-entry StLabel.hint-text {
     color: rgba(255, 255, 255, 0.62);
 }
 .sd-gdm-prompt-row .login-dialog-button.cancel-button {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    min-height: 26px;
     border-radius: 999px;
-    background-color: rgba(20, 22, 28, 0.36);
-    border: 1px solid rgba(255, 255, 255, 0.34);
-    color: rgba(255, 255, 255, 0.92);
+    background-color: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.68);
 }
 .sd-gdm-prompt-row .login-dialog-button.cancel-button:hover {
-    background-color: rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
 }
 .sd-gdm-prompt-row .login-dialog-message,
 .sd-gdm-prompt-row .login-dialog-message-hint {
     color: rgba(255, 255, 255, 0.90);
-    font-size: 0.84em;
+    font-size: 0.82em;
     text-align: left;
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
 }
