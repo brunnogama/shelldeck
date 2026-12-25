@@ -4162,7 +4162,7 @@
   margin-top: 8px;
 }
 .sd-iptv-active-icon {
-  color: #5ac8fa;
+  color: #ffffff;
 }
 .sd-iptv-top-actions {
   spacing: 6px;
@@ -4177,15 +4177,15 @@
   font-size: 11px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.90);
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background-color: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 .sd-iptv-pill-btn:hover {
-  background-color: rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.17);
 }
 .sd-iptv-pill-btn.active {
-  background-color: rgba(90, 200, 250, 0.24);
-  border-color: rgba(90, 200, 250, 0.55);
+  background-color: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.32);
   color: #ffffff;
 }
 .sd-iptv-win-section {

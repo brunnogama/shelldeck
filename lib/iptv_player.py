@@ -37,82 +37,206 @@ MAX_PLAYLIST_BYTES = 16 * 1024 * 1024
 MAX_LOGO_BYTES = 2 * 1024 * 1024
 
 CSS = """
-window.sd-iptv-win {
-    background-color: #0b0d12;
+/* ShellDeck Control Center Glass — Padronizado com styles/gnome-blur.css */
+window.sd-iptv-win,
+window.sd-iptv-dialog {
+    background-color: rgba(20, 20, 24, 0.86);
+    color: #ffffff;
+}
+window.sd-iptv-win > box {
+    background-color: transparent;
 }
 .sd-iptv-video-bg {
-    background-color: #000000;
+    background-color: #090a0d;
 }
 .sd-iptv-hud-top {
-    background: linear-gradient(to bottom, rgba(8, 10, 14, 0.84), rgba(8, 10, 14, 0.0));
-    padding: 10px 12px 20px 12px;
+    background: linear-gradient(to bottom, rgba(16, 16, 20, 0.82), rgba(16, 16, 20, 0.0));
+    padding: 10px 12px 18px 12px;
 }
 .sd-iptv-hud-bottom {
-    background: linear-gradient(to top, rgba(8, 10, 14, 0.88), rgba(8, 10, 14, 0.0));
-    padding: 20px 12px 10px 12px;
+    background: linear-gradient(to top, rgba(16, 16, 20, 0.86), rgba(16, 16, 20, 0.0));
+    padding: 18px 12px 10px 12px;
 }
 .sd-iptv-badge {
-    background-color: rgba(235, 64, 52, 0.90);
+    background-color: rgba(255, 69, 58, 0.90);
     color: #ffffff;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 999px;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
 }
 .sd-iptv-badge-warn {
-    background-color: rgba(245, 166, 35, 0.92);
-    color: #111111;
+    background-color: rgba(255, 214, 10, 0.90);
+    color: #141418;
 }
 .sd-iptv-title {
     color: #ffffff;
     font-weight: 700;
     font-size: 13px;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.80);
 }
 .sd-iptv-sub {
     color: rgba(255, 255, 255, 0.72);
     font-size: 11px;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.80);
 }
-.sd-iptv-hud-btn {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
+button.sd-iptv-hud-btn {
+    background-color: rgba(24, 24, 28, 0.62);
+    background-image: none;
+    color: rgba(255, 255, 255, 0.92);
     border-radius: 999px;
-    min-width: 30px;
-    min-height: 30px;
-    padding: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: none;
 }
-.sd-iptv-hud-btn:hover {
-    background-color: rgba(255, 255, 255, 0.28);
+button.sd-iptv-hud-btn:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
 }
-.sd-iptv-hud-btn.fav-on {
+button.sd-iptv-hud-btn.fav-on {
     color: #ffd60a;
+    border-color: rgba(255, 214, 10, 0.40);
+}
+button.sd-iptv-hud-btn.close-btn:hover {
+    background-color: rgba(255, 69, 58, 0.42);
+    border-color: rgba(255, 105, 97, 0.55);
 }
 .sd-iptv-center-box {
-    background-color: rgba(14, 16, 22, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 16px;
+    background-color: rgba(24, 24, 28, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
     padding: 18px 24px;
 }
 .sd-iptv-sidebar {
-    background-color: #12151c;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: rgba(24, 24, 28, 0.78);
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 12px;
+}
+.sd-iptv-sb-title {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+}
+button.sd-iptv-sb-icon {
+    background-color: rgba(255, 255, 255, 0.08);
+    background-image: none;
+    color: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 999px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    box-shadow: none;
+}
+button.sd-iptv-sb-icon:hover {
+    background-color: rgba(255, 255, 255, 0.17);
+    color: #ffffff;
+}
+button.sd-iptv-sb-icon.close-btn:hover {
+    background-color: rgba(255, 69, 58, 0.36);
+    border-color: rgba(255, 105, 97, 0.48);
+}
+button.sd-iptv-tab {
+    background-color: rgba(255, 255, 255, 0.07);
+    background-image: none;
+    color: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 999px;
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: none;
+}
+button.sd-iptv-tab:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+button.sd-iptv-tab:checked {
+    background-color: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+entry.sd-iptv-input,
+searchentry.sd-iptv-input {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    color: #ffffff;
+    box-shadow: none;
+}
+entry.sd-iptv-input:focus-within,
+searchentry.sd-iptv-input:focus-within {
+    background-color: rgba(255, 255, 255, 0.10);
+    border-color: rgba(255, 255, 255, 0.30);
+}
+dropdown.sd-iptv-dropdown > button {
+    background-color: rgba(255, 255, 255, 0.07);
+    background-image: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.90);
+    box-shadow: none;
+}
+dropdown.sd-iptv-dropdown > button:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+list.sd-iptv-list {
+    background-color: transparent;
+}
+list.sd-iptv-list > row {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    margin: 2px 0;
+    padding: 0;
+}
+list.sd-iptv-list > row:hover {
+    background-color: rgba(255, 255, 255, 0.12);
 }
 .sd-iptv-ch-row {
     padding: 6px 8px;
-    border-radius: 10px;
 }
 .sd-iptv-ch-logo {
     border-radius: 8px;
     background-color: rgba(255, 255, 255, 0.08);
 }
+.sd-iptv-src-card {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    padding: 8px 10px;
+}
+button.sd-iptv-action-btn {
+    background-color: rgba(255, 255, 255, 0.12);
+    background-image: none;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-weight: 600;
+    box-shadow: none;
+}
+button.sd-iptv-action-btn:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+button.sd-iptv-action-btn.primary {
+    background-color: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.34);
+}
+button.sd-iptv-action-btn.primary:hover {
+    background-color: rgba(255, 255, 255, 0.32);
+}
 .sd-iptv-vol scale trough {
     min-height: 4px;
-    background-color: rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.24);
 }
 .sd-iptv-vol scale highlight {
+    border-radius: 999px;
     background-color: #ffffff;
 }
 """
@@ -420,6 +544,7 @@ class IptvWindow(Adw.ApplicationWindow):
         self.video_overlay = Gtk.Overlay()
         self.video_overlay.set_hexpand(True)
         self.video_overlay.set_vexpand(True)
+        self.video_overlay.set_overflow(Gtk.Overflow.HIDDEN)
         self.video_overlay.add_css_class('sd-iptv-video-bg')
         root.append(self.video_overlay)
 
@@ -474,15 +599,18 @@ class IptvWindow(Adw.ApplicationWindow):
 
         self.center_actions = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
         self.retry_btn = Gtk.Button(label='Reconectar')
-        self.retry_btn.add_css_class('suggested-action')
+        self.retry_btn.add_css_class('sd-iptv-action-btn')
+        self.retry_btn.add_css_class('primary')
         self.retry_btn.connect('clicked', lambda *_: self._retry_current())
         self.retry_btn.set_visible(False)
 
         self.import_center_btn = Gtk.Button(label='Importar .m3u')
-        self.import_center_btn.add_css_class('suggested-action')
+        self.import_center_btn.add_css_class('sd-iptv-action-btn')
+        self.import_center_btn.add_css_class('primary')
         self.import_center_btn.connect('clicked', lambda *_: self.open_import_file_dialog())
 
         self.url_center_btn = Gtk.Button(label='Adicionar URL')
+        self.url_center_btn.add_css_class('sd-iptv-action-btn')
         self.url_center_btn.connect('clicked', lambda *_: self.open_add_url_dialog())
 
         self.center_actions.append(self.retry_btn)
@@ -497,7 +625,7 @@ class IptvWindow(Adw.ApplicationWindow):
         # ---- HUD Superior ----
         self.hud_top = Gtk.Box(
             orientation=Gtk.Orientation.HORIZONTAL,
-            spacing=8,
+            spacing=6,
             valign=Gtk.Align.START,
             hexpand=True,
         )
@@ -510,6 +638,8 @@ class IptvWindow(Adw.ApplicationWindow):
         self.hud_title = Gtk.Label(label='ShellDeck IPTV', xalign=0)
         self.hud_title.add_css_class('sd-iptv-title')
         self.hud_title.set_ellipsize(3)
+        self.hud_title.set_width_chars(1)
+        self.hud_title.set_hexpand(True)
         self.hud_badge = Gtk.Label(label='AO VIVO')
         self.hud_badge.add_css_class('sd-iptv-badge')
         self.hud_badge.set_visible(False)
@@ -518,18 +648,22 @@ class IptvWindow(Adw.ApplicationWindow):
         self.hud_sub = Gtk.Label(label='', xalign=0)
         self.hud_sub.add_css_class('sd-iptv-sub')
         self.hud_sub.set_ellipsize(3)
+        self.hud_sub.set_width_chars(1)
         title_col.append(title_row)
         title_col.append(self.hud_sub)
         self.hud_top.append(title_col)
 
+        hud_btns = Gtk.Box(spacing=5, valign=Gtk.Align.CENTER)
         self.fav_btn = self._hud_btn('non-starred-symbolic', 'Favoritar canal', self._toggle_current_favorite)
         self.logo_btn = self._hud_btn('image-x-generic-symbolic', 'Alterar logo do canal', self._edit_current_logo)
         self.pip_btn = self._hud_btn('view-restore-symbolic', 'Alternar PiP / Completo (P)', lambda *_: self.toggle_pip_mode())
         self.sidebar_btn = self._hud_btn('sidebar-show-right-symbolic', 'Mostrar/ocultar lista de canais (L)', lambda *_: self.toggle_sidebar())
         self.close_btn = self._hud_btn('window-close-symbolic', 'Fechar player', lambda *_: self.close())
+        self.close_btn.add_css_class('close-btn')
 
         for b in (self.fav_btn, self.logo_btn, self.pip_btn, self.sidebar_btn, self.close_btn):
-            self.hud_top.append(b)
+            hud_btns.append(b)
+        self.hud_top.append(hud_btns)
         self.video_overlay.add_overlay(self.hud_top)
 
         # ---- HUD Inferior ----
@@ -562,38 +696,39 @@ class IptvWindow(Adw.ApplicationWindow):
 
         # ---- Barra lateral de canais & listas (.m3u / .m3u8) ----
         self.sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.sidebar.set_size_request(320, -1)
+        self.sidebar.set_size_request(310, -1)
         self.sidebar.add_css_class('sd-iptv-sidebar')
-        self.sidebar.set_margin_top(10)
-        self.sidebar.set_margin_bottom(10)
-        self.sidebar.set_margin_start(10)
-        self.sidebar.set_margin_end(10)
         root.append(self.sidebar)
 
-        # Cabeçalho da sidebar
-        sb_head = Gtk.Box(spacing=6)
+        # Cabeçalho arrastável da sidebar (botão fechar sempre no canto superior direito real)
+        sb_handle = Gtk.WindowHandle()
+        sb_head = Gtk.Box(spacing=5)
         sb_title = Gtk.Label(label='Canais & Listas', xalign=0, hexpand=True)
-        sb_title.add_css_class('title-4')
+        sb_title.add_css_class('sd-iptv-sb-title')
         imp_btn = Gtk.Button(icon_name='document-open-symbolic', tooltip_text='Importar arquivo .m3u / .m3u8')
-        imp_btn.add_css_class('flat')
+        imp_btn.add_css_class('sd-iptv-sb-icon')
         imp_btn.connect('clicked', lambda *_: self.open_import_file_dialog())
         url_btn = Gtk.Button(icon_name='list-add-symbolic', tooltip_text='Adicionar URL .m3u ou canal')
-        url_btn.add_css_class('flat')
+        url_btn.add_css_class('sd-iptv-sb-icon')
         url_btn.connect('clicked', lambda *_: self.open_add_url_dialog())
         ref_btn = Gtk.Button(icon_name='view-refresh-symbolic', tooltip_text='Atualizar listas remotas')
-        ref_btn.add_css_class('flat')
+        ref_btn.add_css_class('sd-iptv-sb-icon')
         ref_btn.connect('clicked', lambda *_: self.refresh_all_sources())
-        sb_head.append(sb_title)
-        sb_head.append(imp_btn)
-        sb_head.append(url_btn)
-        sb_head.append(ref_btn)
-        self.sidebar.append(sb_head)
+        sb_close_btn = Gtk.Button(icon_name='window-close-symbolic', tooltip_text='Fechar player')
+        sb_close_btn.add_css_class('sd-iptv-sb-icon')
+        sb_close_btn.add_css_class('close-btn')
+        sb_close_btn.connect('clicked', lambda *_: self.close())
+        for w in (sb_title, imp_btn, url_btn, ref_btn, sb_close_btn):
+            sb_head.append(w)
+        sb_handle.set_child(sb_head)
+        self.sidebar.append(sb_handle)
 
         # Abas: Favoritos / Todos / Recentes / Fontes
-        tabs_box = Gtk.Box(spacing=4, homogeneous=True)
+        tabs_box = Gtk.Box(spacing=5, homogeneous=True)
         self.tab_buttons = {}
         for tid, label in (('favorites', '★ Fav'), ('all', 'Todos'), ('recent', 'Recentes'), ('sources', 'Listas')):
             b = Gtk.ToggleButton(label=label)
+            b.add_css_class('sd-iptv-tab')
             b.set_active(tid == self.active_tab)
             b.connect('toggled', self._on_tab_toggled, tid)
             self.tab_buttons[tid] = b
@@ -602,10 +737,12 @@ class IptvWindow(Adw.ApplicationWindow):
 
         # Busca + filtro de grupo
         self.search_entry = Gtk.SearchEntry(placeholder_text='Buscar canal ou categoria…')
+        self.search_entry.add_css_class('sd-iptv-input')
         self.search_entry.connect('search-changed', self._on_search_changed)
         self.sidebar.append(self.search_entry)
 
         self.group_dropdown = Gtk.DropDown.new_from_strings(['Todos'])
+        self.group_dropdown.add_css_class('sd-iptv-dropdown')
         self.group_dropdown.connect('notify::selected', self._on_group_changed)
         self.sidebar.append(self.group_dropdown)
 
@@ -618,7 +755,7 @@ class IptvWindow(Adw.ApplicationWindow):
         ch_scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.channel_listbox = Gtk.ListBox()
         self.channel_listbox.set_selection_mode(Gtk.SelectionMode.NONE)
-        self.channel_listbox.add_css_class('navigation-sidebar')
+        self.channel_listbox.add_css_class('sd-iptv-list')
         ch_scroll.set_child(self.channel_listbox)
         self.sb_stack.add_named(ch_scroll, 'channels')
 
@@ -642,32 +779,35 @@ class IptvWindow(Adw.ApplicationWindow):
         return b
 
     def _apply_mode(self, initial=False):
+        show_sb = (not self.pip_mode) and self.sidebar_visible and (not self.is_fullscreen)
+        self.sidebar.set_visible(show_sb)
+        # Fecha fica no canto superior direito real da janela (na sidebar se aberta, no HUD se PiP)
+        self.close_btn.set_visible(not show_sb)
         if self.pip_mode:
-            self.sidebar_visible = False
-            self.sidebar.set_visible(False)
+            self.video_overlay.set_size_request(340, 190)
             self.pip_btn.set_icon_name('view-fullscreen-symbolic')
             self.pip_btn.set_tooltip_text('Expandir para modo completo (P)')
             if not self.is_fullscreen:
                 self.set_default_size(480, 270)
         else:
-            self.sidebar.set_visible(self.sidebar_visible)
+            self.video_overlay.set_size_request(520 if show_sb else 380, 300)
             self.pip_btn.set_icon_name('view-restore-symbolic')
             self.pip_btn.set_tooltip_text('Modo compacto PiP (P)')
-            if not self.is_fullscreen and (initial or self.get_width() < 700):
+            if not self.is_fullscreen and (initial or self.get_width() < 830):
                 self.set_default_size(1040, 580)
-        self.data['pipMode'] = self.pip_mode
-        try:
-            save_data(self.data)
-        except Exception:
-            pass
+        if self.data.get('pipMode') != self.pip_mode:
+            self.data['pipMode'] = self.pip_mode
+            try:
+                save_data(self.data)
+            except Exception:
+                pass
 
     def toggle_pip_mode(self, force=None):
         if self.is_fullscreen:
             self.toggle_fullscreen()
         new_mode = (not self.pip_mode) if force is None else bool(force)
         self.pip_mode = new_mode
-        if not self.pip_mode:
-            self.sidebar_visible = True
+        self.sidebar_visible = not self.pip_mode
         self._apply_mode()
         self._show_hud()
 
@@ -678,18 +818,17 @@ class IptvWindow(Adw.ApplicationWindow):
             self._apply_mode()
             return
         self.sidebar_visible = (not self.sidebar_visible) if force is None else bool(force)
-        self.sidebar.set_visible(self.sidebar_visible)
+        self._apply_mode()
 
     def toggle_fullscreen(self):
         self.is_fullscreen = not self.is_fullscreen
         if self.is_fullscreen:
-            self.sidebar.set_visible(False)
             self.fullscreen()
             self.fs_btn.set_icon_name('view-restore-symbolic')
         else:
             self.unfullscreen()
-            self.sidebar.set_visible(not self.pip_mode and self.sidebar_visible)
             self.fs_btn.set_icon_name('view-fullscreen-symbolic')
+        self._apply_mode()
 
     def _show_hud(self):
         self.hud_top.set_visible(True)
@@ -1004,6 +1143,7 @@ class IptvWindow(Adw.ApplicationWindow):
 
     def open_edit_channel_dialog(self, ch):
         dlg = Adw.Window(title='Personalizar canal', transient_for=self, modal=True, default_width=420)
+        dlg.add_css_class('sd-iptv-dialog')
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.set_margin_top(16)
         box.set_margin_bottom(16)
@@ -1152,6 +1292,7 @@ class IptvWindow(Adw.ApplicationWindow):
 
     def open_add_url_dialog(self):
         dlg = Adw.Window(title='Adicionar lista .m3u ou canal', transient_for=self, modal=True, default_width=460)
+        dlg.add_css_class('sd-iptv-dialog')
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         outer.append(Adw.HeaderBar())
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
@@ -1442,7 +1583,7 @@ class IptvWindow(Adw.ApplicationWindow):
 
         for src in sources:
             card = Gtk.Box(spacing=8, valign=Gtk.Align.CENTER)
-            card.add_css_class('card')
+            card.add_css_class('sd-iptv-src-card')
             card.set_margin_bottom(2)
             inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
             inner.set_margin_top(8)
