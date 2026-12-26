@@ -231,7 +231,7 @@
       <summary>Cor do texto/ícones: auto, claro ou escuro</summary>
     </key>
     <key name="bar-shadow" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Sombra no texto e nos ícones (melhora a leitura sobre o papel de parede)</summary>
     </key>
     <key name="spacing-enabled" type="b">
