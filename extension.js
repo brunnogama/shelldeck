@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
@@ -105,6 +106,7 @@ export default class PainelTopoExtension extends Extension {
     _enterUserMode() {
         if (!this._enabled || this._started)
             return;
+        this._installFluidStartup();
         this._applyStyle();
 
         // Evita o "pisca" dos ícones padrão e da dock padrão do GNOME no login
@@ -120,6 +122,98 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] falha inesperada ao iniciar: ${e}\n${e?.stack ?? ''}`);
             this._qsContainer?.set_opacity(255);
         }));
+    }
+
+    // Substitui a abertura da Visão Geral no login por uma entrada fluida e elegante direto no Desktop.
+    _installFluidStartup() {
+        if (!Main.layoutManager._startingUp || !this._settings?.get_boolean('skip-overview-on-startup'))
+            return;
+        if (this._origRunStartupAnim)
+            return;
+
+        // Se a Visão Geral já começou a abrir antes do enable(), fecha ao concluir o startup
+        if (Main.overview.visible) {
+            Main.layoutManager.connectObject('startup-complete', () => {
+                Main.layoutManager.disconnectObject(this);
+                if (this._enabled && Main.overview.visible)
+                    Main.overview.hide();
+            }, this);
+            return;
+        }
+
+        const orig = Main.overview.runStartupAnimation;
+        if (typeof orig !== 'function')
+            return;
+        this._origRunStartupAnim = orig;
+        this._origRunStartupOwn = Object.prototype.hasOwnProperty.call(Main.overview, 'runStartupAnimation');
+        const self = this;
+
+        Main.overview.runStartupAnimation = async function () {
+            self._restoreFluidStartup();
+            const lm = Main.layoutManager;
+            const uiGroup = lm.uiGroup;
+            const panelBox = lm.panelBox;
+            const mon = lm.primaryMonitor;
+            const panelH = Math.max(panelBox?.height || 36, 32);
+
+            try {
+                if (mon && global.screen_width > 0 && global.screen_height > 0) {
+                    const px = (mon.x + mon.width / 2) / global.screen_width;
+                    const py = (mon.y + mon.height / 2) / global.screen_height;
+                    uiGroup.set_pivot_point(px, py);
+                }
+                uiGroup.set({
+                    opacity: 0,
+                    scale_x: 1.035,
+                    scale_y: 1.035,
+                });
+                if (panelBox) {
+                    panelBox.set({
+                        opacity: 0,
+                        translation_y: -panelH,
+                    });
+                }
+
+                const anims = [
+                    uiGroup.easeAsync({
+                        opacity: 255,
+                        scale_x: 1,
+                        scale_y: 1,
+                        duration: 540,
+                        mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+                    }).catch(() => {}),
+                ];
+                if (panelBox) {
+                    anims.push(panelBox.easeAsync({
+                        opacity: 255,
+                        translation_y: 0,
+                        duration: 480,
+                        mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+                    }).catch(() => {}));
+                }
+                await Promise.all(anims);
+            } finally {
+                try {
+                    uiGroup.set({opacity: 255, scale_x: 1, scale_y: 1});
+                    uiGroup.set_pivot_point(0, 0);
+                } catch (_e) {}
+                try {
+                    panelBox?.set({opacity: 255, translation_y: 0});
+                } catch (_e) {}
+            }
+        };
+    }
+
+    _restoreFluidStartup() {
+        if (this._origRunStartupAnim) {
+            if (this._origRunStartupOwn)
+                Main.overview.runStartupAnimation = this._origRunStartupAnim;
+            else
+                delete Main.overview.runStartupAnimation;
+            this._origRunStartupAnim = null;
+            this._origRunStartupOwn = false;
+        }
+        try { Main.layoutManager.disconnectObject(this); } catch (_e) {}
     }
 
     _onSessionModeChanged() {
@@ -667,6 +761,7 @@ export default class PainelTopoExtension extends Extension {
 
     disable() {
         this._enabled = false;
+        this._restoreFluidStartup();
         try { Main.sessionMode.disconnectObject(this); } catch (_e) {}
         this._lockScreen?.destroy();
         this._lockScreen = null;

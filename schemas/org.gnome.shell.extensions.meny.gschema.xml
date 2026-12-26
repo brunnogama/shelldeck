@@ -1106,5 +1106,11 @@
       <default>true</default>
       <summary>Destacar cliques do mouse com anel sutil no Modo Apresentação</summary>
     </key>
+
+    <!-- Entrada direta na Área de Trabalho (sem Visão Geral) -->
+    <key name="skip-overview-on-startup" type="b">
+      <default>true</default>
+      <summary>Ir direto para a Área de Trabalho ao entrar na sessão, sem abrir a Visão Geral</summary>
+    </key>
   </schema>
 </schemalist>
