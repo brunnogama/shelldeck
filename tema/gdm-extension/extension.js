@@ -416,36 +416,28 @@ export default class ShellDeckGdmExtension extends Extension {
         }, this);
     }
 
-    // Oculta a barra superior do GDM (revela ao encostar nos 2 px do topo ou pressionar F10)
+    // Oculta completamente a barra superior e seus ícones na tela de login do GDM
     _hideTopPanel() {
         const panelBox = Main.layoutManager.panelBox;
         if (!panelBox)
             return;
+        this._panelReveal = false;
         panelBox.visible = false;
+        panelBox.opacity = 0;
+        panelBox.reactive = false;
         panelBox.connectObject('notify::visible', () => {
             if (!this._destroyed && !this._panelReveal && panelBox.visible)
                 panelBox.visible = false;
         }, this);
 
-        this._panelHoverId = global.stage.connect('motion-event', (_s, ev) => {
-            if (this._destroyed)
-                return Clutter.EVENT_PROPAGATE;
-            this._noteUserActivity();
-            const [, y] = ev.get_coords();
-            const mon = Main.layoutManager.primaryMonitor;
-            const topY = mon ? mon.y : 0;
-            const ph = Math.max(28, Main.panel?.height || 32);
-            if (!this._panelReveal && y <= topY + 2) {
-                this._panelReveal = true;
-                panelBox.visible = true;
-            } else if (this._panelReveal && y > topY + ph + 16 && !Main.panel?.menuManager?.activeMenu) {
-                this._panelReveal = false;
-                panelBox.visible = false;
-            }
+        // Movimento do mouse apenas acorda o Modo Descanso (não revela mais a topbar)
+        this._panelHoverId = global.stage.connect('motion-event', () => {
+            if (!this._destroyed)
+                this._noteUserActivity();
             return Clutter.EVENT_PROPAGATE;
         });
 
-        // Acessibilidade por teclado: F10 alterna barra superior; Esc fecha o seletor Liquid Glass; atividade acorda Modo Descanso
+        // Teclado: Esc fecha o seletor Liquid Glass; qualquer tecla/clique acorda o Modo Descanso
         this._panelKeyId = global.stage.connect('captured-event', (_s, ev) => {
             if (this._destroyed)
                 return Clutter.EVENT_PROPAGATE;
@@ -455,11 +447,6 @@ export default class ShellDeckGdmExtension extends Extension {
             if (et !== Clutter.EventType.KEY_PRESS)
                 return Clutter.EVENT_PROPAGATE;
             const sym = ev.get_key_symbol();
-            if (sym === Clutter.KEY_F10) {
-                this._panelReveal = !this._panelReveal;
-                panelBox.visible = this._panelReveal;
-                return Clutter.EVENT_STOP;
-            }
             if (sym === Clutter.KEY_Escape && this._userPicker?.visible) {
                 if (this._createBusy)
                     return Clutter.EVENT_STOP;
@@ -488,6 +475,8 @@ export default class ShellDeckGdmExtension extends Extension {
         if (panelBox) {
             try { panelBox.disconnectObject(this); } catch (_e) {}
             this._panelReveal = true;
+            panelBox.opacity = 255;
+            panelBox.reactive = true;
             panelBox.visible = true;
         }
     }
@@ -990,6 +979,8 @@ export default class ShellDeckGdmExtension extends Extension {
             try { global.compositor?.get_laters?.()?.remove(this._beforeRedrawId); } catch (_e) {}
             this._beforeRedrawId = 0;
         }
+        this._clearPromptRevealTimers();
+        this._promptPositioned = false;
         if (this._idleTimerId) {
             GLib.source_remove(this._idleTimerId);
             this._idleTimerId = 0;
@@ -1937,8 +1928,14 @@ export default class ShellDeckGdmExtension extends Extension {
                 );
                 dialog._authPrompt?.connectObject(
                     'notify::visible', () => {
-                        if (dialog._authPrompt?.visible && dialog._userName)
+                        const apNow = dialog._authPrompt;
+                        if (apNow?.visible && dialog._userName)
                             this._lastUserName = dialog._userName;
+                        if (apNow?.visible && !this._promptPositioned) {
+                            // Oculta por 1 frame até _positionDialog() aplicar a coordenada final (sem pulo do centro)
+                            apNow.opacity = 0;
+                            this._schedulePromptReveal(apNow);
+                        }
                         this._syncPillsVisibility();
                         this._positionDialog();
                     },
@@ -1973,6 +1970,46 @@ export default class ShellDeckGdmExtension extends Extension {
         }
     }
 
+    _clearPromptRevealTimers() {
+        if (this._promptRevealLaterId) {
+            try { global.compositor?.get_laters?.()?.remove(this._promptRevealLaterId); } catch (_e) {}
+            this._promptRevealLaterId = 0;
+        }
+        if (this._promptRevealFailId) {
+            GLib.source_remove(this._promptRevealFailId);
+            this._promptRevealFailId = 0;
+        }
+    }
+
+    _schedulePromptReveal(ap) {
+        this._clearPromptRevealTimers();
+        const reveal = () => {
+            this._clearPromptRevealTimers();
+            if (this._destroyed || !ap)
+                return;
+            this._positionDialog();
+            if (!this._idleHidden)
+                ap.opacity = 255;
+            this._syncPillsVisibility();
+        };
+        try {
+            const laters = global.compositor?.get_laters?.();
+            if (laters) {
+                this._promptRevealLaterId = laters.add(Meta.LaterType.BEFORE_REDRAW, () => {
+                    this._promptRevealLaterId = 0;
+                    if (!this._destroyed && ap?.mapped && ap.get_height() > 0)
+                        reveal();
+                    return false;
+                });
+            }
+        } catch (_e) {}
+        this._promptRevealFailId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
+            this._promptRevealFailId = 0;
+            reveal();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     _positionDialog() {
         const dialog = this._styledDialog;
         if (!dialog)
@@ -1981,14 +2018,26 @@ export default class ShellDeckGdmExtension extends Extension {
         try {
             const ap = dialog._authPrompt;
             if (ap && ap.get_stage()) {
-                // Usa a coordenada real transformada na tela (descontando translation_y atual)
-                // para posicionar exatamente em my + promptTopRel mesmo quando ap.y === 0.
-                const [, curScreenY] = ap.get_transformed_position();
-                const curTy = Number.isFinite(ap.translation_y) ? ap.translation_y : 0;
-                const baseScreenY = Number.isFinite(curScreenY) ? (curScreenY - curTy) : my;
-                const nextTy = Math.round(my + promptTopRel - baseScreenY);
-                if (ap.translation_y !== nextTy)
-                    ap.translation_y = nextTy;
+                const allocH = ap.get_height();
+                if (!ap.mapped || allocH <= 0) {
+                    // Antes da 1ª alocação real, mantém a estimativa inferior sem calcular sobre y=0
+                    const estTy = Math.round(mh * 0.35);
+                    if (ap.translation_y !== estTy)
+                        ap.translation_y = estTy;
+                } else {
+                    const [, curScreenY] = ap.get_transformed_position();
+                    const curTy = Number.isFinite(ap.translation_y) ? ap.translation_y : 0;
+                    const baseScreenY = Number.isFinite(curScreenY) ? (curScreenY - curTy) : (my + Math.round(mh * 0.5));
+                    const nextTy = Math.round(my + promptTopRel - baseScreenY);
+                    if (ap.translation_y !== nextTy)
+                        ap.translation_y = nextTy;
+                    this._promptPositioned = true;
+                    if (this._promptRevealLaterId || this._promptRevealFailId) {
+                        this._clearPromptRevealTimers();
+                        if (!this._idleHidden && ap.opacity === 0)
+                            ap.opacity = 255;
+                    }
+                }
             }
             if (dialog._userSelectionBox)
                 dialog._userSelectionBox.translation_y = Math.round(mh * 0.18);
@@ -2032,6 +2081,8 @@ export default class ShellDeckGdmExtension extends Extension {
             try { global.compositor?.get_laters?.()?.remove(this._beforeRedrawId); } catch (_e) {}
             this._beforeRedrawId = 0;
         }
+        this._clearPromptRevealTimers();
+        this._promptPositioned = false;
         if (this._idleTimerId) {
             GLib.source_remove(this._idleTimerId);
             this._idleTimerId = 0;

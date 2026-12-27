@@ -9,7 +9,27 @@
   background-size: cover;
 }
 
-#panel.login-screen,
+#panel.login-screen {
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
+  height: 0px;
+  min-height: 0px;
+  padding: 0;
+  margin: 0;
+}
+
+#panel.login-screen .panel-button,
+#panel.login-screen .system-status-icon,
+#panel.login-screen StIcon,
+#panel.login-screen StLabel {
+  color: transparent;
+  icon-size: 0px;
+  padding: 0;
+  margin: 0;
+  text-shadow: none;
+}
+
 #panel.unlock-screen {
   background-color: transparent;
   box-shadow: none;
@@ -21,13 +41,6 @@
   height: 0;
   padding: 0;
   margin: 0;
-}
-
-#panel.login-screen .panel-button,
-#panel.unlock-screen .panel-button {
-  color: transparent;
-  border-radius: 999px;
-  text-shadow: none;
 }
 
 .login-dialog {
