@@ -1,0 +1,78 @@
+%global uuid meny@brunogama
+%global extdir %{_datadir}/gnome-shell/extensions/%{uuid}
+
+Name:           gnome-shell-extension-shelldeck
+Version:        2.0.0
+Release:        1%{?dist}
+Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
+
+License:        GPL-3.0-or-later
+URL:            https://github.com/brunnogama/shelldeck
+Source0:        shelldeck-%{version}.tar.gz
+BuildArch:      noarch
+
+BuildRequires:  glib2
+
+Requires:       gnome-shell >= 50
+Recommends:     ImageMagick
+Recommends:     python3-pillow
+Recommends:     gstreamer1-plugins-base
+Recommends:     gstreamer1-plugins-good
+Recommends:     gstreamer1-plugins-bad-free
+Recommends:     gstreamer1-plugin-libav
+Recommends:     gstreamer1-plugin-gtk4
+Recommends:     pipewire-gstreamer
+Recommends:     libadwaita
+Recommends:     python3-gobject
+Recommends:     tesseract
+Recommends:     tesseract-langpack-por
+Recommends:     poppler-utils
+Recommends:     pulseaudio-utils
+Recommends:     ddcutil
+Recommends:     iproute
+Recommends:     psmisc
+Recommends:     NetworkManager
+
+%description
+ShellDeck transforma o GNOME Shell (Fedora Wayland) numa área de trabalho
+modular com barra superior em applets reorganizáveis e dinâmicos, Dock
+flutuante, Painel Lateral, Widgets de Desktop, Ecossistema Samsung Galaxy,
+Home Assistant (Casa), IPTV integrado, Notificações Inteligentes e tema GDM
+Seamless Desktop com relógio de profundidade.
+
+%prep
+%autosetup -n shelldeck-%{version}
+
+%build
+glib-compile-schemas --strict schemas
+
+%install
+install -d %{buildroot}%{extdir}
+cp -a \
+    assets \
+    icons \
+    lib \
+    schemas \
+    styles \
+    tema \
+    vendor \
+    extension.js \
+    prefs.js \
+    stylesheet.css \
+    metadata.json \
+    instalar.sh \
+    INSTALAR.md \
+    README.md \
+    %{buildroot}%{extdir}/
+
+# Garante permissão de execução nos scripts auxiliares
+chmod 0755 %{buildroot}%{extdir}/instalar.sh
+find %{buildroot}%{extdir} -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod 0755 {} +
+find %{buildroot}%{extdir} -type d -name '__pycache__' -exec rm -rf {} +
+
+%files
+%{extdir}
+
+%changelog
+* Sun Dec 27 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.0.0-1
+- Pacote RPM inicial do ShellDeck (GNOME Shell 50/51)
