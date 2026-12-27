@@ -4744,3 +4744,11 @@
   border: 1px solid rgba(100, 210, 255, 0.48) !important;
   color: #ffffff !important;
 }
+.meny-card.meny-card-actions-only {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 0 4px 0 !important;
+  margin: 0 !important;
+  spacing: 6px;
+}

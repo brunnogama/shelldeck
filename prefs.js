@@ -598,8 +598,59 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Segure o botão sobre um ícone e arraste para a esquerda, centro ou direita'));
         comp.add(switchRow(settings, 'hide-quick-settings', 'Ocultar totalmente o menu padrão do GNOME',
             'Esconde completamente o botão padrão do sistema (incluindo ícones nativos de câmera, microfone e localização)'));
-        comp.add(switchRow(settings, 'dynamic-applets-pill', 'Destacar applets dinâmicos em pílula ao lado do Clima',
-            'Exibe applets que aparecem sob demanda (Reunião, Mídia, Downloads, Monitores) numa pílula destacada entre o Clima e os demais applets'));
+
+        const dynGroup = newGroup(page, 'Applets Dinâmicos (Pílula Central)',
+            'Os applets escolhidos abaixo ficam no espaço dinâmico ao lado do Clima, aparecem somente quando há evento ativo e abrem direto no conteúdo (sem barra de título).');
+        dynGroup.add(switchRow(settings, 'dynamic-applets-pill', 'Ativar área de applets dinâmicos',
+            'Exibe os applets dinâmicos numa pílula destacada entre o Clima e os demais applets'));
+
+        const DYN_CHOICES = [
+            ['whatsapp',      'WhatsApp / Mensagens',  'Aparece quando há mensagens novas'],
+            ['reuniao',       'Reunião (Mic e Câmera)','Aparece quando microfone ou câmera está ativo'],
+            ['downloads',     'Downloads recentes',    'Aparece quando um arquivo novo é baixado'],
+            ['media',         'Mídia (Música / Vídeo)','Aparece quando há reprodução ativa'],
+            ['monitores',     'Monitores',             'Aparece quando há múltiplos monitores conectados'],
+            ['mail',          'E-mail',                'Aparece quando há e-mails não lidos'],
+            ['agenda',        'Agenda',                'Aparece quando há compromissos próximos'],
+            ['pomodoro',      'Pomodoro',              'Aparece enquanto o temporizador está rodando'],
+            ['casa',          'Casa (Home Assistant)', 'Aparece quando há dispositivos ligados ou alertas'],
+            ['galaxy',        'Ecossistema Galaxy',    'Aparece quando celular/Buds/Watch está conectado'],
+            ['discos',        'Discos e USB',          'Aparece quando há pendrive ou disco externo'],
+        ];
+        const dynExp = new Adw.ExpanderRow({
+            title: 'Escolher applets dinâmicos',
+            subtitle: 'Adicione ou remova quais applets se comportam como dinâmicos',
+        });
+        const updateDynSub = () => {
+            const cnt = settings.get_strv('dynamic-applets').length;
+            dynExp.subtitle = cnt === 0
+                ? 'Nenhum applet no espaço dinâmico'
+                : `${cnt} ${cnt === 1 ? 'applet dinâmico ativo' : 'applets dinâmicos ativos'}`;
+        };
+        for (const [id, title, sub] of DYN_CHOICES) {
+            const row = new Adw.SwitchRow({
+                title: escMarkup(title),
+                subtitle: escMarkup(sub),
+                active: settings.get_strv('dynamic-applets').includes(id),
+            });
+            row.connect('notify::active', () => {
+                const cur = new Set(settings.get_strv('dynamic-applets'));
+                if (row.active) {
+                    cur.add(id);
+                    // Garante que o applet também esteja habilitado na lista geral
+                    const activeApps = settings.get_strv('applets');
+                    if (!activeApps.includes(id))
+                        settings.set_strv('applets', [...activeApps, id]);
+                } else {
+                    cur.delete(id);
+                }
+                settings.set_strv('dynamic-applets', [...cur]);
+                updateDynSub();
+            });
+            dynExp.add_row(row);
+        }
+        updateDynSub();
+        dynGroup.add(dynExp);
 
         const reset = new Adw.ActionRow({
             title: 'Restaurar posições',

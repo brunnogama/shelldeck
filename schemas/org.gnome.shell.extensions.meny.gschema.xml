@@ -35,7 +35,11 @@
     </key>
     <key name="dynamic-applets-pill" type="b">
       <default>true</default>
-      <summary>Destacar applets dinâmicos (Reunião, Mídia, Downloads, Monitores) em pílula ao lado do Clima</summary>
+      <summary>Destacar applets dinâmicos em pílula ao lado do Clima</summary>
+    </key>
+    <key name="dynamic-applets" type="as">
+      <default>['reuniao', 'media', 'downloads', 'monitores', 'whatsapp']</default>
+      <summary>Lista de applets que aparecem no espaço dinâmico somente quando há evento ativo (sem barra de título)</summary>
     </key>
     <key name="menu-animation" type="b">
       <default>true</default>
