@@ -1100,11 +1100,11 @@
 .sd-galaxy-bar-lbl { font-size: 0.82em; font-weight: 700; color: rgba(255, 255, 255, 0.92); }
 .sd-galaxy-menu { min-width: 372px; max-width: 400px; }
 .sd-galaxy-tabs {
-    spacing: 5px;
-    padding: 3px;
-    border-radius: 13px;
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    spacing: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.10);
     margin-bottom: 6px;
 }
 .sd-galaxy-tab {
@@ -1112,7 +1112,7 @@
     padding: 5px 6px;
     font-size: 0.84em;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(255, 255, 255, 0.68);
     background-color: transparent;
     border: 1px solid transparent;
     transition-duration: 130ms;
@@ -1122,12 +1122,38 @@
     color: #ffffff;
 }
 .sd-galaxy-tab-on {
-    background-color: rgba(255, 255, 255, 0.18);
+    background-color: rgba(255, 255, 255, 0.16);
     border-color: rgba(255, 255, 255, 0.24);
     color: #ffffff;
 }
 .sd-galaxy-body { spacing: 8px; }
-.sd-galaxy-rings-row { spacing: 8px; padding: 6px 2px; }
+.sd-galaxy-card {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 16px;
+    padding: 10px 8px;
+    spacing: 6px;
+}
+.sd-galaxy-hero {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 14px;
+    padding: 9px 11px;
+    spacing: 10px;
+}
+.sd-galaxy-hero-title { font-size: 13px; font-weight: 700; color: #ffffff; }
+.sd-galaxy-hero-sub { font-size: 11px; color: rgba(255, 255, 255, 0.68); }
+.sd-galaxy-conn-row { spacing: 5px; padding: 2px 0; }
+.sd-galaxy-conn-chip {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+}
+.sd-galaxy-rings-row { spacing: 8px; padding: 2px; }
 .sd-galaxy-ring-col { spacing: 4px; }
 .sd-galaxy-ring-val { font-size: 11px; font-weight: 700; color: #ffffff; }
 .sd-galaxy-ring-val-sm { font-size: 10px; }
@@ -1136,31 +1162,31 @@
 .sd-galaxy-status { font-size: 0.80em; font-weight: 600; color: rgba(255, 255, 255, 0.76); padding: 0 2px; }
 .sd-galaxy-subhdr { font-size: 0.76em; font-weight: 700; color: rgba(255, 255, 255, 0.60); padding: 2px 2px 0; }
 .sd-galaxy-hint { font-size: 0.75em; color: rgba(255, 255, 255, 0.55); padding: 0 2px; }
-.sd-galaxy-tile-row { spacing: 6px; }
+.sd-galaxy-tile-row { spacing: 8px; }
 .sd-galaxy-tile {
-    border-radius: 13px;
-    padding: 9px 8px;
-    background-color: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    padding: 10px 8px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     color: rgba(255, 255, 255, 0.90);
     transition-duration: 140ms;
 }
 .sd-galaxy-tile:hover {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: rgba(255, 255, 255, 0.13);
     border-color: rgba(255, 255, 255, 0.22);
 }
 .sd-galaxy-tile-on {
-    background-color: rgba(100, 210, 255, 0.22);
-    border-color: rgba(100, 210, 255, 0.68);
+    background-color: rgba(100, 210, 255, 0.20);
+    border-color: rgba(100, 210, 255, 0.52);
     color: #ffffff;
 }
-.sd-galaxy-tile-inner { spacing: 4px; }
+.sd-galaxy-tile-inner { spacing: 5px; }
 .sd-galaxy-tile-lbl { font-size: 0.80em; font-weight: 600; }
-.sd-galaxy-pill-row { spacing: 5px; }
+.sd-galaxy-pill-row { spacing: 6px; }
 .sd-galaxy-mini-inner { spacing: 5px; }
 .sd-galaxy-pill {
-    border-radius: 11px;
-    padding: 6px 8px;
+    border-radius: 12px;
+    padding: 7px 10px;
     font-size: 0.78em;
     font-weight: 600;
     background-color: rgba(255, 255, 255, 0.08);
@@ -4412,7 +4438,8 @@
 .notification-banner.sd-notif-calendar,
 .notification-banner.sd-notif-urgent,
 .notification-banner.sd-notif-ai,
-.notification-banner.sd-notif-mail {
+.notification-banner.sd-notif-mail,
+.notification-banner.sd-notif-galaxy {
   background-color: rgba(24, 24, 28, 0.78) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 18px !important;
@@ -4449,6 +4476,26 @@
   color: #c4b5fd;
   background-color: rgba(167, 139, 250, 0.22);
   border-color: rgba(167, 139, 250, 0.48);
+}
+.sd-notif-badge-qs {
+  color: #7dd3fc;
+  background-color: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+.sd-notif-badge-s26 {
+  color: #bae6fd;
+  background-color: rgba(100, 210, 255, 0.20);
+  border-color: rgba(100, 210, 255, 0.42);
+}
+.sd-notif-badge-buds {
+  color: #e9d5ff;
+  background-color: rgba(191, 90, 242, 0.22);
+  border-color: rgba(191, 90, 242, 0.45);
+}
+.sd-notif-badge-watch {
+  color: #86efac;
+  background-color: rgba(48, 209, 88, 0.22);
+  border-color: rgba(48, 209, 88, 0.45);
 }
 .sd-notif-badge-warn {
   color: #ffd60a;
