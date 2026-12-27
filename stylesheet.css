@@ -1097,8 +1097,8 @@
 
 /* ── Ecossistema Samsung Galaxy (Applet, Widgets & Pop-up One UI) ── */
 .sd-galaxy-bar-box { spacing: 5px; }
-.sd-galaxy-bar-lbl { font-size: 0.84em; font-weight: 600; color: rgba(255, 255, 255, 0.90); }
-.sd-galaxy-menu { min-width: 344px; max-width: 372px; }
+.sd-galaxy-bar-lbl { font-size: 0.82em; font-weight: 700; color: rgba(255, 255, 255, 0.92); }
+.sd-galaxy-menu { min-width: 372px; max-width: 400px; }
 .sd-galaxy-tabs {
     spacing: 5px;
     padding: 3px;
@@ -1127,11 +1127,12 @@
     color: #ffffff;
 }
 .sd-galaxy-body { spacing: 8px; }
-.sd-galaxy-rings-row { spacing: 6px; padding: 4px 0; }
-.sd-galaxy-ring-col { spacing: 3px; }
-.sd-galaxy-ring-val { font-size: 0.74em; font-weight: 700; color: #ffffff; }
-.sd-galaxy-ring-lbl { font-size: 0.76em; font-weight: 600; color: rgba(255, 255, 255, 0.86); }
-.sd-galaxy-ring-sub { font-size: 0.68em; color: rgba(255, 255, 255, 0.56); }
+.sd-galaxy-rings-row { spacing: 8px; padding: 6px 2px; }
+.sd-galaxy-ring-col { spacing: 4px; }
+.sd-galaxy-ring-val { font-size: 11px; font-weight: 700; color: #ffffff; }
+.sd-galaxy-ring-val-sm { font-size: 10px; }
+.sd-galaxy-ring-lbl { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.88); }
+.sd-galaxy-ring-sub { font-size: 10px; color: rgba(255, 255, 255, 0.56); }
 .sd-galaxy-status { font-size: 0.80em; font-weight: 600; color: rgba(255, 255, 255, 0.76); padding: 0 2px; }
 .sd-galaxy-subhdr { font-size: 0.76em; font-weight: 700; color: rgba(255, 255, 255, 0.60); padding: 2px 2px 0; }
 .sd-galaxy-hint { font-size: 0.75em; color: rgba(255, 255, 255, 0.55); padding: 0 2px; }
