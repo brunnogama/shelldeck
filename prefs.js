@@ -45,7 +45,7 @@ const APPLETS = [
     ['devports', 'Portas Locais (Dev HUD)', 'Detecta servidores locais (3000, 5173, 8000, 5432…) para abrir, copiar URL ou matar PID'],
     ['iptv', 'IPTV & Player PiP', 'Listas .m3u/.m3u8, logos personalizados, favoritos e player nativo flutuante com encaixe em cantos, Ultrawide e múltiplos monitores'],
     ['celular', 'Celular e tablet (espelhar)', 'Espelha e controla dispositivos Android por USB ou Wi-Fi (scrcpy + adb)'],
-    ['galaxy', 'Ecossistema Galaxy (S26 · Buds · Watch)', 'Hub unificado: baterias em anéis, Modo DeX, Webcam 4K, ANC dos Buds e Saúde do Watch'],
+    ['galaxy', 'Ecossistema Mobile (Pixel · Galaxy · Buds · Watch)', 'Hub unificado adaptativo: baterias em anéis, Modo Desktop/DeX, Webcam 4K, ANC dos Buds e Saúde do Watch'],
     ['reuniao', 'Reunião (Teams e Meet)', 'Atalhos para silenciar o microfone e ligar/desligar a câmera'],
     ['agenda', 'Avisos da agenda', 'Ícone de calendário com os compromissos da semana; pulsa no aviso urgente até você dar "Ciente"'],
     ['clima', 'Clima', 'Temperatura na barra e previsão de 5 dias (Open-Meteo)'],
@@ -229,11 +229,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const desktopPage = newPage(host, 'Desktop', 'preferences-desktop-wallpaper-symbolic');
         if (emb['hotCornersEngine'])
             shell.addPage(emb['hotCornersEngine']);
-        shell.section = 'Galaxy';
+        shell.section = 'Ecossistema';
         const galaxyHubPage = newPage(host, 'Ecossistema (Hub)', 'starred-symbolic');
-        const galaxyS26Page = newPage(host, 'Galaxy S26 Ultra', 'phone-symbolic');
-        const galaxyBudsPage = newPage(host, 'Galaxy Buds 4 Pro', 'audio-headphones-symbolic');
-        const galaxyWatchPage = newPage(host, 'Galaxy Watch', 'alarm-symbolic');
+        const galaxyS26Page = newPage(host, 'Smartphone', 'phone-symbolic');
+        const galaxyBudsPage = newPage(host, 'Fones (Buds)', 'audio-headphones-symbolic');
+        const galaxyWatchPage = newPage(host, 'Smartwatch', 'alarm-symbolic');
 
         shell.section = 'Experiência & UI';
         const launcherPage = newPage(host, 'Launcher (Super)', 'system-search-symbolic');
@@ -741,7 +741,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['agenda',        'Agenda',                'Aparece quando há compromissos próximos'],
             ['pomodoro',      'Pomodoro',              'Aparece enquanto o temporizador está rodando'],
             ['casa',          'Casa (Home Assistant)', 'Aparece quando há dispositivos ligados ou alertas'],
-            ['galaxy',        'Ecossistema Galaxy',    'Aparece quando celular/Buds/Watch está conectado'],
+            ['galaxy',        'Ecossistema Mobile',    'Aparece quando smartphone/Buds/Watch está conectado'],
             ['discos',        'Discos e USB',          'Aparece quando há pendrive ou disco externo'],
         ];
         const dynExp = new Adw.ExpanderRow({
@@ -1225,10 +1225,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['shortcuts',  'Atalhos por Perfil',         'Links e pastas separados por Pessoal, Estudo e Trabalho'],
             ['health',     'Pausa 20-20-20 & Água',      'Contador de água e lembrete de descanso visual'],
             ['snippets',   'Snippets / Comandos',        'Biblioteca de comandos rápidos em 1 clique'],
-            ['galaxyhub',  'Galaxy Hub (Baterias)',      'Anéis de bateria do Notebook, S26 Ultra, Buds 4 Pro e Watch + Modo Foco'],
-            ['galaxys26',  'Galaxy S26 Ultra',           'Modo DeX, Webcam 4K, S Pen, Apps em Janela e Fotos Recentes'],
-            ['galaxybuds', 'Galaxy Buds 4 Pro',          'Bateria L/R/Estojo, Auto-Switch, ANC, Som Ambiente e Equalizador'],
-            ['galaxywatch','Galaxy Watch (Saúde)',       'Passos, BPM, Sono, Energia, Bateria e Bloqueio por Proximidade'],
+            ['galaxyhub',  'Ecossistema Hub (Baterias)', 'Anéis de bateria do Notebook, Smartphone, Buds e Watch + Modo Foco'],
+            ['galaxys26',  'Smartphone (Pixel / Galaxy)','Modo Desktop/DeX, Webcam 4K, Notas, Apps em Janela e Fotos Recentes'],
+            ['galaxybuds', 'Fones (Pixel / Galaxy Buds)','Bateria L/R/Estojo, Auto-Switch, ANC, Transparência e Equalizador'],
+            ['galaxywatch','Smartwatch (Saúde)',         'Passos, BPM, Sono, Energia, Bateria e Bloqueio por Proximidade'],
         ];
 
         const g2 = newGroup(page, 'Applets do Painel Lateral',
@@ -1298,10 +1298,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['shortcuts',  'Atalhos por Perfil',         'Links e pastas por Pessoal, Estudo e Trabalho'],
             ['health',     'Pausa 20-20-20 & Água',      'Contador de água e lembrete 20-20-20'],
             ['snippets',   'Snippets / Comandos',        'Comandos e trechos rápidos em 1 clique'],
-            ['galaxyhub',  'Galaxy Hub (Baterias)',      'Baterias unificadas do Notebook, S26 Ultra, Buds 4 Pro e Watch'],
-            ['galaxys26',  'Galaxy S26 Ultra',           'DeX, Webcam 4K, S Pen, Continuidade e Fotos arrastáveis'],
-            ['galaxybuds', 'Galaxy Buds 4 Pro',          'ANC, Ambiente, Adaptativo, EQ e Puxar pro PC'],
-            ['galaxywatch','Galaxy Watch (Saúde)',       'Passos, BPM, Sono, Energia e Proximidade BLE'],
+            ['galaxyhub',  'Ecossistema Hub (Baterias)', 'Baterias unificadas do Notebook, Smartphone, Buds e Watch'],
+            ['galaxys26',  'Smartphone (Pixel / Galaxy)','Modo Desktop/DeX, Webcam 4K, Notas, Continuidade e Fotos arrastáveis'],
+            ['galaxybuds', 'Fones (Pixel / Galaxy Buds)','ANC, Transparência, Adaptativo, EQ e Puxar pro PC'],
+            ['galaxywatch','Smartwatch (Saúde)',         'Passos, BPM, Sono, Energia e Proximidade BLE'],
         ];
 
         const readList = () => {
@@ -1445,14 +1445,14 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         loadDevices();
     }
 
-    // ---------------- Galaxy 1/4: Ecossistema (Hub) ----------------
+    // ---------------- Ecossistema 1/4: Hub ----------------
     _buildGalaxyHub(page, settings) {
-        const g1 = newGroup(page, 'Ecossistema Samsung Galaxy',
-            'Central unificada para Galaxy S26 Ultra, Galaxy Buds 4 Pro e Galaxy Watch — baterias em tempo real, automações de foco e widgets.');
+        const g1 = newGroup(page, 'Ecossistema Mobile (Google Pixel & Samsung Galaxy)',
+            'Central unificada que detecta automaticamente Google Pixel (9 Pro XL, Pixel Buds Pro 2, Pixel Watch), Samsung Galaxy ou Android — baterias em tempo real, automações de foco e widgets.');
 
         const barRow = new Adw.SwitchRow({
-            title: 'Mostrar applet Galaxy na barra superior',
-            subtitle: 'Ícone com acesso em abas ao Hub, S26 Ultra, Buds 4 Pro e Watch',
+            title: 'Mostrar applet Ecossistema na barra superior',
+            subtitle: 'Ícone com nível de bateria e acesso em abas ao Hub, Smartphone, Buds e Watch',
         });
         barRow.active = settings.get_strv('applets').includes('galaxy');
         barRow.connect('notify::active', () => {
@@ -1465,11 +1465,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         g1.add(barRow);
 
         g1.add(switchRow(settings, 'galaxy-focus-sync', 'Modo Foco & Reunião sincronizado',
-            'Iniciar Pomodoro ou ligar a câmera em reuniões ativa Não Perturbe no S26 + Watch e ANC nos Buds automaticamente'));
+            'Iniciar Pomodoro ou ligar a câmera em reuniões ativa Não Perturbe no Smartphone + Watch e ANC nos Buds automaticamente'));
 
         const guideRow = new Adw.ActionRow({
             title: 'Guia automático na 1ª conexão',
-            subtitle: 'Ao plugar o S26 Ultra (USB/BT/ADB) ou parear os Buds 4 Pro / Watch pela primeira vez, um passo a passo aparece automaticamente',
+            subtitle: 'Ao plugar o Smartphone (USB/BT/ADB) ou parear os Buds / Watch pela primeira vez, um passo a passo aparece automaticamente',
         });
         const resetGuideBtn = new Gtk.Button({label: 'Reexibir guias', valign: Gtk.Align.CENTER});
         resetGuideBtn.connect('clicked', () => {
@@ -1490,15 +1490,15 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         ) || GLib.file_test('/usr/share/gnome-shell/extensions/gsconnect@andyholmes.github.io', GLib.FileTest.IS_DIR);
 
         const gGs = newGroup(page, 'Integração GSConnect / KDE Connect (Tempo Real)',
-            'Instale o KDE Connect na Play Store do S26 Ultra e pareie com o GSConnect no Fedora para liberar Notificações, Chamadas, Códigos 2FA, SFTP sem fio, Quick Share e Área de Transferência.');
+            'Instale o KDE Connect na Play Store do seu celular (Pixel / Galaxy / Android) e pareie com o GSConnect no Fedora para liberar Notificações, Chamadas, Códigos 2FA, SFTP sem fio, Quick Share e Área de Transferência.');
         gGs.add(new Adw.ActionRow({
             title: gsInstalled ? 'GSConnect detectado no sistema' : 'GSConnect não encontrado',
             subtitle: gsInstalled
-                ? 'Ative a extensão GSConnect e pareie o KDE Connect do S26 para integração instantânea'
+                ? 'Ative a extensão GSConnect e pareie o KDE Connect do smartphone para integração instantânea'
                 : 'Instale a extensão GSConnect (ou KDE Connect) para recursos em tempo real via Wi-Fi',
         }));
         gGs.add(switchRow(settings, 'galaxy-gsconnect-enabled', 'Usar ponte GSConnect / KDE Connect',
-            'Conecta automaticamente ao seu Galaxy S26 via D-Bus para notificações, chamadas, SFTP e Quick Share'));
+            'Conecta automaticamente ao seu smartphone via D-Bus para notificações, chamadas, SFTP e Quick Share'));
 
         const gsDevRow = new Adw.EntryRow({title: 'ID ou nome no GSConnect (opcional, vazio = automático)'});
         gsDevRow.text = settings.get_string('galaxy-gsconnect-device-id');
@@ -1506,31 +1506,31 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gGs.add(gsDevRow);
 
         gGs.add(switchRow(settings, 'galaxy-call-popup', 'Cartão flutuante para chamadas recebidas',
-            'Exibe card em vidro estilo One UI quando o S26 tocar, com botão Silenciar e pausa automática de mídia'));
+            'Exibe card em vidro quando o celular tocar, com botão Silenciar e pausa automática de mídia'));
         gGs.add(switchRow(settings, 'galaxy-otp-autocopy', 'Auto-OTP (copiar códigos 2FA automaticamente)',
-            'Detecta códigos de verificação (SMS/WhatsApp) recebidos no S26 e deixa prontos no Ctrl+V'));
+            'Detecta códigos de verificação (SMS/WhatsApp) recebidos no celular e deixa prontos no Ctrl+V'));
         gGs.add(switchRow(settings, 'galaxy-clipboard-autosync', 'Área de Transferência Universal automática',
-            'Envia automaticamente textos copiados no PC para o S26 via GSConnect (senhas, chaves e tokens são filtrados)'));
+            'Envia automaticamente textos copiados no PC para o celular via GSConnect (senhas, chaves e tokens são filtrados)'));
 
         const gHa = newGroup(page, 'Integração via Home Assistant Companion',
-            'Instale o app Home Assistant no S26 Ultra e no Galaxy Watch para receber baterias, passos, BPM, sono, DND e "Encontrar S26" sem cabo USB.');
+            'Instale o app Home Assistant no Smartphone (Pixel / Galaxy) e no Smartwatch (Pixel Watch / Galaxy Watch) para receber baterias, passos, BPM, sono, DND e "Encontrar celular" sem cabo USB.');
         const haStatus = new Adw.ActionRow({
             title: loadConfig() ? 'Home Assistant conectado' : 'Home Assistant ainda não configurado',
             subtitle: loadConfig()
-                ? 'As entidades do S26 Ultra e do Galaxy Watch são detectadas automaticamente'
+                ? 'As entidades do Smartphone e do Smartwatch são detectadas automaticamente'
                 : 'Configure a URL e token na aba Applets → Casa para ativar telemetria sem fio',
         });
         gHa.add(haStatus);
 
-        gHa.add(switchRow(settings, 'galaxy-ha-auto', 'Detecção automática de sensores Galaxy',
-            'Encontra automaticamente bateria, passos, BPM, sono e alarmes do S26 e Watch no Home Assistant'));
+        gHa.add(switchRow(settings, 'galaxy-ha-auto', 'Detecção automática de sensores',
+            'Encontra automaticamente bateria, passos, BPM, sono e alarmes do Smartphone e Watch no Home Assistant'));
 
-        const phonePref = new Adw.EntryRow({title: 'Prefixo do S26 no HA (opcional, vazio = auto)'});
+        const phonePref = new Adw.EntryRow({title: 'Prefixo do Smartphone no HA (opcional, vazio = auto)'});
         phonePref.text = settings.get_string('galaxy-ha-phone-prefix');
         phonePref.connect('changed', () => settings.set_string('galaxy-ha-phone-prefix', phonePref.text.trim()));
         gHa.add(phonePref);
 
-        const phoneNotify = new Adw.EntryRow({title: 'Serviço notify do S26 (ex.: mobile_app_galaxy_s26_ultra)'});
+        const phoneNotify = new Adw.EntryRow({title: 'Serviço notify do Smartphone (ex.: mobile_app_pixel_9_pro_xl)'});
         phoneNotify.text = settings.get_string('galaxy-ha-notify-service');
         phoneNotify.connect('changed', () => settings.set_string('galaxy-ha-notify-service', phoneNotify.text.trim()));
         gHa.add(phoneNotify);
@@ -1546,23 +1546,23 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gHa.add(watchNotify);
     }
 
-    // ---------------- Galaxy 2/4: Galaxy S26 Ultra ----------------
+    // ---------------- Ecossistema 2/4: Smartphone ----------------
     _buildGalaxyS26(page, settings) {
-        const g1 = newGroup(page, 'Modo DeX & Display Virtual (scrcpy 5.1)',
-            'Abre uma área de trabalho independente do Galaxy S26 Ultra (inclusive 21:9 ultrawide) ou apps individuais em janela nativa.');
-        g1.add(comboRow(settings, 'galaxy-s26-dex-preset', 'Resolução do Modo DeX',
+        const g1 = newGroup(page, 'Modo Desktop / DeX & Display Virtual (scrcpy)',
+            'Abre uma área de trabalho independente do Smartphone (Pixel / Galaxy — inclusive 21:9 ultrawide) ou apps individuais em janela nativa.');
+        g1.add(comboRow(settings, 'galaxy-s26-dex-preset', 'Resolução do Modo Desktop / DeX',
             DEX_PRESETS.map(([id, label]) => [id, label]),
-            'Tamanho da janela virtual aberta ao clicar em Modo DeX'));
-        g1.add(switchRow(settings, 'galaxy-s26-screen-off', 'Manter tela física do S26 desligada (-S)',
-            'Economiza bateria e evita burn-in enquanto usa DeX ou apps no monitor'));
+            'Tamanho da janela virtual aberta ao clicar em Modo Desktop / DeX'));
+        g1.add(switchRow(settings, 'galaxy-s26-screen-off', 'Manter tela física do celular desligada (-S)',
+            'Economiza bateria e evita burn-in enquanto usa Modo Desktop ou apps no monitor'));
 
         const serialRow = new Adw.EntryRow({title: 'Serial ou IP:porta ADB preferido (vazio = automático)'});
         serialRow.text = settings.get_string('galaxy-s26-serial');
         serialRow.connect('changed', () => settings.set_string('galaxy-s26-serial', serialRow.text.trim()));
         g1.add(serialRow);
 
-        const gCam = newGroup(page, 'Webcam 4K Pro (S26 Ultra no Teams, Meet e OBS)',
-            'Usa as câmeras do S26 Ultra como webcam virtual do Linux — também acessível direto dentro do applet Reunião.');
+        const gCam = newGroup(page, 'Webcam 4K Pro (Pixel / Galaxy no Teams, Meet e OBS)',
+            'Usa as câmeras do celular como webcam virtual do Linux (ou UVC nativo no Pixel via USB-C) — também acessível direto dentro do applet Reunião.');
         gCam.add(comboRow(settings, 'galaxy-s26-cam-facing', 'Lente padrão', CAM_FACINGS));
         gCam.add(comboRow(settings, 'galaxy-s26-cam-size', 'Resolução da câmera', CAM_SIZES));
 
@@ -1575,7 +1575,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const v4lRow = new Adw.ActionRow({
             title: v4lExists ? 'Dispositivo virtual pronto' : 'Ativar webcam virtual (v4l2loopback)',
             subtitle: v4lExists
-                ? 'Já detectado — o S26 Ultra aparecerá automaticamente como câmera no Teams/Meet'
+                ? 'Já detectado — o smartphone aparecerá automaticamente como câmera no Teams/Meet'
                 : 'Copie o comando único para criar a webcam virtual no Fedora (sem ele abre em modo prévia)',
         });
         const copyV4lBtn = new Gtk.Button({label: 'Copiar comando', valign: Gtk.Align.CENTER});
@@ -1591,21 +1591,21 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gCam.add(v4lRow);
 
         const gGal = newGroup(page, 'Galeria Sincronizada (Fotos & Prints)',
-            'Sincroniza automaticamente fotos da câmera e capturas de tela do S26 para a pasta de Fotos do computador (Loupe / Arquivos / Quick Look).');
+            'Sincroniza automaticamente fotos da câmera e capturas de tela do celular para a pasta de Fotos do computador (Loupe / Arquivos / Quick Look).');
         gGal.add(switchRow(settings, 'galaxy-gallery-autosync', 'Sincronização automática da Galeria (ADB)',
-            'Puxa automaticamente fotos e prints novos assim que o S26 entra no Wi-Fi ou USB, preservando EXIF e datas'));
+            'Puxa automaticamente fotos e prints novos assim que o celular entra no Wi-Fi ou USB, preservando EXIF e datas'));
         gGal.add(spinRow(settings, 'galaxy-gallery-interval-min', 'Intervalo da sincronização (minutos)',
-            'Com que frequência verificar novas fotos enquanto o S26 estiver conectado', 1, 60, 1));
+            'Com que frequência verificar novas fotos enquanto o celular estiver conectado', 1, 60, 1));
         gGal.add(switchRow(settings, 'galaxy-gallery-organize-date', 'Organizar em subpastas Ano/Mês',
-            'Salva as fotos sincronizadas em subpastas (ex.: 2026/12) dentro da Galeria S26'));
+            'Salva as fotos sincronizadas em subpastas (ex.: 2026/12) dentro da pasta da Galeria'));
 
         const galRow = new Adw.ActionRow({
-            title: 'Pasta local de Fotos/Prints do S26',
+            title: 'Pasta local de Fotos/Prints do celular',
             subtitle: settings.get_string('galaxy-s26-gallery-dir') || '~/Imagens/Galaxy S26',
         });
         const pickGalBtn = new Gtk.Button({label: 'Escolher pasta…', valign: Gtk.Align.CENTER});
         pickGalBtn.connect('clicked', () => {
-            const dlg = new Gtk.FileDialog({title: 'Escolher pasta da Galeria S26 Ultra'});
+            const dlg = new Gtk.FileDialog({title: 'Escolher pasta da Galeria Mobile'});
             dlg.select_folder(this._window, null, (d, res) => {
                 try {
                     const p = d.select_folder_finish(res)?.get_path();
@@ -1640,26 +1640,26 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gGal.add(stUrlRow);
 
         const gQs = newGroup(page, 'Quick Share Bidirecional (Celular ↔ PC)',
-            'Receba arquivos do S26 via GSConnect ou Taildrop com cartão flutuante estilo One UI, e envie arquivos do PC em 1 clique.');
-        gQs.add(switchRow(settings, 'galaxy-quickshare-popup', 'Pop-up estilo One UI ao receber arquivo',
-            'Mostra prévia e botões Abrir, Copiar, Prateleira e Pasta quando o S26 enviar um arquivo'));
+            'Receba arquivos do celular via GSConnect ou Taildrop com cartão flutuante, e envie arquivos do PC em 1 clique.');
+        gQs.add(switchRow(settings, 'galaxy-quickshare-popup', 'Pop-up flutuante ao receber arquivo',
+            'Mostra prévia e botões Abrir, Copiar, Prateleira e Pasta quando o celular enviar um arquivo'));
         gQs.add(switchRow(settings, 'galaxy-quickshare-taildrop', 'Receber automaticamente via Taildrop',
-            'Salva arquivos enviados pelo app Tailscale do S26 em ~/Downloads/Galaxy Drop automaticamente'));
+            'Salva arquivos enviados pelo app Tailscale do celular em ~/Downloads/Galaxy Drop automaticamente'));
 
         const gMc = newGroup(page, 'Multi Control & Instant Hotspot 5G',
-            'Use mouse e teclado do notebook direto na tela do S26 Ultra e conecte ao Roteador 5G em 1 clique quando ficar sem Wi-Fi.');
+            'Use mouse e teclado do notebook direto na tela do smartphone e conecte ao Roteador 5G em 1 clique quando ficar sem Wi-Fi.');
         gMc.add(comboRow(settings, 'galaxy-multicontrol-mode', 'Modo do Multi Control', MULTICONTROL_MODES));
         gMc.add(comboRow(settings, 'galaxy-multicontrol-edge', 'Gatilho na borda da tela', MULTICONTROL_EDGES,
             'Encostar o ponteiro na borda escolhida por 0,5 s ativa ou foca o Multi Control'));
-        const hsRow = new Adw.EntryRow({title: 'Nome da rede Wi-Fi (SSID) do Hotspot do S26'});
+        const hsRow = new Adw.EntryRow({title: 'Nome da rede Wi-Fi (SSID) do Hotspot do celular'});
         hsRow.text = settings.get_string('galaxy-hotspot-ssid');
         hsRow.connect('changed', () => settings.set_string('galaxy-hotspot-ssid', hsRow.text.trim()));
         gMc.add(hsRow);
         gMc.add(switchRow(settings, 'galaxy-hotspot-auto-prompt', 'Oferecer Instant Hotspot quando ficar sem internet',
-            'Mostra atalho para ligar e conectar ao Roteador 5G do S26 se o Wi-Fi cair'));
+            'Mostra atalho para ligar e conectar ao Roteador 5G do celular se o Wi-Fi cair'));
 
-        const gApps = newGroup(page, 'Apps do S26 em Janela Nativa',
-            'Atalhos exibidos no cartão S26 Ultra para abrir cada app em uma janela independente.');
+        const gApps = newGroup(page, 'Apps do Smartphone em Janela Nativa',
+            'Atalhos exibidos no cartão do Smartphone para abrir cada app em uma janela independente.');
         const appRows = [];
         const addEntry = new Adw.EntryRow({title: 'Adicionar app (formato: pacote.android|Nome)'});
         const addBtn = new Gtk.Button({label: 'Adicionar', valign: Gtk.Align.CENTER});
@@ -1695,28 +1695,28 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         page.connect('destroy', () => settings.disconnect(sigApps));
     }
 
-    // ---------------- Galaxy 3/4: Galaxy Buds 4 Pro ----------------
+    // ---------------- Ecossistema 3/4: Fones (Pixel Buds / Galaxy Buds) ----------------
     _buildGalaxyBuds(page, settings) {
         this._addBluetoothPickerGroup(
             page,
             settings,
             'galaxy-buds-mac',
-            'Dispositivo Galaxy Buds 4 Pro',
-            'Selecione seus Galaxy Buds pareados para habilitar Auto-Switch ("Puxar pro PC"), Pop-up estilo One UI e controles acústicos.',
-            /galaxy\s*buds|buds/i
+            'Dispositivo Fones (Pixel Buds / Galaxy Buds)',
+            'Selecione seus Pixel Buds Pro 2 ou Galaxy Buds pareados para habilitar Auto-Switch ("Puxar pro PC"), pop-up instantâneo e controles acústicos.',
+            /pixel\s*buds|galaxy\s*buds|buds/i
         );
 
         const g1 = newGroup(page, 'Pop-up & Automação',
-            'Experiência estilo Samsung One UI no desktop Linux.');
+            'Experiência fluida no desktop Linux para Pixel Buds e Galaxy Buds.');
         g1.add(switchRow(settings, 'galaxy-buds-popup', 'Pop-up flutuante ao conectar os Buds',
             'Mostra cartão translúcido com baterias (Esq / Dir / Estojo) e botões de ANC ao abrir/conectar'));
         g1.add(switchRow(settings, 'galaxy-buds-auto-anc', 'Ativar ANC automaticamente em Foco e Reunião',
             'Liga Cancelamento de Ruído ao iniciar Pomodoro ou câmera de reunião e restaura ao terminar'));
-        g1.add(switchRow(settings, 'galaxy-buds-autoswitch', 'Auto-Switch inteligente (PC ↔ S26)',
-            'Conecta os Buds ao PC quando você dá play em mídia local e pausa a mídia do PC quando o S26 toca chamada'));
+        g1.add(switchRow(settings, 'galaxy-buds-autoswitch', 'Auto-Switch inteligente (PC ↔ Celular)',
+            'Conecta os Buds ao PC quando você dá play em mídia local e pausa a mídia do PC quando o celular toca chamada'));
 
         const g2 = newGroup(page, 'Controle Acústico & Equalizador',
-            'Preferências sincronizadas com o protocolo Samsung RFCOMM dos Galaxy Buds Pro.');
+            'Pixel Buds Pro 2 usam pbpctrl/hpctl (protocolo Maestro); Galaxy Buds usam RFCOMM nativo.');
         g2.add(comboRow(settings, 'galaxy-buds-anc-mode', 'Modo acústico padrão',
             BUDS_ANC_MODES.map(([id, , desc]) => [id, desc])));
         g2.add(spinRow(settings, 'galaxy-buds-ambient-level', 'Intensidade do Som Ambiente',
@@ -1730,26 +1730,26 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Evita pausar ou trocar de música ao ajeitar os fones no ouvido'));
     }
 
-    // ---------------- Galaxy 4/4: Galaxy Watch ----------------
+    // ---------------- Ecossistema 4/4: Smartwatch (Pixel Watch / Galaxy Watch) ----------------
     _buildGalaxyWatch(page, settings) {
         this._addBluetoothPickerGroup(
             page,
             settings,
             'galaxy-watch-mac',
-            'Dispositivo Galaxy Watch',
-            'Vincule o Bluetooth do Galaxy Watch para monitorar bateria BLE e habilitar o Bloqueio Inteligente por Proximidade.',
-            /galaxy\s*watch|watch/i
+            'Dispositivo Smartwatch (Pixel Watch / Galaxy Watch)',
+            'Vincule o Bluetooth do Pixel Watch ou Galaxy Watch para monitorar bateria BLE e habilitar o Bloqueio Inteligente por Proximidade.',
+            /pixel\s*watch|galaxy\s*watch|watch/i
         );
 
         const g1 = newGroup(page, 'Saúde, Bem-Estar & Rotina',
             'Sincroniza Passos, Frequência Cardíaca (BPM), Sono, Energia e Próximo Alarme via Home Assistant Companion no Watch.');
         g1.add(spinRow(settings, 'galaxy-watch-step-goal', 'Meta diária de passos',
-            'Usada na barra de progresso do applet e do widget Galaxy Watch', 1000, 30000, 500));
+            'Usada na barra de progresso do applet e do widget do Smartwatch', 1000, 30000, 500));
         g1.add(switchRow(settings, 'galaxy-watch-sync-dnd', 'Sincronizar Não Perturbe com o Watch',
             'Silencia o relógio automaticamente quando você entra em Pomodoro ou Reunião no computador'));
 
         const g2 = newGroup(page, 'Bloqueio Inteligente por Proximidade (BLE)',
-            'Bloqueia a tela automaticamente se você se afastar do computador usando o Galaxy Watch (só arma depois de detectar o relógio por perto).');
+            'Bloqueia a tela automaticamente se você se afastar do computador usando o Smartwatch (só arma depois de detectar o relógio por perto).');
         g2.add(switchRow(settings, 'galaxy-watch-proximity-lock', 'Ativar bloqueio automático por afastamento',
             'Exibe um aviso de 5 segundos antes de travar a tela quando o Watch sai do alcance'));
         g2.add(spinRow(settings, 'galaxy-watch-rssi-threshold', 'Sensibilidade de distância (RSSI em dBm)',
@@ -2156,8 +2156,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Capa, título e controles de reprodução quando houver música ou vídeo ativo'));
         lockG.add(switchRow(settings, 'lockscreen-show-notifications', 'Contagem discreta de notificações',
             'Exibe apenas o total de avisos sem vazar texto privado'));
-        lockG.add(switchRow(settings, 'lockscreen-show-batteries', 'Baterias (Notebook + Galaxy)',
-            'Mostra carga do notebook e dos aparelhos Galaxy conectados'));
+        lockG.add(switchRow(settings, 'lockscreen-show-batteries', 'Baterias (Notebook + Ecossistema)',
+            'Mostra carga do notebook e dos aparelhos conectados (Pixel / Galaxy)'));
         lockG.add(switchRow(settings, 'lockscreen-show-power', 'Botões de energia no cartão de senha',
             'Suspender, Reiniciar e Desligar (com confirmação em 2 cliques)'));
 
@@ -2231,8 +2231,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Mostra somente a hora (HH:MM), sem título privado'));
         gdmPillsG.add(switchRow(settings, 'gdm-show-battery', 'Bateria do notebook',
             'Carga em tempo real via UPower'));
-        gdmPillsG.add(switchRow(settings, 'gdm-show-galaxy', 'Baterias Galaxy (celular e Buds)',
-            'Último nível conhecido pelo Galaxy Hub'));
+        gdmPillsG.add(switchRow(settings, 'gdm-show-galaxy', 'Baterias Mobile (celular e Buds)',
+            'Último nível conhecido pelo Ecossistema Mobile'));
         gdmPillsG.add(switchRow(settings, 'gdm-show-updates', 'Atualizações pendentes do Fedora',
             'Exibe contagem discreta quando houver pacotes disponíveis'));
         gdmPillsG.add(switchRow(settings, 'gdm-show-network', 'Status de Rede / Wi-Fi',
@@ -2332,7 +2332,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const notifG = newGroup(page, 'Notificações Inteligentes por Aplicativo',
             'Adapta cor de acento, badges e ações rápidas (Entrar no Meet, Ir para janela, Copiar) conforme o app.');
         notifG.add(switchRow(settings, 'smart-notifications-enabled', 'Notificações dinâmicas por app',
-            'Estilos dedicados para WhatsApp/Mensagens, Agenda/Reuniões, Antigravity/Claude/Dev, E-mail e Pílula Galaxy/Sistema'));
+            'Estilos dedicados para WhatsApp/Mensagens, Agenda/Reuniões, Antigravity/Claude/Dev, E-mail e Pílula Mobile/Sistema'));
         notifG.add(switchRow(settings, 'smart-notifications-privacy', 'Modo Privacidade em mensagens',
             'Oculta o conteúdo de WhatsApp/Telegram/Discord na notificação até você passar o mouse'));
 
@@ -2631,14 +2631,14 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
     // ── Experiência & UI Avançada ───────────────────────────────────────────
     _buildLiveHud(page, settings) {
         const gPill = newGroup(page, 'Ilha Dinâmica no Topo ("Live Pill")',
-            'Pílula central em vidro fosco que só aparece quando algo está acontecendo ao vivo (mídia, Pomodoro, downloads, reuniões ou Galaxy).');
+            'Pílula central em vidro fosco que só aparece quando algo está acontecendo ao vivo (mídia, Pomodoro, downloads, reuniões ou Ecossistema Mobile).');
         gPill.add(switchRow(settings, 'live-pill-enabled', 'Ativar Ilha Dinâmica',
             'Passe o mouse para controles rápidos de mídia ou clique para pausar/abrir o applet'));
 
         const gHud = newGroup(page, 'HUD / OSD Redesenhado',
             'Substitui o quadrado cinza padrão do GNOME por uma pílula translúcida no monitor principal para volume, brilho e teclado.');
         gHud.add(switchRow(settings, 'hud-osd-enabled', 'Ativar HUD minimalista (gnome-blur)',
-            'Exibe barra suave e destaca o nome dos Galaxy Buds quando conectados'));
+            'Exibe barra suave e destaca o nome dos Pixel Buds / Galaxy Buds quando conectados'));
         gHud.add(comboRow(settings, 'hud-osd-position', 'Posição do HUD', [
             ['top', 'Topo central (recomendado)'],
             ['bottom', 'Base central (acima da Dock)'],
@@ -2965,14 +2965,14 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const gRad = newGroup(page, 'Menu Radial Translúcido sob o Cursor',
             'Anel circular com 8 ações rápidas ao redor do ponteiro — ideal para mapear no botão de polegar do Logitech MX Master 3 (Solaar / LogiOps).');
         gRad.add(switchRow(settings, 'radial-menu-enabled', 'Ativar Menu Radial sob o Cursor',
-            'Gemini · Print+OCR · Modo Foco · Buds 4 Pro · DeX · Drop Shelf · Resumo · Próx. Área'));
+            'Gemini · Print+OCR · Modo Foco · Buds · Modo Desktop · Drop Shelf · Resumo · Próx. Área'));
         gRad.add(shortcutRow(settings, 'radial-menu-shortcut', 'Atalho do Menu Radial', '', [
             ['<Super><Shift>r', 'Super + Shift + R (padrão)'],
             ['<Alt>r', 'Alt + R'],
         ]));
 
         const gShelf = newGroup(page, 'Prateleira Flutuante de Arquivos (Drop Shelf)',
-            'Bandeja temporária estilo Yoink/Dropover para segurar arquivos entre janelas e áreas de trabalho, compactar em ZIP ou enviar ao S26 Ultra.');
+            'Bandeja temporária estilo Yoink/Dropover para segurar arquivos entre janelas e áreas de trabalho, compactar em ZIP ou enviar ao celular.');
         gShelf.add(switchRow(settings, 'drop-shelf-enabled', 'Ativar Prateleira Flutuante'));
         gShelf.add(switchRow(settings, 'drop-shelf-edge', 'Abrir ao arrastar arquivos para a borda esquerda',
             'Revela automaticamente a prateleira quando você arrasta um arquivo de qualquer app'));
@@ -3051,7 +3051,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Reduz suavemente a opacidade para manter o foco sem distrações'));
 
         const gBrief = newGroup(page, 'Cartão "Resumo do Dia" (Morning Brief)',
-            'Saudação editorial no primeiro uso do dia com Clima, Tarefas, Prazos e Baterias do ecossistema Galaxy.');
+            'Saudação editorial no primeiro uso do dia com Clima, Tarefas, Prazos e Baterias do ecossistema mobile.');
         gBrief.add(switchRow(settings, 'morning-brief-enabled', 'Exibir automaticamente no primeiro uso diário',
             'Também pode ser aberto a qualquer momento pelo Super+K ou Menu Radial'));
 
@@ -3930,8 +3930,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 },
             },
             {
-                id: 'galaxy', title: 'Ecossistema Galaxy', icon: 'starred-symbolic',
-                desc: 'Hub unificado para Galaxy S26 Ultra, Buds 4 Pro e Watch (configurações detalhadas na seção Galaxy).',
+                id: 'galaxy', title: 'Ecossistema Mobile', icon: 'starred-symbolic',
+                desc: 'Hub unificado para Pixel / Galaxy, Buds e Watch (configurações detalhadas na seção Ecossistema).',
             },
             {
                 id: 'mail', title: 'E-mail', icon: 'mail-unread-symbolic',
