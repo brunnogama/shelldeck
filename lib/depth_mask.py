@@ -219,8 +219,13 @@ def mask_via_local_sky(fitted: Image.Image, force: bool = False) -> Image.Image:
         if edge_stat.mean[0] < 4.5 and edge_stat.stddev[0] < 8.0:
             return Image.new('L', (full_w, full_h), 0)
 
-    smooth = small.filter(ImageFilter.GaussianBlur(radius=1.0))
+    smooth = small.filter(ImageFilter.GaussianBlur(radius=0.8))
     px = smooth.load()
+
+    # Mapa de bordas dilatado (3x3) para selar frestas de 1px na silhueta das montanhas/árvores
+    # e impedir que o flood-fill do céu vaze para dentro de áreas sombreadas do primeiro plano.
+    edges_barrier = edges.filter(ImageFilter.MaxFilter(3))
+    bpx = edges_barrier.load()
 
     # Perfil de cor do céu na borda superior (média por coluna suavizada)
     top_rows = max(3, int(work_h * 0.04))
@@ -239,7 +244,7 @@ def mask_via_local_sky(fitted: Image.Image, force: bool = False) -> Image.Image:
         sky[x] = 1
         q.append((x, 0))
 
-    max_sky_y = int(work_h * 0.72)
+    max_sky_y = int(work_h * 0.78)
     while q:
         x, y = q.popleft()
         r0, g0, b0 = px[x, y]
@@ -252,19 +257,22 @@ def mask_via_local_sky(fitted: Image.Image, force: bool = False) -> Image.Image:
             if sky[idx]:
                 continue
             r1, g1, b1 = px[nx, ny]
-            # Diferença local (vizinho) e em relação ao gradiente superior
             step_d = abs(r1 - r0) + abs(g1 - g0) + abs(b1 - b0)
             sky_d = abs(r1 - sr) + abs(g1 - sg) + abs(b1 - sb)
             edge_v = epx[nx, ny]
-            # Tolerância progressiva para gradientes de céu, parando em bordas reais
-            if edge_v < 26 and step_d < 34 and sky_d < 135:
+            barrier_v = bpx[nx, ny]
+            # 1) Degradê liso de céu (longe de qualquer borda dilatada): atravessa gradientes fortes sem cortar o céu
+            # 2) Céu com nuvens suaves: para firmemente na silhueta real (montanhas, prédios, árvores)
+            is_smooth_sky = barrier_v < 16 and edge_v < 12 and step_d < 10
+            is_textured_sky = barrier_v < 24 and edge_v < 20 and step_d < 20 and sky_d < 200
+            if is_smooth_sky or is_textured_sky:
                 sky[idx] = 1
                 q.append((nx, ny))
 
-    # Mantém apenas primeiro plano conectado à metade inferior (evita nuvens isoladas!)
+    # Mantém apenas primeiro plano conectado à base da imagem (evita nuvens isoladas!)
     fg = bytearray(work_w * work_h)
     q2 = collections.deque()
-    start_y = int(work_h * 0.68)
+    start_y = work_h - 1
     for x in range(work_w):
         idx = start_y * work_w + x
         if not sky[idx]:
@@ -283,9 +291,9 @@ def mask_via_local_sky(fitted: Image.Image, force: bool = False) -> Image.Image:
             q2.append((nx, ny))
 
     mask_small = Image.frombytes('L', (work_w, work_h), bytes(fg))
-    # Limpeza suave e anti-aliasing
-    mask_small = mask_small.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
-    mask_small = mask_small.filter(ImageFilter.GaussianBlur(radius=1.0))
+    # Compensa 1px da barreira dilatada para alinhar exatamente na crista e suaviza anti-aliasing
+    mask_small = mask_small.filter(ImageFilter.MinFilter(3))
+    mask_small = mask_small.filter(ImageFilter.GaussianBlur(radius=0.8))
     return mask_small.resize((full_w, full_h), Image.Resampling.BICUBIC)
 
 

@@ -1116,5 +1116,58 @@
       <default>true</default>
       <summary>Ir direto para a Área de Trabalho ao entrar na sessão, sem abrir a Visão Geral</summary>
     </key>
+
+    <!-- Google Drive (rclone bisync bidirecional + pastas sob demanda) -->
+    <key name="gdrive-migrated" type="b">
+      <default>false</default>
+      <summary>Ativação única do applet Google Drive</summary>
+    </key>
+    <key name="gdrive-folder" type="s">
+      <default>''</default>
+      <summary>Pasta local do Google Drive (vazio = ~/Google Drive)</summary>
+    </key>
+    <key name="gdrive-remote" type="s">
+      <default>'gdrive'</default>
+      <summary>Nome do remote rclone para o Google Drive</summary>
+    </key>
+    <key name="gdrive-poll-seconds" type="i">
+      <default>120</default>
+      <range min="30" max="3600"/>
+      <summary>Intervalo de verificação do Google Drive em segundos</summary>
+    </key>
+
+    <!-- App Grid aprimorado e adaptativo (Ultrawide vs Notebook) -->
+    <key name="appgrid-ws-pills" type="b">
+      <default>true</default>
+      <summary>Exibir pílulas com nome e ícone nas miniaturas das áreas de trabalho</summary>
+    </key>
+    <key name="appgrid-categories" type="b">
+      <default>true</default>
+      <summary>Exibir pílulas de filtro por categoria no App Grid</summary>
+    </key>
+    <key name="appgrid-ultrawide-panels" type="b">
+      <default>true</default>
+      <summary>Exibir painéis laterais glass no App Grid em monitores Ultrawide (ocultos automaticamente em notebooks)</summary>
+    </key>
+    <key name="appgrid-hidden-apps" type="as">
+      <default>[]</default>
+      <summary>IDs .desktop de aplicativos ocultos no App Grid</summary>
+    </key>
+    <key name="appgrid-alphabetical" type="b">
+      <default>true</default>
+      <summary>Ordenar a grade de aplicativos em ordem alfabética automaticamente</summary>
+    </key>
+    <key name="appgrid-folders-first" type="b">
+      <default>true</default>
+      <summary>Manter pastas de aplicativos antes dos ícones soltos na ordem alfabética</summary>
+    </key>
+    <key name="appgrid-edit-desktop" type="b">
+      <default>true</default>
+      <summary>Exibir opção "Editar arquivo .desktop" no menu de botão direito dos aplicativos</summary>
+    </key>
+    <key name="appgrid-quick-folders" type="as">
+      <default>[]</default>
+      <summary>Pastas exibidas no painel esquerdo de Pastas Rápidas do App Grid (vazio = padrão)</summary>
+    </key>
   </schema>
 </schemalist>

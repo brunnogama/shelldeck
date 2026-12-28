@@ -39,6 +39,7 @@ const APPLETS = [
     ['monitores', 'Monitores externos e Ultrawide', 'Só aparece com monitor conectado: brilho, contraste, HDMI/DP (DDC/CI), Hz, Modo Mesa e layouts Ultrawide 21:9 + Modo Foco'],
     ['pomodoro', 'Pomodoro e relógio mundial', 'Timer de foco na barra com Não perturbe automático e fuso horário de cidades'],
     ['downloads', 'Downloads', 'Arquivos em andamento e recentes da pasta Downloads, com aviso ao concluir'],
+    ['gdrive', 'Google Drive', 'Sincronização bidirecional via rclone com pastas sob demanda (offline / apenas online) e links rápidos'],
     ['discos', 'Discos e montagens', 'Pendrives, HDs externos, montagens de rede com ejeção em 1 clique e espaço livre'],
     ['containers', 'Containers e serviços', 'Containers Podman/Docker e serviços systemd favoritos com ligar/parar'],
     ['devports', 'Portas Locais (Dev HUD)', 'Detecta servidores locais (3000, 5173, 8000, 5432…) para abrir, copiar URL ou matar PID'],
@@ -249,13 +250,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         if (emb['blur-my-shell'])
             shell.addPage(emb['blur-my-shell']);
         const login = newPage(host, 'Bloqueio & Login', 'system-lock-screen-symbolic');
-        shell.section = 'Applets';
-        const geminiPage = newPage(host, 'Gemini', 'starred-symbolic');
-        const bandeja = newPage(host, 'Bandeja', 'view-more-horizontal-symbolic');
-        const agenda = newPage(host, 'Agenda', 'x-office-calendar-symbolic');
-        const clima = newPage(host, 'Clima e rede', 'weather-few-clouds-symbolic');
-        const casa = newPage(host, 'Casa', 'user-home-symbolic');
-        const email = newPage(host, 'E-mail', 'mail-unread-symbolic');
+
+        shell.section = 'Sistema';
         const sync = newPage(host, 'Sincronização', 'emblem-synchronizing-symbolic');
         const sistema = newPage(host, 'Sistema', 'computer-symbolic');
 
@@ -277,17 +273,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         this._buildEstilo(estilo, settings);
         this._buildBarra(barra, settings);
         this._buildLogin(login, settings);
-        this._buildGemini(geminiPage, settings);
-        this._buildBandeja(bandeja, settings);
-        this._buildAgenda(agenda, settings);
-        this._buildClima(clima, settings);
-        this._buildCasa(casa, settings);
-        this._buildEmail(email, settings);
         this._buildSync(sync, settings);
         this._buildSistema(sistema, settings);
-        shell.section = 'Applets';
-        if (emb['music-pill'])
-            shell.addPage(emb['music-pill']);
+
+        // Submenu dedicado "Applets": todos os applets em ordem alfabética com suas configurações
+        this._buildAllAppletsSubmenu(shell, settings, emb);
         window.set_resizable(true);
         window.set_default_size(1160, 740); // o Blur my Shell redimensiona a janela
         window.search_enabled = false;
@@ -312,13 +302,41 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         });
         searchList.add_css_class('navigation-sidebar');
 
-        const sideStack = new Gtk.Stack({transition_type: Gtk.StackTransitionType.CROSSFADE, vexpand: true});
+        const appletsList = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.SINGLE});
+        appletsList.add_css_class('navigation-sidebar');
+
+        const appletsBackBtn = new Gtk.Button({
+            halign: Gtk.Align.START,
+            margin_start: 8,
+            margin_end: 8,
+            margin_top: 4,
+            margin_bottom: 4,
+        });
+        appletsBackBtn.add_css_class('flat');
+        const backBox = new Gtk.Box({spacing: 6});
+        backBox.append(new Gtk.Image({icon_name: 'go-previous-symbolic'}));
+        backBox.append(new Gtk.Label({label: 'Voltar · Applets'}));
+        appletsBackBtn.set_child(backBox);
+
+        const appletsPane = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, vexpand: true});
+        appletsPane.append(appletsBackBtn);
+        appletsPane.append(new Gtk.Separator({orientation: Gtk.Orientation.HORIZONTAL}));
+        appletsPane.append(new Gtk.ScrolledWindow({
+            hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true, child: appletsList,
+        }));
+
+        const sideStack = new Gtk.Stack({transition_type: Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, vexpand: true});
         sideStack.add_named(new Gtk.ScrolledWindow({
             hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true, child: list,
         }), 'nav');
+        sideStack.add_named(appletsPane, 'applets');
         sideStack.add_named(new Gtk.ScrolledWindow({
             hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true, child: searchList,
         }), 'search');
+
+        appletsBackBtn.connect('clicked', () => {
+            sideStack.set_visible_child_name('nav');
+        });
 
         const searchEntry = new Gtk.SearchEntry({
             placeholder_text: 'Buscar configuração…',
@@ -437,7 +455,13 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
         const openPageByRow = (navRow, focusWidget = null) => {
             if (!navRow) return;
-            list.select_row(navRow);
+            if (navRow._isAppletRow) {
+                sideStack.set_visible_child_name('applets');
+                appletsList.select_row(navRow);
+            } else {
+                sideStack.set_visible_child_name('nav');
+                list.select_row(navRow);
+            }
             stack.set_visible_child_name(navRow._name);
             title.title = navRow._title;
             title.subtitle = navRow._section;
@@ -506,6 +530,27 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             openPageByRow(row._match.navRow, row._match.widget);
         });
 
+        const appletRows = [];
+        let appletsEntryRow = null;
+        let appletsCountLbl = null;
+
+        const ensureAppletsEntry = () => {
+            if (appletsEntryRow)
+                return;
+            const box = new Gtk.Box({spacing: 10, margin_top: 8, margin_bottom: 8, margin_start: 8, margin_end: 8});
+            box.append(new Gtk.Image({icon_name: 'view-grid-symbolic'}));
+            box.append(new Gtk.Label({label: 'Applets', xalign: 0, hexpand: true, ellipsize: 3}));
+            appletsCountLbl = new Gtk.Label({label: '0', xalign: 1});
+            appletsCountLbl.add_css_class('caption');
+            appletsCountLbl.add_css_class('dim-label');
+            box.append(appletsCountLbl);
+            box.append(new Gtk.Image({icon_name: 'go-next-symbolic'}));
+            appletsEntryRow = new Gtk.ListBoxRow({child: box, selectable: false});
+            appletsEntryRow._section = 'Applets';
+            appletsEntryRow._isAppletsLauncher = true;
+            list.append(appletsEntryRow);
+        };
+
         const shell = {
             section: 'ShellDeck',
             addPage: page => {
@@ -526,6 +571,26 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 rows.push(row);
                 pageMeta.push({page, navRow: row, pageTitle: clean, title: clean, section: shell.section});
             },
+            addAppletPage: page => {
+                ensureAppletsEntry();
+                const clean = (page.title ?? '').replace(/^[♪⧉]\s*/, '') || 'Applet';
+                const name = `p${count++}`;
+                stack.add_named(page, name);
+
+                const box = new Gtk.Box({spacing: 10, margin_top: 7, margin_bottom: 7, margin_start: 8, margin_end: 8});
+                box.append(new Gtk.Image({icon_name: page.icon_name || 'view-grid-symbolic'}));
+                box.append(new Gtk.Label({label: clean, xalign: 0, hexpand: true, ellipsize: 3}));
+                const row = new Gtk.ListBoxRow({child: box});
+                row._section = 'Applets';
+                row._name = name;
+                row._title = clean;
+                row._isAppletRow = true;
+                appletsList.append(row);
+                appletRows.push(row);
+                if (appletsCountLbl)
+                    appletsCountLbl.label = String(appletRows.length);
+                pageMeta.push({page, navRow: row, pageTitle: clean, title: clean, section: 'Applets'});
+            },
             buildSearchIndex: () => {
                 searchIndex = [];
                 for (const pm of pageMeta) {
@@ -544,9 +609,28 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             },
         };
 
+        list.connect('row-activated', (_l, row) => {
+            if (row?._isAppletsLauncher) {
+                sideStack.set_visible_child_name('applets');
+                if (appletRows[0] && !appletsList.get_selected_row())
+                    appletsList.select_row(appletRows[0]);
+            }
+        });
+
         list.connect('row-selected', (_l, row) => {
+            if (!row || row._isAppletsLauncher)
+                return;
+            appletsList.unselect_all();
+            stack.set_visible_child_name(row._name);
+            title.title = row._title;
+            title.subtitle = row._section;
+            split.show_content = true;
+        });
+
+        appletsList.connect('row-selected', (_l, row) => {
             if (!row)
                 return;
+            list.unselect_all();
             stack.set_visible_child_name(row._name);
             title.title = row._title;
             title.subtitle = row._section;
@@ -558,6 +642,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         } catch (e) {
             console.error(`[meny] menu lateral indisponível, usando abas: ${e.message}`);
             shell.addPage = page => window.add(page);
+            shell.addAppletPage = page => window.add(page);
             shell.buildSearchIndex = () => {};
             shell.selectFirst = () => {};
         }
@@ -566,10 +651,52 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
     // ---------------- Geral ----------------
     _buildGeral(page, settings) {
+        const APPLET_ICONS = {
+            logo: 'start-here-symbolic',
+            monitor: 'utilities-system-monitor-symbolic',
+            taskbar: 'focus-windows-symbolic',
+            vpndns: 'network-vpn-symbolic',
+            monitores: 'video-display-symbolic',
+            pomodoro: 'alarm-symbolic',
+            downloads: 'folder-download-symbolic',
+            gdrive: 'folder-remote-symbolic',
+            discos: 'drive-removable-media-symbolic',
+            containers: 'application-x-executable-symbolic',
+            devports: 'utilities-terminal-symbolic',
+            iptv: 'tv-symbolic',
+            celular: 'phone-symbolic',
+            galaxy: 'starred-symbolic',
+            reuniao: 'audio-input-microphone-symbolic',
+            agenda: 'x-office-calendar-symbolic',
+            clima: 'weather-few-clouds-symbolic',
+            rede: 'network-transmit-receive-symbolic',
+            whatsapp: 'mail-unread-symbolic',
+            notas: 'document-edit-symbolic',
+            tarefas: 'checkbox-checked-symbolic',
+            clipboard: 'edit-paste-symbolic',
+            gemini: 'starred-symbolic',
+            casa: 'user-home-symbolic',
+            mail: 'mail-unread-symbolic',
+            notifications: 'preferences-system-notifications-symbolic',
+            wifi: 'network-wireless-symbolic',
+            bluetooth: 'bluetooth-active-symbolic',
+            sound: 'audio-volume-high-symbolic',
+            power: 'battery-good-symbolic',
+            media: 'audio-x-generic-symbolic',
+            tray: 'view-more-horizontal-symbolic',
+            session: 'system-shutdown-symbolic',
+        };
         const applets = newGroup(page, 'Ícones da barra',
             'Cada ícone é um applet com menu próprio. Arraste-os com o mouse na barra para reposicionar.');
         for (const [id, title, subtitle] of APPLETS) {
-            const row = new Adw.SwitchRow({title, subtitle});
+            const row = new Adw.SwitchRow({
+                title: escMarkup(title),
+                subtitle: escMarkup(subtitle),
+            });
+            row.add_prefix(new Gtk.Image({
+                icon_name: APPLET_ICONS[id] || 'view-grid-symbolic',
+                pixel_size: 16,
+            }));
             row.active = settings.get_strv('applets').includes(id);
             row.connect('notify::active', () => {
                 const set = new Set(settings.get_strv('applets'));
@@ -2129,16 +2256,49 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         logoRow.add_suffix(logoBtn);
         logoG.add(logoRow);
 
-        const runGdm = (script, args = []) => {
+        const actions = new Adw.ActionRow({
+            title: 'Aplicar na tela de login',
+            subtitle: GLib.find_program_in_path('glib-compile-resources')
+                ? 'Compila e instala o tema no GDM (pede senha de administrador)'
+                : 'Dependência faltando: instale glib2-devel (sudo dnf install glib2-devel)',
+        });
+        const inst = new Gtk.Button({label: 'Aplicar', valign: Gtk.Align.CENTER, css_classes: ['suggested-action']});
+        const rest = new Gtk.Button({label: 'Restaurar original', valign: Gtk.Align.CENTER});
+
+        const runGdm = (script, args = [], busyText = 'Aplicando…') => {
+            inst.sensitive = false;
+            rest.sensitive = false;
+            actions.subtitle = busyText;
             try {
                 const file = GLib.build_filenamev([this.path, 'tema', script]);
-                Gio.Subprocess.new(['pkexec', 'bash', file, ...args], Gio.SubprocessFlags.NONE);
+                const proc = Gio.Subprocess.new(
+                    ['pkexec', 'bash', file, ...args],
+                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+                proc.communicate_utf8_async(null, null, (p, res) => {
+                    inst.sensitive = true;
+                    rest.sensitive = true;
+                    try {
+                        const [, out, err] = p.communicate_utf8_finish(res);
+                        if (p.get_successful()) {
+                            actions.subtitle = script.includes('desinstalar')
+                                ? 'Tema original do GDM restaurado com sucesso.'
+                                : 'Tema aplicado no GDM com sucesso! Faça logout para visualizar.';
+                        } else {
+                            const msg = ((err || out || '').trim().split('\n').pop() || 'Falha ao executar o instalador');
+                            actions.subtitle = escMarkup(`Erro: ${msg}`);
+                        }
+                    } catch (e) {
+                        actions.subtitle = escMarkup(`Erro: ${e.message}`);
+                    }
+                });
             } catch (e) {
+                inst.sensitive = true;
+                rest.sensitive = true;
+                actions.subtitle = escMarkup(`Erro: ${e.message}`);
                 console.error(`[meny] tema de login: ${e.message}`);
             }
         };
-        const actions = new Adw.ActionRow({title: 'Aplicar na tela de login'});
-        const inst = new Gtk.Button({label: 'Aplicar', valign: Gtk.Align.CENTER, css_classes: ['suggested-action']});
+
         inst.connect('clicked', () => {
             const rawStyle = settings.get_string('gdm-theme-style') || 'depth-seamless';
             const styleArg = rawStyle === 'hyperos' ? 'glass-card' : rawStyle;
@@ -2155,10 +2315,9 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 args.push('--logo-simbolo');
             else
                 args.push('--logo-padrao');
-            runGdm('instalar-tema-gdm.sh', args);
+            runGdm('instalar-tema-gdm.sh', args, 'Aplicando tema no GDM…');
         });
-        const rest = new Gtk.Button({label: 'Restaurar original', valign: Gtk.Align.CENTER});
-        rest.connect('clicked', () => runGdm('desinstalar-tema-gdm.sh'));
+        rest.connect('clicked', () => runGdm('desinstalar-tema-gdm.sh', [], 'Restaurando tema original…'));
         actions.add_suffix(rest);
         actions.add_suffix(inst);
         aplicar.add(actions);
@@ -2219,39 +2378,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         logo.add(spinRow(settings, 'logo-icon-size', 'Tamanho do logo na barra (px)', '', 14, 40));
 
         const tb = newGroup(page, 'Barra de tarefas (áreas de trabalho)',
-            'Vale quando o applet "Barra de tarefas por área de trabalho" está ligado.');
+            'Vale quando o applet "Barra de tarefas por área de trabalho" está ligado. ' +
+            'Nome e ícone de cada área ficam em Overview & Workspaces.');
         tb.add(comboRow(settings, 'taskbar-style', 'Como separar as áreas de trabalho', [
             ['capsulas', 'Cápsulas numeradas'], ['separador', 'Linha fina entre os grupos'], ['pontos', 'Pontos']]));
-
-        // nome e ícone de cada área de trabalho (aparecem na cápsula da barra de tarefas)
-        const wsg = newGroup(page, 'Nome e ícone de cada área de trabalho',
-            'Em vez do número, a cápsula mostra um ícone fácil de reconhecer (casa, livro, maleta…). ' +
-            'Se o Worksets estiver instalado, os nomes dele são usados como sugestão.');
-        const wsCount = Math.max(3, new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'}).get_int('num-workspaces'));
-        const ICONS = [['auto', 'Automático (pelo nome)'], ['numero', 'Número'], ['casa', 'Casa'], ['livro', 'Livro'],
-            ['maleta', 'Maleta'], ['codigo', 'Código'], ['chat', 'Conversa'], ['musica', 'Música'], ['jogo', 'Jogo'],
-            ['pessoa', 'Pessoa'], ['estrela', 'Estrela']];
-        const readWs = () => { try { return JSON.parse(settings.get_string('taskbar-ws')); } catch (_e) { return {}; } };
-        for (let i = 0; i < wsCount; i++) {
-            const cur = readWs()[i] ?? {};
-            const exp = new Adw.ExpanderRow({title: `Área de trabalho ${i + 1}`, subtitle: cur.name || ''});
-            const name = new Adw.EntryRow({title: 'Nome (ex.: Trabalho)', text: cur.name ?? '', show_apply_button: true});
-            const save = patch => {
-                const all = readWs();
-                all[i] = {...(all[i] ?? {}), ...patch};
-                settings.set_string('taskbar-ws', JSON.stringify(all));
-            };
-            name.connect('apply', () => {
-                save({name: name.text.trim()});
-                exp.subtitle = name.text.trim();
-            });
-            const combo = new Adw.ComboRow({title: 'Ícone', model: Gtk.StringList.new(ICONS.map(o => o[1]))});
-            combo.selected = Math.max(0, ICONS.findIndex(o => o[0] === (cur.icon ?? 'auto')));
-            combo.connect('notify::selected', () => save({icon: ICONS[combo.selected][0]}));
-            exp.add_row(name);
-            exp.add_row(combo);
-            wsg.add(exp);
-        }
 
         const mon = newGroup(page, 'Monitor do sistema');
         mon.add(switchRow(settings, 'monitor-show-temp', 'Temperatura na barra',
@@ -3001,6 +3131,88 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gOv.add(switchRow(settings, 'overview-firefox-pip', 'Mostrar Picture-in-Picture do Firefox no Overview',
             'Exibe janelas flutuantes de vídeo (PiP) do Firefox na visão geral e nas miniaturas'));
 
+        const gAg = newGroup(page, 'App Grid & Adaptação Ultrawide',
+            'Incorpora ordem alfabética automática, ocultar apps, editar arquivos .desktop, pílulas nas áreas de trabalho, filtros de categoria e painéis laterais glass exclusivos para Ultrawide.');
+        gAg.add(switchRow(settings, 'appgrid-alphabetical', 'Ordenar grade de aplicativos em ordem alfabética',
+            'Substitui Alphabetical App Grid automaticamente (A–Z)'));
+        gAg.add(switchRow(settings, 'appgrid-folders-first', 'Manter pastas de aplicativos primeiro',
+            'Exibe pastas antes dos ícones soltos na ordenação alfabética'));
+        gAg.add(switchRow(settings, 'appgrid-edit-desktop', 'Opção "Editar arquivo .desktop" no botão direito',
+            'Substitui Edit Desktop Files; copia automaticamente arquivos do sistema para ~/.local/share/applications'));
+        gAg.add(switchRow(settings, 'appgrid-ws-pills', 'Pílulas de nome e ícone nas miniaturas de áreas de trabalho',
+            'Exibe o nome/ícone simbólico de cada área e botão "+" para criar novas áreas'));
+        gAg.add(switchRow(settings, 'appgrid-categories', 'Barra de filtros por categoria no App Grid',
+            'Todos, Recentes, Favoritos, Internet, Dev, Mídia e Sistema'));
+        gAg.add(switchRow(settings, 'appgrid-ultrawide-panels', 'Painéis laterais glass em monitores Ultrawide',
+            'Ativado automaticamente apenas em telas largas (≥ 2560 px e 21:9); desativado em notebooks'));
+
+        // Gerenciador de aplicativos ocultos (substitui app-hider)
+        const gHidden = newGroup(page, 'Aplicativos ocultos do App Grid',
+            'Clique com o botão direito em qualquer app no App Grid → "Ocultar do App Grid". Reexiba individualmente abaixo.');
+        let hiddenItemRows = [];
+        const renderHiddenApps = () => {
+            for (const r of hiddenItemRows)
+                gHidden.remove(r);
+            hiddenItemRows = [];
+            const list = settings.get_strv('appgrid-hidden-apps') ?? [];
+            if (!list.length) {
+                const empty = new Adw.ActionRow({
+                    title: 'Nenhum aplicativo oculto',
+                    subtitle: 'Todos os aplicativos instalados estão visíveis no App Grid',
+                });
+                gHidden.add(empty);
+                hiddenItemRows.push(empty);
+                return;
+            }
+            for (const appId of list) {
+                let name = appId.replace(/\.desktop$/, '');
+                let gicon = null;
+                try {
+                    const info = Gio.DesktopAppInfo.new(appId);
+                    if (info) {
+                        name = info.get_name() || name;
+                        gicon = info.get_icon();
+                    }
+                } catch (_e) {}
+                const row = new Adw.ActionRow({
+                    title: escMarkup(name),
+                    subtitle: escMarkup(appId),
+                });
+                row.add_prefix(gicon
+                    ? Gtk.Image.new_from_gicon(gicon)
+                    : new Gtk.Image({icon_name: 'application-x-executable-symbolic', pixel_size: 20}));
+                const showBtn = new Gtk.Button({label: 'Reexibir', valign: Gtk.Align.CENTER});
+                showBtn.connect('clicked', () => {
+                    const next = (settings.get_strv('appgrid-hidden-apps') ?? []).filter(x => x !== appId);
+                    settings.set_strv('appgrid-hidden-apps', next);
+                });
+                row.add_suffix(showBtn);
+                gHidden.add(row);
+                hiddenItemRows.push(row);
+            }
+            if (list.length > 1) {
+                const allRow = new Adw.ActionRow({
+                    title: 'Restaurar todos os aplicativos ocultos',
+                    subtitle: `${list.length} aplicativos ocultos no momento`,
+                });
+                const allBtn = new Gtk.Button({label: 'Restaurar todos', valign: Gtk.Align.CENTER});
+                allBtn.add_css_class('suggested-action');
+                allBtn.connect('clicked', () => settings.set_strv('appgrid-hidden-apps', []));
+                allRow.add_suffix(allBtn);
+                gHidden.add(allRow);
+                hiddenItemRows.push(allRow);
+            }
+        };
+        renderHiddenApps();
+        const hidSig = settings.connect('changed::appgrid-hidden-apps', renderHiddenApps);
+        this._window?.connect('close-request', () => {
+            try { settings.disconnect(hidSig); } catch (_e) {}
+            return false;
+        });
+
+        // Nome e ícone simbólico de cada área de trabalho diretamente na aba de Áreas de Trabalho
+        this._addWorkspaceNamingGroup(page, settings);
+
         const gWp = newGroup(page, 'Papel de Parede por Área de Trabalho',
             'Substitui nativamente a extensão Customised Workspaces. Áreas sem imagem definida mantêm o papel de parede padrão do GNOME.');
         gWp.add(switchRow(settings, 'ws-wallpaper-enabled', 'Ativar papel de parede por área de trabalho'));
@@ -3014,6 +3226,14 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             }
         };
         const saveMap = m => settings.set_string('ws-wallpapers', JSON.stringify(m));
+        const readWsNames = () => {
+            try {
+                const m = JSON.parse(settings.get_string('taskbar-ws') || '{}');
+                return m && typeof m === 'object' ? m : {};
+            } catch (_e) {
+                return {};
+            }
+        };
         const labelForUri = uri => {
             if (!uri) return 'Padrão do sistema';
             try {
@@ -3025,16 +3245,21 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         };
 
         const defaultWallDir = GLib.build_filenamev([GLib.get_home_dir(), 'Cloud', 'Google Drive', 'Wallpapers']);
-        const workspaces = [
-            ['0', 'Área 1 (Pessoal)'],
-            ['1', 'Área 2 (Estudo)'],
-            ['2', 'Área 3 (Trabalho)'],
-            ['3', 'Área 4'],
-        ];
+        const defaultWsTitles = ['Pessoal', 'Estudo', 'Trabalho', ''];
+        const wsCountWp = Math.max(4, new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'}).get_int('num-workspaces'));
+        const wpRows = [];
+        const wsTitleFor = idx => {
+            const custom = readWsNames()[idx]?.name?.trim();
+            const label = custom || defaultWsTitles[idx] || '';
+            return label ? `Área ${idx + 1} (${label})` : `Área ${idx + 1}`;
+        };
 
-        for (const [key, title] of workspaces) {
+        for (let idx = 0; idx < wsCountWp; idx++) {
+            const key = String(idx);
+            const title = wsTitleFor(idx);
             const cur = readMap()[key] || '';
             const row = new Adw.ActionRow({title, subtitle: labelForUri(cur)});
+            wpRows.push([idx, row]);
 
             const pickBtn = new Gtk.Button({label: 'Escolher…', valign: Gtk.Align.CENTER});
             pickBtn.connect('clicked', () => {
@@ -3086,6 +3311,782 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             row.add_suffix(pickBtn);
             row.add_suffix(clrBtn);
             gWp.add(row);
+        }
+
+        const wpSigId = settings.connect('changed::taskbar-ws', () => {
+            for (const [idx, r] of wpRows)
+                r.title = wsTitleFor(idx);
+        });
+        this._window?.connect('close-request', () => {
+            try { settings.disconnect(wpSigId); } catch (_e) {}
+            return false;
+        });
+    }
+
+    _addWorkspaceNamingGroup(page, settings) {
+        const wsg = newGroup(page, 'Nome e ícone de cada área de trabalho',
+            'Renomeie cada área e escolha o ícone simbólico exibido na cápsula da barra superior ' +
+            '(você também pode clicar com o botão direito direto no número da área na barra).');
+        const wsCount = Math.max(4, new Gio.Settings({schema_id: 'org.gnome.desktop.wm.preferences'}).get_int('num-workspaces'));
+        const wsDir = this.dir.get_child('assets').get_child('ws');
+        const ICONS = [
+            ['auto', 'Auto'],
+            ['numero', 'Número'],
+            ['casa', 'Casa'],
+            ['livro', 'Livro'],
+            ['maleta', 'Maleta'],
+            ['codigo', 'Código'],
+            ['chat', 'Conversa'],
+            ['musica', 'Música'],
+            ['jogo', 'Jogo'],
+            ['pessoa', 'Pessoa'],
+            ['estrela', 'Estrela'],
+        ];
+        const readWs = () => {
+            try {
+                const parsed = JSON.parse(settings.get_string('taskbar-ws') || '{}');
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (_e) {
+                return {};
+            }
+        };
+
+        const syncCallbacks = [];
+        let syncing = false;
+
+        for (let i = 0; i < wsCount; i++) {
+            const cur = readWs()[i] ?? {};
+            const exp = new Adw.ExpanderRow({
+                title: `Área de trabalho ${i + 1}`,
+                subtitle: cur.name || 'Sem nome personalizado',
+            });
+
+            const save = patch => {
+                if (syncing)
+                    return;
+                const all = readWs();
+                all[i] = {...(all[i] ?? {}), ...patch};
+                settings.set_string('taskbar-ws', JSON.stringify(all));
+            };
+
+            const nameRow = new Adw.EntryRow({
+                title: 'Nome (ex.: Pessoal, Estudo, Trabalho)',
+                text: cur.name ?? '',
+                show_apply_button: false,
+            });
+            nameRow.connect('notify::text', () => {
+                const txt = nameRow.text.trim();
+                exp.subtitle = txt || 'Sem nome personalizado';
+                save({name: txt});
+            });
+            exp.add_row(nameRow);
+
+            // Seletor visual com os próprios ícones simbólicos
+            const iconRow = new Adw.ActionRow({title: 'Ícone simbólico'});
+            const flow = new Gtk.FlowBox({
+                selection_mode: Gtk.SelectionMode.NONE,
+                max_children_per_line: 6,
+                min_children_per_line: 4,
+                column_spacing: 4,
+                row_spacing: 4,
+                valign: Gtk.Align.CENTER,
+                margin_top: 6,
+                margin_bottom: 6,
+            });
+            const btns = new Map();
+            let firstGroup = null;
+            for (const [id, label] of ICONS) {
+                const btn = new Gtk.ToggleButton({
+                    tooltip_text: id === 'auto' ? 'Automático (pelo nome)' : label,
+                    valign: Gtk.Align.CENTER,
+                });
+                if (firstGroup)
+                    btn.set_group(firstGroup);
+                else
+                    firstGroup = btn;
+
+                if (id === 'auto') {
+                    btn.label = 'Auto';
+                } else if (id === 'numero') {
+                    btn.label = `${i + 1}`;
+                } else {
+                    const img = Gtk.Image.new_from_gicon(
+                        new Gio.FileIcon({file: wsDir.get_child(`ws-${id}-symbolic.svg`)}));
+                    img.set_pixel_size(16);
+                    btn.set_child(img);
+                }
+
+                btn.active = (cur.icon ?? 'auto') === id;
+                btn.connect('toggled', () => {
+                    if (btn.active)
+                        save({icon: id});
+                });
+                btns.set(id, btn);
+                flow.append(btn);
+            }
+            iconRow.add_suffix(flow);
+            exp.add_row(iconRow);
+            wsg.add(exp);
+
+            syncCallbacks.push(() => {
+                const latest = readWs()[i] ?? {};
+                const latestName = latest.name ?? '';
+                const latestIcon = latest.icon ?? 'auto';
+                if (nameRow.text !== latestName)
+                    nameRow.text = latestName;
+                exp.subtitle = latestName || 'Sem nome personalizado';
+                const targetBtn = btns.get(latestIcon) ?? btns.get('auto');
+                if (targetBtn && !targetBtn.active)
+                    targetBtn.active = true;
+            });
+        }
+
+        const sigId = settings.connect('changed::taskbar-ws', () => {
+            syncing = true;
+            try {
+                for (const fn of syncCallbacks)
+                    fn();
+            } finally {
+                syncing = false;
+            }
+        });
+        this._window?.connect('close-request', () => {
+            try { settings.disconnect(sigId); } catch (_e) {}
+            return false;
+        });
+    }
+
+    _buildGdrive(page, settings) {
+        const helperPath = this.dir.get_child('lib').get_child('shelldeck_gdrive.py').get_path();
+        const defaultFolder = GLib.build_filenamev([GLib.get_home_dir(), 'Google Drive']);
+        let busy = false;
+        let lastStatus = {};
+
+        const runHelper = (args, onDone = null) => {
+            if (busy && args[0] !== 'status')
+                return;
+            if (args[0] !== 'status')
+                busy = true;
+            try {
+                const proc = Gio.Subprocess.new(
+                    ['python3', helperPath, ...args],
+                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+                proc.communicate_utf8_async(null, null, (p, res) => {
+                    if (args[0] !== 'status')
+                        busy = false;
+                    let ok = false, out = '', err = '';
+                    try {
+                        [, out, err] = p.communicate_utf8_finish(res);
+                        ok = p.get_successful();
+                    } catch (e) {
+                        err = e.message;
+                    }
+                    onDone?.(ok, (out || '').trim(), (err || '').trim());
+                });
+            } catch (e) {
+                if (args[0] !== 'status')
+                    busy = false;
+                onDone?.(false, '', e.message);
+            }
+        };
+
+        const gConn = newGroup(page, 'Google Drive',
+            'Sincroniza uma pasta local nos dois sentidos com o Google Drive usando rclone bisync + serviço systemd de usuário, com pastas sob demanda (Offline ou Apenas online).');
+
+        const statusRow = new Adw.ActionRow({
+            title: 'Status da sincronização',
+            subtitle: 'Verificando…',
+        });
+        const statusIco = new Gtk.Image({icon_name: 'folder-remote-symbolic', pixel_size: 20});
+        statusRow.add_prefix(statusIco);
+        const refreshBtn = new Gtk.Button({
+            icon_name: 'view-refresh-symbolic',
+            valign: Gtk.Align.CENTER,
+            tooltip_text: 'Atualizar status',
+        });
+        refreshBtn.add_css_class('flat');
+        statusRow.add_suffix(refreshBtn);
+        gConn.add(statusRow);
+
+        const rcloneRow = new Adw.ActionRow({
+            title: 'Instale o rclone para usar o Google Drive',
+            subtitle: 'No Fedora: sudo dnf install rclone',
+            visible: false,
+        });
+        const copyCmdBtn = new Gtk.Button({label: 'Copiar comando', valign: Gtk.Align.CENTER});
+        copyCmdBtn.add_css_class('suggested-action');
+        copyCmdBtn.connect('clicked', () => {
+            this._window.get_display().get_clipboard().set('sudo dnf install rclone');
+            copyCmdBtn.label = 'Copiado!';
+        });
+        rcloneRow.add_suffix(copyCmdBtn);
+        gConn.add(rcloneRow);
+
+        const actionsRow = new Adw.PreferencesRow({activatable: false, selectable: false});
+        const actBox = new Gtk.Box({
+            spacing: 8,
+            margin_top: 10,
+            margin_bottom: 10,
+            margin_start: 12,
+            margin_end: 12,
+            halign: Gtk.Align.FILL,
+            hexpand: true,
+        });
+        const connectBtn = new Gtk.Button({label: 'Conectar Google Drive', hexpand: true});
+        connectBtn.add_css_class('suggested-action');
+        const syncBtn = new Gtk.Button({label: 'Sincronizar agora', hexpand: true});
+        syncBtn.add_css_class('suggested-action');
+        const openFolderBtn = new Gtk.Button({label: 'Abrir pasta', hexpand: true});
+        const openWebBtn = new Gtk.Button({label: 'Web', hexpand: true});
+        const disconnectBtn = new Gtk.Button({label: 'Desconectar'});
+        disconnectBtn.add_css_class('destructive-action');
+        for (const b of [connectBtn, syncBtn, openFolderBtn, openWebBtn, disconnectBtn])
+            actBox.append(b);
+        actionsRow.set_child(actBox);
+        gConn.add(actionsRow);
+
+        // Grupo de configuração local
+        const gCfg = newGroup(page, 'Pasta local e opções',
+            'Google Docs, Sheets e Slides chegam como arquivos .link.html leves que abrem direto no navegador.');
+
+        const curFolder = settings.get_string('gdrive-folder') || defaultFolder;
+        const folderRow = new Adw.ActionRow({
+            title: 'Pasta local do Google Drive',
+            subtitle: escMarkup(curFolder),
+        });
+        const pickFolderBtn = new Gtk.Button({label: 'Escolher…', valign: Gtk.Align.CENTER});
+        pickFolderBtn.connect('clicked', () => {
+            const dlg = new Gtk.FileDialog({title: 'Escolher pasta local do Google Drive'});
+            dlg.select_folder(this._window, null, (d, res) => {
+                try {
+                    const f = d.select_folder_finish(res);
+                    const path = f?.get_path();
+                    if (!path) return;
+                    settings.set_string('gdrive-folder', path);
+                    folderRow.subtitle = escMarkup(path);
+                    runHelper(['set-folder', path], () => refresh());
+                } catch (_e) {}
+            });
+        });
+        folderRow.add_suffix(pickFolderBtn);
+        gCfg.add(folderRow);
+
+        const nautilusRow = new Adw.SwitchRow({
+            title: 'Mostrar na barra lateral do Arquivos (Nautilus)',
+            subtitle: 'Fixa o Google Drive na sidebar com ícone simbólico próprio',
+        });
+        let syncingPin = false;
+        nautilusRow.connect('notify::active', () => {
+            if (syncingPin)
+                return;
+            runHelper([nautilusRow.active ? 'nautilus-pin' : 'nautilus-unpin'], () => refresh());
+        });
+        gCfg.add(nautilusRow);
+
+        const remoteRow = new Adw.EntryRow({
+            title: 'Nome do remote rclone',
+            text: settings.get_string('gdrive-remote') || 'gdrive',
+            show_apply_button: true,
+        });
+        remoteRow.connect('apply', () => {
+            const val = remoteRow.text.trim().replace(/:+$/, '') || 'gdrive';
+            settings.set_string('gdrive-remote', val);
+            runHelper(['set-remote', val], () => refresh());
+        });
+        gCfg.add(remoteRow);
+
+        const pollRow = spinRow(settings, 'gdrive-poll-seconds', 'Intervalo de verificação (segundos)',
+            'Alterações locais são enviadas quase na hora; este intervalo verifica mudanças feitas na nuvem', 30, 3600);
+        settings.connect('changed::gdrive-poll-seconds', () => {
+            runHelper(['set-poll', String(settings.get_int('gdrive-poll-seconds'))]);
+        });
+        gCfg.add(pollRow);
+
+        const logRow = new Adw.ActionRow({
+            title: 'Log de sincronização',
+            subtitle: '~/.cache/shelldeck/gdrive/sync.log',
+        });
+        const openLogBtn = new Gtk.Button({label: 'Abrir log', valign: Gtk.Align.CENTER});
+        openLogBtn.connect('clicked', () => {
+            const lp = lastStatus.log_path || GLib.build_filenamev([GLib.get_user_cache_dir(), 'shelldeck', 'gdrive', 'sync.log']);
+            if (GLib.file_test(lp, GLib.FileTest.EXISTS)) {
+                try { Gio.AppInfo.launch_default_for_uri(Gio.File.new_for_path(lp).get_uri(), null); } catch (_e) {}
+            }
+        });
+        logRow.add_suffix(openLogBtn);
+        gCfg.add(logRow);
+
+        // Grupo de pastas sob demanda (Offline / Apenas online)
+        const gFolders = newGroup(page, 'Pastas sob demanda (Offline × Apenas online)',
+            'Pastas "Apenas online" ficam como pastas vazias locais sem ocupar disco. "Apenas online" sempre envia e valida alterações antes de liberar espaço.');
+        let folderRows = [];
+        const clearFolderRows = () => {
+            for (const r of folderRows)
+                gFolders.remove(r);
+            folderRows = [];
+        };
+
+        const renderStatus = st => {
+            lastStatus = st || {};
+            const hasRc = Boolean(st.rclone_installed);
+            const connected = hasRc && Boolean(st.remote_configured);
+            rcloneRow.visible = !hasRc;
+            connectBtn.visible = hasRc && !connected;
+            syncBtn.visible = connected;
+            disconnectBtn.visible = connected && Boolean(st.daemon_running);
+
+            if (st.folder)
+                folderRow.subtitle = escMarkup(st.folder);
+            syncingPin = true;
+            nautilusRow.active = Boolean(st.nautilus_pinned);
+            syncingPin = false;
+
+            if (!hasRc) {
+                statusIco.icon_name = 'dialog-warning-symbolic';
+                statusRow.subtitle = 'rclone não encontrado no sistema';
+            } else if (!connected) {
+                statusIco.icon_name = 'folder-remote-symbolic';
+                statusRow.subtitle = st.message || 'Não conectado — clique em "Conectar Google Drive"';
+            } else if (st.state === 'syncing') {
+                statusIco.icon_name = 'emblem-synchronizing-symbolic';
+                statusRow.subtitle = st.message || 'Sincronizando…';
+            } else if (st.state === 'error' || st.state === 'offline') {
+                statusIco.icon_name = st.state === 'offline' ? 'network-offline-symbolic' : 'dialog-warning-symbolic';
+                statusRow.subtitle = escMarkup(st.message || (st.state === 'offline' ? 'Sem conexão' : 'Erro na sincronização'));
+            } else {
+                statusIco.icon_name = 'folder-remote-symbolic';
+                const ts = st.last_sync ? new Date(st.last_sync * 1000).toLocaleTimeString() : null;
+                statusRow.subtitle = st.daemon_running
+                    ? (ts ? `Serviço ativo · última sincronização às ${ts}` : 'Serviço ativo')
+                    : 'Serviço parado (clique em Conectar ou Sincronizar)';
+            }
+
+            clearFolderRows();
+            const kept = st.kept ?? [];
+            const online = st.online_only ?? [];
+            const downloading = new Set(st.downloading ?? []);
+            const all = [
+                ...kept.map(rel => ({rel, mode: downloading.has(rel) ? 'downloading' : 'kept'})),
+                ...online.map(rel => ({rel, mode: 'online'})),
+            ].sort((a, b) => a.rel.localeCompare(b.rel));
+
+            if (!all.length) {
+                const empty = new Adw.ActionRow({
+                    title: connected ? 'Nenhuma subpasta listada ainda' : 'Conecte sua conta para listar as pastas do Drive',
+                    subtitle: connected ? 'Clique em "Sincronizar agora" para carregar a lista de pastas' : '',
+                });
+                gFolders.add(empty);
+                folderRows.push(empty);
+                return;
+            }
+
+            for (const item of all) {
+                const row = new Adw.ActionRow({
+                    title: escMarkup(item.rel),
+                    subtitle: item.mode === 'online'
+                        ? 'Apenas online (sem ocupar espaço local)'
+                        : (item.mode === 'downloading' ? 'Baixando para este computador…' : 'Mantida offline neste computador'),
+                });
+                row.add_prefix(new Gtk.Image({
+                    icon_name: item.mode === 'online' ? 'folder-remote-symbolic' : 'folder-symbolic',
+                    pixel_size: 18,
+                }));
+
+                const box = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
+                const toggleBtn = new Gtk.Button({
+                    label: item.mode === 'online' ? 'Manter offline' : 'Apenas online',
+                });
+                if (item.mode === 'online')
+                    toggleBtn.add_css_class('suggested-action');
+                toggleBtn.connect('clicked', () => {
+                    const cmd = item.mode === 'online' ? 'keep' : 'online-only';
+                    statusRow.subtitle = cmd === 'keep'
+                        ? `Baixando "${item.rel}"…`
+                        : `Enviando e liberando espaço de "${item.rel}"…`;
+                    runHelper([cmd, item.rel], (ok, _out, err) => {
+                        if (!ok && err)
+                            statusRow.subtitle = escMarkup(err.replace(/^shelldeck-gdrive:\s*/, ''));
+                        refresh();
+                    });
+                });
+
+                const webBtn = new Gtk.Button({
+                    icon_name: 'web-browser-symbolic',
+                    tooltip_text: 'Abrir no Google Drive (Web)',
+                });
+                webBtn.add_css_class('flat');
+                webBtn.connect('clicked', () => runHelper(['open', item.rel]));
+
+                const shareBtn = new Gtk.Button({
+                    icon_name: 'emblem-shared-symbolic',
+                    tooltip_text: 'Copiar link compartilhável',
+                });
+                shareBtn.add_css_class('flat');
+                shareBtn.connect('clicked', () => {
+                    runHelper(['share', item.rel], (ok, out, err) => {
+                        if (ok && out) {
+                            this._window.get_display().get_clipboard().set(out);
+                            statusRow.subtitle = `Link copiado: ${escMarkup(out)}`;
+                        } else if (err) {
+                            statusRow.subtitle = escMarkup(err.replace(/^shelldeck-gdrive:\s*/, ''));
+                        }
+                    });
+                });
+
+                box.append(toggleBtn);
+                box.append(webBtn);
+                box.append(shareBtn);
+                row.add_suffix(box);
+                gFolders.add(row);
+                folderRows.push(row);
+            }
+        };
+
+        const refresh = () => {
+            runHelper(['status'], (ok, out) => {
+                if (!ok) return;
+                try { renderStatus(JSON.parse(out || '{}')); } catch (_e) {}
+            });
+        };
+
+        refreshBtn.connect('clicked', refresh);
+        connectBtn.connect('clicked', () => {
+            statusRow.subtitle = 'Aguardando login do Google no navegador…';
+            runHelper(['setup'], (ok, _out, err) => {
+                if (!ok && err)
+                    statusRow.subtitle = escMarkup(err.replace(/^shelldeck-gdrive:\s*/, ''));
+                refresh();
+            });
+        });
+        syncBtn.connect('clicked', () => {
+            statusRow.subtitle = 'Sincronizando…';
+            runHelper(['sync'], (ok, _out, err) => {
+                if (!ok && err)
+                    statusRow.subtitle = escMarkup(err.replace(/^shelldeck-gdrive:\s*/, ''));
+                refresh();
+            });
+        });
+        openFolderBtn.connect('clicked', () => {
+            const folder = lastStatus.folder || settings.get_string('gdrive-folder') || defaultFolder;
+            try { GLib.mkdir_with_parents(folder, 0o755); } catch (_e) {}
+            try { Gio.AppInfo.launch_default_for_uri(Gio.File.new_for_path(folder).get_uri(), null); } catch (_e) {}
+        });
+        openWebBtn.connect('clicked', () => {
+            try { Gio.AppInfo.launch_default_for_uri('https://drive.google.com/drive/my-drive', null); } catch (_e) {}
+        });
+        disconnectBtn.connect('clicked', () => {
+            statusRow.subtitle = 'Desconectando serviço…';
+            runHelper(['disconnect'], () => refresh());
+        });
+
+        refresh();
+    }
+
+    /**
+     * Grupo padrão no topo da página de cada applet: ativa/desativa na barra superior
+     * e controla o modo dinâmico (ocultar quando inativo).
+     */
+    _appletPresenceGroup(page, settings, id, desc) {
+        const g = newGroup(page, 'Na barra superior', desc);
+        const onBar = new Adw.SwitchRow({
+            title: 'Exibir este applet na barra superior',
+            active: settings.get_strv('applets').includes(id),
+        });
+        let syncing = false;
+        onBar.connect('notify::active', () => {
+            if (syncing) return;
+            const cur = settings.get_strv('applets');
+            const next = onBar.active
+                ? (cur.includes(id) ? cur : [...cur, id])
+                : cur.filter(x => x !== id);
+            settings.set_strv('applets', next);
+        });
+        const sigBar = settings.connect('changed::applets', () => {
+            syncing = true;
+            onBar.active = settings.get_strv('applets').includes(id);
+            syncing = false;
+        });
+        g.add(onBar);
+
+        const dynRow = new Adw.SwitchRow({
+            title: 'Modo dinâmico (ocultar quando inativo)',
+            subtitle: 'Fica recolhido na pílula dinâmica e só aparece quando há atividade',
+            active: settings.get_strv('dynamic-applets').includes(id),
+        });
+        let syncingDyn = false;
+        dynRow.connect('notify::active', () => {
+            if (syncingDyn) return;
+            const cur = settings.get_strv('dynamic-applets');
+            const next = dynRow.active
+                ? (cur.includes(id) ? cur : [...cur, id])
+                : cur.filter(x => x !== id);
+            settings.set_strv('dynamic-applets', next);
+        });
+        const sigDyn = settings.connect('changed::dynamic-applets', () => {
+            syncingDyn = true;
+            dynRow.active = settings.get_strv('dynamic-applets').includes(id);
+            syncingDyn = false;
+        });
+        g.add(dynRow);
+
+        this._window?.connect('close-request', () => {
+            try { settings.disconnect(sigBar); } catch (_e) {}
+            try { settings.disconnect(sigDyn); } catch (_e) {}
+            return false;
+        });
+        return g;
+    }
+
+    /**
+     * Submenu "Applets": TODOS os applets em ordem alfabética (pt-BR), cada um com sua
+     * própria página de configurações (e controle de exibição na barra).
+     */
+    _buildAllAppletsSubmenu(shell, settings, emb) {
+        const entries = [
+            {
+                id: 'agenda', title: 'Agenda', icon: 'x-office-calendar-symbolic',
+                desc: 'Ícone de calendário com os compromissos da semana e avisos urgentes.',
+                build: p => this._buildAgenda(p, settings),
+            },
+            {
+                id: 'clipboard', title: 'Área de transferência', icon: 'edit-paste-symbolic',
+                desc: 'Histórico nativo de textos, links, cores e imagens com atalho global.',
+                build: p => {
+                    const g = newGroup(p, 'Opções da Área de transferência');
+                    g.add(spinRow(settings, 'clipboard-max-items', 'Máximo de itens salvos no histórico', '', 10, 500));
+                    g.add(shortcutRow(settings, 'clipboard-shortcut', 'Atalho para abrir o histórico', '', [
+                        ['Super+V', '<Super>v'], ['Ctrl+Alt+V', '<Control><Alt>v'],
+                    ]));
+                },
+            },
+            {
+                id: 'tray', title: 'Bandeja (Tray)', icon: 'view-more-horizontal-symbolic',
+                desc: 'Agrupa ícones da bandeja de aplicativos em um botão recolhível.',
+                build: p => this._buildBandeja(p, settings),
+            },
+            {
+                id: 'taskbar', title: 'Barra de tarefas', icon: 'focus-windows-symbolic',
+                desc: 'Apps abertos agrupados por área de trabalho; arraste ícones para mover janelas.',
+                build: p => {
+                    const g = newGroup(p, 'Aparência da Barra de tarefas',
+                        'Nome e ícone simbólico de cada área ficam em Overview & Workspaces (ou botão direito na cápsula).');
+                    g.add(comboRow(settings, 'taskbar-style', 'Como separar as áreas de trabalho', [
+                        ['capsulas', 'Cápsulas numeradas'], ['separador', 'Linha fina entre os grupos'], ['pontos', 'Pontos']]));
+                },
+            },
+            {
+                id: 'bluetooth', title: 'Bluetooth', icon: 'bluetooth-active-symbolic',
+                desc: 'Dispositivos Bluetooth pareados/conectados e bateria de periféricos sem fio.',
+            },
+            {
+                id: 'casa', title: 'Casa (Home Assistant)', icon: 'user-home-symbolic',
+                desc: 'Luzes, tomadas, clima, câmeras e cenas do Home Assistant direto na barra.',
+                build: p => this._buildCasa(p, settings),
+            },
+            {
+                id: 'celular', title: 'Celular e tablet', icon: 'phone-symbolic',
+                desc: 'Espelha e controla dispositivos Android por USB ou Wi-Fi (scrcpy + adb).',
+                build: p => {
+                    const g = newGroup(p, 'Opções do espelhamento (scrcpy)');
+                    g.add(switchRow(settings, 'celular-screen-off', 'Apagar tela do celular ao espelhar'));
+                    g.add(switchRow(settings, 'celular-stay-awake', 'Manter celular acordado enquanto espelhado'));
+                    g.add(switchRow(settings, 'celular-always-on-top', 'Janela sempre no topo'));
+                    g.add(switchRow(settings, 'celular-audio', 'Transmitir áudio do celular para o PC'));
+                },
+            },
+            {
+                id: 'clima', title: 'Clima', icon: 'weather-few-clouds-symbolic',
+                desc: 'Temperatura atual na barra e previsão de 5 dias (Open-Meteo).',
+                build: p => this._buildClima(p, settings),
+            },
+            {
+                id: 'containers', title: 'Containers e serviços', icon: 'application-x-executable-symbolic',
+                desc: 'Containers Podman/Docker e serviços systemd favoritos com ligar/parar.',
+                build: p => {
+                    const g = newGroup(p, 'Serviços systemd favoritos',
+                        'Separe por vírgula; use "user:" antes de serviços do usuário (ex.: postgresql, user:syncthing).');
+                    const row = new Adw.EntryRow({
+                        title: 'Serviços systemd favoritos',
+                        text: settings.get_strv('containers-services').join(', '),
+                        show_apply_button: true,
+                    });
+                    row.connect('apply', () => {
+                        const list = row.text.split(',').map(s => s.trim()).filter(Boolean);
+                        settings.set_strv('containers-services', list);
+                    });
+                    g.add(row);
+                },
+            },
+            {
+                id: 'discos', title: 'Discos e USB', icon: 'drive-removable-media-symbolic',
+                desc: 'Pendrives, HDs externos, montagens de rede com ejeção em 1 clique e espaço livre.',
+            },
+            {
+                id: 'downloads', title: 'Downloads', icon: 'folder-download-symbolic',
+                desc: 'Arquivos em andamento e recentes da pasta Downloads, com aviso ao concluir.',
+                build: p => {
+                    const g = newGroup(p, 'Notificações de Downloads');
+                    g.add(switchRow(settings, 'downloads-notify', 'Avisar quando um download terminar'));
+                },
+            },
+            {
+                id: 'galaxy', title: 'Ecossistema Galaxy', icon: 'starred-symbolic',
+                desc: 'Hub unificado para Galaxy S26 Ultra, Buds 4 Pro e Watch (configurações detalhadas na seção Galaxy).',
+            },
+            {
+                id: 'mail', title: 'E-mail', icon: 'mail-unread-symbolic',
+                desc: 'Mensagens não lidas no topo e lidas abaixo, das Contas Online do GNOME.',
+                build: p => this._buildEmail(p, settings),
+            },
+            {
+                id: 'power', title: 'Energia e Bateria', icon: 'battery-good-symbolic',
+                desc: 'Bateria do notebook ou dos periféricos (em desktop), modo de energia, brilho, saúde e tela/teclado.',
+            },
+            {
+                id: 'gemini', title: 'Gemini (IA)', icon: 'starred-symbolic',
+                desc: 'Assistente de IA na barra conectado à sua conta Google (Gemini CLI) ou chave API.',
+                build: p => this._buildGemini(p, settings),
+            },
+            {
+                id: 'gdrive', title: 'Google Drive', icon: 'folder-remote-symbolic',
+                desc: 'Sincronização bidirecional via rclone com pastas sob demanda (offline / apenas online).',
+                build: p => this._buildGdrive(p, settings),
+            },
+            {
+                id: 'iptv', title: 'IPTV & Player PiP', icon: 'tv-symbolic',
+                desc: 'Listas .m3u/.m3u8, logos personalizados, favoritos e player flutuante PiP.',
+            },
+            {
+                id: 'logo', title: 'Logo / Menu', icon: 'start-here-symbolic',
+                desc: 'Menu do sistema com atalhos rápidos e verificador automático de atualizações.',
+                build: p => {
+                    const gLogo = newGroup(p, 'Aparência do Logo');
+                    const titleRow = new Adw.EntryRow({
+                        title: 'Nome mostrado no menu (vazio = automático)',
+                        text: settings.get_string('logo-title'),
+                        show_apply_button: true,
+                    });
+                    titleRow.connect('apply', () => settings.set_string('logo-title', titleRow.text.trim()));
+                    gLogo.add(titleRow);
+                    gLogo.add(spinRow(settings, 'logo-icon-size', 'Tamanho do logo na barra (px)', '', 14, 40));
+
+                    const gUpd = newGroup(p, 'Atualizações do sistema');
+                    gUpd.add(switchRow(settings, 'update-auto', 'Verificar automaticamente',
+                        'O logo pulsa quando há atualização disponível'));
+                    gUpd.add(spinRow(settings, 'update-interval-hours', 'Intervalo da verificação (horas)', '', 1, 72));
+                    gUpd.add(switchRow(settings, 'update-notify', 'Avisar quando houver atualização nova'));
+                },
+            },
+            {
+                id: 'media', title: 'Mídia', icon: 'audio-x-generic-symbolic',
+                desc: 'Controles do player de música/vídeo (Spotify, navegador…) com título e capa.',
+            },
+            {
+                id: 'monitor', title: 'Monitor do sistema', icon: 'utilities-system-monitor-symbolic',
+                desc: 'CPU, memória, temperatura (AMD/Intel) e processos mais pesados.',
+                build: p => {
+                    const g = newGroup(p, 'Temperatura e alertas');
+                    g.add(switchRow(settings, 'monitor-show-temp', 'Temperatura na barra',
+                        'Mostra a temperatura da CPU ao lado do percentual'));
+                    g.add(spinRow(settings, 'monitor-temp-alert', 'Alerta de temperatura (°C)',
+                        'Avisa quando a CPU passar disso (0 = desligado)', 0, 120));
+                },
+            },
+            {
+                id: 'monitores', title: 'Monitores & Ultrawide', icon: 'video-display-symbolic',
+                desc: 'Brilho/contraste DDC/CI, HDMI/DP, Hz, Modo Mesa e layouts Ultrawide 21:9.',
+                build: p => {
+                    const g = newGroup(p, 'Modo Mesa');
+                    g.add(switchRow(settings, 'monitores-desk-mode', 'Modo Mesa ativo',
+                        'Mantém o monitor externo principal otimizado para trabalho em mesa'));
+                },
+            },
+            {
+                id: 'notas', title: 'Notas rápidas', icon: 'document-edit-symbolic',
+                desc: 'Bloco de notas rápido na barra com salvamento automático e sincronização na nuvem.',
+            },
+            {
+                id: 'notifications', title: 'Notificações (Sino)', icon: 'preferences-system-notifications-symbolic',
+                desc: 'Não perturbe e lista de notificações no ícone de sino.',
+                build: p => {
+                    const g = newGroup(p, 'Notificações');
+                    g.add(switchRow(settings, 'notifications-in-bell', 'Mover notificações do calendário para o sino',
+                        'Deixa o calendário focado na agenda e concentra alertas no applet de Notificações'));
+                },
+            },
+            {
+                id: 'pomodoro', title: 'Pomodoro & Relógio', icon: 'alarm-symbolic',
+                desc: 'Timer de foco na barra com Não perturbe automático e fuso horário de cidades.',
+                build: p => {
+                    const g = newGroup(p, 'Foco');
+                    g.add(switchRow(settings, 'pomodoro-dnd', 'Ativar Não Perturbe automaticamente durante o Pomodoro'));
+                },
+            },
+            {
+                id: 'devports', title: 'Portas Locais (Dev)', icon: 'utilities-terminal-symbolic',
+                desc: 'Detecta servidores locais (3000, 5173, 8000, 5432…) para abrir, copiar URL ou encerrar PID.',
+            },
+            {
+                id: 'rede', title: 'Rede (Velocidade)', icon: 'network-transmit-receive-symbolic',
+                desc: 'Velocidade de download/upload ao vivo, IP local/público e atalho de VPN.',
+            },
+            {
+                id: 'reuniao', title: 'Reunião (Teams & Meet)', icon: 'audio-input-microphone-symbolic',
+                desc: 'Atalhos para silenciar microfone/câmera e Espelho Rápido (Hand Mirror) de webcam.',
+            },
+            {
+                id: 'session', title: 'Sessão / Desligar', icon: 'system-shutdown-symbolic',
+                desc: 'Bloquear, suspender, reiniciar, desligar, sair e restauração de janelas.',
+                build: p => {
+                    const g = newGroup(p, 'Restauração de sessão');
+                    g.add(switchRow(settings, 'session-restore-enabled', 'Ativar restauração de janelas ao entrar na sessão'));
+                },
+            },
+            {
+                id: 'sound', title: 'Som', icon: 'audio-volume-high-symbolic',
+                desc: 'Controle de volume, microfone, dispositivos de saída/entrada e mixer por aplicativo.',
+            },
+            {
+                id: 'tarefas', title: 'Tarefas (To-Do)', icon: 'checkbox-checked-symbolic',
+                desc: 'Lista de tarefas em Markdown com contador na barra e sincronização pela pasta das Notas.',
+            },
+            {
+                id: 'vpndns', title: 'VPN e DNS', icon: 'network-vpn-symbolic',
+                desc: 'Estado de cada VPN ativa (interface, IP, gateway) e servidores DNS em uso.',
+            },
+            {
+                id: 'whatsapp', title: 'WhatsApp', icon: 'mail-unread-symbolic',
+                desc: 'Mensagens novas lidas das notificações do app e atalho rápido para abrir.',
+            },
+            {
+                id: 'wifi', title: 'Wi-Fi e Rede', icon: 'network-wireless-symbolic',
+                desc: 'Redes Wi-Fi disponíveis, conexão cabeada e alternância rápida de VPN.',
+            },
+        ];
+
+        if (emb['music-pill']) {
+            entries.push({
+                id: 'music-pill',
+                title: 'Music Pill',
+                embeddedPage: emb['music-pill'],
+            });
+        }
+
+        // Garante ordem alfabética rigorosa (pt-BR) para todos os applets
+        entries.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+
+        for (const item of entries) {
+            if (item.embeddedPage) {
+                shell.addAppletPage(item.embeddedPage);
+                continue;
+            }
+            const p = new Adw.PreferencesPage({
+                title: item.title,
+                icon_name: item.icon || 'view-grid-symbolic',
+            });
+            this._appletPresenceGroup(p, settings, item.id, item.desc || '');
+            item.build?.(p);
+            shell.addAppletPage(p);
         }
     }
 }

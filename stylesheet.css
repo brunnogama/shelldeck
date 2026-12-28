@@ -915,6 +915,74 @@
     border-color: rgba(120, 220, 255, 0.78);
     color: #ffffff;
 }
+.sd-add-stack-pop {
+    min-width: 296px;
+    spacing: 8px;
+}
+.sd-add-stack-hdr {
+    spacing: 10px;
+    padding: 2px 2px 4px;
+}
+.sd-add-stack-sec {
+    font-size: 0.72em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.50);
+    padding: 4px 2px 0;
+}
+.sd-stack-ico-grid { spacing: 6px; padding: 2px 0; }
+.sd-stack-ico-row { spacing: 6px; }
+.sd-stack-ico-btn {
+    min-width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.86);
+    padding: 0;
+    transition-duration: 120ms;
+}
+.sd-stack-ico-btn:hover {
+    background-color: rgba(255, 255, 255, 0.17);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+}
+.sd-stack-ico-btn-on {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(120, 220, 255, 0.78);
+    color: #ffffff;
+}
+.sd-add-stack-primary {
+    border-radius: 11px;
+    padding: 8px 12px;
+    background-color: rgba(100, 210, 255, 0.20);
+    border: 1px solid rgba(100, 210, 255, 0.45);
+    color: #ffffff;
+    font-weight: 600;
+    transition-duration: 140ms;
+}
+.sd-add-stack-primary:hover {
+    background-color: rgba(100, 210, 255, 0.32);
+    border-color: rgba(120, 220, 255, 0.75);
+}
+.sd-add-stack-pick-inner { spacing: 8px; }
+.sd-add-stack-folders { spacing: 6px; padding-top: 2px; }
+.sd-add-stack-frow { spacing: 6px; }
+.sd-add-stack-finner { spacing: 8px; }
+.sd-add-stack-fbtn {
+    border-radius: 10px;
+    padding: 7px 10px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: rgba(255, 255, 255, 0.90);
+    font-size: 0.88em;
+    transition-duration: 120ms;
+}
+.sd-add-stack-fbtn:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
 .sd-dock-phone-drop {
     background-color: rgba(100, 210, 255, 0.28);
     border: 1px solid rgba(120, 220, 255, 0.72);
@@ -1374,6 +1442,21 @@
     border-radius: 12px;
     background-color: rgba(100, 210, 255, 0.16);
     border: 1px solid rgba(100, 210, 255, 0.34);
+}
+.sd-sp-hdr-btn {
+    padding: 0;
+    min-width: 30px;
+    min-height: 30px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    transition-duration: 140ms;
+}
+.sd-sp-hdr-btn:hover {
+    background-color: rgba(255, 69, 58, 0.28);
+    border-color: rgba(255, 69, 58, 0.55);
+    color: #ffffff;
 }
 .sd-dw-search {
     background-color: rgba(255, 255, 255, 0.08);
@@ -4446,11 +4529,21 @@
   box-shadow: none !important;
 }
 .notification-banner.sd-notif-compact {
-  border-radius: 999px !important;
-  padding: 4px 12px !important;
-  background-color: rgba(24, 24, 28, 0.78) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 18px !important;
+  padding: 6px 10px !important;
+  background-color: rgba(24, 24, 28, 0.80) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: none !important;
+}
+.notification-banner.sd-notif .notification-buttons-bin,
+.notification-banner.sd-notif-compact .notification-buttons-bin {
+  padding: 4px 12px 10px;
+  spacing: 8px;
+}
+.notification-banner.sd-notif .notification-button,
+.notification-banner.sd-notif-compact .notification-button {
+  border-radius: 10px !important;
+  padding: 5px 14px !important;
 }
 .sd-notif-badge {
   font-size: 10px;
@@ -4751,4 +4844,174 @@
   padding: 0 0 4px 0 !important;
   margin: 0 !important;
   spacing: 6px;
+}
+
+
+/* ================= App Grid Glass & Adaptativo (Ultrawide / Notebook) ================= */
+.sd-ag-search {
+  background-color: rgba(24, 26, 34, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+}
+.sd-ag-search:focus {
+  background-color: rgba(28, 30, 40, 0.78) !important;
+  border-color: rgba(100, 210, 255, 0.55) !important;
+}
+
+.sd-ag-ws-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: rgba(20, 22, 30, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.78em;
+  font-weight: 600;
+  transition-duration: 140ms;
+}
+.sd-ag-ws-pill:hover {
+  background-color: rgba(34, 38, 50, 0.82);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+}
+.sd-ag-ws-pill-active {
+  background-color: rgba(100, 210, 255, 0.24);
+  border-color: rgba(120, 220, 255, 0.72);
+  color: #ffffff;
+}
+.sd-ag-ws-pill-row { spacing: 5px; }
+
+.sd-ag-ws-add {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  background-color: rgba(24, 26, 34, 0.60);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.85);
+  transition-duration: 140ms;
+}
+.sd-ag-ws-add:hover {
+  background-color: rgba(100, 210, 255, 0.26);
+  border-color: rgba(120, 220, 255, 0.72);
+  color: #ffffff;
+}
+
+.sd-ag-cat-bar {
+  spacing: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background-color: rgba(20, 22, 30, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.sd-ag-cat-bar-compact {
+  spacing: 3px;
+  padding: 4px 6px;
+}
+.sd-ag-cat-btn {
+  padding: 5px 13px;
+  border-radius: 999px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.84em;
+  font-weight: 600;
+  transition-duration: 140ms;
+}
+.sd-ag-cat-bar-compact .sd-ag-cat-btn {
+  padding: 4px 9px;
+  font-size: 0.78em;
+}
+.sd-ag-cat-btn:hover {
+  background-color: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+.sd-ag-cat-btn-on {
+  background-color: rgba(100, 210, 255, 0.24);
+  border-color: rgba(120, 220, 255, 0.62);
+  color: #ffffff;
+}
+
+/* Hover estilo VisionOS + rótulos de 2 linhas no App Grid */
+.sd-app-grid .overview-icon {
+  border-radius: 18px;
+  border: 1px solid transparent;
+  transition-duration: 150ms;
+}
+.sd-app-grid .overview-icon:hover,
+.sd-app-grid .overview-icon:focus {
+  background-color: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.20);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+.sd-app-grid .overview-icon-with-label StLabel {
+  max-height: 2.9em;
+  text-align: center;
+}
+
+/* Painéis laterais glass (apenas Ultrawide >= 2560px e 21:9) */
+.sd-ag-side-col {
+  spacing: 14px;
+}
+.sd-ag-side-panel {
+  background-color: rgba(20, 22, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 16px;
+  spacing: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
+}
+.sd-ag-sec-lbl {
+  font-size: 0.72em;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: rgba(255, 255, 255, 0.52);
+  padding: 2px 4px;
+}
+.sd-ag-item-row { spacing: 10px; }
+.sd-ag-item-btn {
+  padding: 7px 10px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.90);
+  font-size: 0.88em;
+  transition-duration: 130ms;
+}
+.sd-ag-item-btn:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.sd-ag-info-card {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  spacing: 3px;
+}
+.sd-ag-info-title {
+  font-weight: 700;
+  font-size: 0.88em;
+  color: #ffffff;
+}
+.sd-ag-muted {
+  font-size: 0.82em;
+  color: rgba(255, 255, 255, 0.66);
+}
+.sd-ag-item-rm {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.36);
+  transition-duration: 120ms;
+}
+.sd-ag-item-rm:hover {
+  background-color: rgba(255, 69, 58, 0.24);
+  border-color: rgba(255, 69, 58, 0.45);
+  color: #ffffff;
 }

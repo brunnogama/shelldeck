@@ -122,6 +122,9 @@ if command -v gnome-extensions >/dev/null; then
     "gnome-ui-tune@itstime.tech"
     "bettertrayicons@dev.br"
     "copyous@boerdereinar.dev"
+    "app-hider@lynith.dev"
+    "AlphabeticalAppGrid@stuarthayhurst"
+    "editdesktopfiles@dannflower"
   )
   for ext in "${CONFLICTS[@]}"; do
     if gnome-extensions info "$ext" >/dev/null 2>&1; then

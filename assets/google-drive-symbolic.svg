@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <g fill="#bebebe">
+    <path d="M5.45 2.0h5.1l4.95 8.55-2.55 4.45H3.05L.5 10.55 5.45 2.0zm.85 1.5L2.25 10.5l1.65 2.9h8.2l1.65-2.9L9.7 3.5H6.3z" opacity="0"/>
+    <!-- Triângulo clássico do Google Drive em formato symbolic -->
+    <polygon points="5.35,2 10.65,2 15.2,9.85 10.0,9.85"/>
+    <polygon points="4.55,2.55 7.2,7.15 2.65,15 0.0,10.4"/>
+    <polygon points="6.1,10.7 15.2,10.7 12.6,15 3.5,15"/>
+  </g>
+</svg>

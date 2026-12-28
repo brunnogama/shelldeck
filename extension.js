@@ -12,8 +12,10 @@ import {CalendarTweaks} from './lib/calendar.js';
 import {EmbeddedExtensions} from './lib/embedded.js';
 import {publishGdmStatus} from './lib/gdmStatusSync.js';
 import {closeHttp} from './lib/http.js';
+import {getHwProfile, resetHwProfile} from './lib/hwProfile.js';
 
 import {CommandPaletteController} from './lib/commandPalette.js';
+import {AppGridEnhancer} from './lib/appGridEnhancer.js';
 import {CursorKeycasterController} from './lib/cursorKeycaster.js';
 import {DesktopClockController} from './lib/desktopClock.js';
 import {DesktopWidgetsController} from './lib/desktopWidgets.js';
@@ -110,13 +112,15 @@ export default class PainelTopoExtension extends Extension {
         this._applyStyle();
 
         // Evita o "pisca" dos ícones padrão e da dock padrão do GNOME no login
+        // (usa opacity=0 + height=0 + reactive=false sem .hide() para evitar erros de alocação do dash-label no GNOME 51)
         this._qsContainer = Main.panel.statusArea.quickSettings?.container ?? null;
         this._qsContainer?.set_opacity(0);
         if (this._settings.get_boolean('dock-enabled') && Main.overview.dash) {
             Main.overview.dash.opacity = 0;
-            Main.overview.dash.hide();
+            Main.overview.dash.reactive = false;
             Main.overview.dash.set_height(0);
         }
+        getHwProfile(true);
 
         this._whenPanelReady(() => this._start().catch(e => {
             console.error(`[meny] falha inesperada ao iniciar: ${e}\n${e?.stack ?? ''}`);
@@ -404,6 +408,13 @@ export default class PainelTopoExtension extends Extension {
                 if (!cur.includes('iptv'))
                     this._settings.set_strv('applets', [...cur, 'iptv']);
             }
+            // ativa o applet Google Drive automaticamente uma vez
+            if (!this._settings.get_boolean('gdrive-migrated')) {
+                this._settings.set_boolean('gdrive-migrated', true);
+                const cur = this._settings.get_strv('applets');
+                if (!cur.includes('gdrive'))
+                    this._settings.set_strv('applets', [...cur, 'gdrive']);
+            }
             // os applets "Tela e energia" e "Saúde da bateria" foram fundidos ao de Energia (bateria)
             {
                 const cur = this._settings.get_strv('applets');
@@ -463,6 +474,7 @@ export default class PainelTopoExtension extends Extension {
             gemini: ['./lib/geminiApplet.js', 'GeminiApplet'],
             devports: ['./lib/devPortsApplet.js', 'DevPortsApplet'],
             iptv: ['./lib/iptvApplet.js', 'IptvApplet'],
+            gdrive: ['./lib/gdriveApplet.js', 'GdriveApplet'],
         };
         for (const [id, [path, cls]] of Object.entries(LAZY)) {
             if (!wanted.includes(id))
@@ -563,6 +575,12 @@ export default class PainelTopoExtension extends Extension {
             this._workspaceEnv.enable();
         } catch (e) {
             console.error(`[meny] workspace env: ${e.message}`);
+        }
+        try {
+            this._appGridEnhancer = new AppGridEnhancer(this._settings, this.dir);
+            this._appGridEnhancer.enable();
+        } catch (e) {
+            console.error(`[meny] app grid enhancer: ${e.message}`);
         }
         try {
             this._desktopClock = new DesktopClockController(this._settings, this.dir);
@@ -746,6 +764,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_livePill');
         safeKill('_hudOsd');
         safeKill('_desktopClock');
+        safeKill('_appGridEnhancer');
         safeKill('_workspaceEnv');
         safeKill('_dock');
         safeKill('_geminiOverlay');
@@ -778,6 +797,7 @@ export default class PainelTopoExtension extends Extension {
         this._qsContainer = null;
         if (Main.overview.dash) {
             Main.overview.dash.opacity = 255;
+            Main.overview.dash.reactive = true;
             Main.overview.dash.set_height(-1);
             Main.overview.dash.show();
         }
@@ -789,6 +809,7 @@ export default class PainelTopoExtension extends Extension {
         }
         this._stop();
         closeHttp();
+        resetHwProfile();
         this._settings = null;
     }
 }
