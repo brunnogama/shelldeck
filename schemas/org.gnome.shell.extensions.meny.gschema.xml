@@ -1182,6 +1182,10 @@
       <default>true</default>
       <summary>Ordenar a grade de aplicativos em ordem alfabética automaticamente</summary>
     </key>
+    <key name="appgrid-show-favorites" type="b">
+      <default>true</default>
+      <summary>Manter aplicativos favoritos/fixados visíveis na grade de aplicativos e pastas</summary>
+    </key>
     <key name="appgrid-folders-first" type="b">
       <default>true</default>
       <summary>Manter pastas de aplicativos antes dos ícones soltos na ordem alfabética</summary>

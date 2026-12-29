@@ -3205,6 +3205,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Incorpora ordem alfabética automática, ocultar apps, editar arquivos .desktop, pílulas nas áreas de trabalho, filtros de categoria e painéis laterais glass exclusivos para Ultrawide.');
         gAg.add(switchRow(settings, 'appgrid-alphabetical', 'Ordenar grade de aplicativos em ordem alfabética',
             'Substitui Alphabetical App Grid automaticamente (A–Z)'));
+        gAg.add(switchRow(settings, 'appgrid-show-favorites', 'Manter aplicativos favoritos na grade de apps',
+            'Mantém apps fixados na Dock visíveis também no App Grid e dentro das pastas (substitui Keep Pinned Apps in AppGrid)'));
         gAg.add(switchRow(settings, 'appgrid-folders-first', 'Manter pastas de aplicativos primeiro',
             'Exibe pastas antes dos ícones soltos na ordenação alfabética'));
         gAg.add(switchRow(settings, 'appgrid-edit-desktop', 'Opção "Editar arquivo .desktop" no botão direito',
