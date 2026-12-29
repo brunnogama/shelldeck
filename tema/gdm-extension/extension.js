@@ -1791,8 +1791,25 @@ export default class ShellDeckGdmExtension extends Extension {
                     av.remove_style_class_name('sd-gdm-avatar-ok');
                     if (st === 1 || st === 5) // VERIFYING / VERIFICATION_IN_PROGRESS
                         av.add_style_class_name('sd-gdm-avatar-verifying');
-                    else if (st === 3) // VERIFICATION_SUCCEEDED
+                    else if (st === 3) { // VERIFICATION_SUCCEEDED
                         av.add_style_class_name('sd-gdm-avatar-ok');
+                        // Transição fluida para o desktop: apaga apenas os campos de login mantendo relógio e papel de parede estáveis
+                        const fadeOut = actor => {
+                            if (!actor || !actor.visible) return;
+                            try {
+                                actor.ease({
+                                    opacity: 0,
+                                    duration: 220,
+                                    mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+                                });
+                            } catch (_e) {}
+                        };
+                        fadeOut(ap);
+                        fadeOut(this._pillsRow);
+                        fadeOut(this._mediaBox);
+                        fadeOut(this._userPicker);
+                        fadeOut(dialog._bottomButtonGroup);
+                    }
                     else if (st === 2) // VERIFICATION_FAILED
                         flashAvatarError();
                 };

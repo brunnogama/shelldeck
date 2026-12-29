@@ -160,54 +160,51 @@ export default class PainelTopoExtension extends Extension {
         Main.overview.runStartupAnimation = async function () {
             self._restoreFluidStartup();
             const lm = Main.layoutManager;
-            const uiGroup = lm.uiGroup;
             const panelBox = lm.panelBox;
-            const mon = lm.primaryMonitor;
+            const dockBox = self._dock?._box ?? null;
             const panelH = Math.max(panelBox?.height || 36, 32);
 
+            // Mantém papel de parede e relógio do desktop 100% estáveis (sem fade do uiGroup nem abertura de workspaces):
+            // apenas a barra superior e a dock surgem suavemente.
             try {
-                if (mon && global.screen_width > 0 && global.screen_height > 0) {
-                    const px = (mon.x + mon.width / 2) / global.screen_width;
-                    const py = (mon.y + mon.height / 2) / global.screen_height;
-                    uiGroup.set_pivot_point(px, py);
-                }
-                uiGroup.set({
-                    opacity: 0,
-                    scale_x: 1.035,
-                    scale_y: 1.035,
-                });
                 if (panelBox) {
                     panelBox.set({
                         opacity: 0,
                         translation_y: -panelH,
                     });
                 }
+                if (dockBox) {
+                    dockBox.set({
+                        opacity: 0,
+                        translation_y: 32,
+                    });
+                }
 
-                const anims = [
-                    uiGroup.easeAsync({
-                        opacity: 255,
-                        scale_x: 1,
-                        scale_y: 1,
-                        duration: 540,
-                        mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
-                    }).catch(() => {}),
-                ];
+                const anims = [];
                 if (panelBox) {
                     anims.push(panelBox.easeAsync({
                         opacity: 255,
                         translation_y: 0,
-                        duration: 480,
+                        duration: 420,
                         mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
                     }).catch(() => {}));
                 }
-                await Promise.all(anims);
+                if (dockBox) {
+                    anims.push(dockBox.easeAsync({
+                        opacity: 255,
+                        translation_y: 0,
+                        duration: 460,
+                        mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+                    }).catch(() => {}));
+                }
+                if (anims.length)
+                    await Promise.all(anims);
             } finally {
                 try {
-                    uiGroup.set({opacity: 255, scale_x: 1, scale_y: 1});
-                    uiGroup.set_pivot_point(0, 0);
+                    panelBox?.set({opacity: 255, translation_y: 0});
                 } catch (_e) {}
                 try {
-                    panelBox?.set({opacity: 255, translation_y: 0});
+                    dockBox?.set({opacity: 255, translation_y: 0});
                 } catch (_e) {}
             }
         };
