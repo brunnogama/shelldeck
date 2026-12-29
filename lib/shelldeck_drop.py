@@ -598,7 +598,7 @@ class DropDaemon:
 
     def write_status(self, force=False):
         now = time.time()
-        if not force and (now - self._last_status_write) < 0.25:
+        if not force and (now - self._last_status_write) < 0.12:
             return
         with self.lock:
             self._last_status_write = now
