@@ -39,6 +39,7 @@ const APPLETS = [
     ['monitores', 'Monitores externos e Ultrawide', 'Só aparece com monitor conectado: brilho, contraste, HDMI/DP (DDC/CI), Hz, Modo Mesa e layouts Ultrawide 21:9 + Modo Foco'],
     ['pomodoro', 'Pomodoro e relógio mundial', 'Timer de foco na barra com Não perturbe automático e fuso horário de cidades'],
     ['downloads', 'Downloads', 'Arquivos em andamento e recentes da pasta Downloads, com aviso ao concluir'],
+    ['landrop', 'Transferência LAN (Fedora ↔ Fedora)', 'Descoberta automática na rede local, envio de qualquer arquivo/pasta e menu "Enviar para" no Nautilus'],
     ['gdrive', 'Google Drive', 'Sincronização bidirecional via rclone com pastas sob demanda (offline / apenas online) e links rápidos'],
     ['discos', 'Discos e montagens', 'Pendrives, HDs externos, montagens de rede com ejeção em 1 clique e espaço livre'],
     ['containers', 'Containers e serviços', 'Containers Podman/Docker e serviços systemd favoritos com ligar/parar'],
@@ -661,6 +662,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             monitores: 'video-display-symbolic',
             pomodoro: 'alarm-symbolic',
             downloads: 'folder-download-symbolic',
+            landrop: 'send-to-symbolic',
             gdrive: 'folder-remote-symbolic',
             discos: 'drive-removable-media-symbolic',
             containers: 'application-x-executable-symbolic',
@@ -1052,6 +1054,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Popover rápido com os arquivos mais recentes da pasta Downloads'));
         g2.add(switchRow(settings, 'dock-show-phone', 'Drop Zone do Celular',
             'Ao lado esquerdo da Lixeira: clique para espelhar ou arraste arquivos para enviar via Taildrop'));
+        g2.add(switchRow(settings, 'dock-show-landrop', 'Stack — Transferência LAN (Fedora ↔ Fedora)',
+            'Clique para ver PCs detectados e arquivos recebidos, ou arraste arquivos para enviar'));
         g2.add(switchRow(settings, 'dock-show-trash', 'Lixeira Inteligente',
             'Contador ao vivo, esvaziar no clique direito e arrastar arquivos para excluir'));
 
@@ -3740,6 +3744,158 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         });
     }
 
+    _buildLanDrop(page, settings) {
+        const helperPath = this.dir.get_child('lib').get_child('shelldeck_drop.py').get_path();
+        let lastStatus = {};
+
+        const runHelper = (args, onDone = null) => {
+            try {
+                const proc = Gio.Subprocess.new(
+                    ['python3', helperPath, ...args],
+                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+                proc.communicate_utf8_async(null, null, (p, res) => {
+                    let ok = false, out = '', err = '';
+                    try {
+                        [, out, err] = p.communicate_utf8_finish(res);
+                        ok = p.get_successful();
+                    } catch (e) {
+                        err = e.message;
+                    }
+                    onDone?.(ok, out ?? '', err ?? '');
+                });
+            } catch (e) {
+                onDone?.(false, '', e.message);
+            }
+        };
+
+        const gSvc = newGroup(page, 'Serviço e Descoberta LAN',
+            'Transfere qualquer arquivo ou pasta entre PCs Fedora na mesma rede sem nuvem ou configuração manual.');
+
+        const statusRow = new Adw.ActionRow({
+            title: 'Status do serviço',
+            subtitle: 'Verificando…',
+        });
+        const toggleBtn = new Gtk.Button({
+            label: 'Ativar',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['suggested-action'],
+        });
+        toggleBtn.connect('clicked', () => {
+            const cmd = lastStatus.running ? 'stop' : 'setup';
+            runHelper([cmd], () => refresh());
+        });
+        statusRow.add_suffix(toggleBtn);
+        gSvc.add(statusRow);
+
+        gSvc.add(switchRow(settings, 'landrop-autostart', 'Iniciar automaticamente com o ShellDeck',
+            'Mantém a descoberta LAN e o receptor ativos em segundo plano'));
+
+        const gCfg = newGroup(page, 'Identificação e Recebimento');
+
+        const nameRow = new Adw.EntryRow({
+            title: 'Nome deste computador na rede',
+            show_apply_button: true,
+        });
+        nameRow.connect('apply', () => {
+            const val = nameRow.text.trim();
+            if (val)
+                runHelper(['set-name', val], () => refresh());
+        });
+        gCfg.add(nameRow);
+
+        const dirRow = new Adw.EntryRow({
+            title: 'Pasta de destino dos arquivos recebidos',
+            show_apply_button: true,
+        });
+        dirRow.connect('apply', () => {
+            const val = dirRow.text.trim();
+            if (val)
+                runHelper(['set-save-dir', val], () => refresh());
+        });
+        gCfg.add(dirRow);
+
+        let syncing = false;
+        const autoRow = new Adw.SwitchRow({
+            title: 'Aceitar arquivos automaticamente',
+            subtitle: 'Salva arquivos recebidos de outros PCs Fedora sem precisar confirmar',
+        });
+        autoRow.connect('notify::active', () => {
+            if (syncing)
+                return;
+            runHelper(['set-auto-accept', autoRow.active ? 'true' : 'false'], () => refresh());
+        });
+        gCfg.add(autoRow);
+
+        const gNaut = newGroup(page, 'Integração com o Arquivos (Nautilus)',
+            'Permite clicar com o botão direito em qualquer arquivo ou pasta e enviar diretamente para o outro Fedora.');
+
+        const nautRow = new Adw.ActionRow({
+            title: 'Menu "Enviar para" no Nautilus',
+            subtitle: 'Verificando…',
+        });
+        const nautBtn = new Gtk.Button({
+            label: 'Reinstalar',
+            valign: Gtk.Align.CENTER,
+        });
+        nautBtn.connect('clicked', () => {
+            runHelper(['install-nautilus'], () => refresh());
+        });
+        nautRow.add_suffix(nautBtn);
+        gNaut.add(nautRow);
+
+        const scriptsRow = new Adw.SwitchRow({
+            title: 'Scripts dinâmicos do Nautilus (Scripts → Enviar para)',
+            subtitle: 'Funciona nativamente sem pacotes extras e lista os PCs detectados',
+        });
+        scriptsRow.connect('notify::active', () => {
+            if (syncing)
+                return;
+            runHelper(['set-nautilus-scripts', scriptsRow.active ? 'true' : 'false'], () => refresh());
+        });
+        gNaut.add(scriptsRow);
+
+        const refresh = () => {
+            runHelper(['status'], (ok, out) => {
+                if (!ok)
+                    return;
+                try {
+                    lastStatus = JSON.parse(out || '{}');
+                } catch (_e) {
+                    return;
+                }
+                syncing = true;
+                try {
+                    const running = Boolean(lastStatus.running);
+                    const ips = (lastStatus.local_ips ?? []).join(', ') || 'sem IP LAN';
+                    const peersN = (lastStatus.peers ?? []).length;
+                    statusRow.subtitle = running
+                        ? `Ativo na porta ${lastStatus.port} (${ips}) · ${peersN} PC(s) detectado(s)`
+                        : 'Parado';
+                    toggleBtn.label = running ? 'Parar' : 'Ativar';
+                    if (running) {
+                        toggleBtn.remove_css_class('suggested-action');
+                        toggleBtn.add_css_class('destructive-action');
+                    } else {
+                        toggleBtn.remove_css_class('destructive-action');
+                        toggleBtn.add_css_class('suggested-action');
+                    }
+                    if (lastStatus.device_name && !nameRow.has_focus)
+                        nameRow.text = lastStatus.device_name;
+                    if (lastStatus.save_dir && !dirRow.has_focus)
+                        dirRow.text = lastStatus.save_dir;
+                    autoRow.active = Boolean(lastStatus.auto_accept);
+                    scriptsRow.active = Boolean(lastStatus.nautilus_scripts);
+                    nautRow.subtitle = lastStatus.nautilus_python
+                        ? 'Extensão nautilus-python ativa (menu direto no clique direito) + Scripts'
+                        : 'Scripts nativos ativos (Clique direito → Scripts → Enviar para). Instale nautilus-python para menu direto.';
+                } finally {
+                    syncing = false;
+                }
+            });
+        };
+        refresh();
+    }
+
     _buildGdrive(page, settings) {
         const helperPath = this.dir.get_child('lib').get_child('shelldeck_gdrive.py').get_path();
         const defaultFolder = GLib.build_filenamev([GLib.get_home_dir(), 'Google Drive']);
@@ -4235,6 +4391,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 id: 'gdrive', title: 'Google Drive', icon: 'folder-remote-symbolic',
                 desc: 'Sincronização bidirecional via rclone com pastas sob demanda (offline / apenas online).',
                 build: p => this._buildGdrive(p, settings),
+            },
+            {
+                id: 'landrop', title: 'Transferência LAN', icon: 'send-to-symbolic',
+                desc: 'Envie qualquer arquivo ou pasta entre computadores Fedora na rede local, direto da barra ou pelo botão direito no Nautilus.',
+                build: p => this._buildLanDrop(p, settings),
             },
             {
                 id: 'iptv', title: 'IPTV & Player PiP', icon: 'tv-symbolic',

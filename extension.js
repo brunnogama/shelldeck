@@ -427,6 +427,13 @@ export default class PainelTopoExtension extends Extension {
                 if (!cur.includes('gdrive'))
                     this._settings.set_strv('applets', [...cur, 'gdrive']);
             }
+            // ativa o applet Transferência LAN (Fedora ↔ Fedora) automaticamente uma vez
+            if (!this._settings.get_boolean('landrop-migrated')) {
+                this._settings.set_boolean('landrop-migrated', true);
+                const cur = this._settings.get_strv('applets');
+                if (!cur.includes('landrop'))
+                    this._settings.set_strv('applets', [...cur, 'landrop']);
+            }
             // os applets "Tela e energia" e "Saúde da bateria" foram fundidos ao de Energia (bateria)
             {
                 const cur = this._settings.get_strv('applets');
@@ -487,6 +494,7 @@ export default class PainelTopoExtension extends Extension {
             devports: ['./lib/devPortsApplet.js', 'DevPortsApplet'],
             iptv: ['./lib/iptvApplet.js', 'IptvApplet'],
             gdrive: ['./lib/gdriveApplet.js', 'GdriveApplet'],
+            landrop: ['./lib/lanDropApplet.js', 'LanDropApplet'],
         };
         for (const [id, [path, cls]] of Object.entries(LAZY)) {
             if (!wanted.includes(id))
@@ -514,6 +522,7 @@ export default class PainelTopoExtension extends Extension {
             gemini: null,
             playDownloadFly: gicon => this._dock?.playDownloadFly?.(gicon) ?? false,
             toggleSidePanel: () => this._sidePanel?.triggerFromCorner(),
+            toggleLanDrop: () => this._manager?.applets?.find(a => a.appletId === 'landrop')?.menu?.toggle(),
             toggleCinema: () => {
                 const mon = this._manager?.applets?.find(a => a.appletId === 'monitores');
                 if (mon) mon._setCinema(!mon._curtain?.active);

@@ -32,6 +32,8 @@ Recommends:     ddcutil
 Recommends:     iproute
 Recommends:     psmisc
 Recommends:     NetworkManager
+Recommends:     avahi-tools
+Recommends:     nautilus-python
 
 %description
 ShellDeck transforma o GNOME Shell (Fedora Wayland) numa área de trabalho

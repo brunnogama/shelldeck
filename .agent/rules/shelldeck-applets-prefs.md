@@ -1,14 +1,20 @@
-# Convenção de Applets do ShellDeck
+# Convenção Completa de Recursos do ShellDeck
 
-Sempre que um novo applet for criado ou incorporado à extensão ShellDeck (`meny@brunogama`):
+Sempre que um novo recurso, applet, widget ou módulo for criado ou incorporado à extensão ShellDeck (`meny@brunogama`) — **mesmo que o usuário peça apenas "um applet", "um widget" ou "um stack"** — ele **DEVE ser entregue completo em TODAS as superfícies do ShellDeck**:
 
-1. **Registro na seção Applets das Preferências (`prefs.js`):**
-   - Todo applet **DEVE** ter sua própria entrada no submenu **Applets** dentro de `_buildAllAppletsSubmenu(shell, settings, emb)` em `prefs.js`, com título, ícone simbólico, descrição e suas configurações específicas (além do grupo padrão `_appletPresenceGroup` para ligar/desligar na barra e modo dinâmico).
-   - A lista de applets no submenu **Applets** deve permanecer **sempre em ordem alfabética (`pt-BR`)** (garantida pelo `.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'))`).
-2. **Registro na Galeria de Applets (`lib/appletManager.js`):**
-   - Todo applet também deve constar em `APPLET_CATALOG` (com `id`, `title`, `cat`, `desc`, `icon`, `color`) para aparecer na janela **Galeria de Applets** ao clicar com o botão direito na barra superior.
-3. **Registro na lista `APPLETS` (`prefs.js`) e em `LAZY` (`extension.js`):**
-   - Manter sincronizado em `APPLETS` (`prefs.js`), `LAZY` (`extension.js`) e `order` (`lib/appletManager.js`).
-4. **Padrão visual dos menus de Applets (`MenuCard`):**
-   - Ações principais do applet (atualizar/sincronizar, abrir pasta/app, abrir na web, configurações, desconectar/limpar, etc.) **DEVEM** ser botões circulares **apenas com ícone** no lado direito do bloco de título (`this._card.addAction(iconName, accessibleName, callback)` com classe `sd-card-ico-btn`, `sd-card-ico-btn-on` ou `sd-card-ico-btn-danger`).
-   - **NÃO** criar blocos separados de botões largos com texto abaixo do cabeçalho `MenuCard` para essas ações.
+1. **Applet na Barra Superior (`lib/*Applet.js`, `extension.js`, `lib/appletManager.js`, `prefs.js`):**
+   - Registrar em `LAZY` (`extension.js`), `order` e `APPLET_CATALOG` (`lib/appletManager.js` — Galeria de Applets) e `APPLETS` + `APPLET_ICONS` (`prefs.js`).
+   - Ter sua própria entrada no submenu **Applets** dentro de `_buildAllAppletsSubmenu(shell, settings, emb)` em `prefs.js`, em **ordem alfabética (`pt-BR`)**, com configurações específicas e presença na barra.
+   - **Padrão visual `MenuCard`:** ações principais do cabeçalho **DEVEM** ser botões circulares apenas com ícone à direita (`this._card.addAction(iconName, accessibleName, callback)` com `sd-card-ico-btn`, `sd-card-ico-btn-on` ou `sd-card-ico-btn-danger`). **NÃO** criar blocos separados de botões largos com texto abaixo do `MenuCard` para essas ações.
+
+2. **Stack / Utilitário na Dock (`lib/dock.js`, `lib/stackIcons.js`, `schemas/`, `prefs.js`):**
+   - Expor como Stack/Drop Zone na ilha de Stacks da Dock (com chave `dock-show-<id>` no GSettings e interruptor em Preferências → Dock), incluindo clique esquerdo (popover/menu), clique direito (atalhos rápidos), badge ao vivo e drag-and-drop quando envolver arquivos/conteúdo.
+
+3. **Widget no Painel Lateral (`lib/sidePanel.js`):**
+   - Registrar em `SIDE_CARDS` e `_getRenderers()` com um cartão interativo (`_card<Nome>`) mostrando estado ao vivo e ações rápidas.
+
+4. **Widget no Desktop (`lib/desktopWidgets.js`):**
+   - Registrar em `PICKER_WIDGETS` (categoria, título, descrição, ícone e cor) para aparecer ao clicar com o botão direito na área de trabalho → **+ Widgets** (reaproveitando o renderizador do `sidePanel.js`).
+
+5. **Paleta de Comandos (`lib/commandPalette.js`) e Instalador (`instalar.sh`, `packaging/*.spec`):**
+   - Incluir ações rápidas pesquisáveis na Paleta de Comandos (`Super+Space`) e declarar eventuais dependências recomendadas no instalador e no `.spec`.

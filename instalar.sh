@@ -102,6 +102,8 @@ if [ "$SKIP_PKGS" -eq 0 ] && command -v dnf >/dev/null; then
     iproute
     psmisc
     NetworkManager
+    avahi-tools
+    nautilus-python
   )
   GALAXY_PKGS=(
     android-tools
