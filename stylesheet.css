@@ -1194,7 +1194,10 @@
     border-color: rgba(255, 255, 255, 0.24);
     color: #ffffff;
 }
-.sd-galaxy-body { spacing: 8px; }
+.sd-galaxy-body {
+    spacing: 8px;
+    padding-right: 10px;
+}
 .sd-galaxy-card {
     background-color: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.10);
@@ -1228,15 +1231,22 @@
 .sd-galaxy-ring-lbl { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.88); }
 .sd-galaxy-ring-sub { font-size: 10px; color: rgba(255, 255, 255, 0.56); }
 .sd-galaxy-status { font-size: 0.80em; font-weight: 600; color: rgba(255, 255, 255, 0.76); padding: 0 2px; }
-.sd-galaxy-subhdr { font-size: 0.76em; font-weight: 700; color: rgba(255, 255, 255, 0.60); padding: 2px 2px 0; }
-.sd-galaxy-hint { font-size: 0.75em; color: rgba(255, 255, 255, 0.55); padding: 0 2px; }
+.sd-galaxy-subhdr {
+    font-size: 0.76em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.58);
+    padding: 8px 2px 2px;
+    letter-spacing: 0.3px;
+}
+.sd-galaxy-hint { font-size: 0.75em; color: rgba(255, 255, 255, 0.55); padding: 2px 2px; }
 .sd-galaxy-tile-row { spacing: 8px; }
 .sd-galaxy-tile {
     border-radius: 14px;
-    padding: 10px 8px;
+    min-height: 68px;
+    padding: 10px 6px;
     background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    color: rgba(255, 255, 255, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.92);
     transition-duration: 140ms;
 }
 .sd-galaxy-tile:hover {
@@ -1244,17 +1254,31 @@
     border-color: rgba(255, 255, 255, 0.22);
 }
 .sd-galaxy-tile-on {
-    background-color: rgba(100, 210, 255, 0.20);
+    background-color: rgba(100, 210, 255, 0.18);
     border-color: rgba(100, 210, 255, 0.52);
     color: #ffffff;
 }
-.sd-galaxy-tile-inner { spacing: 5px; }
-.sd-galaxy-tile-lbl { font-size: 0.80em; font-weight: 600; }
-.sd-galaxy-pill-row { spacing: 6px; }
-.sd-galaxy-mini-inner { spacing: 5px; }
+.sd-galaxy-tile-inner { spacing: 6px; }
+.sd-galaxy-tile-ic {
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.09);
+}
+.sd-galaxy-tile-ic-on {
+    background-color: rgba(100, 210, 255, 0.30);
+}
+.sd-galaxy-tile-lbl {
+    font-size: 0.79em;
+    font-weight: 600;
+    padding-top: 1px;
+}
+.sd-galaxy-pill-row { spacing: 7px; }
+.sd-galaxy-mini-inner { spacing: 6px; }
 .sd-galaxy-pill {
-    border-radius: 12px;
-    padding: 7px 10px;
+    border-radius: 11px;
+    min-height: 32px;
+    padding: 6px 10px;
     font-size: 0.78em;
     font-weight: 600;
     background-color: rgba(255, 255, 255, 0.08);
@@ -1330,6 +1354,20 @@
 /* Galaxy Book Experience (Quick Share, Chamadas, Notificações, Galeria, Multi Control) */
 .sd-galaxy-scroll {
     max-height: 540px;
+}
+.sd-galaxy-scroll StScrollBar {
+    padding: 0 0 0 4px;
+}
+.sd-galaxy-scroll StScrollBar StBin#trough {
+    background-color: transparent;
+}
+.sd-galaxy-scroll StScrollBar StButton#vhandle {
+    background-color: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    margin: 2px 0;
+}
+.sd-galaxy-scroll StScrollBar StButton#vhandle:hover {
+    background-color: rgba(255, 255, 255, 0.38);
 }
 .sd-galaxy-qs-popup,
 .sd-galaxy-call-popup {
@@ -5014,4 +5052,154 @@
   background-color: rgba(255, 69, 58, 0.24);
   border-color: rgba(255, 69, 58, 0.45);
   color: #ffffff;
+}
+
+/* ── Notificações Personalizadas no Topo Centro (estética sóbria gnome-blur) */
+.sd-comm-wrap {
+    border-radius: 24px;
+    background-color: rgba(24, 24, 28, 0.86);
+    border: none;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+.sd-comm-wrap.sd-comm-wa,
+.sd-comm-wrap.sd-comm-chat,
+.sd-comm-wrap.sd-comm-mail,
+.sd-comm-wrap.sd-comm-vip,
+.sd-comm-wrap.sd-comm-cal,
+.sd-comm-wrap.sd-comm-ai,
+.sd-comm-wrap.sd-comm-sys {
+    background-color: rgba(24, 24, 28, 0.86);
+}
+/* Diferenciação visual dos 5 estilos (raios exatamente sincronizados com o Cairo) */
+.sd-comm-wrap.sd-comm-s-unfold {
+    border-radius: 24px;
+}
+.sd-comm-wrap.sd-comm-s-ribbon {
+    border-radius: 12px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44);
+}
+.sd-comm-wrap.sd-comm-s-pulse {
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+}
+.sd-comm-wrap.sd-comm-s-twostage {
+    border-radius: 18px;
+}
+.sd-comm-wrap.sd-comm-s-twostage .sd-comm-content {
+    padding: 3px 12px 3px 4px;
+}
+.sd-comm-wrap.sd-comm-s-livepill {
+    border-radius: 24px;
+    background-color: rgba(14, 14, 17, 0.94);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.56);
+}
+.sd-comm-inner {
+    spacing: 0;
+}
+.sd-comm-icon-wrap {
+    padding: 0;
+}
+.sd-comm-icon {
+    icon-size: 20px;
+}
+.sd-comm-dot {
+    border-radius: 9999px;
+    margin: 9px 9px 0 0;
+    border: 1px solid rgba(16, 18, 25, 0.9);
+}
+.sd-comm-count {
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-size: 0.68em;
+    font-weight: 800;
+    border-radius: 9999px;
+    padding: 1px 5px;
+    margin: 0 5px 5px 0;
+}
+.sd-comm-content {
+    padding: 6px 12px 6px 4px;
+    spacing: 2px;
+}
+.sd-comm-header {
+    spacing: 6px;
+}
+.sd-comm-title {
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 0.88em;
+    font-weight: 700;
+}
+.sd-comm-tag {
+    font-size: 0.70em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.66);
+    padding: 1px 7px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.sd-comm-close {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 0;
+}
+.sd-comm-close:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-comm-body {
+    color: rgba(255, 255, 255, 0.80);
+    font-size: 0.80em;
+}
+.sd-comm-body-muted {
+    color: rgba(255, 255, 255, 0.50);
+    font-style: italic;
+}
+.sd-comm-actions {
+    spacing: 6px;
+    margin-top: 6px;
+}
+.sd-comm-act-btn {
+    border-radius: 9999px;
+    padding: 3px 11px;
+    font-size: 0.76em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.sd-comm-act-btn:hover {
+    background-color: rgba(255, 255, 255, 0.17);
+}
+.sd-comm-act-primary {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-comm-act-primary:hover {
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* ── Edge Stash — Abas Laterais Translúcidas (gnome-blur) ───────────────── */
+.sd-edge-stash-rail {
+    spacing: 6px;
+}
+.sd-edge-stash-tab {
+    background-color: rgba(24, 24, 28, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    padding: 6px;
+    transition-duration: 140ms;
+}
+.sd-edge-stash-right .sd-edge-stash-tab {
+    border-radius: 12px 0 0 12px;
+    border-right-width: 0;
+}
+.sd-edge-stash-left .sd-edge-stash-tab {
+    border-radius: 0 12px 12px 0;
+    border-left-width: 0;
+}
+.sd-edge-stash-tab:hover {
+    background-color: rgba(38, 40, 48, 0.94);
+    border-color: rgba(255, 255, 255, 0.24);
 }

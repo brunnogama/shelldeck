@@ -10,6 +10,19 @@
 .sd-gdm-seamless {
     background-color: transparent;
 }
+/* Oculta visualmente a lista nativa de usuários desde o 1º frame do GDM (substituída pelo seletor/prompt inferior) */
+.login-dialog-user-selection-box,
+.login-dialog-user-selection-box * {
+    max-height: 0px;
+    height: 0px;
+    padding: 0;
+    margin: 0;
+    color: transparent;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    text-shadow: none;
+}
 
 /* Fila de pílulas flutuantes (Clima · E-mails · Agenda · Bateria) */
 .sd-gdm-pills-row {
