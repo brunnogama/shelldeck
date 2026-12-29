@@ -18,3 +18,8 @@ Sempre que um novo recurso, applet, widget ou módulo for criado ou incorporado 
 
 5. **Paleta de Comandos (`lib/commandPalette.js`) e Instalador (`instalar.sh`, `packaging/*.spec`):**
    - Incluir ações rápidas pesquisáveis na Paleta de Comandos (`Super+Space`) e declarar eventuais dependências recomendadas no instalador e no `.spec`.
+
+6. **Definição de "Área Dinâmica da Topbar":**
+   - A **área dinâmica da topbar** é o espaço horizontal **dentro da própria barra superior (`Main.panel`)**, centralizado no vão entre o bloco central (`Main.panel._centerBox` — Relógio/Clima) e o bloco direito (`Main.panel._rightBox` — applets da direita), onde ficam o `_dynDock` (`sd-dynamic-dock`) e a Ilha Dinâmica (`LivePill`).
+   - **NUNCA** posicionar pílulas/notificações dinâmicas da topbar flutuando abaixo da barra quando houver espaço nesse vão; elas devem ficar alinhadas verticalmente dentro da própria topbar, com altura confortável e boa largura em monitores widescreen/ultrawide.
+

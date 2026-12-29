@@ -1869,26 +1869,27 @@
 
 /* ── Experiência & UI Avançada (gnome-blur) ─────────────────────────────── */
 
-/* 1. Ilha Dinâmica no Topo ("Live Pill") */
+/* 1. Ilha Dinâmica no Topo ("Live Pill") — integrada na área dinâmica da topbar */
 .sd-live-pill-wrap {
     border-radius: 9999px;
-    background-color: rgba(16, 18, 24, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-    padding: 0 12px;
+    background-color: rgba(16, 18, 24, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    padding: 4px 16px;
+    min-height: 28px;
 }
 .sd-live-pill-row {
-    spacing: 8px;
+    spacing: 9px;
 }
 .sd-live-pill-title {
-    color: rgba(255, 255, 255, 0.94);
-    font-size: 0.85em;
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 0.90em;
     font-weight: 600;
-    max-width: 190px;
+    max-width: 260px;
 }
 .sd-live-pill-meta {
-    color: rgba(255, 255, 255, 0.60);
-    font-size: 0.78em;
+    color: rgba(255, 255, 255, 0.70);
+    font-size: 0.84em;
     font-weight: 600;
 }
 .sd-live-pill-ctrls {
