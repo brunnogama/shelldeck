@@ -2581,6 +2581,13 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Exibe o contador discreto nos ícones dos aplicativos na dock'));
         integG.add(switchRow(settings, 'lockscreen-show-notifications', 'Contagem discreta na Tela de Bloqueio',
             'Mostra apenas o total de avisos pendentes na tela de bloqueio sem vazar o conteúdo'));
+
+        const usbG = newGroup(page, 'Progresso Real de Cópia USB',
+            'Substitui True USB Write Progress: monitora gravação e leitura reais direto no kernel (incluindo o cache pendente) com notificação no tema gnome-blur.');
+        usbG.add(switchRow(settings, 'true-usb-progress-enabled', 'Notificação de progresso real para dispositivos USB',
+            'Exibe velocidade real (MB/s), progresso do esvaziamento de cache e botão Ejetar ao copiar de/para pendrives e HDs externos'));
+        usbG.add(switchRow(settings, 'true-usb-progress-notify-done', 'Avisar quando for seguro remover o USB',
+            'Mantém o aviso de conclusão na tela com atalho de ejeção em 1 clique após sincronizar o cache'));
     }
 
     // ---------------- Sistema ----------------
@@ -3416,9 +3423,15 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Mantém a barra de miniaturas visível mesmo quando houver apenas uma área de trabalho'));
         gOv.add(switchRow(settings, 'overview-firefox-pip', 'Mostrar Picture-in-Picture do Firefox no Overview',
             'Exibe janelas flutuantes de vídeo (PiP) do Firefox na visão geral e nas miniaturas'));
+        gOv.add(switchRow(settings, 'appgrid-add-to-desktop', 'Opção "Enviar para o Desktop" no botão direito',
+            'Substitui Add to Desktop: cria atalho .desktop confiável na Área de Trabalho pelo menu de contexto do app'));
+        gOv.add(switchRow(settings, 'fuzzy-search-enabled', 'Pesquisa fuzzy em todos os campos de busca',
+            'Substitui GNOME Fuzzy App Search: tolera erros de digitação e siglas no Overview, App Grid, Launcher e campos de busca'));
+        gOv.add(switchRow(settings, 'no-window-is-ready-enabled', 'Desativar notificação "Janela pronta" e focar janela',
+            'Substitui No Window Is Ready: remove o aviso de janela pronta e exibe imediatamente a janela aberta'));
 
         const gAg = newGroup(page, 'App Grid & Adaptação Ultrawide',
-            'Incorpora ordem alfabética automática, ocultar apps, editar arquivos .desktop, pílulas nas áreas de trabalho, filtros de categoria e painéis laterais glass exclusivos para Ultrawide.');
+            'Incorpora ordem alfabética automática, ocultar apps, editar arquivos .desktop, desinstalador fácil, pílulas nas áreas de trabalho, filtros de categoria e painéis laterais glass exclusivos para Ultrawide.');
         gAg.add(switchRow(settings, 'appgrid-alphabetical', 'Ordenar grade de aplicativos em ordem alfabética',
             'Substitui Alphabetical App Grid automaticamente (A–Z)'));
         gAg.add(switchRow(settings, 'appgrid-show-favorites', 'Manter aplicativos favoritos na grade de apps',
@@ -3427,6 +3440,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Exibe pastas antes dos ícones soltos na ordenação alfabética'));
         gAg.add(switchRow(settings, 'appgrid-edit-desktop', 'Opção "Editar arquivo .desktop" no botão direito',
             'Substitui Edit Desktop Files; copia automaticamente arquivos do sistema para ~/.local/share/applications'));
+        gAg.add(switchRow(settings, 'appgrid-easy-uninstaller', 'Opção "Desinstalar…" no botão direito dos aplicativos',
+            'Substitui Shell Easy Uninstaller: abre janela de senha e animação de progresso para remover RPM, Flatpak, Snap ou APT'));
         gAg.add(switchRow(settings, 'appgrid-ws-pills', 'Pílulas de nome e ícone nas miniaturas de áreas de trabalho',
             'Exibe o nome/ícone simbólico de cada área e botão "+" para criar novas áreas'));
         gAg.add(switchRow(settings, 'appgrid-categories', 'Barra de filtros por categoria no App Grid',

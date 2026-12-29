@@ -17,7 +17,10 @@ Sempre que um novo recurso, applet, widget ou módulo for criado ou incorporado 
    - Registrar em `PICKER_WIDGETS` (categoria, título, descrição, ícone e cor) para aparecer ao clicar com o botão direito na área de trabalho → **+ Widgets** (reaproveitando o renderizador do `sidePanel.js`).
 
 5. **Paleta de Comandos (`lib/commandPalette.js`) e Instalador (`instalar.sh`, `packaging/*.spec`):**
-   - Incluir ações rápidas pesquisáveis na Paleta de Comandos (`Super+Space`) e declarar eventuais dependências recomendadas no instalador e no `.spec`.
+   - Incluir ações rápidas pesquisáveis na Paleta de Comandos (`Super+Space`).
+   - **Sempre que houver qualquer pacote, dependência ou extensão a instalar/desativar (mesmo sendo pacote RPM via `dnf`):**
+     1. Adicionar obrigatoriamente no script de instalação `instalar.sh` (e no `packaging/*.spec`, quando aplicável).
+     2. Enviar o comando exato pronto para copiar e rodar no final da resposta ao usuário.
 
 6. **Definição de "Área Dinâmica da Topbar":**
    - A **área dinâmica da topbar** é o espaço horizontal **dentro da própria barra superior (`Main.panel`)**, centralizado no vão entre o bloco central (`Main.panel._centerBox` — Relógio/Clima) e o bloco direito (`Main.panel._rightBox` — applets da direita), onde ficam o `_dynDock` (`sd-dynamic-dock`) e a Ilha Dinâmica (`LivePill`).

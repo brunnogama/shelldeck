@@ -1251,6 +1251,30 @@
       <default>true</default>
       <summary>Exibir opção "Editar arquivo .desktop" no menu de botão direito dos aplicativos</summary>
     </key>
+    <key name="appgrid-add-to-desktop" type="b">
+      <default>true</default>
+      <summary>Exibir opção "Enviar para o Desktop" no menu de botão direito dos aplicativos (add-to-desktop)</summary>
+    </key>
+    <key name="appgrid-easy-uninstaller" type="b">
+      <default>true</default>
+      <summary>Exibir opção "Desinstalar" no menu de botão direito dos aplicativos com senha e progresso (shell-easy-uninstaller)</summary>
+    </key>
+    <key name="fuzzy-search-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar pesquisa fuzzy em todos os campos de busca, Overview, App Grid e Launcher</summary>
+    </key>
+    <key name="no-window-is-ready-enabled" type="b">
+      <default>true</default>
+      <summary>Desativar notificação "Janela pronta" e focar imediatamente a janela aberta</summary>
+    </key>
+    <key name="true-usb-progress-enabled" type="b">
+      <default>true</default>
+      <summary>Exibir notificação com progresso real de cópia de/para dispositivos USB (cache do kernel)</summary>
+    </key>
+    <key name="true-usb-progress-notify-done" type="b">
+      <default>true</default>
+      <summary>Avisar quando a transferência USB concluir e o dispositivo estiver seguro para remover</summary>
+    </key>
     <key name="appgrid-quick-folders" type="as">
       <default>[]</default>
       <summary>Pastas exibidas no painel esquerdo de Pastas Rápidas do App Grid (vazio = padrão)</summary>

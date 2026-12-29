@@ -104,6 +104,7 @@ if [ "$SKIP_PKGS" -eq 0 ] && command -v dnf >/dev/null; then
     NetworkManager
     avahi-tools
     nautilus-python
+    flatpak
   )
   GALAXY_PKGS=(
     android-tools
@@ -127,6 +128,11 @@ if command -v gnome-extensions >/dev/null; then
     "app-hider@lynith.dev"
     "AlphabeticalAppGrid@stuarthayhurst"
     "editdesktopfiles@dannflower"
+    "add-to-desktop@tommimon.github.com"
+    "gnome-fuzzy-app-search@gnome-shell-extensions.Czarlie.gitlab.com"
+    "shell-easy-uninstaller@lsantiagoba"
+    "no-window-is-ready@diskettefox.github.com"
+    "true-usb-progress@ktauchathuranga.github.io"
   )
   for ext in "${CONFLICTS[@]}"; do
     if gnome-extensions info "$ext" >/dev/null 2>&1; then

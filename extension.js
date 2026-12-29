@@ -24,6 +24,7 @@ import {DesktopWidgetsController} from './lib/desktopWidgets.js';
 import {ShellDeckDock} from './lib/dock.js';
 import {DropShelfController} from './lib/dropShelf.js';
 import {EdgeStashController} from './lib/edgeStash.js';
+import {FuzzySearchController} from './lib/fuzzySearch.js';
 import {GalaxyHub} from './lib/galaxyHub.js';
 import {GeminiOverlay} from './lib/geminiOverlay.js';
 import {GlassSwitcherController} from './lib/glassSwitcher.js';
@@ -32,6 +33,7 @@ import {HudOsdController} from './lib/hudOsd.js';
 import {LivePillController} from './lib/livePill.js';
 import {ShellDeckLockScreenController} from './lib/lockScreen.js';
 import {MorningBriefController} from './lib/morningBrief.js';
+import {NoWindowIsReadyController} from './lib/noWindowIsReady.js';
 import {closeQuickLook, destroyQuickLook} from './lib/quickLook.js';
 import {RadialMenuController} from './lib/radialMenu.js';
 import {HandMirrorOverlay} from './lib/reuniaoApplet.js';
@@ -42,6 +44,7 @@ import {SidePanelController} from './lib/sidePanel.js';
 import {SmartNotificationsController} from './lib/smartNotifications.js';
 import {SmartPrintController} from './lib/smartPrint.js';
 import {SnapZonesController} from './lib/snapZones.js';
+import {TrueUsbProgressController} from './lib/trueUsbProgress.js';
 import {WindowPinPipController} from './lib/windowPinPip.js';
 import {WorkspaceEnvController} from './lib/workspaceEnv.js';
 
@@ -243,6 +246,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._sidePanel?.close?.(); } catch (_e) {}
             try { this._livePill?.setLocked?.(true); } catch (_e) {}
             try { this._commNotify?.setLocked?.(true); } catch (_e) {}
+            try { this._trueUsbProgress?.setLocked?.(true); } catch (_e) {}
             try { this._screenShareGuard?.setLocked?.(true); } catch (_e) {}
             try { this._edgeStash?.setLocked?.(true); } catch (_e) {}
             try { this._healthSentinel?.setLocked?.(true); } catch (_e) {}
@@ -267,6 +271,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._workspaceEnv?.setLocked?.(false); } catch (_e) {}
             try { this._livePill?.setLocked?.(false); } catch (_e) {}
             try { this._commNotify?.setLocked?.(false); } catch (_e) {}
+            try { this._trueUsbProgress?.setLocked?.(false); } catch (_e) {}
             try { this._screenShareGuard?.setLocked?.(false); } catch (_e) {}
             try { this._edgeStash?.setLocked?.(false); } catch (_e) {}
             try { this._healthSentinel?.setLocked?.(false); } catch (_e) {}
@@ -604,6 +609,24 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] app grid enhancer: ${e.message}`);
         }
         try {
+            this._fuzzySearch = new FuzzySearchController(this._settings);
+            this._fuzzySearch.enable();
+        } catch (e) {
+            console.error(`[meny] fuzzy search: ${e.message}`);
+        }
+        try {
+            this._noWindowIsReady = new NoWindowIsReadyController(this._settings);
+            this._noWindowIsReady.enable();
+        } catch (e) {
+            console.error(`[meny] no window is ready: ${e.message}`);
+        }
+        try {
+            this._trueUsbProgress = new TrueUsbProgressController(this._settings);
+            this._trueUsbProgress.enable();
+        } catch (e) {
+            console.error(`[meny] true usb progress: ${e.message}`);
+        }
+        try {
             this._desktopClock = new DesktopClockController(this._settings, this.dir);
             this._desktopClock.enable();
         } catch (e) {
@@ -820,6 +843,9 @@ export default class PainelTopoExtension extends Extension {
         try { destroyQuickLook(); } catch (_e) {}
         safeKill('_smartPrint');
         safeKill('_smartNotifications');
+        safeKill('_trueUsbProgress');
+        safeKill('_noWindowIsReady');
+        safeKill('_fuzzySearch');
         safeKill('_aiRadar');
         safeKill('_healthSentinel');
         safeKill('_edgeStash');
