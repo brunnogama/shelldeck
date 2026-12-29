@@ -17,6 +17,7 @@ import {getHwProfile, resetHwProfile} from './lib/hwProfile.js';
 import {CommandPaletteController} from './lib/commandPalette.js';
 import {AppGridEnhancer} from './lib/appGridEnhancer.js';
 import {CursorKeycasterController} from './lib/cursorKeycaster.js';
+import {CommNotifyController} from './lib/commNotifyBanner.js';
 import {DesktopClockController} from './lib/desktopClock.js';
 import {DesktopWidgetsController} from './lib/desktopWidgets.js';
 import {ShellDeckDock} from './lib/dock.js';
@@ -240,6 +241,7 @@ export default class PainelTopoExtension extends Extension {
             try { closeQuickLook(true); } catch (_e) {}
             try { this._sidePanel?.close?.(); } catch (_e) {}
             try { this._livePill?.setLocked?.(true); } catch (_e) {}
+            try { this._commNotify?.setLocked?.(true); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(true); } catch (_e) {}
             try { this._dock?.setLocked?.(true); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(true); } catch (_e) {}
@@ -259,6 +261,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._cursorKeycaster?.setLocked?.(false); } catch (_e) {}
             try { this._workspaceEnv?.setLocked?.(false); } catch (_e) {}
             try { this._livePill?.setLocked?.(false); } catch (_e) {}
+            try { this._commNotify?.setLocked?.(false); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(false); } catch (_e) {}
             try { this._dock?.setLocked?.(false); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(false); } catch (_e) {}
@@ -607,6 +610,14 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] live pill: ${e.message}`);
         }
         try {
+            this._commNotify = new CommNotifyController(
+                this._settings, this.dir, () => this._manager, () => this._livePill
+            );
+            this._commNotify.enable();
+        } catch (e) {
+            console.error(`[meny] comm notify: ${e.message}`);
+        }
+        try {
             this._smartPrint = new SmartPrintController(this._settings, this.dir);
             this._smartPrint.enable();
         } catch (e) {
@@ -685,6 +696,7 @@ export default class PainelTopoExtension extends Extension {
                 desktopClock: this._desktopClock,
                 hudOsd: this._hudOsd,
                 livePill: this._livePill,
+                commNotify: this._commNotify,
                 smartPrint: this._smartPrint,
                 dropShelf: this._dropShelf,
                 radialMenu: this._radialMenu,
@@ -761,6 +773,7 @@ export default class PainelTopoExtension extends Extension {
         try { destroyQuickLook(); } catch (_e) {}
         safeKill('_smartPrint');
         safeKill('_smartNotifications');
+        safeKill('_commNotify');
         safeKill('_livePill');
         safeKill('_hudOsd');
         safeKill('_desktopClock');

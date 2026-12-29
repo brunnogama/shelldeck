@@ -5015,3 +5015,141 @@
   border-color: rgba(255, 69, 58, 0.45);
   color: #ffffff;
 }
+
+/* ── Notificações Personalizadas no Topo Centro (WhatsApp & E-mail) ─────── */
+.sd-comm-wrap {
+    border-radius: 22px;
+    background-color: rgba(16, 18, 25, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+.sd-comm-wrap.sd-comm-wa {
+    background-color: rgba(12, 22, 18, 0.80);
+}
+.sd-comm-wrap.sd-comm-chat {
+    background-color: rgba(12, 20, 28, 0.80);
+}
+.sd-comm-wrap.sd-comm-mail {
+    background-color: rgba(13, 19, 29, 0.80);
+}
+.sd-comm-wrap.sd-comm-vip {
+    background-color: rgba(28, 21, 12, 0.82);
+}
+.sd-comm-wrap.sd-comm-cal {
+    background-color: rgba(24, 15, 30, 0.80);
+}
+.sd-comm-wrap.sd-comm-ai {
+    background-color: rgba(20, 16, 30, 0.80);
+}
+.sd-comm-wrap.sd-comm-sys {
+    background-color: rgba(15, 18, 26, 0.80);
+}
+/* Diferenciação visual dos 5 estilos */
+.sd-comm-wrap.sd-comm-s-unfold {
+    border-radius: 9999px;
+}
+.sd-comm-wrap.sd-comm-s-ribbon {
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+}
+.sd-comm-wrap.sd-comm-s-pulse {
+    border-radius: 22px;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.55);
+}
+.sd-comm-wrap.sd-comm-s-twostage {
+    border-radius: 9999px;
+}
+.sd-comm-wrap.sd-comm-s-twostage .sd-comm-content {
+    padding: 3px 12px 3px 4px;
+}
+.sd-comm-wrap.sd-comm-s-livepill {
+    border-radius: 9999px;
+    background-color: rgba(4, 5, 8, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+}
+.sd-comm-inner {
+    spacing: 0;
+}
+.sd-comm-icon-wrap {
+    padding: 0;
+}
+.sd-comm-icon {
+    icon-size: 20px;
+}
+.sd-comm-dot {
+    border-radius: 9999px;
+    margin: 9px 9px 0 0;
+    border: 1px solid rgba(16, 18, 25, 0.9);
+}
+.sd-comm-count {
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-size: 0.68em;
+    font-weight: 800;
+    border-radius: 9999px;
+    padding: 1px 5px;
+    margin: 0 5px 5px 0;
+}
+.sd-comm-content {
+    padding: 6px 12px 6px 4px;
+    spacing: 2px;
+}
+.sd-comm-header {
+    spacing: 6px;
+}
+.sd-comm-title {
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 0.88em;
+    font-weight: 700;
+}
+.sd-comm-tag {
+    font-size: 0.70em;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.09);
+}
+.sd-comm-close {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 0;
+}
+.sd-comm-close:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-comm-body {
+    color: rgba(255, 255, 255, 0.80);
+    font-size: 0.80em;
+}
+.sd-comm-body-muted {
+    color: rgba(255, 255, 255, 0.50);
+    font-style: italic;
+}
+.sd-comm-actions {
+    spacing: 6px;
+    margin-top: 6px;
+}
+.sd-comm-act-btn {
+    border-radius: 9999px;
+    padding: 3px 10px;
+    font-size: 0.76em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.90);
+    background-color: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.sd-comm-act-btn:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+.sd-comm-act-primary {
+    background-color: rgba(255, 255, 255, 0.20);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+.sd-comm-act-primary:hover {
+    background-color: rgba(255, 255, 255, 0.30);
+}

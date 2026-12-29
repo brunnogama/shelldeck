@@ -247,6 +247,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         shell.section = 'Temas';
         const estilo = newPage(host, 'Estilo dos menus', 'applications-graphics-symbolic');
         const barra = newPage(host, 'Barra', 'preferences-desktop-appearance-symbolic');
+        const notificacoes = newPage(host, 'Notificações', 'preferences-system-notifications-symbolic');
         if (emb['blur-my-shell'])
             shell.addPage(emb['blur-my-shell']);
         const login = newPage(host, 'Bloqueio & Login', 'system-lock-screen-symbolic');
@@ -272,6 +273,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         this._buildWorkspaceEnv(wsEnvPage, settings);
         this._buildEstilo(estilo, settings);
         this._buildBarra(barra, settings);
+        this._buildNotificacoes(notificacoes, settings);
         this._buildLogin(login, settings);
         this._buildSync(sync, settings);
         this._buildSistema(sistema, settings);
@@ -2323,18 +2325,86 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         aplicar.add(actions);
     }
 
+    // ---------------- Notificações (centralizado em Temas) ----------------
+    _buildNotificacoes(page, settings) {
+        const commG = newGroup(page, 'Banner Animado no Topo Centro',
+            'Ícone simbólico nasce no topo centro e expande para a direita com visual Liquid Glass. ' +
+            'Substitui as notificações padrão do GNOME e adapta cor, ícone e ações para cada app.');
+        commG.add(switchRow(settings, 'comm-notif-enabled', 'Ativar banner animado no topo centro',
+            'Exibe o ícone simbólico animado expandindo para a direita ao receber notificações'));
+        commG.add(comboRow(settings, 'comm-notif-scope', 'Aplicar em', [
+            ['all',  'Todas as notificações (substituir padrão do GNOME)'],
+            ['comm', 'Apenas WhatsApp e E-mail'],
+        ], 'Escolha se o banner personalizado assume todas as notificações ou apenas mensagens/e-mail'));
+        const styleOptions = [
+            ['unfold',   '1. Liquid Unfold — Gota que estica para a direita'],
+            ['ribbon',   '2. Gaveta Deslizante — Cartão quadrado + barra de progresso'],
+            ['pulse',    '3. Pulso & Shimmer — Ripple duplo neon + gesto no ícone'],
+            ['twostage', '4. 2 Estágios — Mini-pílula discreta que expande no hover'],
+            ['livepill', '5. Live Pill Unificada — Ilha negra sólida estilo Dynamic Island'],
+        ];
+        const styleRow = comboRow(settings, 'comm-notif-style', 'Estilo da animação', styleOptions,
+            'Troque e clique nos botões abaixo para ver a animação ao vivo na tela');
+        commG.add(styleRow);
+        commG.add(switchRow(settings, 'comm-notif-replace-native', 'Ocultar banner padrão do GNOME',
+            'Evita popup duplicado (as notificações continuam salvas no histórico do sino)'));
+        commG.add(spinRow(settings, 'comm-notif-duration', 'Duração na tela (segundos)',
+            'Passar o mouse pausa o tempo automaticamente e revela ações rápidas', 2, 15));
+
+        const triggerPreview = (target, styleArg = null) => {
+            const chosen = styleArg ?? (styleOptions[styleRow.selected]?.[0] || settings.get_string('comm-notif-style') || 'unfold');
+            settings.set_string('comm-notif-preview', `${target}|${chosen}|${Date.now()}`);
+        };
+        const mkBtn = (label, target, primary = false, styleArg = null) => {
+            const b = new Gtk.Button({label, css_classes: primary ? ['suggested-action'] : []});
+            b.connect('clicked', () => triggerPreview(target, styleArg));
+            return b;
+        };
+
+        const testMsgRow = new Adw.ActionRow({
+            title: escMarkup('Testar mensagens & e-mail'),
+            subtitle: escMarkup('Dispara com o estilo selecionado acima'),
+        });
+        const msgBox = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
+        msgBox.append(mkBtn('WhatsApp', 'whatsapp', true));
+        msgBox.append(mkBtn('E-mail', 'mail'));
+        msgBox.append(mkBtn('E-mail VIP', 'mail-vip'));
+        testMsgRow.add_suffix(msgBox);
+        commG.add(testMsgRow);
+
+        const testSysRow = new Adw.ActionRow({
+            title: escMarkup('Testar sistema & tour'),
+            subtitle: escMarkup('Compare todos os 5 estilos em sequência automática'),
+        });
+        const sysBox = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
+        sysBox.append(mkBtn('IA / Dev', 'ai'));
+        sysBox.append(mkBtn('Sistema', 'system'));
+        sysBox.append(mkBtn('Tour (1 → 5)', 'tour', false, 'all'));
+        testSysRow.add_suffix(sysBox);
+        commG.add(testSysRow);
+
+        const smartG = newGroup(page, 'Inteligência & Privacidade',
+            'Adapta cor de acento, badges e ações rápidas (Entrar no Meet, Ir para janela, Copiar) conforme o app.');
+        smartG.add(switchRow(settings, 'smart-notifications-enabled', 'Notificações dinâmicas por app',
+            'Estilos dedicados para WhatsApp/Mensagens, Agenda/Reuniões, Antigravity/Claude/Dev, E-mail e Mobile/Sistema'));
+        smartG.add(switchRow(settings, 'smart-notifications-privacy', 'Modo Privacidade em mensagens',
+            'Oculta o conteúdo de WhatsApp/Telegram/Discord na notificação até você passar o mouse'));
+
+        const integG = newGroup(page, 'Sino, Dock & Tela de Bloqueio',
+            'Onde mais as notificações aparecem no ShellDeck.');
+        integG.add(switchRow(settings, 'notifications-in-bell', 'Mover notificações do calendário para o sino',
+            'Centraliza a lista de notificações no applet do sino na barra superior'));
+        integG.add(switchRow(settings, 'dock-show-badges', 'Badges de notificações não lidas na Dock',
+            'Exibe o contador discreto nos ícones dos aplicativos na dock'));
+        integG.add(switchRow(settings, 'lockscreen-show-notifications', 'Contagem discreta na Tela de Bloqueio',
+            'Mostra apenas o total de avisos pendentes na tela de bloqueio sem vazar o conteúdo'));
+    }
+
     // ---------------- Sistema ----------------
     _buildSistema(page, settings) {
         const caf = newGroup(page, 'Tela');
         caf.add(switchRow(settings, 'caffeine-always', 'Tela sempre ligada (Caffeine)',
             'Impede que a tela apague ou bloqueie por inatividade, enquanto o ShellDeck estiver ativo'));
-
-        const notifG = newGroup(page, 'Notificações Inteligentes por Aplicativo',
-            'Adapta cor de acento, badges e ações rápidas (Entrar no Meet, Ir para janela, Copiar) conforme o app.');
-        notifG.add(switchRow(settings, 'smart-notifications-enabled', 'Notificações dinâmicas por app',
-            'Estilos dedicados para WhatsApp/Mensagens, Agenda/Reuniões, Antigravity/Claude/Dev, E-mail e Pílula Mobile/Sistema'));
-        notifG.add(switchRow(settings, 'smart-notifications-privacy', 'Modo Privacidade em mensagens',
-            'Oculta o conteúdo de WhatsApp/Telegram/Discord na notificação até você passar o mouse'));
 
         const sess = newGroup(page, 'Sessão & Janelas (estilo macOS)',
             'Salva automaticamente os apps, áreas de trabalho e posições das janelas para reabrir ao deslogar ou reiniciar.');

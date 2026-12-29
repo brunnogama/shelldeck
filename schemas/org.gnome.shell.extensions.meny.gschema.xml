@@ -1022,6 +1022,31 @@
       <default>false</default>
       <summary>Modo Privacidade em notificações de mensagens (oculta o texto até passar o mouse)</summary>
     </key>
+    <key name="comm-notif-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar notificação animada personalizada no topo centro</summary>
+    </key>
+    <key name="comm-notif-scope" type="s">
+      <default>'all'</default>
+      <summary>Abrangência do banner animado no topo centro (all = todas as notificações, comm = apenas WhatsApp e E-mail)</summary>
+    </key>
+    <key name="comm-notif-style" type="s">
+      <default>'unfold'</default>
+      <summary>Estilo de animação da notificação personalizada (unfold, ribbon, pulse, twostage, livepill)</summary>
+    </key>
+    <key name="comm-notif-replace-native" type="b">
+      <default>true</default>
+      <summary>Substituir o banner padrão do GNOME pelo banner animado personalizado</summary>
+    </key>
+    <key name="comm-notif-duration" type="i">
+      <default>5</default>
+      <range min="2" max="15"/>
+      <summary>Duração em segundos da notificação personalizada na tela</summary>
+    </key>
+    <key name="comm-notif-preview" type="s">
+      <default>''</default>
+      <summary>Gatilho interno para testar animações de notificações ao vivo</summary>
+    </key>
     <key name="kbd-backlight-enabled" type="b">
       <default>true</default>
       <summary>Manter a iluminação do teclado ativada por padrão ao iniciar e despertar</summary>
