@@ -1677,6 +1677,14 @@ export default class ShellDeckGdmExtension extends Extension {
             }
             lockGroup.connectObject('child-added', (_grp, child) => {
                 if (this._destroyed) return;
+                // Evita flash da lista nativa no centro antes do _hookDialog rodar
+                try {
+                    if (child?._userSelectionBox) {
+                        child._userSelectionBox.remove_transition('opacity');
+                        child._userSelectionBox.opacity = 0;
+                        child._userSelectionBox.reactive = false;
+                    }
+                } catch (_e) {}
                 if (tryHook(child)) return;
                 // LoginDialog chama add_child(this) antes de criar _authPrompt/_userSelectionBox:
                 // BEFORE_REDRAW dispara logo após o construtor terminar, ainda antes do 1º frame pintado.
@@ -1940,6 +1948,12 @@ export default class ShellDeckGdmExtension extends Extension {
                         this._positionDialog();
                     },
                     'notify::opacity', () => {
+                        const apNow = dialog._authPrompt;
+                        if (!this._destroyed && apNow && !this._promptPositioned && apNow.opacity !== 0) {
+                            apNow.remove_transition('opacity');
+                            apNow.opacity = 0;
+                            return;
+                        }
                         this._syncPillsVisibility();
                     },
                     'notify::allocation', () => {
@@ -1988,6 +2002,7 @@ export default class ShellDeckGdmExtension extends Extension {
             if (this._destroyed || !ap)
                 return;
             this._positionDialog();
+            this._promptPositioned = true;
             if (!this._idleHidden)
                 ap.opacity = 255;
             this._syncPillsVisibility();
