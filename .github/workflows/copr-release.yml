@@ -1,0 +1,62 @@
+name: Build & Publish RPM to Fedora COPR
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      copr_project:
+        description: 'Projeto COPR (usuario/projeto; vazio usa vars.COPR_PROJECT ou brunnogama/shelldeck)'
+        required: false
+
+jobs:
+  copr-build:
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:latest
+    steps:
+      - name: Install git, rpmbuild, glib2 and copr-cli
+        run: dnf install -y git rpm-build copr-cli glib2
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build SRPM
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          SPEC="packaging/gnome-shell-extension-shelldeck.spec"
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
+            TAG_VER="${GITHUB_REF_NAME#v}"
+            if [[ ! "$TAG_VER" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+              echo "Erro: tag '${GITHUB_REF_NAME}' gera Version RPM inválida ('${TAG_VER}'). Use formato vX.Y.Z." >&2
+              exit 1
+            fi
+            sed -i "s/^Version:.*/Version:        ${TAG_VER}/" "$SPEC"
+          fi
+          VERSION=$(awk '/^Version:/ {print $2; exit}' "$SPEC")
+          mkdir -p ~/rpmbuild/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
+          git archive --format=tar.gz --prefix="shelldeck-${VERSION}/" \
+            -o ~/rpmbuild/SOURCES/shelldeck-${VERSION}.tar.gz HEAD -- . ':!dist'
+          cp "$SPEC" ~/rpmbuild/SPECS/
+          rpmbuild -bs ~/rpmbuild/SPECS/gnome-shell-extension-shelldeck.spec
+          ls -lh ~/rpmbuild/SRPMS/
+
+      - name: Submit build to Fedora COPR
+        env:
+          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+          COPR_PROJECT: ${{ github.event.inputs.copr_project || vars.COPR_PROJECT || 'brunnogama/shelldeck' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$COPR_CONFIG" ]; then
+            echo "Erro: secret COPR_CONFIG não configurado no GitHub (Settings -> Secrets -> Actions)." >&2
+            exit 1
+          fi
+          mkdir -p ~/.config
+          printf '%s\n' "$COPR_CONFIG" > ~/.config/copr
+          chmod 600 ~/.config/copr
+          SRPM=$(ls -1 ~/rpmbuild/SRPMS/gnome-shell-extension-shelldeck-*.src.rpm | head -n 1)
+          copr-cli build "$COPR_PROJECT" "$SRPM"

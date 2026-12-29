@@ -1,5 +1,5 @@
 {
-  "setupVersion": 1,
+  "setupVersion": 2,
   "packages": [
     "glib2-devel",
     "ImageMagick",
@@ -39,9 +39,11 @@
     "true-usb-progress@ktauchathuranga.github.io"
   ],
   "restartServices": [
-    "shelldeck-drop.service"
+    "shelldeck-drop.service",
+    "shelldeck-gdrive.service"
   ],
   "notes": [
-    "v1: Novos módulos incorporados (Add to Desktop, Fuzzy Search, Easy Uninstaller, No Window Is Ready, True USB Progress), LAN Drop atualizado (auto-accept desligado por padrão) e remoção do applet Celular (migrado para Ecossistema Mobile)."
+    "v1: Novos módulos incorporados (Add to Desktop, Fuzzy Search, Easy Uninstaller, No Window Is Ready, True USB Progress), LAN Drop atualizado (auto-accept desligado por padrão) e remoção do applet Celular (migrado para Ecossistema Mobile).",
+    "v2: Suporte a instalação e atualização em 1 clique via RPM/COPR (dnf5daemon) e migração automática dos caminhos dos serviços shelldeck-drop.service e shelldeck-gdrive.service."
   ]
 }

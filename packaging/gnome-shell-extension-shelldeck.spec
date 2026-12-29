@@ -2,7 +2,7 @@
 %global extdir %{_datadir}/gnome-shell/extensions/%{uuid}
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.0.0
+Version:        2.1.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -13,7 +13,7 @@ BuildArch:      noarch
 
 BuildRequires:  glib2
 
-Requires:       gnome-shell >= 50
+Requires:       gnome-shell >= 51
 Recommends:     ImageMagick
 Recommends:     python3-pillow
 Recommends:     gstreamer1-plugins-base
@@ -34,6 +34,7 @@ Recommends:     psmisc
 Recommends:     NetworkManager
 Recommends:     avahi-tools
 Recommends:     nautilus-python
+Recommends:     flatpak
 
 %description
 ShellDeck transforma o GNOME Shell (Fedora Wayland) numa área de trabalho
@@ -62,6 +63,7 @@ cp -a \
     prefs.js \
     stylesheet.css \
     metadata.json \
+    setup-manifest.json \
     instalar.sh \
     INSTALAR.md \
     README.md \
@@ -76,5 +78,9 @@ find %{buildroot}%{extdir} -type d -name '__pycache__' -exec rm -rf {} +
 %{extdir}
 
 %changelog
+* Tue Dec 29 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.1.0-1
+- Inclui setup-manifest.json, verificador de atualização RPM/COPR, LAN Drop endurecido e novos módulos nativos
+- Alinha Requires com GNOME Shell 51
+
 * Sun Dec 27 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.0.0-1
 - Pacote RPM inicial do ShellDeck (GNOME Shell 50/51)

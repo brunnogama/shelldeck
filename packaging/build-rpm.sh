@@ -12,8 +12,8 @@ trap 'rm -rf "$TOPDIR"' EXIT
 mkdir -p "$TOPDIR"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS} "$OUT_DIR"
 
 echo "==> Empacotando código-fonte (shelldeck-${VERSION}.tar.gz)..."
-git -C "$ROOT_DIR" archive --format=tar.gz --prefix="shelldeck-${VERSION}/" HEAD \
-    -o "$TOPDIR/SOURCES/shelldeck-${VERSION}.tar.gz"
+git -C "$ROOT_DIR" archive --format=tar.gz --prefix="shelldeck-${VERSION}/" \
+    -o "$TOPDIR/SOURCES/shelldeck-${VERSION}.tar.gz" HEAD -- . ':!dist'
 cp "$SPEC" "$TOPDIR/SPECS/"
 
 echo "==> Compilando RPM via rpmbuild..."

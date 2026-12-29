@@ -12,6 +12,7 @@ AUTO_YES=0
 SKIP_PKGS=0
 INSTALL_GDM=0
 UPDATE_ONLY=0
+DNF_OK=1
 GDM_STYLE="depth-seamless"
 
 while [ $# -gt 0 ]; do
@@ -56,29 +57,52 @@ ask_yes() {
 
 echo "==> Instalando ShellDeck ($UUID)"
 
-# 1) Copia a extensão para ~/.local/share/gnome-shell/extensions/meny@brunogama (se rodando de outro diretório)
-mkdir -p "$(dirname "$EXT_DIR")"
+# 1) Detecta instalação via RPM (/usr/share) vs instalação local (~/.local/share)
+RPM_DIR="/usr/share/gnome-shell/extensions/$UUID"
 REAL_SRC=$(realpath -m -- "$SRC_DIR")
 REAL_DST=$(realpath -m -- "$EXT_DIR")
-if [ "$REAL_SRC" != "$REAL_DST" ]; then
-  echo "==> Copiando arquivos para $EXT_DIR..."
-  mkdir -p "$EXT_DIR"
-  if command -v rsync >/dev/null; then
-    rsync -a --delete --exclude='.git' --exclude='__pycache__' --exclude='*.pyc' "$SRC_DIR/" "$EXT_DIR/"
-  else
-    cp -a "$SRC_DIR"/. "$EXT_DIR"/
-    rm -rf "$EXT_DIR/.git" "$EXT_DIR/lib/__pycache__"
+IS_RPM=0
+
+if [ "$REAL_SRC" = "$RPM_DIR" ] || { [ "$UPDATE_ONLY" -eq 1 ] && [ ! -d "$EXT_DIR" ] && [ -d "$RPM_DIR" ]; }; then
+  IS_RPM=1
+  EXT_DIR="$RPM_DIR"
+  echo "==> Instalação via RPM detectada ($RPM_DIR)."
+  if [ -d "$HOME/.local/share/gnome-shell/extensions/$UUID" ]; then
+    echo "AVISO: Existe uma cópia local em ~/.local/share/gnome-shell/extensions/$UUID que tem prioridade sobre o RPM!"
+    echo "       Confira 'git status' dentro dela e mova-a para fora de extensions/ (ex.: mv ~/.local/share/gnome-shell/extensions/$UUID ~/shelldeck-backup) para usar o RPM."
+  fi
+  if [ "$UPDATE_ONLY" -eq 1 ] && command -v dnf >/dev/null; then
+    echo "==> Verificando atualização do pacote RPM gnome-shell-extension-shelldeck..."
+    if ! sudo dnf upgrade -y gnome-shell-extension-shelldeck; then
+      echo "Aviso: não foi possível atualizar o pacote RPM agora."
+      DNF_OK=0
+    fi
   fi
 else
-  echo "==> Já está no diretório oficial ($EXT_DIR)."
-fi
+  if [ -d "$RPM_DIR" ]; then
+    echo "AVISO: O pacote RPM também está instalado em $RPM_DIR, mas a cópia local em $EXT_DIR tem prioridade."
+  fi
+  mkdir -p "$(dirname "$EXT_DIR")"
+  if [ "$REAL_SRC" != "$REAL_DST" ]; then
+    echo "==> Copiando arquivos para $EXT_DIR..."
+    mkdir -p "$EXT_DIR"
+    if command -v rsync >/dev/null; then
+      rsync -a --delete --exclude='.git' --exclude='__pycache__' --exclude='*.pyc' "$SRC_DIR/" "$EXT_DIR/"
+    else
+      cp -a "$SRC_DIR"/. "$EXT_DIR"/
+      rm -rf "$EXT_DIR/.git" "$EXT_DIR/lib/__pycache__"
+    fi
+  else
+    echo "==> Já está no diretório oficial ($EXT_DIR)."
+  fi
 
-# 2) Compila os schemas GSettings
-if command -v glib-compile-schemas >/dev/null; then
-  echo "==> Compilando schemas GSettings..."
-  glib-compile-schemas --strict "$EXT_DIR/schemas"
-else
-  echo "Aviso: glib-compile-schemas não encontrado (usando gschemas.compiled pré-compilado)."
+  # 2) Compila os schemas GSettings (apenas para instalação local; RPM já entrega compilado)
+  if command -v glib-compile-schemas >/dev/null; then
+    echo "==> Compilando schemas GSettings..."
+    glib-compile-schemas --strict "$EXT_DIR/schemas"
+  else
+    echo "Aviso: glib-compile-schemas não encontrado (usando gschemas.compiled pré-compilado)."
+  fi
 fi
 
 # 3) Dependências de sistema recomendadas no Fedora (Captura Inteligente, OCR, Câmera PipeWire, Quick Look, GDM, DDC, DevPorts)
@@ -111,7 +135,6 @@ if [ "$SKIP_PKGS" -eq 0 ] && command -v dnf >/dev/null; then
     android-tools
     syncthing
   )
-  DNF_OK=1
   if [ "$UPDATE_ONLY" -eq 1 ]; then
     MISSING_PKGS=()
     for pkg in "${CORE_PKGS[@]}"; do
@@ -165,12 +188,37 @@ if command -v gnome-extensions >/dev/null; then
   gnome-extensions enable "$UUID" 2>/dev/null || echo "Aviso: ative '$UUID' no app Extensões após reiniciar a sessão."
 fi
 
-# 5) Reinicia serviços auxiliares de usuário (se estiverem ativos) para carregar o código atualizado
+# 5) Atualiza caminhos e reinicia serviços auxiliares de usuário (LAN Drop e Google Drive)
+USER_UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 if command -v systemctl >/dev/null; then
-  if systemctl --user is-active --quiet shelldeck-drop.service 2>/dev/null; then
-    echo "==> Reiniciando shelldeck-drop.service com o código atualizado..."
-    systemctl --user restart shelldeck-drop.service 2>/dev/null || true
+  UNITS_CHANGED=0
+  for unit_name in shelldeck-drop.service shelldeck-gdrive.service; do
+    unit_file="$USER_UNIT_DIR/$unit_name"
+    if [ -f "$unit_file" ]; then
+      if grep -q "$HOME/.local/share/gnome-shell/extensions/$UUID" "$unit_file" && [ "$EXT_DIR" != "$HOME/.local/share/gnome-shell/extensions/$UUID" ]; then
+        sed -i "s|$HOME/.local/share/gnome-shell/extensions/$UUID|$EXT_DIR|g" "$unit_file"
+        UNITS_CHANGED=1
+        echo "==> Caminho atualizado em $unit_name -> $EXT_DIR"
+      elif grep -q "$RPM_DIR" "$unit_file" && [ "$EXT_DIR" != "$RPM_DIR" ]; then
+        sed -i "s|$RPM_DIR|$EXT_DIR|g" "$unit_file"
+        UNITS_CHANGED=1
+        echo "==> Caminho atualizado em $unit_name -> $EXT_DIR"
+      fi
+    fi
+  done
+  if [ "$UNITS_CHANGED" -eq 1 ]; then
+    systemctl --user daemon-reload 2>/dev/null || true
   fi
+  for unit_name in shelldeck-drop.service shelldeck-gdrive.service; do
+    if systemctl --user is-active --quiet "$unit_name" 2>/dev/null; then
+      echo "==> Reiniciando $unit_name com o código atualizado..."
+      systemctl --user restart "$unit_name" 2>/dev/null || true
+    fi
+  done
+fi
+if [ -f "$HOME/.local/share/nautilus-python/extensions/shelldeck_drop_nautilus.py" ] && [ -f "$EXT_DIR/lib/shelldeck_drop.py" ] && command -v python3 >/dev/null; then
+  echo "==> Atualizando integração do Nautilus para $EXT_DIR..."
+  python3 "$EXT_DIR/lib/shelldeck_drop.py" install-nautilus 2>/dev/null || true
 fi
 
 # 6) Marca esta máquina como sincronizada com a versão atual do setup-manifest.json (apenas se dnf não falhou)
