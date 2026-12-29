@@ -582,8 +582,8 @@
       <summary>Dispositivo virtual v4l2loopback para usar o S26 Ultra como webcam</summary>
     </key>
     <key name="galaxy-s26-gallery-dir" type="s">
-      <default>'~/Imagens/Galaxy S26'</default>
-      <summary>Pasta local onde fotos e prints recentes do S26 Ultra são sincronizados</summary>
+      <default>'~/Imagens/Fotos'</default>
+      <summary>Pasta local onde todas as fotos e prints do celular são sincronizados</summary>
     </key>
     <key name="galaxy-s26-pinned-apps" type="as">
       <default>['com.whatsapp|WhatsApp', 'com.samsung.android.app.notes|Samsung Notes', 'com.sec.android.gallery3d|Galeria', 'com.instagram.android|Instagram']</default>
