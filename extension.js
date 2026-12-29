@@ -40,6 +40,7 @@ import {HandMirrorOverlay} from './lib/reuniaoApplet.js';
 import {ScratchpadController} from './lib/scratchpad.js';
 import {ScreenShareGuardController} from './lib/screenShareGuard.js';
 import {SessionRestoreController} from './lib/sessionRestore.js';
+import {SetupChecker} from './lib/setupChecker.js';
 import {SidePanelController} from './lib/sidePanel.js';
 import {SmartNotificationsController} from './lib/smartNotifications.js';
 import {SmartPrintController} from './lib/smartPrint.js';
@@ -474,6 +475,14 @@ export default class PainelTopoExtension extends Extension {
                 console.error(`[meny] e-mail indisponível: ${e}\n${e.stack}`);
             }
         }
+        // Migração limpa: remove referências residuais do antigo applet 'celular' nas listas salvas
+        for (const listKey of ['applets', 'side-panel-widgets']) {
+            try {
+                const cur = this._settings.get_strv(listKey);
+                if (cur.includes('celular'))
+                    this._settings.set_strv(listKey, cur.filter(id => id !== 'celular'));
+            } catch (_e) {}
+        }
         // applets carregados sob demanda (só se estiverem na lista)
         const wanted = this._settings.get_strv('applets');
         const LAZY = {
@@ -492,7 +501,6 @@ export default class PainelTopoExtension extends Extension {
             clipboard: ['./lib/clipboardApplet.js', 'ClipboardApplet'],
             containers: ['./lib/containersApplet.js', 'ContainersApplet'],
             discos: ['./lib/discosApplet.js', 'DiscosApplet'],
-            celular: ['./lib/celularApplet.js', 'CelularApplet'],
             galaxy: ['./lib/galaxyApplet.js', 'GalaxyApplet'],
             whatsapp: ['./lib/whatsappApplet.js', 'WhatsappApplet'],
             gemini: ['./lib/geminiApplet.js', 'GeminiApplet'],
@@ -577,13 +585,17 @@ export default class PainelTopoExtension extends Extension {
         }
 
         // Dock nativa do ShellDeck (Apps + Gemini + Stacks Downloads + Drop Zone Celular + Lixeira)
-        const getPhoneApplet = () => this._manager?.applets?.find(a => a.appletId === 'celular') ?? null;
-        const sendPhoneFiles = (paths, anchor) => {
-            const cel = getPhoneApplet();
-            if (cel?.sendFilesFrom)
-                cel.sendFilesFrom(paths, anchor);
+        const getPhoneApplet = () => this._manager?.applets?.find(a => a.appletId === 'galaxy') ?? null;
+        const sendPhoneFiles = (paths, _anchor) => {
+            const filesOnly = (paths ?? []).filter(p => !GLib.file_test(p, GLib.FileTest.IS_DIR));
+            if (!filesOnly.length) {
+                Main.notify('Ecossistema Mobile', 'Envio de pastas direto para o celular não é suportado. Compacte em ZIP ou solte arquivos.');
+                return;
+            }
+            if (this._galaxy?.sendFilesToS26 && (this._galaxy.state?.s26?.gsconnectConnected || this._galaxy.state?.s26?.connected))
+                this._galaxy.sendFilesToS26(filesOnly);
             else
-                this._dock?._sendToPhoneTaildrop(paths);
+                this._dock?._sendToPhoneTaildrop(filesOnly);
         };
         if (this._settings.get_boolean('dock-enabled')) {
             try {
@@ -625,6 +637,12 @@ export default class PainelTopoExtension extends Extension {
             this._trueUsbProgress.enable();
         } catch (e) {
             console.error(`[meny] true usb progress: ${e.message}`);
+        }
+        try {
+            this._setupChecker = new SetupChecker(this._settings, this.dir);
+            this._setupChecker.enable();
+        } catch (e) {
+            console.error(`[meny] setup checker: ${e.message}`);
         }
         try {
             this._desktopClock = new DesktopClockController(this._settings, this.dir);
@@ -844,6 +862,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_smartPrint');
         safeKill('_smartNotifications');
         safeKill('_trueUsbProgress');
+        safeKill('_setupChecker');
         safeKill('_noWindowIsReady');
         safeKill('_fuzzySearch');
         safeKill('_aiRadar');

@@ -1,0 +1,47 @@
+{
+  "setupVersion": 1,
+  "packages": [
+    "glib2-devel",
+    "ImageMagick",
+    "python3-pillow",
+    "gstreamer1-plugins-base",
+    "gstreamer1-plugins-good",
+    "gstreamer1-plugins-bad-free",
+    "gstreamer1-plugin-libav",
+    "gstreamer1-plugin-gtk4",
+    "pipewire-gstreamer",
+    "libadwaita",
+    "python3-gobject",
+    "tesseract",
+    "tesseract-langpack-por",
+    "poppler-utils",
+    "pulseaudio-utils",
+    "ddcutil",
+    "iproute",
+    "psmisc",
+    "NetworkManager",
+    "avahi-tools",
+    "nautilus-python",
+    "flatpak"
+  ],
+  "conflicts": [
+    "super-launcher@ronicarvalho",
+    "gnome-ui-tune@itstime.tech",
+    "bettertrayicons@dev.br",
+    "copyous@boerdereinar.dev",
+    "app-hider@lynith.dev",
+    "AlphabeticalAppGrid@stuarthayhurst",
+    "editdesktopfiles@dannflower",
+    "add-to-desktop@tommimon.github.com",
+    "gnome-fuzzy-app-search@gnome-shell-extensions.Czarlie.gitlab.com",
+    "shell-easy-uninstaller@lsantiagoba",
+    "no-window-is-ready@diskettefox.github.com",
+    "true-usb-progress@ktauchathuranga.github.io"
+  ],
+  "restartServices": [
+    "shelldeck-drop.service"
+  ],
+  "notes": [
+    "v1: Novos módulos incorporados (Add to Desktop, Fuzzy Search, Easy Uninstaller, No Window Is Ready, True USB Progress), LAN Drop atualizado (auto-accept desligado por padrão) e remoção do applet Celular (migrado para Ecossistema Mobile)."
+  ]
+}

@@ -18,9 +18,10 @@ Sempre que um novo recurso, applet, widget ou módulo for criado ou incorporado 
 
 5. **Paleta de Comandos (`lib/commandPalette.js`) e Instalador (`instalar.sh`, `packaging/*.spec`):**
    - Incluir ações rápidas pesquisáveis na Paleta de Comandos (`Super+Space`).
-   - **Sempre que houver qualquer pacote, dependência ou extensão a instalar/desativar (mesmo sendo pacote RPM via `dnf`):**
+   - **Sempre que houver qualquer pacote, dependência, serviço auxiliar ou extensão a instalar/desativar (mesmo sendo pacote RPM via `dnf`):**
      1. Adicionar obrigatoriamente no script de instalação `instalar.sh` (e no `packaging/*.spec`, quando aplicável).
-     2. Enviar o comando exato pronto para copiar e rodar no final da resposta ao usuário.
+     2. Atualizar `setup-manifest.json` (adicionando o pacote/conflito/serviço e incrementando `setupVersion`) para que outros computadores que fizerem `git pull` recebam o alerta automático do `SetupChecker`.
+     3. Enviar o comando exato pronto para copiar e rodar no final da resposta ao usuário.
 
 6. **Definição de "Área Dinâmica da Topbar":**
    - A **área dinâmica da topbar** é o espaço horizontal **dentro da própria barra superior (`Main.panel`)**, centralizado no vão entre o bloco central (`Main.panel._centerBox` — Relógio/Clima) e o bloco direito (`Main.panel._rightBox` — applets da direita), onde ficam o `_dynDock` (`sd-dynamic-dock`) e a Ilha Dinâmica (`LivePill`).

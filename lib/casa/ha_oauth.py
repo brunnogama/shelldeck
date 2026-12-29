@@ -5,6 +5,7 @@ Abre o navegador no endereço informado (ex.: https://xxxx.ui.nabu.casa),
 recebe o callback em 127.0.0.1, troca o código por access_token + refresh_token
 e salva em ~/.config/meny/casa.json (modo 600).
 """
+import html
 import http.server
 import json
 import os
@@ -120,6 +121,13 @@ def main():
     done_ev = threading.Event()
 
     class CallbackHandler(http.server.BaseHTTPRequestHandler):
+        def setup(self):
+            super().setup()
+            try:
+                self.connection.settimeout(15.0)
+            except OSError:
+                pass
+
         def log_message(self, _fmt, *_args):
             pass
 
@@ -143,10 +151,20 @@ def main():
             got_state = (qs.get("state") or [""])[0]
             err = (qs.get("error") or [""])[0]
 
-            if err or not code or got_state != state:
+            if got_state != state:
+                msg = "Estado OAuth inválido (requisição ignorada)."
+                body = (ERROR_HTML % html.escape(msg)).encode("utf-8")
+                self.send_response(400)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+
+            if err or not code:
                 msg = err or "Código de autorização inválido"
                 result["error"] = msg
-                body = (ERROR_HTML % msg).encode("utf-8")
+                body = (ERROR_HTML % html.escape(msg)).encode("utf-8")
                 self.send_response(400)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
@@ -176,7 +194,7 @@ def main():
                 self.send_response(200)
             except Exception as e:
                 result["error"] = str(e)
-                body = (ERROR_HTML % str(e)).encode("utf-8")
+                body = (ERROR_HTML % html.escape(str(e))).encode("utf-8")
                 self.send_response(500)
 
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -185,8 +203,11 @@ def main():
             self.wfile.write(body)
             done_ev.set()
 
-    socketserver.TCPServer.allow_reuse_address = True
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), CallbackHandler)
+    class ThreadingOAuthServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+
+    httpd = ThreadingOAuthServer(("127.0.0.1", 0), CallbackHandler)
     port = httpd.server_address[1]
     client_id = f"http://127.0.0.1:{port}/"
     redirect_uri = f"http://127.0.0.1:{port}/callback"

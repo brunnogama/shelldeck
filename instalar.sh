@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instalador universal do ShellDeck (GNOME Shell 50/51 — Fedora Wayland)
 # Uso:
-#   bash instalar.sh [--sim] [--sem-pacotes] [--com-gdm] [--estilo-gdm depth-seamless|hyperos-float|glass-card|whitesur]
+#   bash instalar.sh [--atualizar] [--sim] [--sem-pacotes] [--com-gdm] [--estilo-gdm depth-seamless|hyperos-float|glass-card|whitesur]
 set -eu
 
 UUID="meny@brunogama"
@@ -11,10 +11,12 @@ SRC_DIR=$(dirname "$(readlink -f "$0")")
 AUTO_YES=0
 SKIP_PKGS=0
 INSTALL_GDM=0
+UPDATE_ONLY=0
 GDM_STYLE="depth-seamless"
 
 while [ $# -gt 0 ]; do
   case "$1" in
+    --atualizar|--update) UPDATE_ONLY=1; shift ;;
     --sim|-y) AUTO_YES=1; shift ;;
     --sem-pacotes) SKIP_PKGS=1; shift ;;
     --com-gdm) INSTALL_GDM=1; shift ;;
@@ -22,7 +24,7 @@ while [ $# -gt 0 ]; do
       [ $# -ge 2 ] || { echo "Faltou o valor de --estilo-gdm"; exit 1; }
       GDM_STYLE="$2"; INSTALL_GDM=1; shift 2 ;;
     -h|--help)
-      echo "Uso: bash $0 [--sim] [--sem-pacotes] [--com-gdm] [--estilo-gdm depth-seamless|hyperos-float|glass-card|whitesur]"
+      echo "Uso: bash $0 [--atualizar] [--sim] [--sem-pacotes] [--com-gdm] [--estilo-gdm depth-seamless|hyperos-float|glass-card|whitesur]"
       exit 0 ;;
     *) echo "Opção desconhecida: $1"; exit 1 ;;
   esac
@@ -88,7 +90,6 @@ if [ "$SKIP_PKGS" -eq 0 ] && command -v dnf >/dev/null; then
     gstreamer1-plugins-base
     gstreamer1-plugins-good
     gstreamer1-plugins-bad-free
-    gstreamer1-libav
     gstreamer1-plugin-libav
     gstreamer1-plugin-gtk4
     pipewire-gstreamer
@@ -110,11 +111,30 @@ if [ "$SKIP_PKGS" -eq 0 ] && command -v dnf >/dev/null; then
     android-tools
     syncthing
   )
-  if ask_yes "Instalar pacotes recomendados via dnf (OCR, câmera PipeWire, Quick Look, GDM, DDC, ferramentas de sistema)?"; then
-    sudo dnf install -y --skip-unavailable "${CORE_PKGS[@]}" || echo "Aviso: alguns pacotes opcionais não puderam ser instalados."
-  fi
-  if ask_yes "Instalar pacotes extras do Ecossistema Galaxy (adb, syncthing)?"; then
-    sudo dnf install -y --skip-unavailable "${GALAXY_PKGS[@]}" || echo "Aviso: alguns pacotes do ecossistema Galaxy não foram instalados."
+  DNF_OK=1
+  if [ "$UPDATE_ONLY" -eq 1 ]; then
+    MISSING_PKGS=()
+    for pkg in "${CORE_PKGS[@]}"; do
+      if ! rpm -q "$pkg" >/dev/null 2>&1; then
+        MISSING_PKGS+=("$pkg")
+      fi
+    done
+    if [ "${#MISSING_PKGS[@]}" -gt 0 ]; then
+      echo "==> Pacotes faltando nesta máquina: ${MISSING_PKGS[*]}"
+      if ! sudo dnf install -y --skip-unavailable "${MISSING_PKGS[@]}"; then
+        echo "Aviso: instalação de pacotes não foi concluída."
+        DNF_OK=0
+      fi
+    else
+      echo "==> Todos os pacotes recomendados já estão instalados."
+    fi
+  else
+    if ask_yes "Instalar pacotes recomendados via dnf (OCR, câmera PipeWire, Quick Look, GDM, DDC, ferramentas de sistema)?"; then
+      sudo dnf install -y --skip-unavailable "${CORE_PKGS[@]}" || { echo "Aviso: alguns pacotes opcionais não puderam ser instalados."; DNF_OK=0; }
+    fi
+    if ask_yes "Instalar pacotes extras do Ecossistema Galaxy (adb, syncthing)?"; then
+      sudo dnf install -y --skip-unavailable "${GALAXY_PKGS[@]}" || echo "Aviso: alguns pacotes do ecossistema Galaxy não foram instalados."
+    fi
   fi
 fi
 
@@ -145,8 +165,25 @@ if command -v gnome-extensions >/dev/null; then
   gnome-extensions enable "$UUID" 2>/dev/null || echo "Aviso: ative '$UUID' no app Extensões após reiniciar a sessão."
 fi
 
-# 5) Tema de login GDM (Seamless Desktop com Relógio de Profundidade + Avatar/Senha lado a lado)
-if [ "$INSTALL_GDM" -eq 1 ] || ask_yes "Aplicar tema na tela de login (GDM) no estilo '$GDM_STYLE'?"; then
+# 5) Reinicia serviços auxiliares de usuário (se estiverem ativos) para carregar o código atualizado
+if command -v systemctl >/dev/null; then
+  if systemctl --user is-active --quiet shelldeck-drop.service 2>/dev/null; then
+    echo "==> Reiniciando shelldeck-drop.service com o código atualizado..."
+    systemctl --user restart shelldeck-drop.service 2>/dev/null || true
+  fi
+fi
+
+# 6) Marca esta máquina como sincronizada com a versão atual do setup-manifest.json (apenas se dnf não falhou)
+if [ "${DNF_OK:-1}" -eq 1 ] && [ -f "$EXT_DIR/setup-manifest.json" ] && command -v python3 >/dev/null && command -v gsettings >/dev/null; then
+  SETUP_VER=$(python3 -c 'import json,sys; print(int(json.load(open(sys.argv[1])).get("setupVersion", 0)))' "$EXT_DIR/setup-manifest.json" 2>/dev/null || echo 0)
+  if [ "$SETUP_VER" -gt 0 ]; then
+    gsettings --schemadir "$EXT_DIR/schemas" set org.gnome.shell.extensions.meny last-setup-version "$SETUP_VER" 2>/dev/null || true
+    echo "==> Máquina sincronizada com setup-manifest v$SETUP_VER."
+  fi
+fi
+
+# 7) Tema de login GDM (Seamless Desktop com Relógio de Profundidade + Avatar/Senha lado a lado)
+if [ "$INSTALL_GDM" -eq 1 ] || { [ "$UPDATE_ONLY" -eq 0 ] && ask_yes "Aplicar tema na tela de login (GDM) no estilo '$GDM_STYLE'?"; }; then
   echo "==> Aplicando tema GDM ($GDM_STYLE)..."
   sudo bash "$EXT_DIR/tema/instalar-tema-gdm.sh" --estilo "$GDM_STYLE"
 fi

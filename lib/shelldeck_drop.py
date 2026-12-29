@@ -39,6 +39,7 @@ import os
 import queue
 import re
 import secrets
+import shlex
 import shutil
 import signal
 import socket
@@ -165,7 +166,11 @@ def load_settings():
         data["save_dir"] = default_save_dir()
         changed = True
     if "auto_accept" not in data:
-        data["auto_accept"] = True
+        data["auto_accept"] = False
+        changed = True
+    if not data.get("security_v2_migrated"):
+        data["auto_accept"] = False
+        data["security_v2_migrated"] = True
         changed = True
     if not isinstance(data.get("trusted_ids"), list):
         data["trusted_ids"] = []
@@ -464,14 +469,44 @@ def _safe_script_filename(name):
     return clean[:48] or "PC"
 
 
+def _is_shelldeck_script(fpath):
+    try:
+        if not os.path.isfile(fpath):
+            return False
+        with open(fpath, encoding="utf-8", errors="ignore") as f:
+            head = f.read(1024)
+        return (
+            "# shelldeck-landrop-managed" in head
+            or ("shelldeck_drop.py" in head and "NAUTILUS_SCRIPT_SELECTED_FILE_PATHS" in head)
+        )
+    except OSError:
+        return False
+
+
+def _cleanup_shelldeck_scripts(keep=None):
+    keep = keep or set()
+    if not os.path.isdir(NAUTILUS_SCRIPTS_DIR):
+        return
+    for existing in os.listdir(NAUTILUS_SCRIPTS_DIR):
+        if existing in keep:
+            continue
+        fpath = os.path.join(NAUTILUS_SCRIPTS_DIR, existing)
+        if _is_shelldeck_script(fpath):
+            try:
+                os.unlink(fpath)
+            except OSError:
+                pass
+    if not keep:
+        try:
+            os.rmdir(NAUTILUS_SCRIPTS_DIR)
+        except OSError:
+            pass
+
+
 def sync_nautilus_scripts(peers, enabled=True):
     helper = os.path.realpath(__file__)
     if not enabled:
-        try:
-            if os.path.isdir(NAUTILUS_SCRIPTS_DIR):
-                shutil.rmtree(NAUTILUS_SCRIPTS_DIR)
-        except Exception:
-            pass
+        _cleanup_shelldeck_scripts()
         return
 
     try:
@@ -479,39 +514,41 @@ def sync_nautilus_scripts(peers, enabled=True):
         desired = {}
 
         # Script padrão: envia direto se 1 PC ou abre seletor GTK4
+        q_helper = shlex.quote(helper)
+        marker = "# shelldeck-landrop-managed"
         picker_name = "Escolher máquina (ShellDeck)"
         desired[picker_name] = (
             "#!/usr/bin/env bash\n"
+            f"{marker}\n"
             "set -eu\n"
             'mapfile -t FILES <<< "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}"\n'
             'ARGS=()\n'
             'for f in "${FILES[@]}"; do [ -n "$f" ] && ARGS+=("$f"); done\n'
             '[ "${#ARGS[@]}" -gt 0 ] || exit 0\n'
-            f'exec python3 "{helper}" pick "${{ARGS[@]}}"\n'
+            f'exec python3 {q_helper} pick "${{ARGS[@]}}"\n'
         )
 
         for peer in peers:
-            pid = peer.get("id") or peer.get("ip")
+            pid = str(peer.get("id") or "")
+            if not re.fullmatch(r"[0-9a-f]{16}", pid):
+                continue
             pname = _safe_script_filename(peer.get("name") or peer.get("ip"))
             ip = peer.get("ip", "")
             label = f"{pname} ({ip})" if ip else pname
+            q_pid = shlex.quote(pid)
             desired[label] = (
                 "#!/usr/bin/env bash\n"
+                f"{marker}\n"
                 "set -eu\n"
                 'mapfile -t FILES <<< "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}"\n'
                 'ARGS=()\n'
                 'for f in "${FILES[@]}"; do [ -n "$f" ] && ARGS+=("$f"); done\n'
                 '[ "${#ARGS[@]}" -gt 0 ] || exit 0\n'
-                f'exec python3 "{helper}" send "{pid}" "${{ARGS[@]}}"\n'
+                f'exec python3 {q_helper} send {q_pid} "${{ARGS[@]}}"\n'
             )
 
-        # Remove scripts antigos de peers que saíram
-        for existing in os.listdir(NAUTILUS_SCRIPTS_DIR):
-            if existing not in desired:
-                try:
-                    os.unlink(os.path.join(NAUTILUS_SCRIPTS_DIR, existing))
-                except OSError:
-                    pass
+        # Remove apenas scripts gerenciados ou legados do ShellDeck de peers que saíram
+        _cleanup_shelldeck_scripts(keep=set(desired.keys()))
 
         for fname, content in desired.items():
             fpath = os.path.join(NAUTILUS_SCRIPTS_DIR, fname)
@@ -546,11 +583,7 @@ def uninstall_nautilus_integration():
             os.unlink(NAUTILUS_PY_EXT_PATH)
     except OSError:
         pass
-    try:
-        if os.path.isdir(NAUTILUS_SCRIPTS_DIR):
-            shutil.rmtree(NAUTILUS_SCRIPTS_DIR)
-    except OSError:
-        pass
+    _cleanup_shelldeck_scripts()
 
 
 def nautilus_python_installed():
@@ -665,6 +698,10 @@ class DropDaemon:
         with self.lock:
             prev = self.peers.get(peer_id)
             now = time.time()
+            # Proteção contra spoofing: não permite que outro IP sequestre um peer_id ativo
+            if prev and prev["ip"] != ip and (now - prev.get("last_seen", 0)) < 60.0:
+                log(f"Ignorando beacon conflitante para peer {peer_id}: IP {ip} != {prev['ip']}")
+                return
             entry = {
                 "id": peer_id,
                 "name": name or ip,
@@ -746,21 +783,28 @@ class DropDaemon:
             if not isinstance(msg, dict) or msg.get("v") != 1:
                 continue
             pid = str(msg.get("id") or "")
-            if not pid or pid == self.settings["device_id"]:
+            if not re.fullmatch(r"[0-9a-f]{16}", pid) or pid == self.settings["device_id"]:
+                continue
+
+            try:
+                peer_port = int(msg.get("port") or self.settings["port"])
+            except (ValueError, TypeError, OverflowError):
+                continue
+            if not (1024 <= peer_port <= 65535):
                 continue
 
             mtype = msg.get("type")
             if mtype in ("HELLO", "PING"):
                 self.register_peer(
                     pid,
-                    str(msg.get("name") or addr[0]),
+                    str(msg.get("name") or addr[0])[:64],
                     addr[0],
-                    int(msg.get("port") or self.settings["port"]),
-                    str(msg.get("os") or "Fedora"),
+                    peer_port,
+                    str(msg.get("os") or "Fedora")[:32],
                     source="udp",
                 )
                 if mtype == "PING":
-                    self.send_udp_beacon("HELLO", (addr[0], int(msg.get("port") or self.settings["port"])))
+                    self.send_udp_beacon("HELLO", (addr[0], peer_port))
 
     def _announce_loop(self):
         self.send_udp_beacon("PING")
@@ -771,7 +815,19 @@ class DropDaemon:
             if now - last_avahi >= 18.0:
                 last_avahi = now
                 self.browse_avahi_once()
-            self.write_status(force=False)
+            # Limpa transferências de recebimento abandonadas/travadas (> 120s sem progresso)
+            reaped = False
+            with self.lock:
+                stale = [
+                    tid for tid, m in self.tokens.items()
+                    if (now - m.get("last_ts", m.get("start_ts", now))) > 120.0
+                ]
+                for tid in stale:
+                    self.tokens.pop(tid, None)
+                    self.active.pop(tid, None)
+                    self.cancel_flags.discard(tid)
+                    reaped = True
+            self.write_status(force=reaped)
 
     # ---------------- Avahi / mDNS Complementary Discovery ----------------
 
@@ -852,8 +908,10 @@ class DropDaemon:
             entry["decision"] = bool(accept)
             if accept and trust_always:
                 fid = entry["info"].get("from_id")
-                if fid and fid not in self.settings["trusted_ids"]:
-                    self.settings["trusted_ids"].append(fid)
+                fip = entry["info"].get("from_ip")
+                trust_key = f"{fid}@{fip}" if (fid and fip) else None
+                if trust_key and trust_key not in self.settings["trusted_ids"]:
+                    self.settings["trusted_ids"].append(trust_key)
                     save_settings(self.settings)
             entry["event"].set()
             return True
@@ -864,6 +922,8 @@ class DropDaemon:
             if transfer_id in self.pending:
                 self.pending[transfer_id]["decision"] = False
                 self.pending[transfer_id]["event"].set()
+            self.tokens.pop(transfer_id, None)
+            self.active.pop(transfer_id, None)
         self.write_status(force=True)
 
     # ---------------- Outgoing Sender (runs in background thread) ----------------
@@ -1104,34 +1164,66 @@ class DropDaemon:
         class Handler(http.server.BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
 
+            def setup(self):
+                super().setup()
+                try:
+                    self.connection.settimeout(30.0)
+                except OSError:
+                    pass
+
             def log_message(self, _fmt, *_args):
                 return
 
-            def _send_json(self, code, obj):
+            def _send_json(self, code, obj, close=False):
                 raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+                if close or code >= 400:
+                    self.close_connection = True
                 self.send_response(code)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Content-Length", str(len(raw)))
+                if self.close_connection:
+                    self.send_header("Connection", "close")
                 self.end_headers()
                 self.wfile.write(raw)
 
             def _read_json(self):
-                cl = int(self.headers.get("Content-Length") or 0)
+                try:
+                    cl = int(self.headers.get("Content-Length") or 0)
+                except (ValueError, TypeError):
+                    return {}
                 if cl <= 0 or cl > 10 * 1024 * 1024:
                     return {}
                 raw = self.rfile.read(cl)
-                return json.loads(raw.decode("utf-8", errors="replace"))
+                try:
+                    data = json.loads(raw.decode("utf-8", errors="replace"))
+                    return data if isinstance(data, dict) else {}
+                except Exception:
+                    return {}
+
+            def _reject_browser_origin(self):
+                if self.headers.get("Origin"):
+                    self._send_json(403, {"error": "origin forbidden"}, close=True)
+                    return True
+                return False
 
             def _check_local_control(self):
-                if self.client_address[0] not in ("127.0.0.1", "::1"):
-                    self._send_json(403, {"error": "forbidden"})
+                if self._reject_browser_origin():
                     return False
-                if self.headers.get("X-Local-Token") != daemon.control_token:
-                    self._send_json(403, {"error": "invalid token"})
+                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                    self._send_json(403, {"error": "forbidden"}, close=True)
+                    return False
+                host = (self.headers.get("Host") or "").split(":")[0].lower()
+                if host and host not in ("127.0.0.1", "localhost", "[::1]"):
+                    self._send_json(403, {"error": "invalid host"}, close=True)
+                    return False
+                if not secrets.compare_digest(self.headers.get("X-Local-Token") or "", daemon.control_token):
+                    self._send_json(403, {"error": "invalid token"}, close=True)
                     return False
                 return True
 
             def do_GET(self):
+                if self._reject_browser_origin():
+                    return
                 if self.path == "/api/info":
                     self._send_json(200, {
                         "v": 1,
@@ -1144,6 +1236,8 @@ class DropDaemon:
                 self._send_json(404, {"error": "not found"})
 
             def do_POST(self):
+                if self._reject_browser_origin():
+                    return
                 if self.path == "/api/offer":
                     self._handle_offer()
                 elif self.path == "/api/finish":
@@ -1154,6 +1248,8 @@ class DropDaemon:
                     self._send_json(404, {"error": "not found"})
 
             def do_PUT(self):
+                if self._reject_browser_origin():
+                    return
                 if self.path == "/api/upload":
                     self._handle_upload()
                 else:
@@ -1192,16 +1288,42 @@ class DropDaemon:
 
             def _handle_offer(self):
                 body = self._read_json()
-                tid = str(body.get("transfer_id") or uuid.uuid4().hex[:12])
+                tid = str(body.get("transfer_id") or uuid.uuid4().hex[:12])[:64]
                 from_id = str(body.get("from_id") or "")
-                from_name = str(body.get("from_name") or self.client_address[0])
-                files = body.get("files") or []
-                total_bytes = int(body.get("total_bytes") or 0)
+                from_ip = self.client_address[0]
+                from_name = str(body.get("from_name") or from_ip)[:64]
+                raw_files = body.get("files")
+                if not isinstance(raw_files, list) or not raw_files or len(raw_files) > 10000:
+                    self._send_json(400, {"accepted": False, "reason": "Oferta inválida"}, close=True)
+                    return
 
-                if from_id:
-                    daemon.register_peer(from_id, from_name, self.client_address[0], daemon.settings["port"], "Fedora", "offer")
+                files = []
+                allowed_files = {}
+                total_bytes = 0
+                for item in raw_files:
+                    if not isinstance(item, dict):
+                        continue
+                    rel = str(item.get("rel_path") or "").strip().lstrip("/")
+                    if not rel or ".." in rel.split("/"):
+                        continue
+                    try:
+                        sz = max(0, int(item.get("size") or 0))
+                    except (ValueError, TypeError):
+                        sz = 0
+                    total_bytes += sz
+                    files.append({"rel_path": rel, "size": sz, "is_dir": bool(item.get("is_dir"))})
+                    allowed_files[rel] = {"size": sz, "is_dir": bool(item.get("is_dir")), "received": False, "in_progress": False}
 
-                auto = bool(daemon.settings.get("auto_accept", True)) or (from_id in daemon.settings.get("trusted_ids", []))
+                if not files or total_bytes > 50 * 1024 * 1024 * 1024:
+                    self._send_json(400, {"accepted": False, "reason": "Oferta inválida ou grande demais"}, close=True)
+                    return
+
+                if re.fullmatch(r"[0-9a-f]{16}", from_id):
+                    daemon.register_peer(from_id, from_name, from_ip, daemon.settings["port"], "Fedora", "offer")
+
+                trust_key = f"{from_id}@{from_ip}" if re.fullmatch(r"[0-9a-f]{16}", from_id) else None
+                trusted = bool(trust_key and trust_key in daemon.settings.get("trusted_ids", []))
+                auto = bool(daemon.settings.get("auto_accept", False)) or trusted
                 accepted = auto
 
                 if not auto:
@@ -1210,7 +1332,7 @@ class DropDaemon:
                         "transfer_id": tid,
                         "from_id": from_id,
                         "from_name": from_name,
-                        "from_ip": self.client_address[0],
+                        "from_ip": from_ip,
                         "files": files,
                         "total_bytes": total_bytes,
                     }
@@ -1241,12 +1363,16 @@ class DropDaemon:
                     daemon.tokens[tid] = {
                         "token": token,
                         "from_name": from_name,
-                        "from_ip": self.client_address[0],
+                        "from_ip": from_ip,
                         "label": label,
                         "file_count": len(files),
+                        "received_count": 0,
+                        "allowed_files": allowed_files,
+                        "reserved_bytes": 0,
                         "total_bytes": total_bytes,
                         "done_bytes": 0,
                         "start_ts": time.time(),
+                        "last_ts": time.time(),
                         "save_dir": save_dir,
                         "saved_paths": [],
                     }
@@ -1254,7 +1380,7 @@ class DropDaemon:
                         "id": tid,
                         "direction": "receive",
                         "peer_name": from_name,
-                        "peer_ip": self.client_address[0],
+                        "peer_ip": from_ip,
                         "label": label,
                         "file_count": len(files),
                         "done_bytes": 0,
@@ -1269,28 +1395,50 @@ class DropDaemon:
                 tid = self.headers.get("X-Transfer-Id") or ""
                 token = self.headers.get("X-Token") or ""
                 enc_rel = self.headers.get("X-Rel-Path") or "arquivo"
-                rel_path = urllib.parse.unquote(enc_rel)
+                rel_path = urllib.parse.unquote(enc_rel).strip().lstrip("/")
                 expected_sha = (self.headers.get("X-Sha256") or "").strip().lower()
                 is_dir = self.headers.get("X-Is-Dir") == "1"
-                cl = int(self.headers.get("Content-Length") or 0)
+                try:
+                    cl = int(self.headers.get("Content-Length") or 0)
+                except (ValueError, TypeError):
+                    self._send_json(400, {"error": "invalid content-length"}, close=True)
+                    return
 
                 with daemon.lock:
                     meta = daemon.tokens.get(tid)
-                if not meta or meta["token"] != token:
-                    self._send_json(403, {"error": "invalid transfer token"})
-                    return
+                    if not meta or not secrets.compare_digest(meta["token"], token):
+                        self._send_json(403, {"error": "invalid transfer token"}, close=True)
+                        return
+                    if meta.get("from_ip") and self.client_address[0] != meta["from_ip"]:
+                        self._send_json(403, {"error": "peer ip mismatch"}, close=True)
+                        return
+                    fentry = meta["allowed_files"].get(rel_path)
+                    if not fentry or fentry["received"] or fentry["in_progress"] or meta["received_count"] >= meta["file_count"]:
+                        self._send_json(403, {"error": "file not in accepted offer or duplicate"}, close=True)
+                        return
+                    if cl < 0 or (not is_dir and cl > fentry["size"]) or (meta["reserved_bytes"] + cl > meta["total_bytes"]):
+                        self._send_json(413, {"error": "upload exceeds offered size"}, close=True)
+                        return
+                    fentry["in_progress"] = True
+                    meta["reserved_bytes"] += cl
+                    meta["last_ts"] = time.time()
+                    save_dir = meta["save_dir"]
 
-                save_dir = meta["save_dir"]
                 dest = unique_dest_path(save_dir, rel_path)
 
                 if is_dir:
                     os.makedirs(dest, exist_ok=True)
-                    meta["saved_paths"].append(dest)
+                    with daemon.lock:
+                        fentry["in_progress"] = False
+                        fentry["received"] = True
+                        meta["received_count"] += 1
+                        meta["last_ts"] = time.time()
+                        meta["saved_paths"].append(dest)
                     self._send_json(200, {"ok": True})
                     return
 
                 os.makedirs(os.path.dirname(dest), exist_ok=True)
-                part_path = dest + ".shelldeck.part"
+                part_path = f"{dest}.{uuid.uuid4().hex[:6]}.shelldeck.part"
                 hasher = hashlib.sha256() if expected_sha else None
                 remaining = cl
 
@@ -1306,9 +1454,10 @@ class DropDaemon:
                             if hasher:
                                 hasher.update(chunk)
                             remaining -= len(chunk)
-                            meta["done_bytes"] += len(chunk)
-                            elapsed = max(0.05, time.time() - meta["start_ts"])
                             with daemon.lock:
+                                meta["done_bytes"] += len(chunk)
+                                meta["last_ts"] = time.time()
+                                elapsed = max(0.05, time.time() - meta["start_ts"])
                                 if tid in daemon.active:
                                     daemon.active[tid]["done_bytes"] = meta["done_bytes"]
                                     daemon.active[tid]["speed_bps"] = int(meta["done_bytes"] / elapsed)
@@ -1318,7 +1467,11 @@ class DropDaemon:
                         raise RuntimeError("Falha na verificação de integridade (SHA-256)")
 
                     os.replace(part_path, dest)
-                    meta["saved_paths"].append(dest)
+                    with daemon.lock:
+                        fentry["in_progress"] = False
+                        fentry["received"] = True
+                        meta["received_count"] += 1
+                        meta["saved_paths"].append(dest)
                     self._send_json(200, {"ok": True, "path": dest})
                 except Exception as e:
                     try:
@@ -1326,19 +1479,31 @@ class DropDaemon:
                             os.unlink(part_path)
                     except OSError:
                         pass
-                    self._send_json(500, {"error": str(e)})
+                    with daemon.lock:
+                        fentry["in_progress"] = False
+                        meta["reserved_bytes"] = max(0, meta["reserved_bytes"] - cl)
+                        daemon.tokens.pop(tid, None)
+                        daemon.active.pop(tid, None)
+                        daemon.cancel_flags.discard(tid)
+                    daemon.write_status(force=True)
+                    self._send_json(500, {"error": str(e)}, close=True)
 
             def _handle_finish(self):
                 body = self._read_json()
                 tid = str(body.get("transfer_id") or "")
                 token = str(body.get("token") or "")
                 with daemon.lock:
-                    meta = daemon.tokens.pop(tid, None)
-                    daemon.active.pop(tid, None)
-                    daemon.cancel_flags.discard(tid)
-                if not meta or meta["token"] != token:
-                    self._send_json(403, {"error": "invalid token"})
+                    meta = daemon.tokens.get(tid)
+                    if not meta or not secrets.compare_digest(meta["token"], token):
+                        meta = None
+                    else:
+                        daemon.tokens.pop(tid, None)
+                        daemon.active.pop(tid, None)
+                        daemon.cancel_flags.discard(tid)
+                if not meta:
+                    self._send_json(403, {"error": "invalid token"}, close=True)
                     return
+                daemon.write_status(force=True)
 
                 saved = meta.get("saved_paths") or []
                 first_saved = saved[0] if saved else meta["save_dir"]
@@ -1556,7 +1721,7 @@ def cmd_pick(paths):
 
         gi.require_version("Gtk", "4.0")
         gi.require_version("Adw", "1")
-        from gi.repository import Adw, GLib, Gtk
+        from gi.repository import Adw, Gio, GLib, Gtk
     except Exception:
         # Fallback sem GTK: envia para o único peer se houver exatamente 1
         time.sleep(0.5)
@@ -1584,7 +1749,10 @@ def cmd_pick(paths):
 
     class PickerApp(Adw.Application):
         def __init__(self):
-            super().__init__(application_id="dev.shelldeck.DropPicker")
+            super().__init__(
+                application_id="dev.shelldeck.DropPicker",
+                flags=Gio.ApplicationFlags.NON_UNIQUE,
+            )
             self._timer = 0
 
         def do_activate(self):

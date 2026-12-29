@@ -306,26 +306,6 @@
       <default>false</default>
       <summary>O applet Monitores externos já foi ligado por padrão uma vez</summary>
     </key>
-    <key name="celular-screen-off" type="b">
-      <default>false</default>
-      <summary>Apagar a tela do celular ao espelhar (scrcpy --turn-screen-off)</summary>
-    </key>
-    <key name="celular-stay-awake" type="b">
-      <default>true</default>
-      <summary>Manter o celular acordado ao espelhar (scrcpy --stay-awake)</summary>
-    </key>
-    <key name="celular-always-on-top" type="b">
-      <default>false</default>
-      <summary>Manter a janela de espelhamento sempre no topo</summary>
-    </key>
-    <key name="celular-audio" type="b">
-      <default>true</default>
-      <summary>Transmitir o áudio do celular ao espelhar</summary>
-    </key>
-    <key name="celular-hidden" type="as">
-      <default>[]</default>
-      <summary>IPs de dispositivos ocultos no applet Celular e tablet</summary>
-    </key>
     <key name="monitores-desk-mode" type="b">
       <default>false</default>
       <summary>Modo Mesa automático: alterna energia ao conectar/desconectar monitor externo</summary>
@@ -1282,6 +1262,10 @@
     <key name="casa-hidden-subentities" type="as">
       <default>[]</default>
       <summary>Sub-entidades/configurações ocultadas dentro dos detalhes de cada aparelho no applet Casa</summary>
+    </key>
+    <key name="last-setup-version" type="i">
+      <default>0</default>
+      <summary>Última versão de setup-manifest.json sincronizada nesta máquina</summary>
     </key>
   </schema>
 </schemalist>

@@ -45,7 +45,6 @@ const APPLETS = [
     ['containers', 'Containers e serviços', 'Containers Podman/Docker e serviços systemd favoritos com ligar/parar'],
     ['devports', 'Portas Locais (Dev HUD)', 'Detecta servidores locais (3000, 5173, 8000, 5432…) para abrir, copiar URL ou matar PID'],
     ['iptv', 'IPTV & Player PiP', 'Listas .m3u/.m3u8, logos personalizados, favoritos e player nativo flutuante com encaixe em cantos, Ultrawide e múltiplos monitores'],
-    ['celular', 'Celular e tablet (espelhar)', 'Espelha e controla dispositivos Android por USB ou Wi-Fi (scrcpy + adb)'],
     ['galaxy', 'Ecossistema Mobile (Pixel · Galaxy · Buds · Watch)', 'Hub unificado adaptativo: baterias em anéis, Modo Desktop/DeX, Webcam 4K, ANC dos Buds e Saúde do Watch'],
     ['reuniao', 'Reunião (Teams e Meet)', 'Atalhos para silenciar o microfone e ligar/desligar a câmera'],
     ['agenda', 'Avisos da agenda', 'Ícone de calendário com os compromissos da semana; pulsa no aviso urgente até você dar "Ciente"'],
@@ -668,7 +667,6 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             containers: 'application-x-executable-symbolic',
             devports: 'utilities-terminal-symbolic',
             iptv: 'tv-symbolic',
-            celular: 'phone-symbolic',
             galaxy: 'starred-symbolic',
             reuniao: 'audio-input-microphone-symbolic',
             agenda: 'x-office-calendar-symbolic',
@@ -1211,7 +1209,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['clipboard',  'Área de transferência',      'Últimos itens copiados prontos para reutilizar em 1 clique'],
             ['downloads',  'Downloads recentes',         'Últimos arquivos da pasta Downloads em 1 clique'],
             ['casa',       'Casa (Home Assistant)',      'Cartões interativos das luzes, tomadas e sensores'],
-            ['celular',    'Celular e tablet',           'Acesso rápido ao menu de espelhamento e dispositivos'],
+            ['landrop',    'Transferência LAN',          'Enviar e receber arquivos/pastas na rede local'],
             ['reuniao',    'Reunião (Mic e Câmera)',     'Silenciar microfone em 1 clique e acesso rápido à reunião'],
             ['mail',       'E-mail',                     'Atalho rápido para o menu de e-mails'],
             ['whatsapp',   'WhatsApp',                   'Atalho rápido para o WhatsApp'],
@@ -1288,7 +1286,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['ultrawide',  'Ultrawide 21:9',             'Atalhos de layout 3 Colunas, Foco Central e Pilha'],
             ['bluetooth',  'Bluetooth',                  'Liga/desliga rápido do Bluetooth'],
             ['clipboard',  'Área de transferência',      'Últimos itens copiados'],
-            ['celular',    'Celular e tablet',           'Espelhamento e dispositivos'],
+            ['landrop',    'Transferência LAN',          'Enviar e receber arquivos/pastas na rede local'],
             ['reuniao',    'Reunião (Mic e Câmera)',     'Atalhos de reunião'],
             ['whatsapp',   'WhatsApp',                   'Atalho rápido para o WhatsApp'],
             ['vpndns',     'VPN e DNS',                  'Conexões VPN e DNS ativos'],
@@ -1566,6 +1564,87 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         serialRow.text = settings.get_string('galaxy-s26-serial');
         serialRow.connect('changed', () => settings.set_string('galaxy-s26-serial', serialRow.text.trim()));
         g1.add(serialRow);
+
+        // Pareamento e conexão manual ADB por Wi-Fi (migrado do antigo applet Celular)
+        const VALID_ADB_ADDR = /^[a-zA-Z0-9._-]+:\d{2,5}$/;
+        const VALID_ADB_CODE = /^\d{6}$/;
+        const pairAddrRow = new Adw.EntryRow({title: 'Parear sem cabo (Android 11+): IP:porta'});
+        const pairCodeRow = new Adw.EntryRow({title: 'Código de pareamento (6 dígitos)'});
+        const pairBtn = new Gtk.Button({label: 'Parear', valign: Gtk.Align.CENTER});
+        pairBtn.add_css_class('suggested-action');
+        const pairStatusRow = new Adw.ActionRow({
+            title: 'Conexão manual ADB por Wi-Fi',
+            subtitle: 'Use "Depuração sem fio" no Android para parear com código ou conectar por IP:porta.',
+        });
+        pairBtn.connect('clicked', () => {
+            const addr = pairAddrRow.text.trim();
+            const code = pairCodeRow.text.trim();
+            if (!VALID_ADB_ADDR.test(addr) || !VALID_ADB_CODE.test(code)) {
+                pairStatusRow.subtitle = 'Informe IP:porta válido e código de 6 dígitos.';
+                return;
+            }
+            const adb = GLib.find_program_in_path('adb');
+            if (!adb) {
+                pairStatusRow.subtitle = 'adb não encontrado (instale android-tools).';
+                return;
+            }
+            pairBtn.sensitive = false;
+            pairStatusRow.subtitle = `Pareando com ${addr}…`;
+            try {
+                const p = Gio.Subprocess.new([adb, 'pair', addr, code],
+                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+                p.communicate_utf8_async(null, null, (proc, res) => {
+                    pairBtn.sensitive = true;
+                    try {
+                        const [, out, err] = proc.communicate_utf8_finish(res);
+                        const msg = `${out || ''} ${err || ''}`.trim() || (proc.get_successful() ? 'Pareado!' : 'Falha ao parear');
+                        pairStatusRow.subtitle = msg.slice(0, 140);
+                    } catch (e) {
+                        pairStatusRow.subtitle = `Erro: ${e.message}`;
+                    }
+                });
+            } catch (e) {
+                pairBtn.sensitive = true;
+                pairStatusRow.subtitle = `Erro: ${e.message}`;
+            }
+        });
+        const connBtn = new Gtk.Button({label: 'Conectar IP', valign: Gtk.Align.CENTER});
+        connBtn.connect('clicked', () => {
+            const addr = (serialRow.text.trim() || pairAddrRow.text.trim());
+            if (!VALID_ADB_ADDR.test(addr)) {
+                pairStatusRow.subtitle = 'Informe IP:porta no campo Serial/IP acima.';
+                return;
+            }
+            const adb = GLib.find_program_in_path('adb');
+            if (!adb) {
+                pairStatusRow.subtitle = 'adb não encontrado (instale android-tools).';
+                return;
+            }
+            connBtn.sensitive = false;
+            pairStatusRow.subtitle = `Conectando a ${addr}…`;
+            try {
+                const p = Gio.Subprocess.new([adb, 'connect', addr],
+                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+                p.communicate_utf8_async(null, null, (proc, res) => {
+                    connBtn.sensitive = true;
+                    try {
+                        const [, out, err] = proc.communicate_utf8_finish(res);
+                        const msg = `${out || ''} ${err || ''}`.trim() || (proc.get_successful() ? 'Conectado!' : 'Falha ao conectar');
+                        pairStatusRow.subtitle = msg.slice(0, 140);
+                    } catch (e) {
+                        pairStatusRow.subtitle = `Erro: ${e.message}`;
+                    }
+                });
+            } catch (e) {
+                connBtn.sensitive = true;
+                pairStatusRow.subtitle = `Erro: ${e.message}`;
+            }
+        });
+        pairCodeRow.add_suffix(pairBtn);
+        pairStatusRow.add_suffix(connBtn);
+        g1.add(pairAddrRow);
+        g1.add(pairCodeRow);
+        g1.add(pairStatusRow);
 
         const gCam = newGroup(page, 'Webcam 4K Pro (Pixel / Galaxy no Teams, Meet e OBS)',
             'Usa as câmeras do celular como webcam virtual do Linux (ou UVC nativo no Pixel via USB-C) — também acessível direto dentro do applet Reunião.');
@@ -4337,17 +4416,6 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 id: 'casa', title: 'Casa (Home Assistant)', icon: 'user-home-symbolic',
                 desc: 'Luzes, tomadas, clima, câmeras e cenas do Home Assistant direto na barra.',
                 build: p => this._buildCasa(p, settings),
-            },
-            {
-                id: 'celular', title: 'Celular e tablet', icon: 'phone-symbolic',
-                desc: 'Espelha e controla dispositivos Android por USB ou Wi-Fi (scrcpy + adb).',
-                build: p => {
-                    const g = newGroup(p, 'Opções do espelhamento (scrcpy)');
-                    g.add(switchRow(settings, 'celular-screen-off', 'Apagar tela do celular ao espelhar'));
-                    g.add(switchRow(settings, 'celular-stay-awake', 'Manter celular acordado enquanto espelhado'));
-                    g.add(switchRow(settings, 'celular-always-on-top', 'Janela sempre no topo'));
-                    g.add(switchRow(settings, 'celular-audio', 'Transmitir áudio do celular para o PC'));
-                },
             },
             {
                 id: 'clima', title: 'Clima', icon: 'weather-few-clouds-symbolic',
