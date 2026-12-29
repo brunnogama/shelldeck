@@ -1169,5 +1169,9 @@
       <default>[]</default>
       <summary>Pastas exibidas no painel esquerdo de Pastas Rápidas do App Grid (vazio = padrão)</summary>
     </key>
+    <key name="casa-hidden-subentities" type="as">
+      <default>[]</default>
+      <summary>Sub-entidades/configurações ocultadas dentro dos detalhes de cada aparelho no applet Casa</summary>
+    </key>
   </schema>
 </schemalist>

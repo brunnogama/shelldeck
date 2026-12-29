@@ -9,7 +9,7 @@ import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/ex
 import {loadMetadata} from './lib/embedded.js';
 import {clearImported, getImportedStats, importTakeoutFile, readMemory, saveMemory} from './lib/geminiMemory.js';
 import {getJson} from './lib/http.js';
-import {HaClient, loadConfig, loadUrl, saveConfig} from './lib/casa/ha.js';
+import {HaClient, groupEntitiesByDevice, loadConfig, loadUrl, saveConfig, shortSubName} from './lib/casa/ha.js';
 import {
     BUDS_ANC_MODES,
     BUDS_EQ_PRESETS,
@@ -1901,19 +1901,54 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
     // ---------------- Casa (Home Assistant) ----------------
     _buildCasa(page, settings) {
         const client = new HaClient();
-        const con = newGroup(page, 'Conexão com o Home Assistant',
-            'O endereço e o token ficam só neste computador (~/.config/meny/casa.json, leitura restrita ao seu usuário). ' +
-            'Crie o token em Home Assistant → seu perfil → Segurança → Tokens de acesso de longa duração.');
-        const url = new Adw.EntryRow({title: 'Endereço (ex.: http://192.168.0.10:8123)', text: loadUrl()});
+        const oauthScript = this.dir.get_child('lib').get_child('casa').get_child('ha_oauth.py').get_path();
+        const curCfg = loadConfig();
+        const con = newGroup(page, 'Conexão com o Home Assistant / Nabu Casa',
+            'Cole o link da sua conta Nabu Casa (ex.: https://xxxx.ui.nabu.casa) ou endereço local e clique em "Entrar no navegador". ' +
+            'O ShellDeck autentica automaticamente (OAuth2 com renovação automática) e puxa todos os seus dispositivos.');
+        const url = new Adw.EntryRow({
+            title: 'Link Nabu Casa ou endereço local (ex.: https://xxxx.ui.nabu.casa)',
+            text: loadUrl(),
+        });
+        const status = new Adw.ActionRow({
+            title: 'Estado',
+            subtitle: curCfg
+                ? (curCfg.auth_type === 'oauth' ? 'Conectado via Nabu Casa / OAuth' : 'Configurado via token manual')
+                : 'Não conectado',
+        });
+
+        // Botões principais de ação em linha própria (sem espremer o texto)
+        const actRow = new Adw.PreferencesRow({activatable: false, selectable: false});
+        const actBox = new Gtk.Box({
+            spacing: 8,
+            margin_top: 10,
+            margin_bottom: 10,
+            margin_start: 12,
+            margin_end: 12,
+            hexpand: true,
+        });
+        const oauthBtn = new Gtk.Button({label: 'Entrar no navegador (Nabu Casa / HA)', hexpand: true});
+        oauthBtn.add_css_class('suggested-action');
+        const autoImportBtn = new Gtk.Button({label: 'Puxar todos os dispositivos'});
+        const save = new Gtk.Button({label: 'Salvar token manual'});
+        actBox.append(oauthBtn);
+        actBox.append(autoImportBtn);
+        actBox.append(save);
+        actRow.set_child(actBox);
+
+        const tokenExp = new Adw.ExpanderRow({
+            title: 'Token de longa duração (opcional / avançado)',
+            subtitle: 'Use apenas se preferir não entrar pelo navegador',
+        });
         const token = new Adw.PasswordEntryRow({title: 'Token de acesso'});
-        if (loadConfig())
-            token.text = loadConfig().token;
-        const status = new Adw.ActionRow({title: 'Estado', subtitle: loadConfig() ? 'Configurado' : 'Não configurado'});
-        const save = new Gtk.Button({label: 'Salvar e testar', valign: Gtk.Align.CENTER, css_classes: ['suggested-action']});
-        status.add_suffix(save);
+        if (curCfg && curCfg.auth_type !== 'oauth')
+            token.text = curCfg.token;
+        tokenExp.add_row(token);
+
         con.add(url);
-        con.add(token);
         con.add(status);
+        con.add(actRow);
+        con.add(tokenExp);
 
         const look = newGroup(page, 'Aparência', 'A Casa usa o estilo visual escolhido em Geral → Estilo visual dos menus.');
         look.add(spinRow(settings, 'casa-columns', 'Cartões por linha', '', 2, 4));
@@ -1966,20 +2001,110 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
         const DOMAINS = ['light', 'switch', 'fan', 'input_boolean', 'climate', 'vacuum', 'media_player', 'camera',
             'lock', 'cover', 'scene', 'script', 'button', 'binary_sensor', 'sensor'];
-        const load = async () => {
+        const AUTO_DOMAINS = new Set(['light', 'switch', 'fan', 'climate', 'vacuum', 'media_player', 'camera', 'lock', 'cover', 'scene']);
+        let lastLoadedEnts = [];
+        let lastDeviceMap = {};
+        let lastGroups = [];
+
+        const autoImportAll = (groups = lastGroups) => {
+            // Importa 1 ÚNICO cartão principal por aparelho físico (ex.: 1 cartão para o Aspirador,
+            // com todas as configurações dele acessíveis dentro do botão do aparelho)
+            const list = (groups ?? [])
+                .filter(g => AUTO_DOMAINS.has(g.primary.domain) && !g.primary.unavailable)
+                .map(g => g.primary.id);
+            if (list.length) {
+                setCards(list);
+                buildSelected(lastLoadedEnts);
+                for (const row of allRows) {
+                    if (row._isPrimarySwitch)
+                        row._isPrimarySwitch.active = list.includes(row._entityId);
+                }
+                status.subtitle = `Conectado · ${list.length} aparelhos unificados importados!`;
+            }
+        };
+
+        autoImportBtn.connect('clicked', async () => {
+            if (!lastGroups.length)
+                await load(true);
+            else
+                autoImportAll(lastGroups);
+        });
+
+        let oauthProc = null;
+        oauthBtn.connect('clicked', () => {
+            if (oauthProc) {
+                try { oauthProc.force_exit(); } catch (_e) {}
+                oauthProc = null;
+                oauthBtn.label = 'Entrar no navegador (Nabu Casa / HA)';
+                status.subtitle = 'Login cancelado.';
+                return;
+            }
+            const rawUrl = url.text.trim();
+            if (!rawUrl) {
+                status.subtitle = 'Cole primeiro o link Nabu Casa (ex.: https://xxxx.ui.nabu.casa)';
+                url.grab_focus();
+                return;
+            }
+            oauthBtn.label = 'Cancelar login…';
+            status.subtitle = 'Abrindo navegador para autorizar sua conta Home Assistant / Nabu Casa…';
+            try {
+                const proc = Gio.Subprocess.new(
+                    ['python3', oauthScript, rawUrl],
+                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+                oauthProc = proc;
+                proc.communicate_utf8_async(null, null, (p, res) => {
+                    if (oauthProc === p)
+                        oauthProc = null;
+                    oauthBtn.label = 'Entrar no navegador (Nabu Casa / HA)';
+                    try {
+                        const [, out, err] = p.communicate_utf8_finish(res);
+                        if (p.get_successful()) {
+                            try {
+                                const parsed = JSON.parse(out || '{}');
+                                if (parsed.url)
+                                    url.text = parsed.url;
+                            } catch (_e) {}
+                            status.subtitle = 'Autorizado! Buscando todos os seus dispositivos…';
+                            load(settings.get_strv('casa-cards').length === 0);
+                        } else {
+                            status.subtitle = escMarkup(`Falhou: ${(err || 'Autorização cancelada').trim()}`);
+                        }
+                    } catch (e) {
+                        status.subtitle = escMarkup(`Falhou: ${e.message}`);
+                    }
+                });
+            } catch (e) {
+                oauthProc = null;
+                oauthBtn.label = 'Entrar no navegador (Nabu Casa / HA)';
+                status.subtitle = escMarkup(`Falhou: ${e.message}`);
+            }
+        });
+        this._window?.connect('close-request', () => {
+            if (oauthProc) {
+                try { oauthProc.force_exit(); } catch (_e) {}
+                oauthProc = null;
+            }
+            return false;
+        });
+
+        const load = async (autoImport = false) => {
             let ents;
             try {
                 ents = await client.states();
             } catch (e) {
-                status.subtitle = `Falhou: ${e.message}`;
+                status.subtitle = escMarkup(`Falhou: ${e.message}`);
                 return;
             }
-            status.subtitle = `Conectado · ${ents.length} entidades`;
+            lastLoadedEnts = ents;
+            const relevant = ents.filter(e => DOMAINS.includes(e.domain));
+            lastDeviceMap = await client.deviceInfo(relevant.map(e => e.id));
+            lastGroups = groupEntitiesByDevice(relevant, lastDeviceMap);
+
+            status.subtitle = `Conectado · ${lastGroups.length} aparelhos (${relevant.length} entidades)`;
             typeGroups.forEach(g => page.remove(g));
             typeGroups = [];
             allRows = [];
-            const ordered = ents.filter(e => DOMAINS.includes(e.domain))
-                .sort((a, b) => DOMAINS.indexOf(a.domain) - DOMAINS.indexOf(b.domain) || a.name.localeCompare(b.name));
+
             const TITLES = {light: 'Luzes', switch: 'Tomadas e interruptores', fan: 'Ventiladores e purificadores',
                 input_boolean: 'Interruptores virtuais', climate: 'Ar-condicionado e clima', vacuum: 'Aspiradores',
                 media_player: 'Mídia', camera: 'Câmeras', lock: 'Fechaduras', cover: 'Cortinas e portões',
@@ -1995,22 +2120,76 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 }
                 return groupOf.get(domain);
             };
-            for (const e of ordered) {
-                const row = new Adw.SwitchRow({title: e.name, subtitle: e.id});
-                row.active = settings.get_strv('casa-cards').includes(e.id);
-                row.connect('notify::active', () => {
-                    const list = settings.get_strv('casa-cards').filter(x => x !== e.id);
-                    if (row.active)
-                        list.push(e.id);
-                    setCards(list);
-                    buildSelected(ents);
-                });
-                row._hay = `${e.name} ${e.id}`.toLowerCase();
-                row._group = groupFor(e.domain);
-                row._group.add(row);
-                allRows.push(row);
+
+            const isSubHidden = id => (settings.get_strv('casa-hidden-subentities') ?? []).includes(id);
+            const setSubHidden = (id, hide) => {
+                const cur = settings.get_strv('casa-hidden-subentities') ?? [];
+                const next = hide ? (cur.includes(id) ? cur : [...cur, id]) : cur.filter(x => x !== id);
+                settings.set_strv('casa-hidden-subentities', next);
+            };
+
+            for (const dev of lastGroups) {
+                const e = dev.primary;
+                const grp = groupFor(e.domain);
+
+                if (dev.extras.length > 0) {
+                    // Aparelho com múltiplas configurações: 1 único ExpanderRow com toggle do cartão principal
+                    // + toggles individuais para exibir/ocultar cada sub-configuração dentro do aparelho!
+                    const exp = new Adw.ExpanderRow({
+                        title: escMarkup(dev.deviceName),
+                        subtitle: escMarkup(`${e.id} · ${dev.extras.length} configurações internas`),
+                    });
+                    const sw = new Gtk.Switch({
+                        valign: Gtk.Align.CENTER,
+                        active: settings.get_strv('casa-cards').includes(e.id),
+                    });
+                    sw.connect('notify::active', () => {
+                        const list = settings.get_strv('casa-cards').filter(x => x !== e.id);
+                        if (sw.active)
+                            list.push(e.id);
+                        setCards(list);
+                        buildSelected(ents);
+                    });
+                    exp.add_suffix(sw);
+
+                    for (const sub of dev.extras) {
+                        const subRow = new Adw.SwitchRow({
+                            title: escMarkup(shortSubName(sub.name, dev.deviceName)),
+                            subtitle: escMarkup(`Mostrar nas configurações de ${dev.deviceName} (${sub.id})`),
+                            active: !isSubHidden(sub.id),
+                        });
+                        subRow.connect('notify::active', () => setSubHidden(sub.id, !subRow.active));
+                        exp.add_row(subRow);
+                    }
+
+                    exp._entityId = e.id;
+                    exp._isPrimarySwitch = sw;
+                    exp._hay = `${dev.deviceName} ${e.name} ${e.id} ${dev.extras.map(x => x.name).join(' ')}`.toLowerCase();
+                    exp._group = grp;
+                    grp.add(exp);
+                    allRows.push(exp);
+                } else {
+                    const row = new Adw.SwitchRow({title: escMarkup(e.name), subtitle: escMarkup(e.id)});
+                    row.active = settings.get_strv('casa-cards').includes(e.id);
+                    row.connect('notify::active', () => {
+                        const list = settings.get_strv('casa-cards').filter(x => x !== e.id);
+                        if (row.active)
+                            list.push(e.id);
+                        setCards(list);
+                        buildSelected(ents);
+                    });
+                    row._entityId = e.id;
+                    row._isPrimarySwitch = row;
+                    row._hay = `${e.name} ${e.id}`.toLowerCase();
+                    row._group = grp;
+                    grp.add(row);
+                    allRows.push(row);
+                }
             }
-            buildSelected(ents);
+            if (autoImport)
+                autoImportAll(lastGroups);
+            else
+                buildSelected(ents);
         };
         filter.connect('changed', () => {
             const q = filter.text.trim().toLowerCase();
