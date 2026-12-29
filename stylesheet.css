@@ -1194,7 +1194,10 @@
     border-color: rgba(255, 255, 255, 0.24);
     color: #ffffff;
 }
-.sd-galaxy-body { spacing: 8px; }
+.sd-galaxy-body {
+    spacing: 8px;
+    padding-right: 10px;
+}
 .sd-galaxy-card {
     background-color: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.10);
@@ -1351,6 +1354,20 @@
 /* Galaxy Book Experience (Quick Share, Chamadas, Notificações, Galeria, Multi Control) */
 .sd-galaxy-scroll {
     max-height: 540px;
+}
+.sd-galaxy-scroll StScrollBar {
+    padding: 0 0 0 4px;
+}
+.sd-galaxy-scroll StScrollBar StBin#trough {
+    background-color: transparent;
+}
+.sd-galaxy-scroll StScrollBar StButton#vhandle {
+    background-color: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    margin: 2px 0;
+}
+.sd-galaxy-scroll StScrollBar StButton#vhandle:hover {
+    background-color: rgba(255, 255, 255, 0.38);
 }
 .sd-galaxy-qs-popup,
 .sd-galaxy-call-popup {
@@ -5161,4 +5178,28 @@
 }
 .sd-comm-act-primary:hover {
     background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* ── Edge Stash — Abas Laterais Translúcidas (gnome-blur) ───────────────── */
+.sd-edge-stash-rail {
+    spacing: 6px;
+}
+.sd-edge-stash-tab {
+    background-color: rgba(24, 24, 28, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    padding: 6px;
+    transition-duration: 140ms;
+}
+.sd-edge-stash-right .sd-edge-stash-tab {
+    border-radius: 12px 0 0 12px;
+    border-right-width: 0;
+}
+.sd-edge-stash-left .sd-edge-stash-tab {
+    border-radius: 0 12px 12px 0;
+    border-left-width: 0;
+}
+.sd-edge-stash-tab:hover {
+    background-color: rgba(38, 40, 48, 0.94);
+    border-color: rgba(255, 255, 255, 0.24);
 }

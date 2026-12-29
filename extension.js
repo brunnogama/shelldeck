@@ -17,14 +17,17 @@ import {getHwProfile, resetHwProfile} from './lib/hwProfile.js';
 import {CommandPaletteController} from './lib/commandPalette.js';
 import {AppGridEnhancer} from './lib/appGridEnhancer.js';
 import {CursorKeycasterController} from './lib/cursorKeycaster.js';
+import {AiRadarController} from './lib/aiRadar.js';
 import {CommNotifyController} from './lib/commNotifyBanner.js';
 import {DesktopClockController} from './lib/desktopClock.js';
 import {DesktopWidgetsController} from './lib/desktopWidgets.js';
 import {ShellDeckDock} from './lib/dock.js';
 import {DropShelfController} from './lib/dropShelf.js';
+import {EdgeStashController} from './lib/edgeStash.js';
 import {GalaxyHub} from './lib/galaxyHub.js';
 import {GeminiOverlay} from './lib/geminiOverlay.js';
 import {GlassSwitcherController} from './lib/glassSwitcher.js';
+import {HealthSentinelController} from './lib/healthSentinel.js';
 import {HudOsdController} from './lib/hudOsd.js';
 import {LivePillController} from './lib/livePill.js';
 import {ShellDeckLockScreenController} from './lib/lockScreen.js';
@@ -33,6 +36,7 @@ import {closeQuickLook, destroyQuickLook} from './lib/quickLook.js';
 import {RadialMenuController} from './lib/radialMenu.js';
 import {HandMirrorOverlay} from './lib/reuniaoApplet.js';
 import {ScratchpadController} from './lib/scratchpad.js';
+import {ScreenShareGuardController} from './lib/screenShareGuard.js';
 import {SessionRestoreController} from './lib/sessionRestore.js';
 import {SidePanelController} from './lib/sidePanel.js';
 import {SmartNotificationsController} from './lib/smartNotifications.js';
@@ -242,6 +246,10 @@ export default class PainelTopoExtension extends Extension {
             try { this._sidePanel?.close?.(); } catch (_e) {}
             try { this._livePill?.setLocked?.(true); } catch (_e) {}
             try { this._commNotify?.setLocked?.(true); } catch (_e) {}
+            try { this._screenShareGuard?.setLocked?.(true); } catch (_e) {}
+            try { this._edgeStash?.setLocked?.(true); } catch (_e) {}
+            try { this._healthSentinel?.setLocked?.(true); } catch (_e) {}
+            try { this._aiRadar?.setLocked?.(true); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(true); } catch (_e) {}
             try { this._dock?.setLocked?.(true); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(true); } catch (_e) {}
@@ -262,6 +270,10 @@ export default class PainelTopoExtension extends Extension {
             try { this._workspaceEnv?.setLocked?.(false); } catch (_e) {}
             try { this._livePill?.setLocked?.(false); } catch (_e) {}
             try { this._commNotify?.setLocked?.(false); } catch (_e) {}
+            try { this._screenShareGuard?.setLocked?.(false); } catch (_e) {}
+            try { this._edgeStash?.setLocked?.(false); } catch (_e) {}
+            try { this._healthSentinel?.setLocked?.(false); } catch (_e) {}
+            try { this._aiRadar?.setLocked?.(false); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(false); } catch (_e) {}
             try { this._dock?.setLocked?.(false); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(false); } catch (_e) {}
@@ -618,6 +630,30 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] comm notify: ${e.message}`);
         }
         try {
+            this._screenShareGuard = new ScreenShareGuardController(this._settings);
+            this._screenShareGuard.enable();
+        } catch (e) {
+            console.error(`[meny] screen share guard: ${e.message}`);
+        }
+        try {
+            this._edgeStash = new EdgeStashController(this._settings);
+            this._edgeStash.enable();
+        } catch (e) {
+            console.error(`[meny] edge stash: ${e.message}`);
+        }
+        try {
+            this._healthSentinel = new HealthSentinelController(this._settings);
+            this._healthSentinel.enable();
+        } catch (e) {
+            console.error(`[meny] health sentinel: ${e.message}`);
+        }
+        try {
+            this._aiRadar = new AiRadarController(this._settings);
+            this._aiRadar.enable();
+        } catch (e) {
+            console.error(`[meny] ai radar: ${e.message}`);
+        }
+        try {
             this._smartPrint = new SmartPrintController(this._settings, this.dir);
             this._smartPrint.enable();
         } catch (e) {
@@ -692,11 +728,16 @@ export default class PainelTopoExtension extends Extension {
         if (global._shelldeck) {
             Object.assign(global._shelldeck, {
                 dock: this._dock,
+                manager: this._manager,
                 workspaceEnv: this._workspaceEnv,
                 desktopClock: this._desktopClock,
                 hudOsd: this._hudOsd,
                 livePill: this._livePill,
                 commNotify: this._commNotify,
+                edgeStash: this._edgeStash,
+                screenShareGuard: this._screenShareGuard,
+                healthSentinel: this._healthSentinel,
+                aiRadar: this._aiRadar,
                 smartPrint: this._smartPrint,
                 dropShelf: this._dropShelf,
                 radialMenu: this._radialMenu,
@@ -773,6 +814,10 @@ export default class PainelTopoExtension extends Extension {
         try { destroyQuickLook(); } catch (_e) {}
         safeKill('_smartPrint');
         safeKill('_smartNotifications');
+        safeKill('_aiRadar');
+        safeKill('_healthSentinel');
+        safeKill('_edgeStash');
+        safeKill('_screenShareGuard');
         safeKill('_commNotify');
         safeKill('_livePill');
         safeKill('_hudOsd');

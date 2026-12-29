@@ -2406,6 +2406,17 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         caf.add(switchRow(settings, 'caffeine-always', 'Tela sempre ligada (Caffeine)',
             'Impede que a tela apague ou bloqueie por inatividade, enquanto o ShellDeck estiver ativo'));
 
+        const sentG = newGroup(page, 'Sentinela Silencioso de Saúde',
+            'Monitora RAM, temperatura, disco e bateria em segundo plano e só alerta quando algum limite é ultrapassado.');
+        sentG.add(switchRow(settings, 'health-sentinel-enabled', 'Ativar Sentinela de Saúde',
+            'Fica invisível no uso normal; exibe aviso sóbrio apenas em picos reais (cooldown de 10 min)'));
+        sentG.add(spinRow(settings, 'health-sentinel-ram-pct', 'Limite de RAM (%)',
+            'Alerta quando o uso de memória atingir este percentual', 70, 98, 2));
+        sentG.add(spinRow(settings, 'health-sentinel-temp-c', 'Limite de temperatura (°C)',
+            'Alerta quando a CPU/GPU ultrapassar esta temperatura', 65, 100, 1));
+        sentG.add(spinRow(settings, 'health-sentinel-disk-pct', 'Limite de disco (%)',
+            'Alerta quando o armazenamento em /home atingir este percentual', 75, 98, 2));
+
         const sess = newGroup(page, 'Sessão & Janelas (estilo macOS)',
             'Salva automaticamente os apps, áreas de trabalho e posições das janelas para reabrir ao deslogar ou reiniciar.');
         sess.add(switchRow(settings, 'skip-overview-on-startup', 'Ir direto para a Área de Trabalho ao entrar',
@@ -2704,6 +2715,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Pílula central em vidro fosco que só aparece quando algo está acontecendo ao vivo (mídia, Pomodoro, downloads, reuniões ou Ecossistema Mobile).');
         gPill.add(switchRow(settings, 'live-pill-enabled', 'Ativar Ilha Dinâmica',
             'Passe o mouse para controles rápidos de mídia ou clique para pausar/abrir o applet'));
+        gPill.add(switchRow(settings, 'live-pill-progress-enabled', 'Barra de Progresso Viva (Pixel Sync & Tarefas)',
+            'Exibe o progresso ao vivo de sincronização de fotos do Pixel e tarefas em andamento na Live Pill'));
+        gPill.add(switchRow(settings, 'ai-radar-enabled', 'Radar de Agentes IA & Builds',
+            'Mostra pulso discreto quando Claude, Antigravity ou builds estão rodando em segundo plano e avisa ao concluir'));
 
         const gHud = newGroup(page, 'HUD / OSD Redesenhado',
             'Substitui o quadrado cinza padrão do GNOME por uma pílula translúcida no monitor principal para volume, brilho e teclado.');
@@ -3018,6 +3033,24 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Reabre automaticamente suas janelas nos respectivos workspaces e monitores ao fazer login novamente.');
         gSess.add(switchRow(settings, 'session-restore-enabled', 'Reabrir janelas ao deslogar ou reiniciar',
             'Você também pode salvar ou restaurar manualmente no menu de Sessão da barra superior'));
+
+        const gShare = newGroup(page, 'Modo Compartilhamento de Tela Automático',
+            'Detecta apresentações/gravações (Meet, Zoom, OBS, Screencast) e protege sua privacidade automaticamente.');
+        gShare.add(switchRow(settings, 'screenshare-privacy-enabled', 'Ativar privacidade automática ao compartilhar tela',
+            'Liga a máscara de notificações e oculta badges de WhatsApp/E-mail enquanto compartilha, restaurando ao terminar'));
+
+        const gStash = newGroup(page, 'Edge Stash — Abas Laterais para Janelas',
+            'Guarde janelas auxiliares (WhatsApp, Notas, Calculadora) na borda da tela como abas translúcidas; clique para trazer de volta.');
+        gStash.add(switchRow(settings, 'edge-stash-enabled', 'Ativar Edge Stash',
+            'Botão esquerdo na aba restaura a janela; botão direito remove da borda'));
+        gStash.add(comboRow(settings, 'edge-stash-side', 'Borda da tela', [
+            ['right', 'Borda direita (padrão)'],
+            ['left',  'Borda esquerda'],
+        ]));
+        gStash.add(shortcutRow(settings, 'edge-stash-shortcut', 'Atalho para guardar/restaurar janela focada', '', [
+            ['<Super><Shift>e', 'Super + Shift + E (padrão)'],
+            ['<Super><Alt>e',   'Super + Alt + E'],
+        ]));
     }
 
     // ── Cursor, Keycaster, Menu Radial & Drop Shelf ─────────────────────────

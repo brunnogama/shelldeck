@@ -743,6 +743,49 @@
       <default>true</default>
       <summary>Ilha Dinâmica no topo: expande ao vivo para mídia, Pomodoro, downloads, reuniões e Galaxy</summary>
     </key>
+    <key name="live-pill-progress-enabled" type="b">
+      <default>true</default>
+      <summary>Mostrar barra de progresso ao vivo na Live Pill (Sync de fotos do Pixel, downloads e tarefas)</summary>
+    </key>
+    <key name="ai-radar-enabled" type="b">
+      <default>true</default>
+      <summary>Monitorar builds e agentes de IA (Claude, Antigravity, Terminal) na Live Pill</summary>
+    </key>
+    <key name="screenshare-privacy-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar modo privacidade automático ao compartilhar ou gravar a tela</summary>
+    </key>
+    <key name="edge-stash-enabled" type="b">
+      <default>true</default>
+      <summary>Permitir guardar janelas na borda da tela como abas translúcidas (Edge Stash)</summary>
+    </key>
+    <key name="edge-stash-side" type="s">
+      <default>'right'</default>
+      <summary>Borda da tela onde as abas do Edge Stash ficam ancoradas (left ou right)</summary>
+    </key>
+    <key name="edge-stash-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;e']</default>
+      <summary>Atalho para guardar ou restaurar a janela focada na borda da tela</summary>
+    </key>
+    <key name="health-sentinel-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar Sentinela Silencioso de Saúde (RAM, temperatura, disco e bateria baixa)</summary>
+    </key>
+    <key name="health-sentinel-ram-pct" type="i">
+      <default>88</default>
+      <range min="70" max="98"/>
+      <summary>Limite de uso de RAM (%) para disparar alerta silencioso</summary>
+    </key>
+    <key name="health-sentinel-temp-c" type="i">
+      <default>85</default>
+      <range min="65" max="100"/>
+      <summary>Limite de temperatura CPU/GPU (°C) para disparar alerta silencioso</summary>
+    </key>
+    <key name="health-sentinel-disk-pct" type="i">
+      <default>90</default>
+      <range min="75" max="98"/>
+      <summary>Limite de ocupação do disco (%) para disparar alerta silencioso</summary>
+    </key>
     <key name="hud-osd-enabled" type="b">
       <default>true</default>
       <summary>HUD / OSD minimalista em vidro fosco para volume, brilho e teclado</summary>
