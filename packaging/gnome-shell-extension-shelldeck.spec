@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.6.0
+Version:        2.7.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.7.0-1
+- Live Pill 2.0 (`lib/livePill.js`): entrada com Spring Pop elástico (`EASE_OUT_BACK`), morphing suave de geometria (`EASE_OUT_EXPO`) sincronizado com `RoundedBlur`, respeitando `enable_animations` e `reduced_motion`
+- Anel de progresso circular animado (`_ringCanvas` Cairo) para Pomodoro, downloads e tarefas ao vivo, além de waveform de mídia em 5 barras arredondadas e brilho especular Liquid Glass
+- Controles rápidos no hover também para Pomodoro (incluindo estado pausado com retomada em 1 clique) e Reunião (mudo rápido de microfone integrado ao Audio Deck)
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.6.0-1
 - Novo Clipboard & Paste Inteligente (`lib/clipboardActions.js`): botão expansível de ações rápidas sob demanda por item na Área de Transferência
 - Transformações locais em tempo linear O(n): formatar/minificar JSON preservando inteiros 64-bit, `1.0` e ordem das chaves; converter HEX ↔ RGB/RGBA; limpar rastreadores de URL (`utm_*`, `fbclid`, `gclid`, `gbraid`, `wbraid`, `ttclid`, etc.); extrair links (incluindo Markdown) e e-mails; limpeza segura de texto
