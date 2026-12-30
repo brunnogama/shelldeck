@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.7.0
+Version:        2.8.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.8.0-1
+- Novo ShellDeck Rules (`lib/rulesEngine.js`): motor de automações contextuais orientado a eventos (zero polling) com feedback na Live Pill
+- Regras disponíveis: Modo Reunião automático (detecta chamadas ativas do Meet/Zoom/Teams/Jitsi via `notify::title`, pausa mídia MPRIS e ativa DND com transferência segura para o Pomodoro), Focus Cinema automático por app (opt-in com conjunto de donos em `WorkspaceEnvController.setFocusOverride`), Modo Ultrawide automático (opt-in) e Economia inteligente de bateria via UPower D-Bus (com suporte a `pending-charge` e fallback `net.hadess.PowerProfiles`)
+- `rules-engine-enabled`, `rules-meeting-auto` e `rules-low-battery-enabled` vêm ligados por padrão e configuráveis nas Preferências
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.7.0-1
 - Live Pill 2.0 (`lib/livePill.js`): entrada com Spring Pop elástico (`EASE_OUT_BACK`), morphing suave de geometria (`EASE_OUT_EXPO`) sincronizado com `RoundedBlur`, respeitando `enable_animations` e `reduced_motion`
 - Anel de progresso circular animado (`_ringCanvas` Cairo) para Pomodoro, downloads e tarefas ao vivo, além de waveform de mídia em 5 barras arredondadas e brilho especular Liquid Glass

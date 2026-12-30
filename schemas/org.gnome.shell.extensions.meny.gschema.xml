@@ -1021,6 +1021,35 @@
       <default>true</default>
       <summary>Minimizar e restaurar janelas apontando diretamente para o ícone na Dock</summary>
     </key>
+    <key name="rules-engine-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar motor de automações contextuais (ShellDeck Rules)</summary>
+    </key>
+    <key name="rules-meeting-auto" type="b">
+      <default>true</default>
+      <summary>Modo Reunião automático: pausar mídia e ativar Não Perturbe ao abrir Meet/Zoom/Teams</summary>
+    </key>
+    <key name="rules-focus-app-enabled" type="b">
+      <default>false</default>
+      <summary>Ativar Focus Cinema automaticamente ao focar aplicativos de foco configurados</summary>
+    </key>
+    <key name="rules-focus-apps" type="as">
+      <default>['code', 'cursor', 'antigravity', 'obsidian', 'zed']</default>
+      <summary>Lista de aplicativos (wm_class ou app_id) que ativam o Focus Cinema automaticamente</summary>
+    </key>
+    <key name="rules-ultrawide-enabled" type="b">
+      <default>false</default>
+      <summary>Ajustar Snap Zones automaticamente para 3 Colunas quando um monitor ultrawide estiver conectado</summary>
+    </key>
+    <key name="rules-low-battery-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar perfil Economia de Energia automaticamente quando a bateria atingir o limiar</summary>
+    </key>
+    <key name="rules-low-battery-pct" type="i">
+      <default>20</default>
+      <range min="5" max="50"/>
+      <summary>Limiar de bateria (%) para ativar Economia de Energia automaticamente</summary>
+    </key>
     <key name="overview-thumb-scale" type="s">
       <choices>
         <choice value="100%"/>

@@ -3023,6 +3023,38 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['<Super><Alt>a', 'Super + Alt + A (padrão)'],
             ['<Super><Shift>a', 'Super + Shift + A'],
         ]));
+
+        const gRules = newGroup(page, 'ShellDeck Rules — Automações Contextuais',
+            'Regras leves "SE → ENTÃO" orientadas a eventos que adaptam mídia, Não Perturbe, foco, layout ultrawide e energia automaticamente.');
+        gRules.add(switchRow(settings, 'rules-engine-enabled', 'Ativar motor de automações contextuais'));
+        const rMeet = switchRow(settings, 'rules-meeting-auto', 'Modo Reunião automático (Meet, Zoom, Teams, Jitsi)',
+            'Pausa música/vídeo e ativa Não Perturbe ao entrar em reunião, restaurando ao encerrar');
+        const rFocus = switchRow(settings, 'rules-focus-app-enabled', 'Focus Cinema automático por aplicativo',
+            'Ativa o Focus Cinema ao focar apps de produtividade (VS Code, Cursor, Antigravity, Obsidian, Zed)');
+        const rUw = switchRow(settings, 'rules-ultrawide-enabled', 'Modo Ultrawide automático (21:9+)',
+            'Alterna Snap Zones para 3 Colunas ao conectar monitor ultrawide e restaura ao desconectar');
+        const rBat = switchRow(settings, 'rules-low-battery-enabled', 'Economia inteligente de bateria',
+            'Ativa o perfil power-saver ao atingir o limiar descarregando e restaura ao plugar o carregador');
+        const rBatPct = spinRow(settings, 'rules-low-battery-pct', 'Limiar de bateria baixa (%)',
+            'Porcentagem abaixo da qual o modo Economia é ativado automaticamente', 5, 50, 5);
+        for (const r of [rMeet, rFocus, rUw, rBat, rBatPct])
+            gRules.add(r);
+        {
+            const syncRuleRows = () => {
+                const on = settings.get_boolean('rules-engine-enabled');
+                const batOn = on && settings.get_boolean('rules-low-battery-enabled');
+                for (const r of [rMeet, rFocus, rUw, rBat])
+                    r.sensitive = on;
+                rBatPct.sensitive = batOn;
+            };
+            syncRuleRows();
+            const sig1 = settings.connect('changed::rules-engine-enabled', syncRuleRows);
+            const sig2 = settings.connect('changed::rules-low-battery-enabled', syncRuleRows);
+            rMeet.connect('destroy', () => {
+                try { settings.disconnect(sig1); } catch (_e) {}
+                try { settings.disconnect(sig2); } catch (_e) {}
+            });
+        }
     }
 
     _buildSmartPrint(page, settings) {
