@@ -196,6 +196,10 @@
       <default>['&lt;Super&gt;v']</default>
       <summary>Atalho para abrir a área de transferência</summary>
     </key>
+    <key name="clipboard-smart-actions-enabled" type="b">
+      <default>true</default>
+      <summary>Exibir ações inteligentes por item (JSON, HEX/RGB, limpar rastreadores, Drop Shelf e Gemini)</summary>
+    </key>
     <key name="caffeine-always" type="b">
       <default>true</default>
       <summary>Manter a tela sempre ligada (Caffeine embutido)</summary>

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.5.0
+Version:        2.6.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.6.0-1
+- Novo Clipboard & Paste Inteligente (`lib/clipboardActions.js`): botão expansível de ações rápidas sob demanda por item na Área de Transferência
+- Transformações locais em tempo linear O(n): formatar/minificar JSON preservando inteiros 64-bit, `1.0` e ordem das chaves; converter HEX ↔ RGB/RGBA; limpar rastreadores de URL (`utm_*`, `fbclid`, `gclid`, `gbraid`, `wbraid`, `ttclid`, etc.); extrair links (incluindo Markdown) e e-mails; limpeza segura de texto
+- Integração direta do histórico com `Drop Shelf` (via cópia privada em `$XDG_RUNTIME_DIR`) e `GeminiOverlay` (texto, links e imagens PNG) com feedback HUD ao copiar transformações (sem duplicar no histórico)
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.5.0-1
 - Novas Transições Cinemáticas de Janelas (`lib/windowMotion.js`): abertura de janela com 3 estilos modernos (`spring` padrão, `glide` e `zoom`) e duração configurável (120–500 ms), respeitando `enable_animations` e `reduced_motion`
 - Minimização e restauração magnética sincronizadas com o botão exato do aplicativo na Dock do ShellDeck (`set_icon_geometry` + listeners em `_appsBox` e `notify::visible`)

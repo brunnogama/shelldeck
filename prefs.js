@@ -2347,6 +2347,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         clip.add(grow);
         clip.add(spinRow(settings, 'clipboard-max-items', 'Tamanho do histórico (itens não fixados)',
             'Itens fixados nunca são removidos automaticamente', 10, 200, 5));
+        clip.add(switchRow(settings, 'clipboard-smart-actions-enabled', 'Ações rápidas inteligentes por item',
+            'Formatar/minificar JSON, converter HEX ↔ RGB, limpar rastreadores de URL, enviar para Drop Shelf e resumir com Gemini'));
     }
 
     // liga/desliga enviar e receber a área de transferência em todos os celulares pareados do GSConnect
@@ -4680,6 +4682,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                     g.add(shortcutRow(settings, 'clipboard-shortcut', 'Atalho para abrir o histórico', '', [
                         ['Super+V', '<Super>v'], ['Ctrl+Alt+V', '<Control><Alt>v'],
                     ]));
+                    g.add(switchRow(settings, 'clipboard-smart-actions-enabled', 'Ações rápidas inteligentes por item',
+                        'JSON, HEX ↔ RGB, limpar rastreadores de URL, Drop Shelf e Gemini'));
                 },
             },
             {

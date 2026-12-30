@@ -492,6 +492,36 @@
 .meny-clip-swatch { width: 22px; height: 22px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.35); }
 .meny-clip-thumb { border-radius: 8px; background-color: rgba(0, 0, 0, 0.25); }
 .meny-clip-pin-on { color: #ff9f0a; }
+.meny-clip-card {
+    spacing: 4px;
+}
+.meny-clip-row-top {
+    spacing: 4px;
+}
+.meny-clip-smart-bar {
+    spacing: 5px;
+    padding: 4px 2px 2px;
+}
+.meny-clip-smart-chip {
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: rgba(255, 255, 255, 0.90);
+}
+.meny-clip-smart-chip:hover {
+    background-color: rgba(120, 174, 237, 0.24);
+    border-color: rgba(120, 174, 237, 0.45);
+    color: #ffffff;
+}
+.meny-clip-smart-chip-inner {
+    spacing: 4px;
+}
+.meny-clip-smart-active {
+    color: #fbbf24;
+}
 .meny-dl-menu { width: 26em; }
 .meny-landrop-menu { width: 26em; }
 .meny-uw-menu { width: 25em; }
