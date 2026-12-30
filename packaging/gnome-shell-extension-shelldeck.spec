@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.14.0
+Version:        2.15.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.15.0-1
+- SmartPrint 2.0 (`lib/smartPrint.js`): Pin interativo com zoom via `Ctrl+Scroll` (limitado ao monitor e com percentual real), botão Recolher/Expandir, envio direto para o Drop Shelf (`$XDG_RUNTIME_DIR`) e duplo-clique para resetar zoom/opacidade
+- Novos atalhos rápidos de 1 tecla durante a captura (`B` desfocar, `A` seta, `R` retângulo, `H` marca-texto, `T` texto, `V` seleção, `P` fixar Pin), ignorando modificadores e gestos em andamento
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.14.0-1
 - GlassSwitcher 2.0 (`lib/glassSwitcher.js`): profundidade espacial estilo VisionOS (`scale 1.045` + elevação no card ativo, `scale 0.96` nos demais, respeitando `enable_animations` e `reduced_motion`) e `padding: 10px 8px` no strip sem clipping
 - Novos atalhos diretos no Alt+Tab: `E` guarda a janela no Edge Stash (com contrato seguro em `EdgeStashController.stashWindow`), `1`–`9` move a janela para o workspace correspondente e `S` alterna filtro só da área atual
