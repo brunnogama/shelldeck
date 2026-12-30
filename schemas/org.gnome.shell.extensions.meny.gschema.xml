@@ -975,6 +975,26 @@
       <range min="15" max="100"/>
       <summary>Intensidade do brilho externo da borda luminosa (%)</summary>
     </key>
+    <key name="audio-vu-meter-enabled" type="b">
+      <default>true</default>
+      <summary>Exibir medidor VU em tempo real no Audio Deck (menu de Som)</summary>
+    </key>
+    <key name="audio-app-boost-enabled" type="b">
+      <default>true</default>
+      <summary>Permitir ganho de volume acima de 100% (até 150%) por aplicativo</summary>
+    </key>
+    <key name="audio-live-badge-enabled" type="b">
+      <default>true</default>
+      <summary>Exibir pílula flutuante clicável de privacidade quando o microfone estiver em uso</summary>
+    </key>
+    <key name="audio-mic-mute-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;m']</default>
+      <summary>Atalho global para silenciar ou ativar o microfone com feedback HUD</summary>
+    </key>
+    <key name="audio-deck-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;a']</default>
+      <summary>Atalho global para abrir o Audio Deck (Som)</summary>
+    </key>
     <key name="overview-thumb-scale" type="s">
       <choices>
         <choice value="100%"/>

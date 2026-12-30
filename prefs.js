@@ -3004,6 +3004,23 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['bottom', 'Base central (acima da Dock)'],
             ['right', 'Lateral direita'],
         ]));
+
+        const gAudioDeck = newGroup(page, 'Audio Deck — Mixer por App, VU Meter & Microfone',
+            'Medidor VU de estúdio ao vivo no menu de Som, ganho até 150% por aplicativo, roteamento de saída por app e atalho global de microfone.');
+        gAudioDeck.add(switchRow(settings, 'audio-vu-meter-enabled', 'Medidor VU ao vivo no menu de Som',
+            'Mostra 16 barras reativas em tempo real enquanto o menu de Som está aberto (zero CPU fechado)'));
+        gAudioDeck.add(switchRow(settings, 'audio-app-boost-enabled', 'Permitir Boost de volume até 150% por app',
+            'Permite amplificar aplicativos com áudio baixo diretamente no mixer'));
+        gAudioDeck.add(switchRow(settings, 'audio-live-badge-enabled', 'Pílula flutuante "Mic ao vivo" (Privacidade)',
+            'Mostra um badge translúcido clicável no canto superior direito sempre que um app estiver usando o microfone'));
+        gAudioDeck.add(shortcutRow(settings, 'audio-mic-mute-shortcut', 'Atalho global: Silenciar / Ativar microfone', '', [
+            ['<Super><Shift>m', 'Super + Shift + M (padrão)'],
+            ['<Super><Alt>m', 'Super + Alt + M'],
+        ]));
+        gAudioDeck.add(shortcutRow(settings, 'audio-deck-shortcut', 'Atalho global: Abrir Audio Deck (Som)', '', [
+            ['<Super><Alt>a', 'Super + Alt + A (padrão)'],
+            ['<Super><Shift>a', 'Super + Shift + A'],
+        ]));
     }
 
     _buildSmartPrint(page, settings) {

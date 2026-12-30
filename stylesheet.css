@@ -3086,6 +3086,96 @@
     height: 26px;
 }
 
+/* ── Audio Deck (VU Meter, Privacidade de Mic e Roteamento por App) ── */
+.sd-audiodeck-root {
+    spacing: 6px;
+}
+.sd-audiodeck-vu-box {
+    spacing: 4px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sd-audiodeck-vu-canvas {
+    min-height: 16px;
+}
+.sd-audiodeck-sec-hdr {
+    spacing: 6px;
+}
+.sd-audiodeck-hdr-btn {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-audiodeck-hdr-btn:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+.sd-audiodeck-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+}
+.sd-audiodeck-mic-state {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background-color: rgba(239, 68, 68, 0.22);
+    color: #fca5a5;
+}
+.sd-audiodeck-mic-state.muted {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: rgba(255, 255, 255, 0.55);
+}
+.sd-audiodeck-boost-pct {
+    color: #fbbf24;
+}
+.sd-audiodeck-route-btn {
+    margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    background-color: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sd-audiodeck-route-btn:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+}
+.sd-audiodeck-route-inner {
+    spacing: 5px;
+}
+.sd-audiodeck-mic-pill {
+    padding: 6px 12px;
+    border-radius: 16px;
+    background-color: rgba(22, 22, 26, 0.74);
+    border: 1px solid rgba(239, 68, 68, 0.42);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    color: #ffffff;
+}
+.sd-audiodeck-mic-pill:hover {
+    background-color: rgba(34, 34, 40, 0.86);
+}
+.sd-audiodeck-mic-pill.muted {
+    border-color: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.76);
+}
+.sd-audiodeck-mic-pill-inner {
+    spacing: 7px;
+}
+.sd-audiodeck-mic-pill-lbl {
+    font-size: 12px;
+    font-weight: 600;
+    max-width: 180px;
+}
+
 /* ── Espelho Rápido de Webcam ("Hand Mirror") ── */
 .sd-mirror-card {
     background-color: rgba(24, 24, 28, 0.80);

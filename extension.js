@@ -18,6 +18,7 @@ import {CommandPaletteController} from './lib/commandPalette.js';
 import {AppGridEnhancer} from './lib/appGridEnhancer.js';
 import {CursorKeycasterController} from './lib/cursorKeycaster.js';
 import {AiRadarController} from './lib/aiRadar.js';
+import {AudioDeckController} from './lib/audioDeck.js';
 import {NotificationCenterController} from './lib/notificationCenter.js';
 import {DesktopClockController} from './lib/desktopClock.js';
 import {DesktopWidgetsController} from './lib/desktopWidgets.js';
@@ -253,6 +254,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._healthSentinel?.setLocked?.(true); } catch (_e) {}
             try { this._aiRadar?.setLocked?.(true); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(true); } catch (_e) {}
+            try { this._audioDeck?.setLocked?.(true); } catch (_e) {}
             try { this._dock?.setLocked?.(true); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(true); } catch (_e) {}
             try { this._galaxy?.setLocked?.(true); } catch (_e) {}
@@ -279,6 +281,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._healthSentinel?.setLocked?.(false); } catch (_e) {}
             try { this._aiRadar?.setLocked?.(false); } catch (_e) {}
             try { this._hudOsd?.setLocked?.(false); } catch (_e) {}
+            try { this._audioDeck?.setLocked?.(false); } catch (_e) {}
             try { this._dock?.setLocked?.(false); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(false); } catch (_e) {}
             try { this._galaxy?.setLocked?.(false); } catch (_e) {}
@@ -676,6 +679,12 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] hud osd: ${e.message}`);
         }
         try {
+            this._audioDeck = new AudioDeckController(this._settings, () => this._manager);
+            this._audioDeck.enable();
+        } catch (e) {
+            console.error(`[meny] audio deck: ${e.message}`);
+        }
+        try {
             this._livePill = new LivePillController(this._settings, () => this._manager);
             this._livePill.enable();
         } catch (e) {
@@ -792,6 +801,7 @@ export default class PainelTopoExtension extends Extension {
                 workspaceEnv: this._workspaceEnv,
                 desktopClock: this._desktopClock,
                 hudOsd: this._hudOsd,
+                audioDeck: this._audioDeck,
                 livePill: this._livePill,
                 commNotify: this._commNotify,
                 edgeStash: this._edgeStash,
@@ -883,6 +893,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_screenShareGuard');
         safeKill('_commNotify');
         safeKill('_livePill');
+        safeKill('_audioDeck');
         safeKill('_hudOsd');
         safeKill('_desktopClock');
         safeKill('_appGridEnhancer');
