@@ -24,6 +24,7 @@ import {DesktopClockController} from './lib/desktopClock.js';
 import {DesktopWidgetsController} from './lib/desktopWidgets.js';
 import {ShellDeckDock} from './lib/dock.js';
 import {DropShelfController} from './lib/dropShelf.js';
+import {EdgeGlowController} from './lib/edgeGlow.js';
 import {EdgeStashController} from './lib/edgeStash.js';
 import {FlowEngine} from './lib/flowEngine.js';
 import {FuzzySearchController} from './lib/fuzzySearch.js';
@@ -259,6 +260,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._hudOsd?.setLocked?.(true); } catch (_e) {}
             try { this._audioDeck?.setLocked?.(true); } catch (_e) {}
             try { this._rulesEngine?.setLocked?.(true); } catch (_e) {}
+            try { this._edgeGlow?.setLocked?.(true); } catch (_e) {}
             try { this._dock?.setLocked?.(true); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(true); } catch (_e) {}
             try { this._galaxy?.setLocked?.(true); } catch (_e) {}
@@ -288,6 +290,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._hudOsd?.setLocked?.(false); } catch (_e) {}
             try { this._audioDeck?.setLocked?.(false); } catch (_e) {}
             try { this._rulesEngine?.setLocked?.(false); } catch (_e) {}
+            try { this._edgeGlow?.setLocked?.(false); } catch (_e) {}
             try { this._dock?.setLocked?.(false); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(false); } catch (_e) {}
             try { this._galaxy?.setLocked?.(false); } catch (_e) {}
@@ -697,6 +700,12 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] rules engine: ${e.message}`);
         }
         try {
+            this._edgeGlow = new EdgeGlowController(this._settings);
+            this._edgeGlow.enable();
+        } catch (e) {
+            console.error(`[meny] edge glow: ${e.message}`);
+        }
+        try {
             this._livePill = new LivePillController(this._settings, () => this._manager);
             this._livePill.enable();
         } catch (e) {
@@ -821,6 +830,7 @@ export default class PainelTopoExtension extends Extension {
                 hudOsd: this._hudOsd,
                 audioDeck: this._audioDeck,
                 rulesEngine: this._rulesEngine,
+                edgeGlow: this._edgeGlow,
                 livePill: this._livePill,
                 commNotify: this._commNotify,
                 edgeStash: this._edgeStash,
@@ -914,6 +924,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_screenShareGuard');
         safeKill('_commNotify');
         safeKill('_livePill');
+        safeKill('_edgeGlow');
         safeKill('_rulesEngine');
         safeKill('_audioDeck');
         safeKill('_hudOsd');

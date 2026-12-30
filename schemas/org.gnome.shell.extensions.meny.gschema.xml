@@ -1050,6 +1050,31 @@
       <range min="5" max="50"/>
       <summary>Limiar de bateria (%) para ativar Economia de Energia automaticamente</summary>
     </key>
+    <key name="edge-glow-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar Ambient Edge Glow (iluminação reativa nas bordas da tela)</summary>
+    </key>
+    <key name="edge-glow-style" type="s">
+      <choices>
+        <choice value="rainbow"/>
+        <choice value="accent"/>
+      </choices>
+      <default>'rainbow'</default>
+      <summary>Estilo visual do Ambient Edge Glow (rainbow estilo Aurora ou cor de destaque)</summary>
+    </key>
+    <key name="edge-glow-on-notify" type="b">
+      <default>true</default>
+      <summary>Pulsar borda luminosa ao receber notificações (respeita Não Perturbe)</summary>
+    </key>
+    <key name="edge-glow-on-ai" type="b">
+      <default>true</default>
+      <summary>Pulsar borda Aurora ao abrir o overlay do Gemini IA</summary>
+    </key>
+    <key name="edge-glow-intensity" type="i">
+      <default>65</default>
+      <range min="20" max="100"/>
+      <summary>Intensidade e largura do brilho periférico nas bordas (%)</summary>
+    </key>
     <key name="overview-thumb-scale" type="s">
       <choices>
         <choice value="100%"/>

@@ -3055,6 +3055,33 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 try { settings.disconnect(sig2); } catch (_e) {}
             });
         }
+
+        const gEdgeGlow = newGroup(page, 'Ambient Glow — Borda Reativa da Tela (Edge Lighting)',
+            'Iluminação periférica suave nas 4 bordas do monitor principal para notificações, Gemini IA e automações (0% CPU quando inativo).');
+        gEdgeGlow.add(switchRow(settings, 'edge-glow-enabled', 'Ativar Ambient Edge Glow'));
+        const egStyle = comboRow(settings, 'edge-glow-style', 'Estilo da onda luminosa', [
+            ['rainbow', 'Aurora multicolorida (estilo Apple Intelligence)'],
+            ['accent',  'Cor de destaque limpa (ciano / alerta coral)'],
+        ]);
+        const egNotif = switchRow(settings, 'edge-glow-on-notify', 'Pulsar ao receber notificações',
+            'Respeita o modo Não Perturbe (exceto alertas críticos)');
+        const egAi = switchRow(settings, 'edge-glow-on-ai', 'Pulsar Aurora ao abrir o Gemini IA');
+        const egInt = spinRow(settings, 'edge-glow-intensity', 'Intensidade e alcance do brilho (%)',
+            'Controla a largura e opacidade da onda nas bordas da tela', 20, 100, 5);
+        for (const r of [egStyle, egNotif, egAi, egInt])
+            gEdgeGlow.add(r);
+        {
+            const syncEg = () => {
+                const on = settings.get_boolean('edge-glow-enabled');
+                for (const r of [egStyle, egNotif, egAi, egInt])
+                    r.sensitive = on;
+            };
+            syncEg();
+            const sigEg = settings.connect('changed::edge-glow-enabled', syncEg);
+            egStyle.connect('destroy', () => {
+                try { settings.disconnect(sigEg); } catch (_e) {}
+            });
+        }
     }
 
     _buildSmartPrint(page, settings) {
