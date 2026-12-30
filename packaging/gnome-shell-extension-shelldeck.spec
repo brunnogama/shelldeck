@@ -2,7 +2,7 @@
 %global extdir %{_datadir}/gnome-shell/extensions/%{uuid}
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.1.1
+Version:        2.2.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -78,6 +78,10 @@ find %{buildroot}%{extdir} -type d -name '__pycache__' -exec rm -rf {} +
 %{extdir}
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.2.0-1
+- Novo módulo ShellDeck Flow: compartilhamento contínuo de teclado e mouse entre PCs Fedora como segundo monitor (KVM nativo Wayland via UDP como padrão + modo Logitech MX Easy-Switch via HID++ 2.0)
+- Detecção de dispositivos Logitech MX (MX Master 3, MX Keys, Brio 300) com bateria, slots e sincronização de área de transferência ao atravessar a borda
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.1.1-1
 - Notificação de recebimento do LAN Drop agora exibe botões diretos Cancelar, Aceitar e Sempre aceitar
 

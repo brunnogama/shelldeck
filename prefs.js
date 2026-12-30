@@ -40,6 +40,7 @@ const APPLETS = [
     ['pomodoro', 'Pomodoro e relógio mundial', 'Timer de foco na barra com Não perturbe automático e fuso horário de cidades'],
     ['downloads', 'Downloads', 'Arquivos em andamento e recentes da pasta Downloads, com aviso ao concluir'],
     ['landrop', 'Transferência LAN (Fedora ↔ Fedora)', 'Descoberta automática na rede local, envio de qualquer arquivo/pasta e menu "Enviar para" no Nautilus'],
+    ['flow', 'Flow (Teclado & Mouse entre PCs)', 'Compartilha mouse e teclado como se o outro Fedora fosse um segundo monitor (KVM Rede padrão + Logitech MX Easy-Switch)'],
     ['gdrive', 'Google Drive', 'Sincronização bidirecional via rclone com pastas sob demanda (offline / apenas online) e links rápidos'],
     ['discos', 'Discos e montagens', 'Pendrives, HDs externos, montagens de rede com ejeção em 1 clique e espaço livre'],
     ['containers', 'Containers e serviços', 'Containers Podman/Docker e serviços systemd favoritos com ligar/parar'],
@@ -662,6 +663,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             pomodoro: 'alarm-symbolic',
             downloads: 'folder-download-symbolic',
             landrop: 'send-to-symbolic',
+            flow: 'input-mouse-symbolic',
             gdrive: 'folder-remote-symbolic',
             discos: 'drive-removable-media-symbolic',
             containers: 'application-x-executable-symbolic',
@@ -3838,6 +3840,138 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         });
     }
 
+    _buildFlow(page, settings) {
+        const helperPath = this.dir.get_child('lib').get_child('shelldeck_flow.py').get_path();
+        let lastStatus = {};
+
+        const runHelper = (args, onDone = null) => {
+            try {
+                const proc = Gio.Subprocess.new(
+                    ['python3', helperPath, ...args],
+                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+                proc.communicate_utf8_async(null, null, (p, res) => {
+                    let ok = false, out = '', err = '';
+                    try {
+                        [, out, err] = p.communicate_utf8_finish(res);
+                        ok = p.get_successful();
+                    } catch (e) {
+                        err = e.message;
+                    }
+                    onDone?.(ok, out ?? '', err ?? '');
+                });
+            } catch (e) {
+                onDone?.(false, '', e.message);
+            }
+        };
+
+        const gMain = newGroup(page, 'Compartilhamento de Teclado e Mouse',
+            'KVM nativo Wayland (padrão) ou troca sincronizada Logitech MX Easy-Switch (MX Master 3 + MX Keys).');
+
+        gMain.add(switchRow(settings, 'flow-enabled', 'Ativar ShellDeck Flow',
+            'Permite atravessar a borda da tela para controlar o outro computador Fedora'));
+        gMain.add(switchRow(settings, 'flow-autostart', 'Iniciar descoberta LAN automaticamente',
+            'Mantém o serviço shelldeck-flow.service ativo em segundo plano'));
+
+        gMain.add(comboRow(settings, 'flow-mode', 'Modo de operação', [
+            ['kvm', 'KVM via Rede (Padrão — troca instantânea, 1 dongle)'],
+            ['logitech', 'Logitech MX Easy-Switch (HID++ — troca canal do mouse + teclado)'],
+        ], 'KVM funciona imediatamente com o receptor em apenas um PC; Logitech MX troca os canais pareados nos dois PCs'));
+
+        gMain.add(comboRow(settings, 'flow-edge', 'Onde está o outro computador', [
+            ['right', 'À direita deste monitor'],
+            ['left', 'À esquerda deste monitor'],
+            ['top', 'Acima deste monitor'],
+            ['bottom', 'Abaixo deste monitor'],
+        ], 'Arraste o cursor até essa borda para ele aparecer no outro computador'));
+
+        const gEdge = newGroup(page, 'Comportamento da Borda e Segurança');
+        gEdge.add(spinRow(settings, 'flow-edge-delay-ms', 'Atraso na borda (ms)',
+            'Tempo encostado na borda antes de atravessar (evita esbarrões acidentais)', 0, 1000, 10));
+        gEdge.add(comboRow(settings, 'flow-edge-modifier', 'Tecla modificadora na borda', [
+            ['none', 'Nenhuma (atravessa livremente como 2º monitor)'],
+            ['ctrl', 'Segurar Ctrl ao encostar na borda'],
+            ['super', 'Segurar Super ao encostar na borda'],
+        ]));
+        gEdge.add(switchRow(settings, 'flow-pause-fullscreen', 'Pausar em tela cheia / jogos',
+            'Evita sair da tela enquanto um app ou jogo está em tela cheia'));
+        gEdge.add(switchRow(settings, 'flow-sync-clipboard', 'Sincronizar área de transferência',
+            'Copia texto automaticamente entre os dois computadores ao trocar de tela'));
+        gEdge.add(switchRow(settings, 'flow-edge-locked', 'Travar cursor nesta tela',
+            'Pausa temporária do cruzamento de borda (Ctrl+Alt+Esc também sempre devolve o foco)'));
+
+        const gNet = newGroup(page, 'Rede e Descoberta LAN');
+        const statusRow = new Adw.ActionRow({
+            title: 'Serviço ShellDeck Flow',
+            subtitle: 'Verificando…',
+        });
+        const svcBtn = new Gtk.Button({
+            label: 'Ativar',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['suggested-action'],
+        });
+        svcBtn.connect('clicked', () => {
+            const cmd = lastStatus.running ? 'stop' : 'setup';
+            runHelper([cmd], () => refresh());
+        });
+        statusRow.add_suffix(svcBtn);
+        gNet.add(statusRow);
+
+        const manualIpRow = new Adw.EntryRow({
+            title: 'IP manual do outro computador (opcional)',
+            text: settings.get_string('flow-manual-ip'),
+            show_apply_button: true,
+        });
+        manualIpRow.connect('apply', () => settings.set_string('flow-manual-ip', manualIpRow.text.trim()));
+        gNet.add(manualIpRow);
+
+        gNet.add(spinRow(settings, 'flow-udp-port', 'Porta UDP do KVM',
+            'Deve ser igual nos dois computadores Fedora (padrão 53320)', 1024, 65535));
+
+        const gLogi = newGroup(page, 'Logitech MX (Easy-Switch HID++)',
+            'Usado quando o modo "Logitech MX Easy-Switch" estiver selecionado ou pelos botões de canal no applet.');
+        gLogi.add(spinRow(settings, 'flow-logitech-remote-channel', 'Canal Easy-Switch do outro PC (1 a 3)',
+            'Ex.: Canal 1 = este PC, Canal 2 = outro PC', 1, 3));
+
+        const logiRow = new Adw.ActionRow({
+            title: 'Dispositivos Logitech detectados',
+            subtitle: 'Escaneando…',
+        });
+        gLogi.add(logiRow);
+
+        const refresh = () => {
+            runHelper(['status'], (ok, out) => {
+                if (!ok) {
+                    statusRow.set_subtitle('Não foi possível consultar o daemon');
+                    return;
+                }
+                try {
+                    lastStatus = JSON.parse(out);
+                } catch (_e) {
+                    return;
+                }
+                const running = Boolean(lastStatus.running);
+                const peers = lastStatus.peers ?? [];
+                const ips = (lastStatus.local_ips ?? []).join(', ') || 'sem IP LAN';
+                statusRow.set_subtitle(running
+                    ? `Ativo · ${ips} · ${peers.length} outro(s) PC(s) encontrado(s)`
+                    : `Parado · ${ips}`);
+                svcBtn.set_label(running ? 'Parar' : 'Ativar');
+
+                const devs = lastStatus.logitech ?? [];
+                if (!devs.length) {
+                    logiRow.set_subtitle('Nenhum dispositivo Logitech detectado neste PC');
+                } else {
+                    logiRow.set_subtitle(devs.map(d => {
+                        const bat = d.battery !== null && d.battery !== undefined ? ` (${d.battery}%)` : '';
+                        const slot = d.slot > 0 ? ` [Slot ${d.slot}]` : '';
+                        return `${d.name}${slot}${bat}`;
+                    }).join(' · '));
+                }
+            });
+        };
+        refresh();
+    }
+
     _buildLanDrop(page, settings) {
         const helperPath = this.dir.get_child('lib').get_child('shelldeck_drop.py').get_path();
         let lastStatus = {};
@@ -4479,6 +4613,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 id: 'landrop', title: 'Transferência LAN', icon: 'send-to-symbolic',
                 desc: 'Envie qualquer arquivo ou pasta entre computadores Fedora na rede local, direto da barra ou pelo botão direito no Nautilus.',
                 build: p => this._buildLanDrop(p, settings),
+            },
+            {
+                id: 'flow', title: 'Flow (Teclado & Mouse)', icon: 'input-mouse-symbolic',
+                desc: 'Arraste o cursor para a borda e controle outro Fedora com ShellDeck como se fosse um segundo monitor (KVM Rede padrão ou Logitech MX Easy-Switch).',
+                build: p => this._buildFlow(p, settings),
             },
             {
                 id: 'iptv', title: 'IPTV & Player PiP', icon: 'tv-symbolic',

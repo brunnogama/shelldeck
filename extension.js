@@ -24,6 +24,7 @@ import {DesktopWidgetsController} from './lib/desktopWidgets.js';
 import {ShellDeckDock} from './lib/dock.js';
 import {DropShelfController} from './lib/dropShelf.js';
 import {EdgeStashController} from './lib/edgeStash.js';
+import {FlowEngine} from './lib/flowEngine.js';
 import {FuzzySearchController} from './lib/fuzzySearch.js';
 import {GalaxyHub} from './lib/galaxyHub.js';
 import {GeminiOverlay} from './lib/geminiOverlay.js';
@@ -440,6 +441,13 @@ export default class PainelTopoExtension extends Extension {
                 if (!cur.includes('landrop'))
                     this._settings.set_strv('applets', [...cur, 'landrop']);
             }
+            // ativa o applet ShellDeck Flow (KVM + Logitech MX) automaticamente uma vez
+            if (!this._settings.get_boolean('flow-migrated')) {
+                this._settings.set_boolean('flow-migrated', true);
+                const cur = this._settings.get_strv('applets');
+                if (!cur.includes('flow'))
+                    this._settings.set_strv('applets', [...cur, 'flow']);
+            }
             // os applets "Tela e energia" e "Saúde da bateria" foram fundidos ao de Energia (bateria)
             {
                 const cur = this._settings.get_strv('applets');
@@ -508,6 +516,7 @@ export default class PainelTopoExtension extends Extension {
             iptv: ['./lib/iptvApplet.js', 'IptvApplet'],
             gdrive: ['./lib/gdriveApplet.js', 'GdriveApplet'],
             landrop: ['./lib/lanDropApplet.js', 'LanDropApplet'],
+            flow: ['./lib/flowApplet.js', 'FlowApplet'],
         };
         for (const [id, [path, cls]] of Object.entries(LAZY)) {
             if (!wanted.includes(id))
@@ -530,12 +539,21 @@ export default class PainelTopoExtension extends Extension {
         } catch (e) {
             console.error(`[meny] galaxy hub: ${e.message}`);
         }
+        // Motor ShellDeck Flow (KVM nativo Wayland + Logitech MX Easy-Switch)
+        try {
+            this._flow = new FlowEngine(this._settings, this.dir);
+            this._flow.enable();
+        } catch (e) {
+            console.error(`[meny] flow engine: ${e.message}`);
+        }
         global._shelldeck = {
             galaxy: this._galaxy,
+            flow: this._flow,
             gemini: null,
             playDownloadFly: gicon => this._dock?.playDownloadFly?.(gicon) ?? false,
             toggleSidePanel: () => this._sidePanel?.triggerFromCorner(),
             toggleLanDrop: () => this._manager?.applets?.find(a => a.appletId === 'landrop')?.menu?.toggle(),
+            toggleFlow: () => this._flow?.toggleSwitchNow(),
             toggleCinema: () => {
                 const mon = this._manager?.applets?.find(a => a.appletId === 'monitores');
                 if (mon) mon._setCinema(!mon._curtain?.active);
@@ -882,6 +900,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_embedded', 'disable');
         // Mantém global._shelldeck ativo enquanto os applets (Pomodoro/Reunião) liberam o Modo Foco no disable()
         safeKill('_manager', 'disable');
+        safeKill('_flow', 'disable');
         safeKill('_galaxy');
         delete global._shelldeck;
         safeKill('_calendar', 'disable');

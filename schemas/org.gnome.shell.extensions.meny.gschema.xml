@@ -1179,6 +1179,71 @@
       <summary>Iniciar automaticamente o serviço de transferência LAN e descoberta na rede</summary>
     </key>
 
+    <!-- ShellDeck Flow (KVM nativo Wayland + Logitech MX Easy-Switch) -->
+    <key name="flow-migrated" type="b">
+      <default>false</default>
+      <summary>Ativação única do applet ShellDeck Flow</summary>
+    </key>
+    <key name="flow-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar compartilhamento de teclado e mouse ShellDeck Flow</summary>
+    </key>
+    <key name="flow-autostart" type="b">
+      <default>true</default>
+      <summary>Iniciar automaticamente o serviço de descoberta LAN e Logitech MX</summary>
+    </key>
+    <key name="flow-mode" type="s">
+      <default>'kvm'</default>
+      <summary>Modo de operação: kvm (rede, padrão) ou logitech (Easy-Switch HID++)</summary>
+    </key>
+    <key name="flow-edge" type="s">
+      <default>'right'</default>
+      <summary>Borda onde está o outro computador (left, right, top, bottom)</summary>
+    </key>
+    <key name="flow-edge-delay-ms" type="i">
+      <default>80</default>
+      <range min="0" max="1000"/>
+      <summary>Atraso na borda em milissegundos antes de atravessar</summary>
+    </key>
+    <key name="flow-edge-modifier" type="s">
+      <default>'none'</default>
+      <summary>Tecla modificadora opcional para atravessar a borda (none, ctrl, super)</summary>
+    </key>
+    <key name="flow-edge-locked" type="b">
+      <default>false</default>
+      <summary>Travar temporariamente o cursor nesta tela</summary>
+    </key>
+    <key name="flow-pause-fullscreen" type="b">
+      <default>true</default>
+      <summary>Pausar cruzamento de borda automaticamente quando uma janela está em tela cheia</summary>
+    </key>
+    <key name="flow-sync-clipboard" type="b">
+      <default>true</default>
+      <summary>Sincronizar área de transferência de texto ao atravessar entre computadores</summary>
+    </key>
+    <key name="flow-udp-port" type="i">
+      <default>53320</default>
+      <range min="1024" max="65535"/>
+      <summary>Porta UDP direta para eventos de teclado e mouse do KVM</summary>
+    </key>
+    <key name="flow-target-peer-id" type="s">
+      <default>''</default>
+      <summary>ID do computador Fedora alvo descoberto na LAN</summary>
+    </key>
+    <key name="flow-manual-ip" type="s">
+      <default>''</default>
+      <summary>IP manual do outro computador (opcional, ex: 192.168.1.50)</summary>
+    </key>
+    <key name="flow-logitech-remote-channel" type="i">
+      <default>2</default>
+      <range min="1" max="3"/>
+      <summary>Canal Easy-Switch (1, 2 ou 3) do outro computador no modo Logitech MX</summary>
+    </key>
+    <key name="flow-toggle-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;Right']</default>
+      <summary>Atalho global para alternar teclado e mouse para o outro computador</summary>
+    </key>
+
     <!-- Google Drive (rclone bisync bidirecional + pastas sob demanda) -->
     <key name="gdrive-migrated" type="b">
       <default>false</default>
