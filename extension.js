@@ -43,6 +43,7 @@ import {RulesEngineController} from './lib/rulesEngine.js';
 import {HandMirrorOverlay} from './lib/reuniaoApplet.js';
 import {ScratchpadController} from './lib/scratchpad.js';
 import {ScreenShareGuardController} from './lib/screenShareGuard.js';
+import {ScreenSpotlightController} from './lib/screenSpotlight.js';
 import {SessionRestoreController} from './lib/sessionRestore.js';
 import {SetupChecker} from './lib/setupChecker.js';
 import {SidePanelController} from './lib/sidePanel.js';
@@ -261,6 +262,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._audioDeck?.setLocked?.(true); } catch (_e) {}
             try { this._rulesEngine?.setLocked?.(true); } catch (_e) {}
             try { this._edgeGlow?.setLocked?.(true); } catch (_e) {}
+            try { this._screenSpotlight?.setLocked?.(true); } catch (_e) {}
             try { this._dock?.setLocked?.(true); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(true); } catch (_e) {}
             try { this._galaxy?.setLocked?.(true); } catch (_e) {}
@@ -291,6 +293,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._audioDeck?.setLocked?.(false); } catch (_e) {}
             try { this._rulesEngine?.setLocked?.(false); } catch (_e) {}
             try { this._edgeGlow?.setLocked?.(false); } catch (_e) {}
+            try { this._screenSpotlight?.setLocked?.(false); } catch (_e) {}
             try { this._dock?.setLocked?.(false); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(false); } catch (_e) {}
             try { this._galaxy?.setLocked?.(false); } catch (_e) {}
@@ -706,6 +709,12 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] edge glow: ${e.message}`);
         }
         try {
+            this._screenSpotlight = new ScreenSpotlightController(this._settings);
+            this._screenSpotlight.enable();
+        } catch (e) {
+            console.error(`[meny] screen spotlight: ${e.message}`);
+        }
+        try {
             this._livePill = new LivePillController(this._settings, () => this._manager);
             this._livePill.enable();
         } catch (e) {
@@ -831,6 +840,7 @@ export default class PainelTopoExtension extends Extension {
                 audioDeck: this._audioDeck,
                 rulesEngine: this._rulesEngine,
                 edgeGlow: this._edgeGlow,
+                screenSpotlight: this._screenSpotlight,
                 livePill: this._livePill,
                 commNotify: this._commNotify,
                 edgeStash: this._edgeStash,
@@ -924,6 +934,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_screenShareGuard');
         safeKill('_commNotify');
         safeKill('_livePill');
+        safeKill('_screenSpotlight');
         safeKill('_edgeGlow');
         safeKill('_rulesEngine');
         safeKill('_audioDeck');

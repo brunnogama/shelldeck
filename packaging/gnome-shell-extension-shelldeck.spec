@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.9.0
+Version:        2.10.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.10.0-1
+- Novo Holofote de Tela & Ponteiro Laser de Apresentação (`lib/screenSpotlight.js`): 0% CPU quando desligado e 100% pass-through de cliques e rolagem
+- Holofote (`Super+Alt+H`) com recorte circular macio (`Cairo.Operator.DEST_OUT`), raio e escurecimento configuráveis e acompanhamento multi-monitor automático
+- Ponteiro Laser (`Super+Shift+L`) com rastro luminoso contínuo de decaimento orgânico (5 cores configuráveis) e indicador clicável na Live Pill
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.9.0-1
 - Novo Ambient Glow & Borda Reativa da Tela (`lib/edgeGlow.js`): iluminação periférica suave nas 4 bordas do monitor principal (0% CPU quando inativo)
 - Estilos `rainbow` (Aurora multicolorida padrão) e `accent`, disparando em notificações (respeitando DND global, `policy.showBanners`, urgência `LOW` e suprimido em compartilhamento de tela), abertura do Gemini IA e automações do ShellDeck Rules

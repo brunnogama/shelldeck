@@ -1075,6 +1075,35 @@
       <range min="20" max="100"/>
       <summary>Intensidade e largura do brilho periférico nas bordas (%)</summary>
     </key>
+    <key name="spotlight-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;h']</default>
+      <summary>Atalho para ligar/desligar Holofote de Tela (apresentações)</summary>
+    </key>
+    <key name="spotlight-radius" type="i">
+      <default>170</default>
+      <range min="80" max="360"/>
+      <summary>Raio do círculo de holofote ao redor do cursor (px)</summary>
+    </key>
+    <key name="spotlight-dim-opacity" type="i">
+      <default>68</default>
+      <range min="35" max="85"/>
+      <summary>Escurecimento fora do círculo de holofote (%)</summary>
+    </key>
+    <key name="laser-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;l']</default>
+      <summary>Atalho para ligar/desligar Ponteiro Laser com rastro luminoso</summary>
+    </key>
+    <key name="laser-color" type="s">
+      <choices>
+        <choice value="coral"/>
+        <choice value="cyan"/>
+        <choice value="emerald"/>
+        <choice value="amber"/>
+        <choice value="violet"/>
+      </choices>
+      <default>'coral'</default>
+      <summary>Cor do Ponteiro Laser de apresentação</summary>
+    </key>
     <key name="overview-thumb-scale" type="s">
       <choices>
         <choice value="100%"/>

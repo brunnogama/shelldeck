@@ -3519,6 +3519,28 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gCur.add(switchRow(settings, 'keycaster-clicks', 'Destacar cliques do mouse no Modo Apresentação',
             'Pulsa um anel ciano (clique esquerdo) ou âmbar (botão direito)'));
 
+        const gSpot = newGroup(page, 'Holofote de Tela & Laser de Apresentação',
+            'Destaque qualquer ponto da tela em reuniões e demonstrações sem bloquear cliques ou rolagem (0% CPU quando desligado).');
+        gSpot.add(shortcutRow(settings, 'spotlight-shortcut', 'Atalho: Ligar / Desligar Holofote de Tela', '', [
+            ['<Super><Alt>h', 'Super + Alt + H (padrão)'],
+            ['<Super><Shift>h', 'Super + Shift + H'],
+        ]));
+        gSpot.add(spinRow(settings, 'spotlight-radius', 'Raio do holofote (px)',
+            'Tamanho do círculo iluminado ao redor do cursor', 80, 360, 10));
+        gSpot.add(spinRow(settings, 'spotlight-dim-opacity', 'Escurecimento externo do holofote (%)',
+            'Intensidade do véu escuro fora do círculo de foco', 35, 85, 5));
+        gSpot.add(shortcutRow(settings, 'laser-shortcut', 'Atalho: Ligar / Desligar Ponteiro Laser', '', [
+            ['<Super><Shift>l', 'Super + Shift + L (padrão)'],
+            ['<Super><Alt>l', 'Super + Alt + L'],
+        ]));
+        gSpot.add(comboRow(settings, 'laser-color', 'Cor do Ponteiro Laser', [
+            ['coral',   'Coral Laser (padrão)'],
+            ['cyan',    'Ciano Elétrico'],
+            ['emerald', 'Esmeralda'],
+            ['amber',   'Âmbar Solar'],
+            ['violet',  'Violeta'],
+        ]));
+
         const gRad = newGroup(page, 'Menu Radial Translúcido sob o Cursor',
             'Anel circular com 8 ações rápidas ao redor do ponteiro — ideal para mapear no botão de polegar do Logitech MX Master 3 (Solaar / LogiOps).');
         gRad.add(switchRow(settings, 'radial-menu-enabled', 'Ativar Menu Radial sob o Cursor',
