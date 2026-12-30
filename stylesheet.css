@@ -3983,6 +3983,45 @@
 .sd-shelf-scroll {
     max-height: 260px;
 }
+.sd-shelf-tab {
+    background-color: rgba(18, 20, 26, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-left-width: 0;
+    border-radius: 0 16px 16px 0;
+    padding: 10px 8px 10px 5px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44);
+    transition-duration: 140ms;
+}
+.sd-shelf-tab:hover {
+    background-color: rgba(30, 34, 44, 0.94);
+    border-color: rgba(100, 210, 255, 0.50);
+}
+.sd-shelf-tab-inner {
+    spacing: 6px;
+}
+.sd-shelf-tab-grip {
+    width: 3px;
+    height: 28px;
+    border-radius: 99px;
+    background-color: rgba(100, 210, 255, 0.78);
+}
+.sd-shelf-tab-col {
+    spacing: 4px;
+}
+.sd-shelf-tab-ico {
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-shelf-tab-badge {
+    min-width: 18px;
+    padding: 1px 5px;
+    border-radius: 99px;
+    background-color: rgba(100, 210, 255, 0.24);
+    border: 1px solid rgba(100, 210, 255, 0.45);
+    color: #ffffff;
+    font-size: 0.72em;
+    font-weight: 800;
+    text-align: center;
+}
 
 /* 7. Relógio Editorial do Desktop (SEM box-shadow em global.window_group) */
 .sd-dclock-wrap {

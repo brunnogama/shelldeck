@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.17.1
+Version:        2.18.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.18.0-1
+- Prateleira de Arquivos (Drop Shelf) com aba indicadora retrátil na borda esquerda estilo macOS Stage Manager (auto-recolhe ao soltar/sair do hover, abre ao passar o mouse na aba, cooldown anti-loop e suporte multi-monitor)
+- Corrige piscar ao abrir programas no WindowMotion aplicando a animação antes do primeiro frame via `Meta.LaterType.BEFORE_REDRAW` no GNOME Shell 51
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.17.1-1
 - Corrige abertura do Drop Shelf ao arrastar arquivos para a borda esquerda sobre janelas maximizadas no Wayland (faixa sensora externa de 2 px com `trackFullscreen: true`, `setLocked` e suporte multi-monitor sem disparos entre monitores vizinhos)
 - Ao abrir por arraste na borda esquerda, posiciona a prateleira direto na borda do monitor atual e pré-carrega os arquivos

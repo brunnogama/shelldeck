@@ -1,6 +1,18 @@
 {
-  "current": "2.17.1",
+  "current": "2.18.0",
   "releases": [
+    {
+      "version": "2.18.0",
+      "date": "2026-12-30",
+      "title": "Prateleira Retrátil na Borda Esquerda e Abertura de Janelas Fluida",
+      "added": [
+        "Prateleira de Arquivos (Drop Shelf) com aba indicadora retrátil na borda esquerda (estilo macOS Stage Manager): recolhe automaticamente para um indicador discreto com ícone e contador e desliza ao passar o mouse."
+      ],
+      "fixed": [
+        "Eliminado o piscar ao abrir janelas no WindowMotion (substituição da transição antes do primeiro frame via Meta.LaterType.BEFORE_REDRAW no GNOME Shell 51).",
+        "Proteção contra fechamento preso, cooldown anti-loop no hover da aba e validação multi-monitor da borda externa esquerda no Drop Shelf."
+      ]
+    },
     {
       "version": "2.17.1",
       "date": "2026-12-30",
