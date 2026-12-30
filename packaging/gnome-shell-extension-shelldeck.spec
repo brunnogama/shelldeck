@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.2.2
+Version:        2.2.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.2.3-1
+- Corrige publicação no GitHub Pages (upload-pages-artifact@v4 no job build para evitar artefato github-pages ausente no deploy)
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.2.2-1
 - Corrige APIs GNOME 51 / GJS no ShellDeck Flow (receive_bytes_from, global.stage.context.get_backend().get_default_seat(), global.backend.get_cursor_tracker())
 - Adiciona autenticação obrigatória HMAC-SHA256 com anti-replay, bloqueio na tela de bloqueio, filtro de senhas e limite UTF-8 no clipboard
