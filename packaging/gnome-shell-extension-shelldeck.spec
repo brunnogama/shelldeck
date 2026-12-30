@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.2.3
+Version:        2.2.4
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.2.4-1
+- Corrige fila de notificações travada por app silenciado com notificação transitória
+- Corrige cards desatualizados ou sem botões em atualizações via replaces_id, inclusive em rajada
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.2.3-1
 - Corrige publicação no GitHub Pages (upload-pages-artifact@v4 no job build para evitar artefato github-pages ausente no deploy)
 
