@@ -938,6 +938,43 @@
       <default>['&lt;Super&gt;&lt;Alt&gt;d']</default>
       <summary>Atalho para ligar/desligar Focus Dim (HazeOver)</summary>
     </key>
+    <key name="ws-dim-desaturate" type="i">
+      <default>35</default>
+      <range min="0" max="100"/>
+      <summary>Dessaturação de cor nas janelas inativas durante o Focus Cinema (%)</summary>
+    </key>
+    <key name="focus-glow-mode" type="s">
+      <choices>
+        <choice value="off"/>
+        <choice value="focus-only"/>
+        <choice value="always"/>
+      </choices>
+      <default>'focus-only'</default>
+      <summary>Quando exibir a borda luminosa adaptativa na janela ativa</summary>
+    </key>
+    <key name="focus-glow-color-mode" type="s">
+      <choices>
+        <choice value="accent"/>
+        <choice value="app"/>
+        <choice value="custom"/>
+      </choices>
+      <default>'accent'</default>
+      <summary>Cor da borda luminosa (accent do GNOME, adaptativa por app ou personalizada)</summary>
+    </key>
+    <key name="focus-glow-custom-color" type="s">
+      <default>'#62a0ea'</default>
+      <summary>Cor hexadecimal personalizada para a borda luminosa de foco</summary>
+    </key>
+    <key name="focus-glow-width" type="i">
+      <default>2</default>
+      <range min="1" max="5"/>
+      <summary>Espessura da borda luminosa da janela ativa (px)</summary>
+    </key>
+    <key name="focus-glow-intensity" type="i">
+      <default>70</default>
+      <range min="15" max="100"/>
+      <summary>Intensidade do brilho externo da borda luminosa (%)</summary>
+    </key>
     <key name="overview-thumb-scale" type="s">
       <choices>
         <choice value="100%"/>

@@ -3278,19 +3278,91 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['<Super><Shift>p', 'Super + Shift + P'],
         ]));
 
-        const gDim = newGroup(page, 'Focus Dim ("HazeOver")',
-            'Escurece suavemente janelas em segundo plano e monitores secundários (respeitando vídeos em tela cheia) para destacar apenas a janela ativa.');
-        gDim.add(switchRow(settings, 'ws-dim-inactive', 'Ativar Focus Dim agora'));
-        gDim.add(shortcutRow(settings, 'ws-dim-shortcut', 'Atalho para ligar/desligar Focus Dim', '', [
+        const gDim = newGroup(page, 'Focus Cinema ("HazeOver" + Borda Luminosa)',
+            'Escurece e dessatura suavemente janelas em segundo plano, aplica véu em monitores secundários e destaca a janela ativa com uma borda luminosa adaptativa.');
+        gDim.add(switchRow(settings, 'ws-dim-inactive', 'Ativar Focus Cinema agora'));
+        gDim.add(shortcutRow(settings, 'ws-dim-shortcut', 'Atalho para ligar/desligar Focus Cinema', '', [
             ['<Super><Alt>d', 'Super + Alt + D (padrão)'],
             ['<Super><Shift>f', 'Super + Shift + F'],
         ]));
         gDim.add(spinRow(settings, 'ws-dim-opacity', 'Intensidade do escurecimento (%)',
             'Valores entre 16% e 32% criam ótimo contraste em ultrawide', 5, 55, 2));
+        gDim.add(spinRow(settings, 'ws-dim-desaturate', 'Dessaturação das janelas inativas (%)',
+            'Reduz a cor das janelas de fundo (0% = desligado · 35% = cinema suave · 100% = preto e branco)', 0, 100, 5));
         gDim.add(switchRow(settings, 'ws-dim-other-monitors', 'Aplicar véu escuro nos outros monitores',
             'Escurece automaticamente o monitor secundário sem janela focada (ignora tela cheia)'));
         gDim.add(switchRow(settings, 'ws-dim-auto-focus', 'Ativar automaticamente no Modo Foco / Pomodoro',
-            'Liga o Focus Dim ao entrar em Pomodoro ou Foco e restaura ao encerrar'));
+            'Liga o Focus Cinema ao entrar em Pomodoro ou Foco e restaura ao encerrar'));
+        gDim.add(comboRow(settings, 'focus-glow-mode', 'Borda luminosa na janela ativa', [
+            ['focus-only', 'Apenas com Focus Cinema / Pomodoro ativo (padrão)'],
+            ['always',     'Sempre ativa na janela em foco'],
+            ['off',        'Desligada'],
+        ]));
+        const glowColorModeRow = comboRow(settings, 'focus-glow-color-mode', 'Cor da borda luminosa', [
+            ['accent', 'Cor de destaque do GNOME (automática)'],
+            ['app',    'Adaptativa por aplicativo (cada app ganha sua aura)'],
+            ['custom', 'Cor personalizada'],
+        ]);
+        gDim.add(glowColorModeRow);
+        let glowColorRow = null;
+        {
+            const colorRow = new Adw.ActionRow({
+                title: 'Cor personalizada da borda',
+                subtitle: 'Usada quando "Cor da borda luminosa" estiver em Cor personalizada',
+            });
+            const parseIntoBtn = btn => {
+                const c = new Gdk.RGBA();
+                if (!c.parse(settings.get_string('focus-glow-custom-color') || '#62a0ea'))
+                    c.parse('#62a0ea');
+                btn.set_rgba(c);
+            };
+            const colorBtn = new Gtk.ColorDialogButton({
+                dialog: new Gtk.ColorDialog({with_alpha: false}),
+                valign: Gtk.Align.CENTER,
+            });
+            parseIntoBtn(colorBtn);
+            colorBtn.connect('notify::rgba', () => {
+                const c = colorBtn.get_rgba();
+                const toHex = v => Math.max(0, Math.min(255, Math.round(v * 255)))
+                    .toString(16).padStart(2, '0');
+                const hex = `#${toHex(c.red)}${toHex(c.green)}${toHex(c.blue)}`;
+                if (settings.get_string('focus-glow-custom-color') !== hex)
+                    settings.set_string('focus-glow-custom-color', hex);
+            });
+            const customColorSigId = settings.connect('changed::focus-glow-custom-color', () => {
+                parseIntoBtn(colorBtn);
+            });
+            colorRow.connect('destroy', () => {
+                try { settings.disconnect(customColorSigId); } catch (_e) {}
+            });
+            colorRow.add_suffix(colorBtn);
+            gDim.add(colorRow);
+            glowColorRow = colorRow;
+        }
+        const glowWidthRow = spinRow(settings, 'focus-glow-width', 'Espessura da borda luminosa (px)',
+            'Espessura do contorno luminoso ao redor da janela focada', 1, 5, 1);
+        const glowIntensityRow = spinRow(settings, 'focus-glow-intensity', 'Intensidade do brilho externo (%)',
+            'Controla o alcance e a luminosidade da aura ao redor da janela', 15, 100, 5);
+        gDim.add(glowWidthRow);
+        gDim.add(glowIntensityRow);
+        {
+            const syncGlowRows = () => {
+                const on = settings.get_string('focus-glow-mode') !== 'off';
+                const custom = on && settings.get_string('focus-glow-color-mode') === 'custom';
+                glowColorModeRow.sensitive = on;
+                glowWidthRow.sensitive = on;
+                glowIntensityRow.sensitive = on;
+                if (glowColorRow)
+                    glowColorRow.sensitive = custom;
+            };
+            syncGlowRows();
+            const sigMode = settings.connect('changed::focus-glow-mode', syncGlowRows);
+            const sigColorMode = settings.connect('changed::focus-glow-color-mode', syncGlowRows);
+            glowColorModeRow.connect('destroy', () => {
+                try { settings.disconnect(sigMode); } catch (_e) {}
+                try { settings.disconnect(sigColorMode); } catch (_e) {}
+            });
+        }
 
         const gSnap = newGroup(page, 'Snap Zones Visuais (Widescreen & 16:9)',
             'Segure Shift ao arrastar uma janela para ver zonas translúcidas (Tab alterna o layout em tempo real).');
