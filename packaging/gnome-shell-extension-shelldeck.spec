@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.10.0
+Version:        2.11.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.11.0-1
+- Novo Quick Action Drop (`lib/dropQuickActions.js`): faixa contextual de ações inteligentes no Drop Shelf conforme o tipo dos arquivos na prateleira
+- Imagens: conversão em lote para WebP via Pillow (`exif_transpose`, preservação de ICC, isolamento de falhas por arquivo e exclusão de `.webp`), OCR offline (`tesseract` com fallback automático para `eng`) e envio direto para o Gemini (redimensionamento automático para máx. 2048 px + conversão de modo)
+- PDFs e arquivos gerais: resumir PDF no Gemini (páginas 1–12 via `pdftotext`), extrair texto e copiar caminhos; subprocessos com timeout de 60 s e `force_exit()` no `destroy()`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.10.0-1
 - Novo Holofote de Tela & Ponteiro Laser de Apresentação (`lib/screenSpotlight.js`): 0% CPU quando desligado e 100% pass-through de cliques e rolagem
 - Holofote (`Super+Alt+H`) com recorte circular macio (`Cairo.Operator.DEST_OUT`), raio e escurecimento configuráveis e acompanhamento multi-monitor automático
