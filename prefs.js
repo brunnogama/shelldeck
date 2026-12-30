@@ -3381,6 +3381,35 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             });
         }
 
+        const gMotion = newGroup(page, 'Transições Cinemáticas de Janelas',
+            'Substitui a abertura e restauração padrão por curvas modernas (elástica, deslize ou zoom) e sincroniza o minimizar/restaurar com o ícone na Dock.');
+        gMotion.add(switchRow(settings, 'window-motion-enabled', 'Ativar transições cinemáticas de janelas',
+            'Respeita automaticamente a opção "Reduzir animações" de Acessibilidade do GNOME'));
+        const motionStyleRow = comboRow(settings, 'window-motion-style', 'Estilo da animação ao abrir', [
+            ['spring', 'Elástico / Spring Pop (padrão)'],
+            ['glide',  'Deslize Suave / Glide Glass'],
+            ['zoom',   'Zoom Cinemático'],
+        ]);
+        const motionDurRow = spinRow(settings, 'window-motion-duration', 'Duração da transição (ms)',
+            'Valores entre 220 ms e 300 ms entregam ótima fluidez sem parecer lento', 120, 500, 20);
+        const motionDockRow = switchRow(settings, 'window-motion-dock-target', 'Minimizar e restaurar apontando para a Dock',
+            'Alinha o destino da animação exatamente no ícone do aplicativo na Dock do ShellDeck');
+        gMotion.add(motionStyleRow);
+        gMotion.add(motionDurRow);
+        gMotion.add(motionDockRow);
+        {
+            const syncMotionRows = () => {
+                const on = settings.get_boolean('window-motion-enabled');
+                motionStyleRow.sensitive = on;
+                motionDurRow.sensitive = on;
+            };
+            syncMotionRows();
+            const sigMotion = settings.connect('changed::window-motion-enabled', syncMotionRows);
+            motionStyleRow.connect('destroy', () => {
+                try { settings.disconnect(sigMotion); } catch (_e) {}
+            });
+        }
+
         const gSnap = newGroup(page, 'Snap Zones Visuais (Widescreen & 16:9)',
             'Segure Shift ao arrastar uma janela para ver zonas translúcidas (Tab alterna o layout em tempo real).');
         gSnap.add(switchRow(settings, 'snap-zones-enabled', 'Ativar Snap Zones ao segurar Shift'));

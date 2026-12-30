@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.4.0
+Version:        2.5.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.5.0-1
+- Novas Transições Cinemáticas de Janelas (`lib/windowMotion.js`): abertura de janela com 3 estilos modernos (`spring` padrão, `glide` e `zoom`) e duração configurável (120–500 ms), respeitando `enable_animations` e `reduced_motion`
+- Minimização e restauração magnética sincronizadas com o botão exato do aplicativo na Dock do ShellDeck (`set_icon_geometry` + listeners em `_appsBox` e `notify::visible`)
+- Ativado por padrão (`window-motion-enabled` e `window-motion-dock-target`) e configurável nas Preferências
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.4.0-1
 - Novo Audio Deck (`lib/audioDeck.js`): medidor VU segmentado de estúdio em tempo real no menu de Som (16 barras Cairo com peak hold, ativo apenas com o menu aberto)
 - Mixer por aplicativo turbinado: boost de volume até 150% por app, botão "Silenciar todos" e roteamento de dispositivo de saída por aplicativo via `pactl move-sink-input`

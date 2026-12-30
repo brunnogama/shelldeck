@@ -995,6 +995,28 @@
       <default>['&lt;Super&gt;&lt;Alt&gt;a']</default>
       <summary>Atalho global para abrir o Audio Deck (Som)</summary>
     </key>
+    <key name="window-motion-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar transições cinemáticas ao abrir e restaurar janelas</summary>
+    </key>
+    <key name="window-motion-style" type="s">
+      <choices>
+        <choice value="spring"/>
+        <choice value="glide"/>
+        <choice value="zoom"/>
+      </choices>
+      <default>'spring'</default>
+      <summary>Estilo da animação de abertura de janelas (spring, glide ou zoom)</summary>
+    </key>
+    <key name="window-motion-duration" type="i">
+      <default>260</default>
+      <range min="120" max="500"/>
+      <summary>Duração das transições cinemáticas de janela (ms)</summary>
+    </key>
+    <key name="window-motion-dock-target" type="b">
+      <default>true</default>
+      <summary>Minimizar e restaurar janelas apontando diretamente para o ícone na Dock</summary>
+    </key>
     <key name="overview-thumb-scale" type="s">
       <choices>
         <choice value="100%"/>

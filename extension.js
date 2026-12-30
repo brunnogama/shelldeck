@@ -47,6 +47,7 @@ import {SidePanelController} from './lib/sidePanel.js';
 import {SmartPrintController} from './lib/smartPrint.js';
 import {SnapZonesController} from './lib/snapZones.js';
 import {TrueUsbProgressController} from './lib/trueUsbProgress.js';
+import {WindowMotionController} from './lib/windowMotion.js';
 import {WindowPinPipController} from './lib/windowPinPip.js';
 import {WorkspaceEnvController} from './lib/workspaceEnv.js';
 
@@ -236,6 +237,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._glassSwitcher?.setLocked?.(true); } catch (_e) {}
             try { this._scratchpad?.setLocked?.(true); } catch (_e) {}
             try { this._windowPinPip?.setLocked?.(true); } catch (_e) {}
+            try { this._windowMotion?.setLocked?.(true); } catch (_e) {}
             try { this._cursorKeycaster?.setLocked?.(true); } catch (_e) {}
             try { this._handMirror?.close?.(); } catch (_e) {}
             try { this._workspaceEnv?.setLocked?.(true); } catch (_e) {}
@@ -271,6 +273,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._glassSwitcher?.setLocked?.(false); } catch (_e) {}
             try { this._scratchpad?.setLocked?.(false); } catch (_e) {}
             try { this._windowPinPip?.setLocked?.(false); } catch (_e) {}
+            try { this._windowMotion?.setLocked?.(false); } catch (_e) {}
             try { this._cursorKeycaster?.setLocked?.(false); } catch (_e) {}
             try { this._workspaceEnv?.setLocked?.(false); } catch (_e) {}
             try { this._livePill?.setLocked?.(false); } catch (_e) {}
@@ -784,6 +787,12 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] window pin/pip: ${e.message}`);
         }
         try {
+            this._windowMotion = new WindowMotionController(this._settings, () => this._dock);
+            this._windowMotion.enable();
+        } catch (e) {
+            console.error(`[meny] window motion: ${e.message}`);
+        }
+        try {
             this._cursorKeycaster = new CursorKeycasterController(this._settings);
             this._cursorKeycaster.enable();
         } catch (e) {
@@ -818,6 +827,7 @@ export default class PainelTopoExtension extends Extension {
                 glassSwitcher: this._glassSwitcher,
                 scratchpad: this._scratchpad,
                 windowPinPip: this._windowPinPip,
+                windowMotion: this._windowMotion,
                 cursorKeycaster: this._cursorKeycaster,
                 toggleHandMirror: () => this._handMirror?.toggle?.(),
                 isHandMirrorOpen: () => Boolean(this._handMirror?.isOpen),
@@ -874,6 +884,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_glassSwitcher');
         safeKill('_handMirror');
         safeKill('_cursorKeycaster');
+        safeKill('_windowMotion');
         safeKill('_windowPinPip');
         safeKill('_scratchpad');
         safeKill('_sessionRestore');
