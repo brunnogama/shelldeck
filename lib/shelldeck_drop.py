@@ -1339,10 +1339,6 @@ class DropDaemon:
                     with daemon.lock:
                         daemon.pending[tid] = {"info": info, "event": ev, "decision": None, "created_at": time.time()}
                     daemon.write_status(force=True)
-                    notify_desktop(
-                        f"{from_name} quer enviar arquivos",
-                        f"{len(files)} item(ns) · {fmt_size(total_bytes)} — abra o applet ShellDeck Drop para aceitar.",
-                    )
                     ev.wait(timeout=60.0)
                     with daemon.lock:
                         entry = daemon.pending.pop(tid, None)

@@ -2,7 +2,7 @@
 %global extdir %{_datadir}/gnome-shell/extensions/%{uuid}
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.1.0
+Version:        2.1.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -78,6 +78,9 @@ find %{buildroot}%{extdir} -type d -name '__pycache__' -exec rm -rf {} +
 %{extdir}
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.1.1-1
+- Notificação de recebimento do LAN Drop agora exibe botões diretos Cancelar, Aceitar e Sempre aceitar
+
 * Tue Dec 29 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.1.0-1
 - Inclui setup-manifest.json, verificador de atualização RPM/COPR, LAN Drop endurecido e novos módulos nativos
 - Alinha Requires com GNOME Shell 51
