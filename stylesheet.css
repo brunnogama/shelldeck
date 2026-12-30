@@ -874,6 +874,16 @@
     font-weight: 600;
     color: #ffffff;
 }
+.sd-panel-tooltip {
+    background-color: rgba(18, 20, 26, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
 .sd-dock-popover {
     background-color: rgba(18, 20, 26, 0.90);
     border: none;
@@ -5055,119 +5065,227 @@
   color: #ffffff;
 }
 
-/* ── Notificações Personalizadas no Topo Centro (herda o tema visual do sistema) */
-.sd-comm-wrap.popup-menu-content {
-    padding: 0;
-    border-radius: 24px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
-}
-/* Diferenciação visual dos 5 estilos (raios exatamente sincronizados com o Cairo e RoundedBlur) */
-.sd-comm-wrap.sd-comm-s-unfold {
-    border-radius: 24px;
-}
-.sd-comm-wrap.sd-comm-s-ribbon {
-    border-radius: 12px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
-}
-.sd-comm-wrap.sd-comm-s-pulse {
-    border-radius: 22px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-}
-.sd-comm-wrap.sd-comm-s-twostage {
-    border-radius: 18px;
-}
-.sd-comm-wrap.sd-comm-s-twostage .sd-comm-content {
-    padding: 3px 12px 3px 4px;
-}
-.sd-comm-wrap.sd-comm-s-livepill {
-    border-radius: 24px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
-}
-.sd-comm-inner {
-    spacing: 0;
-}
-.sd-comm-icon-wrap {
-    padding: 0;
-}
-.sd-comm-icon {
-    icon-size: 20px;
-}
-.sd-comm-dot {
-    border-radius: 9999px;
-    margin: 9px 9px 0 0;
-    border: 1px solid rgba(16, 18, 25, 0.9);
-}
-.sd-comm-count {
-    background-color: rgba(255, 255, 255, 0.22);
-    color: #ffffff;
-    font-size: 0.68em;
-    font-weight: 800;
-    border-radius: 9999px;
-    padding: 1px 5px;
-    margin: 0 5px 5px 0;
-}
-.sd-comm-content {
-    padding: 6px 12px 6px 4px;
-    spacing: 2px;
-}
-.sd-comm-header {
+/* ── Central Unificada de Notificações (Padrão GNOME Shell, sem degradê) ── */
+.sd-nc-root {
     spacing: 6px;
 }
-.sd-comm-title {
-    color: rgba(255, 255, 255, 0.96);
-    font-size: 0.88em;
-    font-weight: 700;
+.sd-nc-stack {
+    spacing: 6px;
 }
-.sd-comm-tag {
-    font-size: 0.70em;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.66);
-    padding: 1px 7px;
-    border-radius: 9999px;
-    background-color: rgba(255, 255, 255, 0.08);
-}
-.sd-comm-close {
-    width: 18px;
-    height: 18px;
-    border-radius: 9999px;
-    color: rgba(255, 255, 255, 0.55);
+.sd-nc-card.popup-menu-content {
     padding: 0;
+    border-radius: 16px;
+    background-color: #242428;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    color: rgba(255, 255, 255, 0.94);
 }
-.sd-comm-close:hover {
+.sd-nc-card-critical.popup-menu-content {
+    border-color: rgba(239, 68, 68, 0.55);
+}
+.sd-nc-header {
+    padding: 10px 12px 4px 14px;
+    spacing: 6px;
+}
+.sd-nc-hdr-icon {
+    icon-size: 16px;
+    color: rgba(255, 255, 255, 0.72);
+}
+.sd-nc-app-name {
+    font-size: 0.80em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.76);
+}
+.sd-nc-time {
+    font-size: 0.78em;
+    color: rgba(255, 255, 255, 0.48);
+}
+.sd-nc-badge {
+    font-size: 0.70em;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.86);
+}
+.sd-nc-badge-count {
     background-color: rgba(255, 255, 255, 0.16);
     color: #ffffff;
 }
-.sd-comm-body {
-    color: rgba(255, 255, 255, 0.80);
-    font-size: 0.80em;
+.sd-nc-badge-ok {
+    background-color: rgba(34, 197, 94, 0.20);
+    color: #86efac;
 }
-.sd-comm-body-muted {
+.sd-nc-badge-warn {
+    background-color: rgba(234, 179, 8, 0.20);
+    color: #fde047;
+}
+.sd-nc-badge-err {
+    background-color: rgba(239, 68, 68, 0.22);
+    color: #fca5a5;
+}
+.sd-nc-hdr-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    padding: 0;
+    color: rgba(255, 255, 255, 0.56);
+    background-color: transparent;
+    transition-duration: 120ms;
+}
+.sd-nc-hdr-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+.sd-nc-hdr-btn-active {
+    background-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+.sd-nc-body-row {
+    padding: 6px 14px 12px 14px;
+    spacing: 12px;
+}
+.sd-nc-icon-box {
+    width: 36px;
+    height: 36px;
+    padding-top: 2px;
+}
+.sd-nc-main-icon {
+    icon-size: 32px;
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-nc-text-col {
+    spacing: 3px;
+}
+.sd-nc-title {
+    font-size: 0.96em;
+    font-weight: 700;
+    color: #ffffff;
+}
+.sd-nc-body {
+    font-size: 0.86em;
+    color: rgba(255, 255, 255, 0.82);
+}
+.sd-nc-body-muted {
     color: rgba(255, 255, 255, 0.50);
     font-style: italic;
 }
-.sd-comm-actions {
-    spacing: 6px;
-    margin-top: 6px;
+.sd-nc-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.06);
 }
-.sd-comm-act-btn {
-    border-radius: 9999px;
-    padding: 3px 11px;
-    font-size: 0.76em;
+.sd-nc-actions {
+    padding: 0 12px 12px 12px;
+    spacing: 8px;
+}
+.sd-nc-btn {
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 0.84em;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.88);
+    color: rgba(255, 255, 255, 0.92);
     background-color: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition-duration: 120ms;
 }
-.sd-comm-act-btn:hover {
-    background-color: rgba(255, 255, 255, 0.17);
-}
-.sd-comm-act-primary {
-    background-color: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.16);
+.sd-nc-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
     color: #ffffff;
 }
-.sd-comm-act-primary:hover {
+.sd-nc-btn-primary {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+.sd-nc-btn-primary:hover {
     background-color: rgba(255, 255, 255, 0.24);
+}
+.sd-nc-btn-danger {
+    background-color: rgba(239, 68, 68, 0.20);
+    border-color: rgba(239, 68, 68, 0.34);
+    color: #fecaca;
+}
+.sd-nc-btn-danger:hover {
+    background-color: rgba(239, 68, 68, 0.32);
+    color: #ffffff;
+}
+.sd-nc-btn-inner {
+    spacing: 6px;
+}
+.sd-nc-subbar {
+    padding: 0 12px 12px 12px;
+    spacing: 8px;
+}
+.sd-nc-subbar-lbl {
+    font-size: 0.80em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.68);
+}
+.sd-nc-reply-bar {
+    padding: 0 12px 12px 12px;
+    spacing: 8px;
+}
+.sd-nc-reply-entry {
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.86em;
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.sd-nc-reply-entry:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.32);
+}
+.sd-nc-reply-entry-err {
+    border-color: rgba(239, 68, 68, 0.65);
+}
+.sd-nc-progress-track {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 0 0 16px 16px;
+}
+.sd-nc-progress-fill {
+    background-color: rgba(255, 255, 255, 0.28);
+    border-radius: 0 0 0 16px;
+}
+.sd-nc-stacked-card.popup-menu-content {
+    padding: 8px 14px;
+    spacing: 8px;
+    border-radius: 14px;
+    background-color: #242428;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
+}
+.sd-nc-stacked-0 {
+    opacity: 220;
+}
+.sd-nc-stacked-1 {
+    opacity: 175;
+}
+.sd-nc-stacked-title {
+    font-size: 0.82em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.80);
+}
+.sd-nc-footer {
+    spacing: 8px;
+    padding-top: 2px;
+}
+.sd-nc-footer-btn {
+    border-radius: 9999px;
+    padding: 4px 12px;
+    font-size: 0.78em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+    background-color: rgba(36, 36, 40, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+}
+.sd-nc-footer-btn:hover {
+    background-color: rgba(54, 54, 60, 0.96);
+    color: #ffffff;
 }
 
 /* ── Edge Stash — Abas Laterais Translúcidas (gnome-blur) ───────────────── */

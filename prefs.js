@@ -2591,68 +2591,72 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
     // ---------------- Notificações (centralizado em Temas) ----------------
     _buildNotificacoes(page, settings) {
-        const commG = newGroup(page, 'Banner Animado no Topo Centro',
-            'Ícone simbólico nasce no topo centro e expande para a direita com visual Liquid Glass. ' +
-            'Substitui as notificações padrão do GNOME e adapta cor, ícone e ações para cada app.');
-        commG.add(switchRow(settings, 'comm-notif-enabled', 'Ativar banner animado no topo centro',
-            'Exibe o ícone simbólico animado expandindo para a direita ao receber notificações'));
-        commG.add(comboRow(settings, 'comm-notif-scope', 'Aplicar em', [
-            ['all',  'Todas as notificações (substituir padrão do GNOME)'],
-            ['comm', 'Apenas WhatsApp e E-mail'],
-        ], 'Escolha se o banner personalizado assume todas as notificações ou apenas mensagens/e-mail'));
-        const styleOptions = [
-            ['unfold',   '1. Liquid Unfold — Gota que estica para a direita'],
-            ['ribbon',   '2. Gaveta Deslizante — Cartão quadrado + barra de progresso'],
-            ['pulse',    '3. Pulso & Shimmer — Ripple duplo neon + gesto no ícone'],
-            ['twostage', '4. 2 Estágios — Mini-pílula discreta que expande no hover'],
-            ['livepill', '5. Live Pill Unificada — Ilha negra sólida estilo Dynamic Island'],
-        ];
-        const styleRow = comboRow(settings, 'comm-notif-style', 'Estilo da animação', styleOptions,
-            'Troque e clique nos botões abaixo para ver a animação ao vivo na tela');
-        commG.add(styleRow);
-        commG.add(switchRow(settings, 'comm-notif-replace-native', 'Ocultar banner padrão do GNOME',
-            'Evita popup duplicado (as notificações continuam salvas no histórico do sino)'));
+        const commG = newGroup(page, 'Central de Notificações (Padrão GNOME Shell)',
+            'Todas as notificações aparecem no centro, logo abaixo do relógio, com visual limpo sem degradês, ' +
+            'ações reais de cada app, resposta rápida inline, detector de código 2FA e pilha inteligente.');
+        commG.add(switchRow(settings, 'comm-notif-enabled', 'Ativar central unificada no topo centro',
+            'Exibe notificações no padrão GNOME Shell abaixo do relógio com ações reais e pilha inteligente'));
+        commG.add(switchRow(settings, 'comm-notif-replace-native', 'Substituir banner padrão do GNOME',
+            'Evita popup duplicado (todas as notificações continuam salvas no histórico do sino)'));
+        commG.add(switchRow(settings, 'notif-stack-enabled', 'Empilhamento inteligente (Stacking)',
+            'Quando chegam várias notificações juntas, empilha com opção de expandir e limpar tudo'));
+        commG.add(switchRow(settings, 'notif-otp-detect', 'Detectar códigos 2FA / OTP automaticamente',
+            'Identifica códigos de verificação em mensagens/e-mails e oferece botão Copiar em 1 clique'));
+        commG.add(switchRow(settings, 'notif-show-progress', 'Barra de tempo discreta na base (2px)',
+            'Mostra o tempo restante na borda inferior do cartão e pausa automaticamente ao passar o mouse'));
         commG.add(spinRow(settings, 'comm-notif-duration', 'Duração na tela (segundos)',
-            'Passar o mouse pausa o tempo automaticamente e revela ações rápidas', 2, 15));
+            'Passar o mouse pausa o tempo automaticamente e revela o texto completo', 2, 20));
 
-        const triggerPreview = (target, styleArg = null) => {
-            const chosen = styleArg ?? (styleOptions[styleRow.selected]?.[0] || settings.get_string('comm-notif-style') || 'unfold');
-            settings.set_string('comm-notif-preview', `${target}|${chosen}|${Date.now()}`);
+        const triggerPreview = (target) => {
+            settings.set_string('comm-notif-preview', `${target}|gnome|${Date.now()}`);
         };
-        const mkBtn = (label, target, primary = false, styleArg = null) => {
+        const mkBtn = (label, target, primary = false) => {
             const b = new Gtk.Button({label, css_classes: primary ? ['suggested-action'] : []});
-            b.connect('clicked', () => triggerPreview(target, styleArg));
+            b.connect('clicked', () => triggerPreview(target));
             return b;
         };
 
         const testMsgRow = new Adw.ActionRow({
-            title: escMarkup('Testar mensagens & e-mail'),
-            subtitle: escMarkup('Dispara com o estilo selecionado acima'),
+            title: escMarkup('Testar ações reais'),
+            subtitle: escMarkup('Quick Reply, 2FA/OTP e E-mail (Marcar lida / Arquivar)'),
         });
         const msgBox = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
         msgBox.append(mkBtn('WhatsApp', 'whatsapp', true));
+        msgBox.append(mkBtn('Código 2FA', 'otp'));
         msgBox.append(mkBtn('E-mail', 'mail'));
-        msgBox.append(mkBtn('E-mail VIP', 'mail-vip'));
         testMsgRow.add_suffix(msgBox);
         commG.add(testMsgRow);
 
         const testSysRow = new Adw.ActionRow({
-            title: escMarkup('Testar sistema & tour'),
-            subtitle: escMarkup('Compare todos os 5 estilos em sequência automática'),
+            title: escMarkup('Testar contexto & pilha'),
+            subtitle: escMarkup('Reunião Meet, IA/Dev e empilhamento com 3 notificações'),
         });
         const sysBox = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
+        sysBox.append(mkBtn('Reunião', 'meeting'));
         sysBox.append(mkBtn('IA / Dev', 'ai'));
-        sysBox.append(mkBtn('Sistema', 'system'));
-        sysBox.append(mkBtn('Tour (1 → 5)', 'tour', false, 'all'));
+        sysBox.append(mkBtn('Pilha (3)', 'stack'));
         testSysRow.add_suffix(sysBox);
         commG.add(testSysRow);
 
-        const smartG = newGroup(page, 'Inteligência & Privacidade',
-            'Adapta cor de acento, badges e ações rápidas (Entrar no Meet, Ir para janela, Copiar) conforme o app.');
-        smartG.add(switchRow(settings, 'smart-notifications-enabled', 'Notificações dinâmicas por app',
-            'Estilos dedicados para WhatsApp/Mensagens, Agenda/Reuniões, Antigravity/Claude/Dev, E-mail e Mobile/Sistema'));
-        smartG.add(switchRow(settings, 'smart-notifications-privacy', 'Modo Privacidade em mensagens',
-            'Oculta o conteúdo de WhatsApp/Telegram/Discord na notificação até você passar o mouse'));
+        const smartG = newGroup(page, 'Privacidade & Apps Silenciados',
+            'Controle o que aparece na tela e gerencie aplicativos silenciados pelo botão do cartão.');
+        smartG.add(switchRow(settings, 'smart-notifications-privacy', 'Modo Privacidade em mensagens e e-mails',
+            'Oculta o conteúdo de WhatsApp, Telegram, Discord e E-mail até você passar o mouse'));
+
+        const mutedRow = new Adw.ActionRow({
+            title: escMarkup('Aplicativos silenciados permanentemente'),
+        });
+        const clearMutedBtn = new Gtk.Button({label: 'Reativar todos', valign: Gtk.Align.CENTER});
+        const refreshMuted = () => {
+            const list = settings.get_strv('notif-muted-apps');
+            mutedRow.subtitle = escMarkup(list.length ? list.join(', ') : 'Nenhum aplicativo silenciado');
+            clearMutedBtn.sensitive = list.length > 0;
+        };
+        clearMutedBtn.connect('clicked', () => settings.set_strv('notif-muted-apps', []));
+        settings.connect('changed::notif-muted-apps', refreshMuted);
+        refreshMuted();
+        mutedRow.add_suffix(clearMutedBtn);
+        smartG.add(mutedRow);
 
         const integG = newGroup(page, 'Sino, Dock & Tela de Bloqueio',
             'Onde mais as notificações aparecem no ShellDeck.');
@@ -3899,7 +3903,40 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gEdge.add(switchRow(settings, 'flow-edge-locked', 'Travar cursor nesta tela',
             'Pausa temporária do cruzamento de borda (Ctrl+Alt+Esc também sempre devolve o foco)'));
 
-        const gNet = newGroup(page, 'Rede e Descoberta LAN');
+        const gNet = newGroup(page, 'Segurança, Rede e Descoberta LAN',
+            'Todos os comandos de teclado e mouse são autenticados com HMAC-SHA256 e proteção anti-replay.');
+
+        const keyRow = new Adw.PasswordEntryRow({
+            title: 'Chave compartilhada (mín. 16 caracteres, igual nos 2 PCs)',
+            text: settings.get_string('flow-shared-key'),
+            show_apply_button: true,
+        });
+        keyRow.connect('apply', () => settings.set_string('flow-shared-key', keyRow.text.trim()));
+        const genKeyBtn = new Gtk.Button({
+            label: 'Gerar',
+            valign: Gtk.Align.CENTER,
+            tooltip_text: 'Gera uma chave aleatória segura (24 caracteres) e aplica',
+        });
+        genKeyBtn.connect('clicked', () => {
+            const k = GLib.uuid_string_random().replace(/-/g, '').slice(0, 24);
+            keyRow.set_text(k);
+            settings.set_string('flow-shared-key', k);
+        });
+        const copyKeyBtn = new Gtk.Button({
+            icon_name: 'edit-copy-symbolic',
+            valign: Gtk.Align.CENTER,
+            tooltip_text: 'Copiar chave para colar no outro computador',
+        });
+        copyKeyBtn.add_css_class('flat');
+        copyKeyBtn.connect('clicked', () => {
+            const txt = keyRow.text.trim();
+            if (txt)
+                Gdk.Display.get_default()?.get_clipboard()?.set(txt);
+        });
+        keyRow.add_suffix(genKeyBtn);
+        keyRow.add_suffix(copyKeyBtn);
+        gNet.add(keyRow);
+
         const statusRow = new Adw.ActionRow({
             title: 'Serviço ShellDeck Flow',
             subtitle: 'Verificando…',

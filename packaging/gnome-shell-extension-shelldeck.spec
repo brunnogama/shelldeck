@@ -1,8 +1,9 @@
 %global uuid meny@brunogama
 %global extdir %{_datadir}/gnome-shell/extensions/%{uuid}
+%global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.2.0
+Version:        2.2.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -74,10 +75,22 @@ chmod 0755 %{buildroot}%{extdir}/instalar.sh
 find %{buildroot}%{extdir} -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod 0755 {} +
 find %{buildroot}%{extdir} -type d -name '__pycache__' -exec rm -rf {} +
 
+# Regra udev para acesso Logitech HID++ (Easy-Switch) em máquinas Fedora limpas
+install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrulesdir}/70-shelldeck-logitech.rules
+
 %files
 %{extdir}
+%{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.2.2-1
+- Corrige APIs GNOME 51 / GJS no ShellDeck Flow (receive_bytes_from, global.stage.context.get_backend().get_default_seat(), global.backend.get_cursor_tracker())
+- Adiciona autenticação obrigatória HMAC-SHA256 com anti-replay, bloqueio na tela de bloqueio, filtro de senhas e limite UTF-8 no clipboard
+- Adiciona regra udev para Logitech HID++ (70-shelldeck-logitech.rules), captura no ator modal, movimento relativo, multi-monitor e sincronização de porta UDP
+
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.2.1-1
+- Corrige tooltips vazias/ilegíveis na barra superior (taskbar e bandeja) substituindo dash-label por sd-panel-tooltip
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.2.0-1
 - Novo módulo ShellDeck Flow: compartilhamento contínuo de teclado e mouse entre PCs Fedora como segundo monitor (KVM nativo Wayland via UDP como padrão + modo Logitech MX Easy-Switch via HID++ 2.0)
 - Detecção de dispositivos Logitech MX (MX Master 3, MX Keys, Brio 300) com bateria, slots e sincronização de área de transferência ao atravessar a borda

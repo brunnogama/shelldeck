@@ -17,6 +17,7 @@ import glob
 import json
 import os
 import select
+import shutil
 import signal
 import socket
 import struct
@@ -518,20 +519,26 @@ class FlowDaemon:
                 msg = json.loads(data.decode("utf-8", errors="ignore"))
             except Exception:
                 continue
-            if msg.get("app") != "shelldeck-flow":
+            if not isinstance(msg, dict) or msg.get("app") != "shelldeck-flow":
                 continue
-            pid = str(msg.get("id") or "")
+            pid = str(msg.get("id") or "").strip()
             if not pid or pid == self.settings["device_id"]:
                 continue
+            try:
+                raw_port = int(msg.get("udp_port") or KVM_UDP_PORT)
+                if not (1024 <= raw_port <= 65535):
+                    raw_port = KVM_UDP_PORT
+            except (ValueError, TypeError):
+                raw_port = KVM_UDP_PORT
 
             changed = False
             with self.lock:
                 prev = self.peers.get(pid)
                 entry = {
-                    "id": pid,
+                    "id": pid[:32],
                     "name": str(msg.get("name") or addr[0])[:64],
                     "ip": addr[0],
-                    "udp_port": int(msg.get("udp_port") or KVM_UDP_PORT),
+                    "udp_port": raw_port,
                     "os": str(msg.get("os") or "Fedora Linux")[:64],
                     "has_logitech": bool(msg.get("has_logitech", False)),
                     "last_seen": time.time(),
@@ -748,7 +755,23 @@ def cmd_set_name(name):
     return cmd_status()
 
 
-import shutil  # noqa: E402
+def cmd_set_port(port_str):
+    try:
+        port = int(port_str)
+        if not (1024 <= port <= 65535):
+            raise ValueError("porta fora da faixa")
+    except ValueError:
+        print(json.dumps({"error": "Porta inválida (1024-65535)"}))
+        return 2
+    cfg = load_settings()
+    cfg["udp_port"] = port
+    save_settings(cfg)
+    running, _ = is_daemon_running()
+    if running:
+        cmd_stop()
+        cmd_setup()
+        return 0
+    return cmd_status()
 
 
 def main():
@@ -781,6 +804,10 @@ def main():
         if len(args) < 2:
             return 2
         return cmd_set_name(" ".join(args[1:]))
+    if cmd == "set-port":
+        if len(args) < 2:
+            return 2
+        return cmd_set_port(args[1])
     print(f"Comando desconhecido: {cmd}", file=sys.stderr)
     return 2
 

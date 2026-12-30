@@ -1,13 +1,14 @@
 /* Meny — Vidro: menus translúcidos, cantos bem arredondados, sem azul. */
 .painel-menu { min-width: 23em; }
 .painel-applet .popup-menu-content, .panel-menu .popup-menu-content,
-.sd-comm-wrap.popup-menu-content {
+.sd-nc-card.popup-menu-content, .sd-nc-stacked-card.popup-menu-content {
   background-color: rgba(28, 28, 32, 0.93);
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 28px;
   padding: 10px;
 }
-.sd-comm-wrap.popup-menu-content { padding: 0; }
+.sd-nc-card.popup-menu-content { border-radius: 18px; padding: 0; }
+.sd-nc-stacked-card.popup-menu-content { border-radius: 14px; padding: 8px 14px; }
 .painel-menu .quick-toggle, .painel-menu .quick-toggle-has-menu {
   background-color: rgba(255, 255, 255, 0.07);
 }

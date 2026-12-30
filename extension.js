@@ -18,7 +18,7 @@ import {CommandPaletteController} from './lib/commandPalette.js';
 import {AppGridEnhancer} from './lib/appGridEnhancer.js';
 import {CursorKeycasterController} from './lib/cursorKeycaster.js';
 import {AiRadarController} from './lib/aiRadar.js';
-import {CommNotifyController} from './lib/commNotifyBanner.js';
+import {NotificationCenterController} from './lib/notificationCenter.js';
 import {DesktopClockController} from './lib/desktopClock.js';
 import {DesktopWidgetsController} from './lib/desktopWidgets.js';
 import {ShellDeckDock} from './lib/dock.js';
@@ -43,7 +43,6 @@ import {ScreenShareGuardController} from './lib/screenShareGuard.js';
 import {SessionRestoreController} from './lib/sessionRestore.js';
 import {SetupChecker} from './lib/setupChecker.js';
 import {SidePanelController} from './lib/sidePanel.js';
-import {SmartNotificationsController} from './lib/smartNotifications.js';
 import {SmartPrintController} from './lib/smartPrint.js';
 import {SnapZonesController} from './lib/snapZones.js';
 import {TrueUsbProgressController} from './lib/trueUsbProgress.js';
@@ -257,6 +256,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._dock?.setLocked?.(true); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(true); } catch (_e) {}
             try { this._galaxy?.setLocked?.(true); } catch (_e) {}
+            try { this._flow?.setLocked?.(true); } catch (_e) {}
             try { this._manager?.setLocked?.(true); } catch (_e) {}
             try { this._embedded?.setLocked?.(true); } catch (_e) {}
             this._lockScreen?.onLocked();
@@ -282,6 +282,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._dock?.setLocked?.(false); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(false); } catch (_e) {}
             try { this._galaxy?.setLocked?.(false); } catch (_e) {}
+            try { this._flow?.setLocked?.(false); } catch (_e) {}
             if (!this._started)
                 this._enterUserMode();
             else
@@ -675,24 +676,18 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] hud osd: ${e.message}`);
         }
         try {
-            this._smartNotifications = new SmartNotificationsController(this._settings);
-            this._smartNotifications.enable();
-        } catch (e) {
-            console.error(`[meny] smart notifications: ${e.message}`);
-        }
-        try {
             this._livePill = new LivePillController(this._settings, () => this._manager);
             this._livePill.enable();
         } catch (e) {
             console.error(`[meny] live pill: ${e.message}`);
         }
         try {
-            this._commNotify = new CommNotifyController(
+            this._commNotify = new NotificationCenterController(
                 this._settings, this.dir, () => this._manager, () => this._livePill
             );
             this._commNotify.enable();
         } catch (e) {
-            console.error(`[meny] comm notify: ${e.message}`);
+            console.error(`[meny] notification center: ${e.message}`);
         }
         try {
             this._screenShareGuard = new ScreenShareGuardController(this._settings);
@@ -878,7 +873,6 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_dropShelf');
         try { destroyQuickLook(); } catch (_e) {}
         safeKill('_smartPrint');
-        safeKill('_smartNotifications');
         safeKill('_trueUsbProgress');
         safeKill('_setupChecker');
         safeKill('_noWindowIsReady');

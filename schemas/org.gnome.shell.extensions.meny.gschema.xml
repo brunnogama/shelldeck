@@ -1041,38 +1041,42 @@
       <default>true</default>
       <summary>Modo Descanso: ocultar pílulas e senha após 25s de inatividade no GDM</summary>
     </key>
-    <key name="smart-notifications-enabled" type="b">
-      <default>true</default>
-      <summary>Ativar notificações dinâmicas por aplicativo (WhatsApp, Agenda, IA/Dev, E-mail, Sistema)</summary>
-    </key>
     <key name="smart-notifications-privacy" type="b">
       <default>false</default>
       <summary>Modo Privacidade em notificações de mensagens (oculta o texto até passar o mouse)</summary>
     </key>
     <key name="comm-notif-enabled" type="b">
       <default>true</default>
-      <summary>Ativar notificação animada personalizada no topo centro</summary>
-    </key>
-    <key name="comm-notif-scope" type="s">
-      <default>'all'</default>
-      <summary>Abrangência do banner animado no topo centro (all = todas as notificações, comm = apenas WhatsApp e E-mail)</summary>
-    </key>
-    <key name="comm-notif-style" type="s">
-      <default>'unfold'</default>
-      <summary>Estilo de animação da notificação personalizada (unfold, ribbon, pulse, twostage, livepill)</summary>
+      <summary>Ativar central unificada de notificações no topo centro</summary>
     </key>
     <key name="comm-notif-replace-native" type="b">
       <default>true</default>
-      <summary>Substituir o banner padrão do GNOME pelo banner animado personalizado</summary>
+      <summary>Substituir o banner padrão do GNOME pela central unificada</summary>
     </key>
     <key name="comm-notif-duration" type="i">
-      <default>5</default>
-      <range min="2" max="15"/>
-      <summary>Duração em segundos da notificação personalizada na tela</summary>
+      <default>6</default>
+      <range min="2" max="20"/>
+      <summary>Duração em segundos da notificação na tela</summary>
     </key>
     <key name="comm-notif-preview" type="s">
       <default>''</default>
-      <summary>Gatilho interno para testar animações de notificações ao vivo</summary>
+      <summary>Gatilho interno para testar notificações ao vivo</summary>
+    </key>
+    <key name="notif-show-progress" type="b">
+      <default>true</default>
+      <summary>Exibir barra de progresso discreta (2px) na base do cartão de notificação</summary>
+    </key>
+    <key name="notif-stack-enabled" type="b">
+      <default>true</default>
+      <summary>Empilhar múltiplas notificações com opção de expandir e limpar tudo</summary>
+    </key>
+    <key name="notif-otp-detect" type="b">
+      <default>true</default>
+      <summary>Detectar códigos 2FA/OTP automaticamente e oferecer botão Copiar código</summary>
+    </key>
+    <key name="notif-muted-apps" type="as">
+      <default>[]</default>
+      <summary>Lista de aplicativos silenciados permanentemente na central de notificações</summary>
     </key>
     <key name="kbd-backlight-enabled" type="b">
       <default>true</default>
@@ -1219,7 +1223,11 @@
     </key>
     <key name="flow-sync-clipboard" type="b">
       <default>true</default>
-      <summary>Sincronizar área de transferência de texto ao atravessar entre computadores</summary>
+      <summary>Sincronizar área de transferência de texto entre os dois computadores (ignora senhas)</summary>
+    </key>
+    <key name="flow-shared-key" type="s">
+      <default>''</default>
+      <summary>Chave compartilhada obrigatória (mín. 16 chars, HMAC-SHA256) para autenticar pacotes entre seus PCs</summary>
     </key>
     <key name="flow-udp-port" type="i">
       <default>53320</default>
