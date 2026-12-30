@@ -2979,7 +2979,7 @@
 }
 .sd-switcher-strip {
     spacing: 10px;
-    padding: 2px;
+    padding: 10px 8px;
 }
 .sd-switcher-card {
     background-color: rgba(255, 255, 255, 0.05);

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.13.0
+Version:        2.14.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.14.0-1
+- GlassSwitcher 2.0 (`lib/glassSwitcher.js`): profundidade espacial estilo VisionOS (`scale 1.045` + elevação no card ativo, `scale 0.96` nos demais, respeitando `enable_animations` e `reduced_motion`) e `padding: 10px 8px` no strip sem clipping
+- Novos atalhos diretos no Alt+Tab: `E` guarda a janela no Edge Stash (com contrato seguro em `EdgeStashController.stashWindow`), `1`–`9` move a janela para o workspace correspondente e `S` alterna filtro só da área atual
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.13.0-1
 - Liquid Glass Real em `RoundedBlur` (`lib/blur.js`): camada especular refrativa acima do vidro (borda luminosa vertical + reflexo radial seguindo o cursor em superfícies reativas com teste de limites, throttle de 16 ms e preenchimento limitado à caixa do raio)
 - Chave `liquid-glass-sheen` (ativada por padrão) atualizando ao vivo todas as superfícies translúcidas do ShellDeck, respeitando `enable_animations` e `reduced_motion`
