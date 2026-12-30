@@ -1346,6 +1346,14 @@
       <default>true</default>
       <summary>Transição cinemática Depth Zoom ao desbloquear a tela para o Desktop</summary>
     </key>
+    <key name="whats-new-enabled" type="b">
+      <default>true</default>
+      <summary>Exibir janela com novidades e correções automaticamente após atualizar o ShellDeck</summary>
+    </key>
+    <key name="whats-new-last-version" type="s">
+      <default>''</default>
+      <summary>Última versão do ShellDeck cujas novidades já foram exibidas neste computador</summary>
+    </key>
 
     <!-- Transferência LAN (Fedora ↔ Fedora + menu de contexto Nautilus) -->
     <key name="landrop-migrated" type="b">

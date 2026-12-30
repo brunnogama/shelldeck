@@ -1,0 +1,172 @@
+{
+  "current": "2.17.0",
+  "releases": [
+    {
+      "version": "2.17.0",
+      "date": "2026-12-30",
+      "title": "Janela Automática de Novidades",
+      "added": [
+        "Janela automática \"Novidades do ShellDeck\" em vidro fosco ao atualizar em qualquer computador, reunindo tudo o que foi adicionado e corrigido desde a última versão vista."
+      ],
+      "fixed": [
+        "Preferência para ligar/desligar o aviso automático de novidades em Sessão & Janelas."
+      ]
+    },
+    {
+      "version": "2.16.0",
+      "date": "2026-12-30",
+      "title": "Desktop Vivo (Clima Atmosférico)",
+      "added": [
+        "Micro-efeitos climáticos em Cairo no card de Clima (Painel Lateral e Widget do Desktop): chuva, tempestade, neve, brilho solar, noite estrelada e névoa."
+      ],
+      "fixed": [
+        "Timer sob demanda via notify::mapped (~10 fps, zero despertares com o painel fechado) e suporte a movimento reduzido."
+      ]
+    },
+    {
+      "version": "2.15.0",
+      "date": "2026-12-30",
+      "title": "SmartPrint 2.0",
+      "added": [
+        "Pin interativo com zoom por Ctrl+Scroll (40%–220%), botão Recolher/Expandir, envio direto para o Drop Shelf e duplo-clique para resetar zoom/opacidade.",
+        "Atalhos de 1 tecla na captura: B (desfocar), A (seta), R (retângulo), H (marca-texto), T (texto), V (seleção) e P (fixar Pin)."
+      ],
+      "fixed": [
+        "Zoom limitado ao monitor atual com reposicionamento automático para nunca esconder o cabeçalho."
+      ]
+    },
+    {
+      "version": "2.14.0",
+      "date": "2026-12-30",
+      "title": "GlassSwitcher 2.0",
+      "added": [
+        "Profundidade espacial estilo VisionOS no Alt+Tab com elevação suave do card selecionado.",
+        "Novos atalhos diretos no Alt+Tab: E (guardar no Edge Stash), 1–9 (mover janela para área de trabalho) e S (filtrar só a área atual)."
+      ],
+      "fixed": [
+        "Contrato seguro em EdgeStash.stashWindow evitando duplicidade de abas e respeito a edge-stash-enabled."
+      ]
+    },
+    {
+      "version": "2.13.0",
+      "date": "2026-12-30",
+      "title": "Liquid Glass Real",
+      "added": [
+        "Brilho especular Liquid Glass nas bordas e reflexo suave acompanhando o cursor em Dock, Live Pill, Drop Shelf, menus, GlassSwitcher e notificações."
+      ],
+      "fixed": [
+        "Renderização otimizada (caixa ptr ± raio e throttle 16 ms) respeitando movimento reduzido."
+      ]
+    },
+    {
+      "version": "2.12.0",
+      "date": "2026-12-30",
+      "title": "Depth Zoom Unlock",
+      "added": [
+        "Transição cinemática escalonada ao desbloquear a sessão: leve zoom-out no papel de parede e entrada fluida da barra, Dock, relógio e widgets."
+      ],
+      "fixed": [
+        "Restauração limpa de pivôs e transições Clutter caso a tela seja bloqueada novamente no meio da animação."
+      ]
+    },
+    {
+      "version": "2.11.0",
+      "date": "2026-12-30",
+      "title": "Quick Action Drop no Drop Shelf",
+      "added": [
+        "Ações inteligentes contextuais no Drop Shelf: converter imagens em lote para WebP (com EXIF e ICC), OCR offline, enviar foto ao Gemini (2048 px) e resumir/extrair texto de PDFs."
+      ],
+      "fixed": [
+        "Isolamento de erros por arquivo no lote, exclusão de .webp, fallback eng no Tesseract e timeout de 60 s nos subprocessos."
+      ]
+    },
+    {
+      "version": "2.10.0",
+      "date": "2026-12-30",
+      "title": "Holofote de Tela & Ponteiro Laser",
+      "added": [
+        "Holofote de Tela (Super+Alt+H) com recorte circular macio multi-monitor e Ponteiro Laser (Super+Shift+L) com rastro luminoso em 5 cores, 100% pass-through e 0% CPU desligado."
+      ],
+      "fixed": [
+        "Indicador clicável na Live Pill para sair em 1 clique e encerramento automático no Overview e tela de bloqueio."
+      ]
+    },
+    {
+      "version": "2.9.0",
+      "date": "2026-12-30",
+      "title": "Ambient Glow (Edge Lighting)",
+      "added": [
+        "Onda luminosa periférica nas 4 bordas da tela (Aurora multicolorida ou destaque) ao receber notificações, abrir o Gemini IA ou disparar automações."
+      ],
+      "fixed": [
+        "Respeito a Não Perturbe, policy.showBanners por app, urgência LOW e supressão automática durante compartilhamento de tela."
+      ]
+    },
+    {
+      "version": "2.8.0",
+      "date": "2026-12-30",
+      "title": "ShellDeck Rules (Automações Contextuais)",
+      "added": [
+        "Motor de automações orientado a eventos: Modo Reunião (Meet/Zoom/Teams/Jitsi), Focus Cinema automático por app, Modo Ultrawide e Economia inteligente de bateria."
+      ],
+      "fixed": [
+        "Posse compartilhada de Focus Override e transferência segura de DND com o Pomodoro."
+      ]
+    },
+    {
+      "version": "2.7.0",
+      "date": "2026-12-30",
+      "title": "Live Pill 2.0",
+      "added": [
+        "Entrada com Spring Pop elástico, morphing suave sincronizado com blur, anel de progresso circular animado, waveform de 5 barras e controles rápidos para Pomodoro e Reunião."
+      ],
+      "fixed": [
+        "Retomada de Pomodoro pausado direto na pílula e limpeza de hover ao ocultar."
+      ]
+    },
+    {
+      "version": "2.6.0",
+      "date": "2026-12-30",
+      "title": "Clipboard & Paste Inteligente",
+      "added": [
+        "Ações rápidas sob demanda por item no histórico: formatar/minificar JSON preservando inteiros 64-bit, HEX ↔ RGB, limpar rastreadores de URL, extrair links/e-mails e enviar para Drop Shelf ou Gemini."
+      ],
+      "fixed": [
+        "Extractors em tempo linear O(n) (0,2 ms em textos de 20k chars) e suporte a links em Markdown e mailto:."
+      ]
+    },
+    {
+      "version": "2.5.0",
+      "date": "2026-12-30",
+      "title": "Transições Cinemáticas de Janelas",
+      "added": [
+        "Abertura de janelas com 3 estilos modernos (Spring Pop, Glide Glass e Zoom) e minimização/restauração magnética apontando para o ícone exato na Dock."
+      ],
+      "fixed": [
+        "Sincronização com GNOME Shell 51, restauração de pivô (0, 0) e respeito a movimento reduzido."
+      ]
+    },
+    {
+      "version": "2.4.0",
+      "date": "2026-12-30",
+      "title": "Audio Deck (VU Meter & Privacidade de Mic)",
+      "added": [
+        "Medidor VU de estúdio em 16 barras no menu de Som, boost até 150% por app, roteamento de saída por app, atalho global de microfone (Super+Shift+M) e pílula flutuante Mic ao vivo."
+      ],
+      "fixed": [
+        "Filtro assíncrono de streams .monitor para evitar falsos positivos em captura de áudio do desktop."
+      ]
+    },
+    {
+      "version": "2.3.0",
+      "date": "2026-12-30",
+      "title": "Focus Cinema & Borda Luminosa Adaptativa",
+      "added": [
+        "Dessaturação suave nas janelas inativas e borda luminosa adaptativa na janela ativa (cor de destaque do GNOME, cor por aplicativo ou cor personalizada)."
+      ],
+      "fixed": [
+        "Preservação do rastreamento ao sair de tela cheia e suporte a cantos retos em janelas maximizadas/tiled."
+      ]
+    }
+  ]
+}

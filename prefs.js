@@ -2702,6 +2702,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Pula a Visão Geral no login com uma entrada fluida e elegante direto para o desktop'));
         sess.add(switchRow(settings, 'unlock-cinematic-enabled', 'Transição cinemática ao desbloquear (Depth Zoom)',
             'Zoom-out suave no papel de parede com entrada escalonada da barra, Dock, relógio e widgets'));
+        sess.add(switchRow(settings, 'whats-new-enabled', 'Mostrar janela de novidades após atualizar o ShellDeck',
+            'Exibe automaticamente tudo que foi adicionado ou corrigido sempre que este computador receber uma nova versão'));
         sess.add(switchRow(settings, 'session-restore-enabled', 'Reabrir janelas ao iniciar sessão',
             'Também disponível no menu de Sessão (canto superior direito) junto com Salvar e Restaurar agora'));
         const sessFile = GLib.build_filenamev([GLib.get_user_config_dir(), 'shelldeck', 'session-windows.json']);

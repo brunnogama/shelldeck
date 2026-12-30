@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.16.0
+Version:        2.17.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -64,6 +64,7 @@ cp -a \
     prefs.js \
     stylesheet.css \
     metadata.json \
+    changelog.json \
     setup-manifest.json \
     instalar.sh \
     INSTALAR.md \
@@ -83,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.17.0-1
+- Nova Janela Automática "Novidades do ShellDeck" (`lib/whatsNew.js` + `changelog.json`): exibe automaticamente em vidro fosco tudo que foi adicionado ou corrigido desde a última versão vista em cada computador atualizado
+- Comparação semver (`compareSemver`), adiamento automático no Overview/Lock Screen, Esc restrito ao hover/foco da janela e toggle `whats-new-enabled` em Sessão & Janelas
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.16.0-1
 - Desktop Vivo (`lib/weatherAmbient.js`): micro-efeitos climáticos atmosféricos em Cairo no card de Clima (Painel Lateral e Widget do Desktop) para chuva, tempestade, neve, sol, noite estrelada e névoa
 - Timer ligado sob demanda via `notify::mapped` (~10 fps, zero despertares com painel fechado, pausado no Overview e Lock Screen) e quadro estático em `reduced_motion`

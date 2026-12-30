@@ -51,6 +51,7 @@ import {SmartPrintController} from './lib/smartPrint.js';
 import {SnapZonesController} from './lib/snapZones.js';
 import {TrueUsbProgressController} from './lib/trueUsbProgress.js';
 import {UnlockTransitionController} from './lib/unlockTransition.js';
+import {WhatsNewController} from './lib/whatsNew.js';
 import {WindowMotionController} from './lib/windowMotion.js';
 import {WindowPinPipController} from './lib/windowPinPip.js';
 import {WorkspaceEnvController} from './lib/workspaceEnv.js';
@@ -271,6 +272,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._rulesEngine?.setLocked?.(true); } catch (_e) {}
             try { this._edgeGlow?.setLocked?.(true); } catch (_e) {}
             try { this._screenSpotlight?.setLocked?.(true); } catch (_e) {}
+            try { this._whatsNew?.setLocked?.(true); } catch (_e) {}
             try { this._dock?.setLocked?.(true); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(true); } catch (_e) {}
             try { this._galaxy?.setLocked?.(true); } catch (_e) {}
@@ -302,6 +304,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._rulesEngine?.setLocked?.(false); } catch (_e) {}
             try { this._edgeGlow?.setLocked?.(false); } catch (_e) {}
             try { this._screenSpotlight?.setLocked?.(false); } catch (_e) {}
+            try { this._whatsNew?.setLocked?.(false); } catch (_e) {}
             try { this._dock?.setLocked?.(false); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(false); } catch (_e) {}
             try { this._galaxy?.setLocked?.(false); } catch (_e) {}
@@ -736,6 +739,12 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] screen spotlight: ${e.message}`);
         }
         try {
+            this._whatsNew = new WhatsNewController(this._settings, this.dir, () => this.openPreferences());
+            this._whatsNew.enable();
+        } catch (e) {
+            console.error(`[meny] whats new: ${e.message}`);
+        }
+        try {
             this._livePill = new LivePillController(this._settings, () => this._manager);
             this._livePill.enable();
         } catch (e) {
@@ -862,6 +871,8 @@ export default class PainelTopoExtension extends Extension {
                 rulesEngine: this._rulesEngine,
                 edgeGlow: this._edgeGlow,
                 screenSpotlight: this._screenSpotlight,
+                whatsNew: this._whatsNew,
+                showWhatsNew: () => this._whatsNew?.showManual?.(),
                 livePill: this._livePill,
                 commNotify: this._commNotify,
                 edgeStash: this._edgeStash,
@@ -955,6 +966,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_screenShareGuard');
         safeKill('_commNotify');
         safeKill('_livePill');
+        safeKill('_whatsNew');
         safeKill('_screenSpotlight');
         safeKill('_edgeGlow');
         safeKill('_rulesEngine');
