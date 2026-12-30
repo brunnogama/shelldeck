@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.2.4
+Version:        2.2.5
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.2.5-1
+- Corrige blur real e bordas arredondadas na Central de Notificações via opt-in no Blur my Shell (`bms-popup-blur-target`)
+- Corrige alinhamento, animação e binding de opacidade no fallback `RoundedBlur` e preserva os temas claro, vidro e gnome-blur
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.2.4-1
 - Corrige fila de notificações travada por app silenciado com notificação transitória
 - Corrige cards desatualizados ou sem botões em atualizações via replaces_id, inclusive em rajada

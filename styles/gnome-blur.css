@@ -75,10 +75,10 @@ StBoxLayout.painel-menu .message, StBoxLayout.painel-menu .message-notification-
 .modal-dialog .modal-dialog-linked-button:hover, .modal-dialog .button:hover { background-color: rgba(255, 255, 255, 0.22); }
 .notification-banner { background-color: rgba(24, 24, 28, 0.66); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; color: #ffffff; }
 .notification-banner .notification-button, .notification-banner .button { background-color: rgba(255, 255, 255, 0.09); border-radius: 18px; }
-.sd-nc-card.popup-menu-content,
-.sd-nc-stacked-card.popup-menu-content {
-  background-color: rgba(28, 28, 32, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+.sd-nc-card,
+.sd-nc-stacked-card {
+  background-color: rgba(24, 24, 28, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #ffffff;
 }
 .sd-nc-footer-btn {

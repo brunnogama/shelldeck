@@ -1,6 +1,6 @@
 /* Meny — Claro: menus em cinza muito claro com texto escuro, sem azul. */
 .painel-applet .popup-menu-content, .panel-menu .popup-menu-content, .datemenu-popover.popup-menu-content,
-.sd-nc-card.popup-menu-content, .sd-nc-stacked-card.popup-menu-content {
+.sd-nc-card, .sd-nc-stacked-card {
   background-color: #f4f3f1;
   border: 1px solid rgba(0, 0, 0, 0.12);
   color: #2b2b2e;

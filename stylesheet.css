@@ -5072,7 +5072,7 @@
 .sd-nc-stack {
     spacing: 6px;
 }
-.sd-nc-card.popup-menu-content {
+.sd-nc-card {
     padding: 0;
     border-radius: 16px;
     background-color: #242428;
@@ -5080,7 +5080,7 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
     color: rgba(255, 255, 255, 0.94);
 }
-.sd-nc-card-critical.popup-menu-content {
+.sd-nc-card-critical {
     border-color: rgba(239, 68, 68, 0.55);
 }
 .sd-nc-header {
@@ -5250,7 +5250,7 @@
     background-color: rgba(255, 255, 255, 0.28);
     border-radius: 0 0 0 16px;
 }
-.sd-nc-stacked-card.popup-menu-content {
+.sd-nc-stacked-card {
     padding: 8px 14px;
     spacing: 8px;
     border-radius: 14px;
