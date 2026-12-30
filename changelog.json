@@ -1,6 +1,18 @@
 {
-  "current": "2.17.0",
+  "current": "2.17.1",
   "releases": [
+    {
+      "version": "2.17.1",
+      "date": "2026-12-30",
+      "title": "Correção da Borda Esquerda do Drop Shelf",
+      "added": [
+        "Suporte multi-monitor na abertura do Drop Shelf pela borda esquerda externa (sem disparos falsos ao cruzar entre dois monitores)."
+      ],
+      "fixed": [
+        "Faixa sensora Wayland de 2 px na borda esquerda externa (com trackFullscreen: true e bloqueio na tela de bloqueio/Overview) para abrir o Drop Shelf ao arrastar arquivos sobre janelas maximizadas.",
+        "Posicionamento direto na borda esquerda do monitor atual ao abrir por arraste (em vez de ancorar na Dock)."
+      ]
+    },
     {
       "version": "2.17.0",
       "date": "2026-12-30",

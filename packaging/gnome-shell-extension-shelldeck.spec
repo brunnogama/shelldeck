@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.17.0
+Version:        2.17.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.17.1-1
+- Corrige abertura do Drop Shelf ao arrastar arquivos para a borda esquerda sobre janelas maximizadas no Wayland (faixa sensora externa de 2 px com `trackFullscreen: true`, `setLocked` e suporte multi-monitor sem disparos entre monitores vizinhos)
+- Ao abrir por arraste na borda esquerda, posiciona a prateleira direto na borda do monitor atual e pré-carrega os arquivos
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.17.0-1
 - Nova Janela Automática "Novidades do ShellDeck" (`lib/whatsNew.js` + `changelog.json`): exibe automaticamente em vidro fosco tudo que foi adicionado ou corrigido desde a última versão vista em cada computador atualizado
 - Comparação semver (`compareSemver`), adiamento automático no Overview/Lock Screen, Esc restrito ao hover/foco da janela e toggle `whats-new-enabled` em Sessão & Janelas

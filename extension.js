@@ -257,7 +257,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._smartPrint?.setLocked?.(true); } catch (_e) {}
             try { this._geminiOverlay?.close?.(); } catch (_e) {}
             try { this._morningBrief?.close?.(); } catch (_e) {}
-            try { this._dropShelf?.close?.(); } catch (_e) {}
+            try { this._dropShelf?.setLocked?.(true); } catch (_e) {}
             try { closeQuickLook(true); } catch (_e) {}
             try { this._sidePanel?.close?.(); } catch (_e) {}
             try { this._livePill?.setLocked?.(true); } catch (_e) {}
@@ -305,6 +305,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._edgeGlow?.setLocked?.(false); } catch (_e) {}
             try { this._screenSpotlight?.setLocked?.(false); } catch (_e) {}
             try { this._whatsNew?.setLocked?.(false); } catch (_e) {}
+            try { this._dropShelf?.setLocked?.(false); } catch (_e) {}
             try { this._dock?.setLocked?.(false); } catch (_e) {}
             try { this._sessionRestore?.setLocked?.(false); } catch (_e) {}
             try { this._galaxy?.setLocked?.(false); } catch (_e) {}
