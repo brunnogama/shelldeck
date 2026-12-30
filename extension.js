@@ -50,6 +50,7 @@ import {SidePanelController} from './lib/sidePanel.js';
 import {SmartPrintController} from './lib/smartPrint.js';
 import {SnapZonesController} from './lib/snapZones.js';
 import {TrueUsbProgressController} from './lib/trueUsbProgress.js';
+import {UnlockTransitionController} from './lib/unlockTransition.js';
 import {WindowMotionController} from './lib/windowMotion.js';
 import {WindowPinPipController} from './lib/windowPinPip.js';
 import {WorkspaceEnvController} from './lib/workspaceEnv.js';
@@ -62,6 +63,8 @@ export default class PainelTopoExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._enabled = true;
+        this._wasLocked = Main.sessionMode.isLocked || Main.sessionMode.currentMode === 'unlock-dialog';
+        this._unlockTransition = new UnlockTransitionController(this._settings);
 
         try {
             this._lockScreen = new ShellDeckLockScreenController(this._settings, this.dir);
@@ -235,6 +238,8 @@ export default class PainelTopoExtension extends Extension {
         if (!this._enabled)
             return;
         if (Main.sessionMode.isLocked || Main.sessionMode.currentMode === 'unlock-dialog') {
+            this._wasLocked = true;
+            try { this._unlockTransition?.cancel?.(); } catch (_e) {}
             // Isola 100% da UI de sessão ao bloquear a tela (a nova Tela de Bloqueio ShellDeck assume)
             try { this._palette?.close?.(); } catch (_e) {}
             try { this._glassSwitcher?.setLocked?.(true); } catch (_e) {}
@@ -298,10 +303,23 @@ export default class PainelTopoExtension extends Extension {
             try { this._sessionRestore?.setLocked?.(false); } catch (_e) {}
             try { this._galaxy?.setLocked?.(false); } catch (_e) {}
             try { this._flow?.setLocked?.(false); } catch (_e) {}
-            if (!this._started)
+            if (!this._started) {
+                this._wasLocked = false;
                 this._enterUserMode();
-            else
+            } else {
+                const comingFromLock = this._wasLocked;
+                this._wasLocked = false;
                 try { this._desktopClock?._scheduleDimCheck?.(); } catch (_e) {}
+                if (comingFromLock) {
+                    try {
+                        this._unlockTransition?.play?.({
+                            dock: this._dock,
+                            desktopClock: this._desktopClock,
+                            desktopWidgets: this._desktopWidgets,
+                        });
+                    } catch (_e) {}
+                }
+            }
         }
     }
 
@@ -961,6 +979,8 @@ export default class PainelTopoExtension extends Extension {
         try { Main.sessionMode.disconnectObject(this); } catch (_e) {}
         this._lockScreen?.destroy();
         this._lockScreen = null;
+        this._unlockTransition?.destroy();
+        this._unlockTransition = null;
         if (this._readyId) {
             GLib.source_remove(this._readyId);
             this._readyId = 0;

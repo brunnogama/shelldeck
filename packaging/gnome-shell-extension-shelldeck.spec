@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.11.0
+Version:        2.12.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.12.0-1
+- Nova Transição Cinemática Lock Screen → Desktop (`lib/unlockTransition.js` — "Depth Zoom Unlock"): coreografia escalonada (~420 ms) ao desbloquear a sessão com leve zoom-out no papel de parede (`_backgroundGroup`), entrada fluida da barra superior, Dock, relógio e widgets
+- Ativada por padrão (`unlock-cinematic-enabled`), respeitando `enable_animations`, `reduced_motion` e Overview, com restauração limpa de pivô e transições (usando nomes Clutter com hífen) em `cancel()`/`destroy()`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.11.0-1
 - Novo Quick Action Drop (`lib/dropQuickActions.js`): faixa contextual de ações inteligentes no Drop Shelf conforme o tipo dos arquivos na prateleira
 - Imagens: conversão em lote para WebP via Pillow (`exif_transpose`, preservação de ICC, isolamento de falhas por arquivo e exclusão de `.webp`), OCR offline (`tesseract` com fallback automático para `eng`) e envio direto para o Gemini (redimensionamento automático para máx. 2048 px + conversão de modo)

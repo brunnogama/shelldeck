@@ -2698,6 +2698,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Salva automaticamente os apps, áreas de trabalho e posições das janelas para reabrir ao deslogar ou reiniciar.');
         sess.add(switchRow(settings, 'skip-overview-on-startup', 'Ir direto para a Área de Trabalho ao entrar',
             'Pula a Visão Geral no login com uma entrada fluida e elegante direto para o desktop'));
+        sess.add(switchRow(settings, 'unlock-cinematic-enabled', 'Transição cinemática ao desbloquear (Depth Zoom)',
+            'Zoom-out suave no papel de parede com entrada escalonada da barra, Dock, relógio e widgets'));
         sess.add(switchRow(settings, 'session-restore-enabled', 'Reabrir janelas ao iniciar sessão',
             'Também disponível no menu de Sessão (canto superior direito) junto com Salvar e Restaurar agora'));
         const sessFile = GLib.build_filenamev([GLib.get_user_config_dir(), 'shelldeck', 'session-windows.json']);
