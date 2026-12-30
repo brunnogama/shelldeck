@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.15.0
+Version:        2.16.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.16.0-1
+- Desktop Vivo (`lib/weatherAmbient.js`): micro-efeitos climáticos atmosféricos em Cairo no card de Clima (Painel Lateral e Widget do Desktop) para chuva, tempestade, neve, sol, noite estrelada e névoa
+- Timer ligado sob demanda via `notify::mapped` (~10 fps, zero despertares com painel fechado, pausado no Overview e Lock Screen) e quadro estático em `reduced_motion`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.15.0-1
 - SmartPrint 2.0 (`lib/smartPrint.js`): Pin interativo com zoom via `Ctrl+Scroll` (limitado ao monitor e com percentual real), botão Recolher/Expandir, envio direto para o Drop Shelf (`$XDG_RUNTIME_DIR`) e duplo-clique para resetar zoom/opacidade
 - Novos atalhos rápidos de 1 tecla durante a captura (`B` desfocar, `A` seta, `R` retângulo, `H` marca-texto, `T` texto, `V` seleção, `P` fixar Pin), ignorando modificadores e gestos em andamento
