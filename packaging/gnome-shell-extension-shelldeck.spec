@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.12.0
+Version:        2.13.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -83,6 +83,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.13.0-1
+- Liquid Glass Real em `RoundedBlur` (`lib/blur.js`): camada especular refrativa acima do vidro (borda luminosa vertical + reflexo radial seguindo o cursor em superfícies reativas com teste de limites, throttle de 16 ms e preenchimento limitado à caixa do raio)
+- Chave `liquid-glass-sheen` (ativada por padrão) atualizando ao vivo todas as superfícies translúcidas do ShellDeck, respeitando `enable_animations` e `reduced_motion`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.12.0-1
 - Nova Transição Cinemática Lock Screen → Desktop (`lib/unlockTransition.js` — "Depth Zoom Unlock"): coreografia escalonada (~420 ms) ao desbloquear a sessão com leve zoom-out no papel de parede (`_backgroundGroup`), entrada fluida da barra superior, Dock, relógio e widgets
 - Ativada por padrão (`unlock-cinematic-enabled`), respeitando `enable_animations`, `reduced_motion` e Overview, com restauração limpa de pivô e transições (usando nomes Clutter com hífen) em `cancel()`/`destroy()`

@@ -1856,6 +1856,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['gnome-blur', 'GNOME com blur (fundo desfocado)']]));
         estilo.add(switchRow(settings, 'menu-animation', 'Animação ao abrir os menus',
             'Os menus deslizam e aparecem suavemente'));
+        estilo.add(switchRow(settings, 'liquid-glass-sheen', 'Brilho especular Liquid Glass',
+            'Adiciona reflexo fino nas bordas do vidro e iluminação sutil acompanhando o cursor em menus, Dock, Drop Shelf e overlays'));
 
         newGroup(page, 'Desfoque',
             'O estilo "GNOME com blur" usa o Blur my Shell, que faz parte do ShellDeck (liga e desliga em Geral → Recursos do ShellDeck). As demais opções do desfoque ' +

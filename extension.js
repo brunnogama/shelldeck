@@ -7,7 +7,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {AppletManager, registerApplet} from './lib/appletManager.js';
-import {enableMenuBlur} from './lib/blur.js';
+import {enableMenuBlur, setLiquidGlassEnabled} from './lib/blur.js';
 import {CalendarTweaks} from './lib/calendar.js';
 import {EmbeddedExtensions} from './lib/embedded.js';
 import {publishGdmStatus} from './lib/gdmStatusSync.js';
@@ -81,6 +81,9 @@ export default class PainelTopoExtension extends Extension {
 
         this._settings.connectObject('changed::visual-style',
             () => this._applyStyle(), this);
+        setLiquidGlassEnabled(this._settings.get_boolean('liquid-glass-sheen'));
+        this._settings.connectObject('changed::liquid-glass-sheen',
+            () => setLiquidGlassEnabled(this._settings.get_boolean('liquid-glass-sheen')), this);
 
         const GDM_PREF_KEYS = [
             'gdm-show-weather', 'gdm-show-mail', 'gdm-show-agenda',
@@ -990,6 +993,7 @@ export default class PainelTopoExtension extends Extension {
             this._rebuildId = 0;
         }
         this._syncBlur(false);
+        setLiquidGlassEnabled(false);
         this._qsContainer?.set_opacity(255);
         this._qsContainer = null;
         if (Main.overview.dash) {

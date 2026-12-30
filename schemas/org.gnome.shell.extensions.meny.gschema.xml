@@ -13,6 +13,10 @@
       <default>'discreto'</default>
       <summary>Estilo visual: padrao, discreto, vidro ou compacto</summary>
     </key>
+    <key name="liquid-glass-sheen" type="b">
+      <default>true</default>
+      <summary>Brilho especular Liquid Glass nas bordas e reflexo suave acompanhando o cursor</summary>
+    </key>
     <key name="tray-collapsed" type="b">
       <default>true</default>
       <summary>Ícones da bandeja agrupados (escondidos atrás do botão)</summary>
