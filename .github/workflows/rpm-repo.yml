@@ -1,0 +1,121 @@
+name: Build & Publish RPM Repository (GitHub Pages)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:latest
+    steps:
+      - name: Install build tools
+        run: dnf install -y git rpm-build createrepo_c glib2
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build RPM and DNF repository
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          SPEC="packaging/gnome-shell-extension-shelldeck.spec"
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
+            TAG_VER="${GITHUB_REF_NAME#v}"
+            if [[ ! "$TAG_VER" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+              echo "Erro: tag '${GITHUB_REF_NAME}' gera Version RPM inválida ('${TAG_VER}'). Use formato vX.Y.Z." >&2
+              exit 1
+            fi
+            sed -i "s/^Version:.*/Version:        ${TAG_VER}/" "$SPEC"
+          fi
+          VERSION=$(awk '/^Version:/ {print $2; exit}' "$SPEC")
+          mkdir -p ~/rpmbuild/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
+          git archive --format=tar.gz --prefix="shelldeck-${VERSION}/" \
+            -o ~/rpmbuild/SOURCES/shelldeck-${VERSION}.tar.gz HEAD -- . ':!dist'
+          cp "$SPEC" ~/rpmbuild/SPECS/
+          rpmbuild --define 'dist %{nil}' -bb ~/rpmbuild/SPECS/gnome-shell-extension-shelldeck.spec
+
+          SITE_DIR="$GITHUB_WORKSPACE/_site"
+          mkdir -p "$SITE_DIR/rpm"
+          cp -a ~/rpmbuild/RPMS/noarch/gnome-shell-extension-shelldeck-*.rpm "$SITE_DIR/rpm/"
+          createrepo_c "$SITE_DIR/rpm"
+
+          OWNER="${GITHUB_REPOSITORY_OWNER}"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          BASE_URL="https://${OWNER}.github.io/${REPO_NAME}"
+
+          cat > "$SITE_DIR/shelldeck.repo" <<EOF
+          [shelldeck]
+          name=ShellDeck RPM Repository
+          baseurl=${BASE_URL}/rpm/
+          enabled=1
+          gpgcheck=0
+          repo_gpgcheck=0
+          metadata_expire=300
+          EOF
+          sed -i 's/^          //' "$SITE_DIR/shelldeck.repo"
+
+          RPM_BASENAME=$(basename "$(ls -1 "$SITE_DIR"/rpm/gnome-shell-extension-shelldeck-*.rpm | head -n 1)")
+          cat > "$SITE_DIR/index.html" <<EOF
+          <!doctype html>
+          <html lang="pt-BR">
+          <head><meta charset="utf-8"><title>ShellDeck RPM Repository</title></head>
+          <body style="font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;line-height:1.5">
+            <h1>ShellDeck RPM Repository</h1>
+            <p>Versão atual: <strong>${VERSION}</strong> (<code>${RPM_BASENAME}</code>)</p>
+            <h2>Instalar no Fedora (GNOME 51)</h2>
+            <pre>sudo curl -fsSL ${BASE_URL}/shelldeck.repo -o /etc/yum.repos.d/shelldeck.repo
+          sudo dnf install -y gnome-shell-extension-shelldeck</pre>
+            <h2>Atualizar</h2>
+            <pre>sudo dnf upgrade --refresh -y gnome-shell-extension-shelldeck</pre>
+          </body>
+          </html>
+          EOF
+          sed -i 's/^          //' "$SITE_DIR/index.html"
+          ls -lh "$SITE_DIR" "$SITE_DIR/rpm"
+
+      - name: Upload site bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: shelldeck-rpm-site
+          path: _site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download site bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: shelldeck-rpm-site
+          path: _site
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
