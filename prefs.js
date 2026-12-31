@@ -2186,6 +2186,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Remove o indicador de áreas de trabalho no canto superior esquerdo para liberar espaço na barra'));
         fundo.add(switchRow(settings, 'bar-autohide', 'Auto-Hide Zen (ocultar com janela maximizada)',
             'Recolhe suavemente a barra superior quando uma janela encosta e reaparece ao encostar o mouse no topo'));
+        fundo.add(switchRow(settings, 'clock-now-enabled', 'Relógio "Now" Contextual',
+            'Exibe um aviso ultra discreto ao lado do relógio quando há reunião em até 15 min ou bateria ≤ 20%'));
 
         const esp = newGroup(page, 'Espaço entre os itens');
         esp.add(switchRow(settings, 'spacing-enabled', 'Controlar o espaço entre os itens',

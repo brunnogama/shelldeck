@@ -254,6 +254,10 @@
       <default>false</default>
       <summary>Auto-Hide Zen: recolhe a barra superior quando uma janela encosta ou maximiza e reaparece ao encostar no topo</summary>
     </key>
+    <key name="clock-now-enabled" type="b">
+      <default>true</default>
+      <summary>Relógio "Now" Contextual: mostra aviso discreto ao lado do relógio para próxima reunião (≤ 15 min) ou bateria baixa (≤ 20%)</summary>
+    </key>
     <key name="liquid-glass-accent-sync" type="b">
       <default>true</default>
       <summary>Wallpaper Accent Sync: sincroniza o brilho especular do Liquid Glass com a cor dominante do papel de parede</summary>

@@ -34,6 +34,7 @@ import {GeminiOverlay} from './lib/geminiOverlay.js';
 import {GlassSwitcherController} from './lib/glassSwitcher.js';
 import {HealthSentinelController} from './lib/healthSentinel.js';
 import {HudOsdController} from './lib/hudOsd.js';
+import {ClockNowController} from './lib/clockNow.js';
 import {LivePillController} from './lib/livePill.js';
 import {ShellDeckLockScreenController} from './lib/lockScreen.js';
 import {MorningBriefController} from './lib/morningBrief.js';
@@ -265,6 +266,7 @@ export default class PainelTopoExtension extends Extension {
             try { closeQuickLook(true); } catch (_e) {}
             try { this._sidePanel?.close?.(); } catch (_e) {}
             try { this._livePill?.setLocked?.(true); } catch (_e) {}
+            try { this._clockNow?.setLocked?.(true); } catch (_e) {}
             try { this._commNotify?.setLocked?.(true); } catch (_e) {}
             try { this._trueUsbProgress?.setLocked?.(true); } catch (_e) {}
             try { this._screenShareGuard?.setLocked?.(true); } catch (_e) {}
@@ -297,6 +299,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._cursorKeycaster?.setLocked?.(false); } catch (_e) {}
             try { this._workspaceEnv?.setLocked?.(false); } catch (_e) {}
             try { this._livePill?.setLocked?.(false); } catch (_e) {}
+            try { this._clockNow?.setLocked?.(false); } catch (_e) {}
             try { this._commNotify?.setLocked?.(false); } catch (_e) {}
             try { this._trueUsbProgress?.setLocked?.(false); } catch (_e) {}
             try { this._screenShareGuard?.setLocked?.(false); } catch (_e) {}
@@ -756,6 +759,12 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] live pill: ${e.message}`);
         }
         try {
+            this._clockNow = new ClockNowController(this._settings);
+            this._clockNow.enable();
+        } catch (e) {
+            console.error(`[meny] clock now: ${e.message}`);
+        }
+        try {
             this._commNotify = new NotificationCenterController(
                 this._settings, this.dir, () => this._manager, () => this._livePill
             );
@@ -970,6 +979,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_edgeStash');
         safeKill('_screenShareGuard');
         safeKill('_commNotify');
+        safeKill('_clockNow');
         safeKill('_livePill');
         safeKill('_whatsNew');
         safeKill('_screenSpotlight');

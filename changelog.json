@@ -1,6 +1,17 @@
 {
-  "current": "2.21.2",
+  "current": "2.22.0",
   "releases": [
+    {
+      "version": "2.22.0",
+      "date": "2026-12-30",
+      "title": "Live Pill 2.0 (Privacy Dots + Timer Rápido) e Relógio \"Now\" Contextual",
+      "added": [
+        "Privacy Dots Ao Vivo na Live Pill (`lib/livePill.js`): pontos coloridos estilo macOS/iOS (laranja = microfone ativo via PipeWire/Gvc, verde = câmera, roxo = compartilhamento de tela), modo dedicado de privacidade com nome do app e botão de Mutar Mic no hover/clique.",
+        "Timer Rápido direto na Live Pill: clique direito na pílula revela presets de 5m / 15m / 25m; ao rodar, exibe anel de progresso, contagem regressiva e controles no hover (Pausar, +5 min, Cancelar) sem precisar abrir o Pomodoro.",
+        "Relógio \"Now\" Contextual (`lib/clockNow.js` + `clock-now-enabled`): micro-pílula discreta ao lado do relógio que só aparece quando há reunião nos próximos 15 min ou bateria descarregando ≤ 20%."
+      ],
+      "fixed": []
+    },
     {
       "version": "2.21.2",
       "date": "2026-12-30",

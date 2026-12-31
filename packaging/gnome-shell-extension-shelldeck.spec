@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.21.2
+Version:        2.22.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.22.0-1
+- Live Pill 2.0 (`lib/livePill.js`): Privacy Dots ao vivo (Mic via Gvc, Câmera e Tela) com modo de privacidade e mute rápido no clique/hover
+- Timer Rápido integrado na Live Pill (clique direito para presets 5m / 15m / 25m, anel de progresso e controles +5m / Pausar / Cancelar)
+- Novo Relógio "Now" Contextual (`lib/clockNow.js` + `clock-now-enabled`): micro-aviso ao lado do relógio para próxima reunião (≤ 15 min) ou bateria baixa (≤ 20%)
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.21.2-1
 - Valida X+Y do monitor primário e reagenda `_scheduleAutoHideCheck` enquanto `_panelHovered` no Auto-Hide Zen (`lib/panelStyle.js`)
 - Cancela `_cancellable` ao desligar `liquid-glass-accent-sync` em `lib/wallpaperAccent.js`
