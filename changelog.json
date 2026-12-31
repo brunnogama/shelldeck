@@ -1,6 +1,17 @@
 {
-  "current": "2.24.5",
+  "current": "2.24.6",
   "releases": [
+    {
+      "version": "2.24.6",
+      "date": "2026-12-30",
+      "title": "Integração nativa do Deck de Janelas com Cantos e Bordas",
+      "added": [
+        "Nova ação `shelldeck-window-deck` (\"Abrir / Fechar Deck de Janelas\") integrada ao motor Cantos e Bordas (`hotCornersEngine`)."
+      ],
+      "fixed": [
+        "Elimina o conflito no canto inferior esquerdo onde Cantos e Bordas abria a Visão Geral do GNOME em vez do Deck de Janelas: quando `embed-hot-corners` e `window-deck-hot-corner` estão ativos, o canto inferior esquerdo passa a acionar nativamente `shelldeck-window-deck` pela barreira de pressão."
+      ]
+    },
     {
       "version": "2.24.5",
       "date": "2026-12-30",
