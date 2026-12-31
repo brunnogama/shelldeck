@@ -2492,13 +2492,36 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         commG.add(testMsgRow);
 
         const testSysRow = new Adw.ActionRow({
-            title: escMarkup('Testar contexto & pilha'),
-            subtitle: escMarkup('Reunião Meet, IA/Dev e empilhamento com 3 notificações'),
+            title: escMarkup('Testar contexto, agrupamento & pilha'),
+            subtitle: escMarkup('Reunião Meet, Conversa agrupada (3 msgs), Pilha (3) e teste real no Sino'),
         });
         const sysBox = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
         sysBox.append(mkBtn('Reunião', 'meeting'));
-        sysBox.append(mkBtn('IA / Dev', 'ai'));
+        sysBox.append(mkBtn('Conversa (3)', 'grouped'));
         sysBox.append(mkBtn('Pilha (3)', 'stack'));
+        const bellTestBtn = new Gtk.Button({label: 'Simular no Sino'});
+        bellTestBtn.connect('clicked', () => {
+            const sendDbusNotif = (appName, summary, body) => {
+                try {
+                    Gio.DBus.session.call(
+                        'org.freedesktop.Notifications',
+                        '/org/freedesktop/Notifications',
+                        'org.freedesktop.Notifications',
+                        'Notify',
+                        new GLib.Variant('(susssasa{sv}i)', [appName, 0, '', summary, body, [], {}, 5000]),
+                        null,
+                        Gio.DBusCallFlags.NONE,
+                        2000,
+                        null,
+                        null
+                    );
+                } catch (_e) {}
+            };
+            sendDbusNotif('WhatsApp', 'Ana Clara', 'Oi! Testando o agrupamento por conversa no Sino.');
+            sendDbusNotif('WhatsApp', 'Ana Clara', 'Segunda mensagem da mesma conversa para formar resumo.');
+            sendDbusNotif('Sistema', 'Backup concluído', 'Sincronização de teste finalizada com sucesso.');
+        });
+        sysBox.append(bellTestBtn);
         testSysRow.add_suffix(sysBox);
         commG.add(testSysRow);
 

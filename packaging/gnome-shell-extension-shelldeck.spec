@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.34.1
+Version:        2.35.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,15 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.35.0-1
+- **Onda 3 — Central de Notificações v2 (`lib/notificationSmart.js`, `lib/applets.js`, `lib/notificationCenter.js`, `prefs.js`, `stylesheet.css`):**
+  - **Agrupamento hierárquico por App e Conversa/Remetente:** o Sino agora agrupa por app e subgrupos por conversa com resumo natural ("3 mensagens de Ana Clara" / "5 em 2 conversas"), expansão em sanfona (`▸`/`▾`) e soneca por app ou por conversa
+  - **Categorização inteligente & Filtros rápidos:** classifica automaticamente em `Importantes`, `Mensagens` e `Sistema`, com barra de pills no topo de Agrupadas e Histórico
+  - **Busca rápida no Histórico + "Desfazer limpar" (5s):** campo de busca em tempo real no Histórico e barra temporária de 5 segundos para desfazer limpeza acidental do Histórico ou dos grupos
+  - **Soneca "Amanhã 9h":** adicionada na Central Flutuante e nos grupos do Sino (além de 5m/15m/1h)
+  - **Simulador expandido nas Configurações:** botão "Conversa (3)" para testar agrupamento no popup e "Simular no Sino" via D-Bus real (`org.freedesktop.Notifications`)
+  - **Polimento da Onda 2:** executa `onMidpoint` pendente se dois crossfades se sobrepuserem (`lib/wallpaperEngine.js`) e limita `SYNC_CACHE_DIR` a 24 arquivos (`lib/wallpaperCore.js`)
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.34.1-1
 - Corrige todos os achados da auditoria da Onda 2 (`lib/wallpaperCore.js`, `lib/wallpaperEngine.js`, `lib/prefs/wallpapersPage.js`, `lib/climaApplet.js`, `extension.js`, `schemas/`):
   - **Sync GDM:** corrige a chave gravada de `gdm-wallpaper-path` para `gdm-wallpaper`

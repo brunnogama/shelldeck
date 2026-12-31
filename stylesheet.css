@@ -7361,3 +7361,50 @@
 
 
 
+
+/* Central de Notificações v2 (Onda 3) — filtros de categoria, busca, threads e desfazer */
+.sd-notif-cat-bar {
+    spacing: 4px;
+    margin: 2px 0 6px 0;
+}
+.sd-notif-cat-pill {
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.78);
+}
+.sd-notif-cat-pill:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+.sd-notif-cat-pill:checked {
+    background-color: rgba(120, 174, 237, 0.28);
+    color: #ffffff;
+    font-weight: 600;
+}
+.sd-notif-search-entry {
+    margin: 0 0 6px 0;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    background-color: rgba(255, 255, 255, 0.07);
+}
+.sd-notif-thread-list {
+    margin: 2px 0 6px 14px;
+    padding-left: 8px;
+    border-left: 2px solid rgba(120, 174, 237, 0.35);
+    spacing: 4px;
+}
+.sd-notif-thread-row {
+    padding: 4px 6px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.04);
+    spacing: 6px;
+}
+.sd-notif-undo-bar {
+    margin: 4px 0 6px 0;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background-color: rgba(120, 174, 237, 0.18);
+    spacing: 8px;
+}
