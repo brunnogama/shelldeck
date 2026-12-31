@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.25.0
+Version:        2.25.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.1-1
+- Ordena scroll da pílula por `get_stable_sequence()` para ciclar todas as janelas sem vai-e-volta em `lib/windowPillApplet.js`
+- Oculta miniaturas `Clutter.Clone` (mostrando ícones) durante compartilhamento de tela, escuta `workspace-added`/`workspace-removed`, adia rebuilds via `_scheduleMenuRebuild` (`GLib.idle_add` rastreado) e libera clones ao fechar o menu
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.0-1
 - Reformula o menu do applet `windowpill` (`lib/windowPillApplet.js`) em um Mini Mission Control limpo: abas de áreas de trabalho com nome/cor/contador/`+` no topo e grade 2xN de miniaturas ao vivo (`Clutter.Clone`) das janelas da área selecionada (clique foca, clique do meio/`×` fecha, scroll na pílula cicla janelas)
 

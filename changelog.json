@@ -1,6 +1,17 @@
 {
-  "current": "2.25.0",
+  "current": "2.25.1",
   "releases": [
+    {
+      "version": "2.25.1",
+      "date": "2026-12-30",
+      "title": "Refinos do Mini Mission Control (Scroll estável e Privacidade)",
+      "added": [],
+      "fixed": [
+        "Scroll sobre a pílula no topo esquerdo agora ordena por `get_stable_sequence()`, ciclando por todas as janelas da área em ordem fixa sem ficar em vai-e-volta entre as duas mais recentes.",
+        "Durante compartilhamento de tela, as miniaturas `Clutter.Clone` do Mini Mission Control são substituídas por ícones dos apps (evitando vazar conteúdo de janelas privadas), reagindo ao vivo ao iniciar/parar compartilhamento.",
+        "Reconstrução do menu em cliques de aba, `unmanaged` e `workspace-added`/`workspace-removed` adiada via `GLib.idle_add` rastreado (`_menuRebuildIdleId`), com destruição dos clones ao fechar o menu."
+      ]
+    },
     {
       "version": "2.25.0",
       "date": "2026-12-30",
