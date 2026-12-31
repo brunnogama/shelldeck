@@ -7419,3 +7419,80 @@
 .sd-dw-banner {
     padding: 8px 14px;
 }
+
+/* Cheat Sheet de Atalhos (Onda 5 — Item 26) */
+.sd-cs-panel {
+    background-color: rgba(24, 28, 36, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    padding: 18px 20px;
+    spacing: 12px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+}
+.sd-cs-hdr {
+    spacing: 12px;
+}
+.sd-cs-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+}
+.sd-cs-sub {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.62);
+}
+.sd-cs-search {
+    width: 210px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+.sd-cs-close {
+    padding: 6px;
+    border-radius: 99px;
+}
+.sd-cs-scroll {
+    max-height: 480px;
+}
+.sd-cs-grid {
+    spacing: 12px;
+}
+.sd-cs-col {
+    spacing: 4px;
+}
+.sd-cs-cat {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: rgba(120, 174, 237, 0.92);
+    margin: 6px 0 2px 4px;
+}
+.sd-cs-row {
+    padding: 7px 10px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+.sd-cs-row:hover,
+.sd-cs-row:focus {
+    background-color: rgba(120, 174, 237, 0.22);
+}
+.sd-cs-lbl {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-cs-kbd {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+.sd-cs-empty {
+    padding: 24px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.55);
+    text-align: center;
+}

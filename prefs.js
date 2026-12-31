@@ -136,6 +136,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'widgets cards area de trabalho desktop');
         const wsEnvPage = newPage(host, 'Overview & Workspaces', 'preferences-desktop-workspaces-symbolic',
             'overview app grid aplicativos ocultos areas de trabalho nomes icones');
+        const gesturesPage = newPage(host, 'Gestos de Touchpad', 'input-touchpad-symbolic',
+            'touchpad gestos swipe 3 dedos 4 dedos radial paleta painel');
         if (emb['hotCornersEngine'])
             shell.addPage(emb['hotCornersEngine']);
 
@@ -178,7 +180,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'cafeina sentinela saude atualizacoes logo barra tarefas monitor containers');
 
         this._buildGeral(geral, settings);
-        buildShortcutsOverviewPage(shortcutsPage, shell);
+        buildShortcutsOverviewPage(shortcutsPage, shell, settings);
+        this._buildTouchpadGestures(gesturesPage, settings);
         this._buildDock(dockPage, dockFoldersPage, settings);
         this._buildSidePanel(sidePanelPage, settings);
         this._buildDesktopWidgets(desktopPage, settings);
@@ -208,6 +211,41 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         window.search_enabled = false;
         shell.buildSearchIndex();
         shell.selectFirst();
+    }
+
+    // ---------------- Gestos de Touchpad (Onda 5) ----------------
+    _buildTouchpadGestures(page, settings) {
+        const actions = [
+            ['none', 'Desativado (padrão do GNOME)'],
+            ['radial', 'Abrir Menu Radial'],
+            ['palette', 'Abrir Paleta de Comandos (Spotlight)'],
+            ['sidepanel', 'Abrir / Fechar Painel Lateral'],
+            ['notifications', 'Abrir Central de Notificações (Sino)'],
+            ['cheatsheet', 'Mostrar Cheat Sheet de Atalhos'],
+            ['smartprint', 'Captura Inteligente (Print + OCR)'],
+            ['focus', 'Alternar Focus Cinema'],
+            ['ws-prev', 'Área de trabalho anterior'],
+            ['ws-next', 'Próxima área de trabalho'],
+        ];
+
+        const gMain = newGroup(page, 'Gestos de Touchpad (Wayland nativo)',
+            'Configure gestos de 4 dedos (sem conflito com o GNOME padrão) ou 3 dedos para controlar o ShellDeck rapidamente.');
+        gMain.add(switchRow(settings, 'touchpad-gestures-enabled', 'Ativar gestos configuráveis de touchpad',
+            'Processa eventos nativos do touchpad no Wayland sem precisar de daemon externo'));
+
+        const g4 = newGroup(page, 'Deslizar com 4 dedos (recomendado)',
+            'Não conflita com os gestos nativos de 3 dedos do GNOME.');
+        g4.add(comboRow(settings, 'gesture-4f-up', '4 dedos para cima', actions));
+        g4.add(comboRow(settings, 'gesture-4f-down', '4 dedos para baixo', actions));
+        g4.add(comboRow(settings, 'gesture-4f-left', '4 dedos para a esquerda', actions));
+        g4.add(comboRow(settings, 'gesture-4f-right', '4 dedos para a direita', actions));
+
+        const g3 = newGroup(page, 'Deslizar com 3 dedos (opcional)',
+            'Deixe em "Desativado" para manter os gestos padrão de Overview e Workspaces do GNOME.');
+        g3.add(comboRow(settings, 'gesture-3f-up', '3 dedos para cima', actions));
+        g3.add(comboRow(settings, 'gesture-3f-down', '3 dedos para baixo', actions));
+        g3.add(comboRow(settings, 'gesture-3f-left', '3 dedos para a esquerda', actions));
+        g3.add(comboRow(settings, 'gesture-3f-right', '3 dedos para a direita', actions));
     }
 
     // ---------------- Geral ----------------

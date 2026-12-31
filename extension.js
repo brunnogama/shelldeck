@@ -50,9 +50,11 @@ import {ScreenShareGuardController} from './lib/screenShareGuard.js';
 import {ScreenSpotlightController} from './lib/screenSpotlight.js';
 import {SessionRestoreController} from './lib/sessionRestore.js';
 import {SetupChecker} from './lib/setupChecker.js';
+import {ShortcutCheatSheetController} from './lib/shortcutCheatSheet.js';
 import {SidePanelController} from './lib/sidePanel.js';
 import {SmartPrintController} from './lib/smartPrint.js';
 import {SnapZonesController} from './lib/snapZones.js';
+import {TouchpadGesturesController} from './lib/touchpadGestures.js';
 import {TrueUsbProgressController} from './lib/trueUsbProgress.js';
 import {UnlockTransitionController} from './lib/unlockTransition.js';
 import {WallpaperEngine} from './lib/wallpaperEngine.js';
@@ -910,6 +912,18 @@ export default class PainelTopoExtension extends Extension {
         } catch (e) {
             console.error(`[meny] fps guard: ${e.message}`);
         }
+        try {
+            this._touchpadGestures = new TouchpadGesturesController(this._settings);
+            this._touchpadGestures.enable();
+        } catch (e) {
+            console.error(`[meny] touchpad gestures: ${e.message}`);
+        }
+        try {
+            this._cheatSheet = new ShortcutCheatSheetController(this._settings);
+            this._cheatSheet.enable();
+        } catch (e) {
+            console.error(`[meny] shortcut cheatsheet: ${e.message}`);
+        }
         if (global._shelldeck) {
             Object.assign(global._shelldeck, {
                 dock: this._dock,
@@ -917,6 +931,7 @@ export default class PainelTopoExtension extends Extension {
                 workspaceEnv: this._workspaceEnv,
                 desktopClock: this._desktopClock,
                 wallpaperEngine: this._wallpaperEngine,
+                cheatSheet: this._cheatSheet,
                 hudOsd: this._hudOsd,
                 audioDeck: this._audioDeck,
                 rulesEngine: this._rulesEngine,
@@ -1029,6 +1044,8 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_desktopClock');
         safeKill('_wallpaperEngine');
         safeKill('_fpsGuard');
+        safeKill('_touchpadGestures');
+        safeKill('_cheatSheet');
         safeKill('_appGridEnhancer');
         safeKill('_workspaceEnv');
         safeKill('_dock');

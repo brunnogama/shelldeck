@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.36.1
+Version:        2.37.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.0-1
+- **Onda 5 (Final) — Gestos de Touchpad Configuráveis & Cheat Sheet de Atalhos (`lib/touchpadGestures.js`, `lib/shortcutCheatSheet.js`, `extension.js`, `prefs.js`, `lib/prefs/shortcutsPage.js`, `lib/commandPalette.js`, `schemas/`, `stylesheet.css`):**
+  - **Gestos de Touchpad (Item 24):** intercepta `Clutter.EventType.TOUCHPAD_SWIPE` nativo no Wayland (opt-in) com ações configuráveis para 4 dedos (Cima/Baixo/Esquerda/Direita — sem conflito com GNOME) e 3 dedos opcionais (Menu Radial, Paleta, Painel Lateral, Sino, Cheat Sheet, Captura OCR, Focus Cinema e Workspaces), além de nova página dedicada **Gestos de Touchpad** nas Configurações
+  - **Cheat Sheet de Atalhos (Item 26):** overlay translúcido Liquid Glass listando todos os atalhos ativos do ShellDeck por categoria, com filtro em tempo real, clique para executar na hora, atalho dedicado (`Super+Shift+?`) e modo opcional de segurar `Super` (~900ms, cancelado ao pressionar qualquer outra tecla)
+  - **Polimentos da v2.36.1 (`lib/motion.js`, `lib/desktopWidgets.js`):** conta quadros apenas do primeiro `StageView` no `FpsGuardController`, reutiliza instância de `Gio.Settings` em `areAnimationsEnabled()`, chama `syncBlur()` quando `popupIn <= 0` e espelha o layout ativo do monitor em `desktop-widgets` para manter as Preferências sincronizadas
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.36.1-1
 - Corrige todos os achados da auditoria da Onda 4 (`lib/motion.js`, `lib/applet.js`, `lib/desktopWidgets.js`, `lib/notificationCenter.js`, `prefs.js`, `assets/claude-symbolic.svg`):
   - **Guardião de FPS (Mutter 51):** usa `global.stage.connect('after-update', ...)` em vez de `Clutter.Threads`, guarda os estados originais e restaura automaticamente ao desligar o Guardião ou no `destroy()`

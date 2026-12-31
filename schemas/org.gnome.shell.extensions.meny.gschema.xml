@@ -1672,5 +1672,58 @@
       <default>false</default>
       <summary>Guardião de FPS: reduz efeitos pesados automaticamente em quedas sustentadas de quadros</summary>
     </key>
+    <!-- Gestos de Touchpad & Cheat Sheet de Atalhos (Onda 5) -->
+    <key name="touchpad-gestures-enabled" type="b">
+      <default>false</default>
+      <summary>Ativar gestos configuráveis de touchpad (3 e 4 dedos) no Wayland</summary>
+    </key>
+    <key name="gesture-4f-up" type="s">
+      <default>'radial'</default>
+      <summary>Ação para deslizar 4 dedos para cima no touchpad</summary>
+    </key>
+    <key name="gesture-4f-down" type="s">
+      <default>'palette'</default>
+      <summary>Ação para deslizar 4 dedos para baixo no touchpad</summary>
+    </key>
+    <key name="gesture-4f-left" type="s">
+      <default>'sidepanel'</default>
+      <summary>Ação para deslizar 4 dedos para a esquerda no touchpad</summary>
+    </key>
+    <key name="gesture-4f-right" type="s">
+      <default>'notifications'</default>
+      <summary>Ação para deslizar 4 dedos para a direita no touchpad</summary>
+    </key>
+    <key name="gesture-3f-up" type="s">
+      <default>'none'</default>
+      <summary>Ação para deslizar 3 dedos para cima no touchpad (none = padrão do GNOME)</summary>
+    </key>
+    <key name="gesture-3f-down" type="s">
+      <default>'none'</default>
+      <summary>Ação para deslizar 3 dedos para baixo no touchpad (none = padrão do GNOME)</summary>
+    </key>
+    <key name="gesture-3f-left" type="s">
+      <default>'none'</default>
+      <summary>Ação para deslizar 3 dedos para a esquerda no touchpad (none = padrão do GNOME)</summary>
+    </key>
+    <key name="gesture-3f-right" type="s">
+      <default>'none'</default>
+      <summary>Ação para deslizar 3 dedos para a direita no touchpad (none = padrão do GNOME)</summary>
+    </key>
+    <key name="cheatsheet-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar Cheat Sheet visual com todos os atalhos ativos do ShellDeck</summary>
+    </key>
+    <key name="cheatsheet-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;question']</default>
+      <summary>Atalho global para abrir/fechar o Cheat Sheet de atalhos</summary>
+    </key>
+    <key name="cheatsheet-super-hold-enabled" type="b">
+      <default>false</default>
+      <summary>Abrir o Cheat Sheet automaticamente ao segurar a tecla Super</summary>
+    </key>
+    <key name="cheatsheet-super-hold-ms" type="i">
+      <default>900</default>
+      <summary>Tempo (ms) segurando Super para exibir o Cheat Sheet</summary>
+    </key>
   </schema>
 </schemalist>
