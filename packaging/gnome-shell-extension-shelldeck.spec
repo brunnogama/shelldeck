@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.30.3
+Version:        2.31.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.31.0-1
+- Unifica os applets "Rede e VPN" (`rede`) e "Wi-Fi e Rede" (`wifi`) em um único applet **Wi-Fi, Rede e VPN** (`lib/applets.js`, `extension.js`, `lib/appletManager.js`, `prefs.js`):
+  - Integra velocidade de download/upload ao vivo na barra (opcional via `net-show-speed`), gráfico Cairo em tempo real, IP local, consulta sob demanda de IP público e switches liga/desliga de VPN/WireGuard (NetworkManager) diretamente no popup de `WifiApplet`
+  - Migra automaticamente `'rede'` → `'wifi'` na lista salva de applets (`extension.js`), preserva o widget "Internet ao vivo" (`side-panel-widgets`/`desktopWidgets.js`) e remove `lib/redeApplet.js`
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.30.3-1
 - Reorganiza o menu do Logo (`lib/logoApplet.js`): remove o switch "Verificar atualizações auto" do card de Atualizações (mantido nas Configurações com padrão ativo `update-auto: true`) e move "Sempre ativo (não suspender)" para um bloco próprio separado do card de Atualizações
 

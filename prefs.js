@@ -63,7 +63,6 @@ const APPLETS = [
     ['reuniao', 'Reunião (Teams e Meet)', 'Atalhos para silenciar o microfone e ligar/desligar a câmera'],
     ['agenda', 'Avisos da agenda', 'Ícone de calendário com os compromissos da semana; pulsa no aviso urgente até você dar "Ciente"'],
     ['clima', 'Clima', 'Temperatura na barra e previsão de 5 dias (Open-Meteo)'],
-    ['rede', 'Rede e VPN', 'Velocidade ao vivo, IP local/público e liga/desliga de VPN'],
     ['whatsapp', 'WhatsApp', 'Mensagens novas (lidas das notificações do app) e atalho para abrir'],
     ['notas', 'Notas rápidas', 'Bloco de notas salvo automaticamente'],
     ['tarefas', 'Tarefas (To-Do)', 'Lista de tarefas em Markdown com contador na barra e sincronização pela pasta das Notas'],
@@ -72,7 +71,7 @@ const APPLETS = [
     ['casa', 'Casa (Home Assistant)', 'Luzes, tomadas, clima, câmeras e mais, direto da barra'],
     ['mail', 'E-mail', 'Não lidos no topo e lidos abaixo, das Contas Online'],
     ['notifications', 'Notificações (sino)', 'Não perturbe e lista de notificações'],
-    ['wifi', 'Wi-Fi e rede', 'Redes disponíveis, rede conectada, cabeada e VPN'],
+    ['wifi', 'Wi-Fi, Rede e VPN', 'Redes Wi-Fi, cabeada, velocidade ao vivo, IP local/público e VPN'],
     ['bluetooth', 'Bluetooth e periféricos', 'Dispositivos Bluetooth pareados/conectados e bateria de periféricos sem fio'],
     ['sound', 'Som', 'Volume, microfone e dispositivos'],
     ['power', 'Energia, bateria e tela', 'Bateria, modo de energia, brilho, saúde e limite de carga (60/80/100%), e tela/teclado'],
@@ -686,7 +685,6 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             reuniao: 'audio-input-microphone-symbolic',
             agenda: 'x-office-calendar-symbolic',
             clima: 'weather-few-clouds-symbolic',
-            rede: 'network-transmit-receive-symbolic',
             whatsapp: 'mail-unread-symbolic',
             notas: 'document-edit-symbolic',
             tarefas: 'checkbox-checked-symbolic',
@@ -2299,8 +2297,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 rows.push(row);
             }
         });
-        const net = newGroup(page, 'Rede');
-        net.add(switchRow(settings, 'net-show-speed', 'Velocidade de rede na barra', 'Mostra ↓ e ↑ ao lado do ícone do applet Rede'));
+        const net = newGroup(page, 'Wi-Fi, Rede e VPN');
+        net.add(switchRow(settings, 'net-show-speed', 'Velocidade de rede na barra', 'Mostra ↓ e ↑ ao lado do ícone de Wi-Fi e Rede'));
     }
 
     // ---------------- Casa (Home Assistant) ----------------
@@ -5294,10 +5292,6 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 desc: 'Detecta servidores locais (3000, 5173, 8000, 5432…) para abrir, copiar URL ou encerrar PID.',
             },
             {
-                id: 'rede', title: 'Rede (Velocidade)', icon: 'network-transmit-receive-symbolic',
-                desc: 'Velocidade de download/upload ao vivo, IP local/público e atalho de VPN.',
-            },
-            {
                 id: 'reuniao', title: 'Reunião (Teams & Meet)', icon: 'audio-input-microphone-symbolic',
                 desc: 'Atalhos para silenciar microfone/câmera e Espelho Rápido (Hand Mirror) de webcam.',
             },
@@ -5326,8 +5320,13 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 desc: 'Mensagens novas lidas das notificações do app e atalho rápido para abrir.',
             },
             {
-                id: 'wifi', title: 'Wi-Fi e Rede', icon: 'network-wireless-symbolic',
-                desc: 'Redes Wi-Fi disponíveis, conexão cabeada e alternância rápida de VPN.',
+                id: 'wifi', title: 'Wi-Fi, Rede e VPN', icon: 'network-wireless-symbolic',
+                desc: 'Redes Wi-Fi disponíveis, conexão cabeada, velocidade ao vivo, IP local/público e alternância rápida de VPN.',
+                build: p => {
+                    const g = newGroup(p, 'Velocidade na barra');
+                    g.add(switchRow(settings, 'net-show-speed', 'Velocidade de rede na barra',
+                        'Mostra ↓ e ↑ ao lado do ícone de Wi-Fi e Rede'));
+                },
             },
         ];
 

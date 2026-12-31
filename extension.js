@@ -534,7 +534,7 @@ export default class PainelTopoExtension extends Extension {
                 console.error(`[meny] e-mail indisponível: ${e}\n${e.stack}`);
             }
         }
-        // Migração limpa: remove referências residuais do antigo applet 'celular' nas listas salvas
+        // Migração limpa: remove referências residuais do antigo applet 'celular' e unifica 'rede' em 'wifi'
         for (const listKey of ['applets', 'side-panel-widgets']) {
             try {
                 const cur = this._settings.get_strv(listKey);
@@ -542,6 +542,18 @@ export default class PainelTopoExtension extends Extension {
                     this._settings.set_strv(listKey, cur.filter(id => id !== 'celular'));
             } catch (_e) {}
         }
+        try {
+            const curApplets = this._settings.get_strv('applets');
+            if (curApplets.includes('rede')) {
+                const migrated = [];
+                for (const id of curApplets) {
+                    const nextId = id === 'rede' ? 'wifi' : id;
+                    if (!migrated.includes(nextId))
+                        migrated.push(nextId);
+                }
+                this._settings.set_strv('applets', migrated);
+            }
+        } catch (_e) {}
         // applets carregados sob demanda (só se estiverem na lista)
         const wanted = this._settings.get_strv('applets');
         const LAZY = {
@@ -555,7 +567,6 @@ export default class PainelTopoExtension extends Extension {
             reuniao: ['./lib/reuniaoApplet.js', 'ReuniaoApplet'],
             agenda: ['./lib/agendaApplet.js', 'AgendaApplet'],
             clima: ['./lib/climaApplet.js', 'ClimaApplet'],
-            rede: ['./lib/redeApplet.js', 'RedeApplet'],
             notas: ['./lib/notasApplet.js', 'NotasApplet'],
             tarefas: ['./lib/tarefasApplet.js', 'TarefasApplet'],
             clipboard: ['./lib/clipboardApplet.js', 'ClipboardApplet'],
