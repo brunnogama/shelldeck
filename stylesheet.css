@@ -548,7 +548,7 @@
 .meny-transfer-bar { border-radius: 99px; background-color: #64d2ff; }
 
 /* ── Painel Lateral estilo Deepin (gnome-blur) ─────────────────── */
-.meny-blur-backing { background-color: rgba(24, 26, 34, 0.18); }
+.meny-blur-backing { background-color: transparent; }
 .sd-sidepanel-blur { border-radius: 20px; }
 .sd-sidepanel {
     background-color: rgba(22, 24, 30, 0.44);
