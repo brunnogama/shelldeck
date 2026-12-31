@@ -2539,6 +2539,15 @@
 .sd-print-row {
     spacing: 4px;
 }
+.sd-print-annot-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 5px;
+    margin-top: 2px;
+    spacing: 3px;
+}
+.sd-print-annot-toggle {
+    padding: 5px 8px;
+}
 .sd-print-sep {
     width: 1px;
     background-color: rgba(255, 255, 255, 0.15);
@@ -4024,11 +4033,20 @@
     background-color: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
-    padding: 6px 11px;
+    padding: 5px 9px;
     color: rgba(255, 255, 255, 0.92);
-    font-size: 0.84em;
+    font-size: 0.82em;
     font-weight: 600;
     transition-duration: 120ms;
+}
+.sd-print-btn-icon {
+    padding: 5px 7px;
+    min-width: 28px;
+}
+.sd-print-btn-compact {
+    padding: 5px 8px;
+    font-size: 0.78em;
+    letter-spacing: 0.03em;
 }
 .sd-print-btn:hover {
     background-color: rgba(255, 255, 255, 0.16);
@@ -4083,6 +4101,11 @@
     color: rgba(255, 255, 255, 0.72);
     font-size: 0.78em;
     font-weight: 600;
+}
+.sd-pin-close-btn:hover {
+    background-color: rgba(255, 69, 58, 0.42);
+    border-color: rgba(255, 69, 58, 0.65);
+    color: #ffffff;
 }
 
 /* 4. Launcher Spotlight & Command Palette (Super / Super+K) — Vidro neutro padrão dos applets */
