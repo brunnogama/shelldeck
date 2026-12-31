@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.0
+Version:        2.37.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.1-1
+- Corrige todos os 8 achados da auditoria da Onda 5 (`lib/shortcutCheatSheet.js`, `lib/touchpadGestures.js`, `lib/prefs/shortcutsPage.js`, `lib/prefs/shell.js`, `prefs.js`, `schemas/`):
+  - **Cheat Sheet & Painel Lateral:** corrige chaves reais (`palette-shortcut`, `spotlight-shortcut`, `smart-print-key` string) e métodos reais (`toggleSidePanel`, `toggleActiveWindowPin`, `toggleFocusedWindow`)
+  - **Gestos de Touchpad:** consome o gesto desde o `BEGIN` quando há binding configurado para aquela contagem de dedos (evitando conflito/transição pela metade com o `SwipeTracker` nativo do GNOME) e bloqueia quando há modal aberto (`Main.modalCount > 0`)
+  - **Modo segurar Super & modal:** suprime abertura do Overview ao soltar Super após o hold, limpa `_superDown` ao bloquear a tela, move o modal para `backdrop` para cliques fora fecharem o painel e altera o atalho padrão para `Super+F1` (compatível com ABNT2)
+  - **Busca das Configurações:** aplica `_sdSkipWidgetIndex` apenas aos grupos dinâmicos de Conflitos e Lista, tornando as opções do Cheat Sheet indexáveis na busca global
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.0-1
 - **Onda 5 (Final) — Gestos de Touchpad Configuráveis & Cheat Sheet de Atalhos (`lib/touchpadGestures.js`, `lib/shortcutCheatSheet.js`, `extension.js`, `prefs.js`, `lib/prefs/shortcutsPage.js`, `lib/commandPalette.js`, `schemas/`, `stylesheet.css`):**
   - **Gestos de Touchpad (Item 24):** intercepta `Clutter.EventType.TOUCHPAD_SWIPE` nativo no Wayland (opt-in) com ações configuráveis para 4 dedos (Cima/Baixo/Esquerda/Direita — sem conflito com GNOME) e 3 dedos opcionais (Menu Radial, Paleta, Painel Lateral, Sino, Cheat Sheet, Captura OCR, Focus Cinema e Workspaces), além de nova página dedicada **Gestos de Touchpad** nas Configurações

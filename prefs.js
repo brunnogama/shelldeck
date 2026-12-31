@@ -241,7 +241,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         g4.add(comboRow(settings, 'gesture-4f-right', '4 dedos para a direita', actions));
 
         const g3 = newGroup(page, 'Deslizar com 3 dedos (opcional)',
-            'Deixe em "Desativado" para manter os gestos padrão de Overview e Workspaces do GNOME.');
+            'Deixe todas as 4 direções em "Desativado" para manter os gestos nativos de Overview e Workspaces do GNOME. Ao ativar qualquer direção, o ShellDeck assume os gestos de 3 dedos.');
         g3.add(comboRow(settings, 'gesture-3f-up', '3 dedos para cima', actions));
         g3.add(comboRow(settings, 'gesture-3f-down', '3 dedos para baixo', actions));
         g3.add(comboRow(settings, 'gesture-3f-left', '3 dedos para a esquerda', actions));

@@ -1714,7 +1714,7 @@
       <summary>Ativar Cheat Sheet visual com todos os atalhos ativos do ShellDeck</summary>
     </key>
     <key name="cheatsheet-shortcut" type="as">
-      <default>['&lt;Super&gt;&lt;Shift&gt;question']</default>
+      <default>['&lt;Super&gt;F1']</default>
       <summary>Atalho global para abrir/fechar o Cheat Sheet de atalhos</summary>
     </key>
     <key name="cheatsheet-super-hold-enabled" type="b">
