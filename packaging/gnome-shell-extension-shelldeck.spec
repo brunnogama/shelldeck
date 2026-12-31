@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.24.1
+Version:        2.24.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.24.2-1
+- Passa getter `() => this._livePill` para `ClockNowController` em `extension.js` e `lib/clockNow.js` (corrige perda do primeiro aviso no boot)
+- Adiciona `_foldersIsland` à lista de `sd-dock-liquid` e limpa `_foldersSep` órfão em `destroy()` de `lib/dock.js`
+- Reduz sensor do Deck de Janelas para 4x4 px, alinha `blur.layout` ao tamanho real do painel e pula animação de entrada ao alternar filtros em `lib/windowDeck.js`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.24.1-1
 - Move os avisos contextuais de `lib/clockNow.js` para a área dinâmica da Topbar (`LivePill.setContextual` em `lib/livePill.js`) mantendo o relógio centralizado
 - Não duplica aviso de bateria baixa quando o applet `power` já está ativo na Topbar

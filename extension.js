@@ -763,7 +763,7 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] live pill: ${e.message}`);
         }
         try {
-            this._clockNow = new ClockNowController(this._settings);
+            this._clockNow = new ClockNowController(this._settings, () => this._livePill);
             this._clockNow.enable();
         } catch (e) {
             console.error(`[meny] clock now: ${e.message}`);

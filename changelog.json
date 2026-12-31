@@ -1,6 +1,17 @@
 {
-  "current": "2.24.1",
+  "current": "2.24.2",
   "releases": [
+    {
+      "version": "2.24.2",
+      "date": "2026-12-30",
+      "title": "Refinos na Ilha de Pastas, Deck de Janelas e Avisos na Live Pill",
+      "added": [],
+      "fixed": [
+        "Corrige ordem de inicialização entre `ClockNowController` e `LivePill` passando getter `() => this._livePill` em `extension.js` (o primeiro aviso contextual já aparece na hora do boot).",
+        "Aplica acabamento `sd-dock-liquid` também em `_foldersIsland` e limpa `_foldersSep` em `destroy()` no `lib/dock.js`.",
+        "Ajusta sensor do Deck de Janelas para 4×4 px na quina inferior esquerda (sem roubar cliques), alinha o `RoundedBlur` exatamente ao tamanho real do painel e remove a repetição de animação ao trocar de filtro."
+      ]
+    },
     {
       "version": "2.24.1",
       "date": "2026-12-30",
