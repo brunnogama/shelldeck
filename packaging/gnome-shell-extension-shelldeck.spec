@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.31.1
+Version:        2.32.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,15 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.0-1
+- Polimento geral de UI e correções visuais reportadas:
+  - **Wi-Fi, Rede e VPN (`lib/applets.js`, `lib/wifiList.js`, `stylesheet.css`, `styles/claro.css`):** largura estável no card de velocidade (2 colunas homogêneas + `min-width: 296px`) para o menu não pular de largura; `padding-right: 10px` na lista de Wi-Fi para a barra de rolagem não sobrepor os cadeados; remoção do tick `✓` e destaque em tom verde (`.sd-wifi-connected`) na rede ativa para alinhamento perfeito
+  - **Menu Fedora (`lib/logoApplet.js`):** move "Sistema em dia · verificado às HH:MM" do Hero Card do topo para o subtítulo do card Atualizações, evitando redimensionamento e texto duplicado
+  - **Celular nas Stacks da Dock (`lib/galaxyApplet.js`):** implementa `toggleAt(anchor, St.Side.BOTTOM)` com restauração em `onClose()` para abrir o popup do Ecossistema acima do ícone da Dock (em vez do topo da tela) e substitui o ícone da aba Watch por `icons/watch-symbolic.svg` (smartwatch)
+  - **Widgets de Desktop (`lib/blur.js`, `lib/desktopWidgets.js`):** corrige o cálculo de faixas de `RoundedBlur` (`(i + 0.5) * bandH`) e alinha o raio para `16px` (`maxBands: 4`), eliminando os 4 quadrados nos cantos dos widgets
+  - **Badges de Applets (`stylesheet.css`, `styles/claro.css`):** uniformiza `.meny-card-badge` no tom azul/ciano suave para todos os applets
+  - **Notas Rápidas (`lib/sidePanel.js`):** converte o card de caixa gigante para lista compacta no padrão de Tarefas (entrada de 1 linha `"Nova nota..."` + `+` e itens individuais com remoção rápida)
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.31.1-1
 - Corrige achados da auditoria do applet unificado **Wi-Fi, Rede e VPN** (`lib/applets.js`):
   - Reseta `_prevNet` e histórico do gráfico quando `net-show-speed` está desligado e o menu fechado (e ignora deltas `> 10s`), evitando leitura falsa na primeira amostra ao abrir o menu

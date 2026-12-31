@@ -6436,9 +6436,9 @@
     width: 24px;
     height: 24px;
     border-radius: 7px;
-    background-color: rgba(255, 255, 255, 0.07);
+    background-color: rgba(100, 210, 255, 0.16);
     border: none;
-    color: rgba(255, 255, 255, 0.88);
+    color: #9ce4ff;
 }
 .meny-card-badge.sd-clima-hero-badge {
     width: 28px;
@@ -6446,9 +6446,9 @@
     background-color: transparent;
 }
 .meny-card-active .meny-card-badge {
-    background-color: rgba(100, 210, 255, 0.20);
+    background-color: rgba(100, 210, 255, 0.24);
     border: none;
-    color: #9ce4ff;
+    color: #b8eeff;
 }
 .meny-card-text {
     spacing: 5px;
@@ -7315,6 +7315,39 @@
     spacing: 8px;
     padding-bottom: 8px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Wi-Fi & Rede unificado: largura estável, rolagem sem sobrepor e rede conectada verde */
+.meny-net-card {
+    min-width: 296px;
+}
+.sd-net-speed-row {
+    spacing: 8px;
+    padding: 2px 4px;
+}
+.sd-net-speed-val {
+    font-size: 1.15em;
+    font-weight: 700;
+}
+.sd-wifi-list {
+    padding-right: 10px;
+}
+.sd-cc-row.sd-wifi-connected {
+    background-color: rgba(48, 209, 88, 0.16);
+    border-left: 3px solid #30d158;
+}
+.sd-cc-row.sd-wifi-connected:hover,
+.sd-cc-row.sd-wifi-connected:focus {
+    background-color: rgba(48, 209, 88, 0.24);
+}
+.sd-cc-row.sd-wifi-connected .sd-cc-ico-badge {
+    background-color: rgba(48, 209, 88, 0.24);
+    color: #30d158;
+}
+.sd-sp-note-dot {
+    font-size: 0.9em;
+    color: #ffd60a;
+    padding: 0 3px;
 }
 
 
