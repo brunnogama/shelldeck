@@ -6799,10 +6799,12 @@
 
 /* Mini Mission Control (WindowPillApplet) */
 .sd-wpill-ws-hdr {
-    spacing: 6px;
     padding-bottom: 8px;
     margin-bottom: 4px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sd-wpill-ws-hdr-inner {
+    spacing: 6px;
 }
 .sd-wpill-ws-tabs {
     margin-bottom: 0;
@@ -6812,6 +6814,7 @@
     border-radius: 7px;
     background-color: transparent;
     border: none;
+    box-shadow: none;
     color: rgba(255, 255, 255, 0.72);
 }
 .sd-wpill-ws-tab:hover {
@@ -6822,6 +6825,21 @@
     background-color: rgba(255, 255, 255, 0.16);
     border: none;
     color: #ffffff;
+}
+.sd-wpill-ws-tab.selected:hover {
+    background-color: rgba(255, 255, 255, 0.21);
+}
+.sd-wpill-ws-name {
+    font-size: 1em;
+    font-weight: 700;
+}
+.sd-wpill-ws-count {
+    font-size: 0.90em;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.90);
 }
 .sd-wpill-ws-add {
     width: 26px;
@@ -6874,6 +6892,10 @@
     background-color: rgba(20, 22, 28, 0.58);
     border: none;
 }
+.sd-ag-cat-bar-compact {
+    spacing: 2px;
+    padding: 2px 4px;
+}
 .sd-ag-cat-btn {
     padding: 4px 11px;
     border-radius: 7px;
@@ -6903,8 +6925,12 @@
 }
 .sd-switcher-entry {
     border-radius: 9px;
-    border: none;
+    border: 1px solid transparent;
     background-color: rgba(255, 255, 255, 0.06);
+}
+.sd-switcher-entry:focus {
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(100, 210, 255, 0.56);
 }
 .sd-switcher-card {
     background-color: rgba(255, 255, 255, 0.045);

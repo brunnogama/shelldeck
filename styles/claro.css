@@ -187,7 +187,9 @@ StBoxLayout.painel-menu .slider, StBoxLayout.casa-menu .slider {
 .painel-menu .sd-wpill-ws-tab:hover { background-color: rgba(0, 0, 0, 0.07); color: #1c1c1e; }
 .painel-menu .sd-wpill-ws-tab.selected { background-color: #ffffff; color: #1c1c1e; }
 .painel-menu .sd-wpill-ws-count { background-color: rgba(0, 0, 0, 0.08); color: #2b2b2e; }
-.painel-menu .sd-wpill-mc-card { background-color: rgba(0, 0, 0, 0.045); }
-.painel-menu .sd-wpill-mc-card:hover { background-color: rgba(0, 0, 0, 0.085); }
-.painel-menu .sd-wpill-mc-card.active { background-color: rgba(0, 122, 255, 0.12); }
+.painel-menu .sd-wpill-mc-card { background-color: rgba(0, 0, 0, 0.06); }
+.painel-menu .sd-wpill-mc-card:hover { background-color: rgba(0, 0, 0, 0.10); }
+.painel-menu .sd-wpill-mc-card.active { background-color: rgba(0, 122, 255, 0.14); }
+.painel-menu .sd-wpill-mc-title { color: #1c1c1e; }
+.painel-menu .sd-wpill-mc-empty { color: #55555a; }
 

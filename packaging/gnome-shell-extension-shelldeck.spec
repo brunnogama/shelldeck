@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.27.0
+Version:        2.27.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.27.1-1
+- Corrige achados da auditoria da Onda 1 (`lib/windowPillApplet.js`, `stylesheet.css`, `styles/claro.css`):
+  - Expande a barra do cabeçalho (`headerWrap` com `x_expand: true`) para que o hairline inferior cubra toda a largura do Mini Mission Control
+  - Evita encolhimento duplo de `em` em `.sd-wpill-ws-name` e `.sd-wpill-ws-count`, adiciona `:hover` na aba selecionada e `box-shadow: none`
+  - Corrige contraste de `.sd-wpill-mc-title` (`#1c1c1e`), `.sd-wpill-mc-empty` (`#55555a`) e cards no tema claro (`styles/claro.css`)
+  - Restaura foco visível em `.sd-switcher-entry:focus` e espaçamento compacto em `.sd-ag-cat-bar-compact`
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.27.0-1
 - Onda 1 do alinhamento global de UI ao novo Design System (`lib/windowPillApplet.js`, `stylesheet.css`, `styles/claro.css`):
   - Mini Mission Control (`WindowPillApplet`): abas de áreas de trabalho unificadas em trilho segmentado único (`sd-seg-bar`) com separador hairline, botão `+` circular `26×26px` e cards de miniatura sem bordas duras (com suporte ao tema claro)
