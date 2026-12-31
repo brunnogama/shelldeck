@@ -1,6 +1,17 @@
 {
-  "current": "2.23.0",
+  "current": "2.23.1",
   "releases": [
+    {
+      "version": "2.23.1",
+      "date": "2026-12-30",
+      "title": "Refinos da Fase 5 (Relógio Now, Opacidade de Janelas e Clique do Meio no Som)",
+      "added": [],
+      "fixed": [
+        "Corrige laço assíncrono no fallback UPower do Relógio \"Now\" (`lib/clockNow.js`): throttle mínimo de 25 s, flag `_upowerPending` e `_refresh()` apenas quando o estado da bateria muda.",
+        "Smart Window Pill (`lib/windowPillApplet.js`) agora rastreia janelas com opacidade customizada, mostra `(XX%)` na pílula, restaura opacidade 255 em `destroy()` e oculta o título imediatamente quando o compartilhamento de tela começa.",
+        "Clique do meio no `SoundApplet` (`lib/applets.js`) interceptado em `vfunc_event` antes de `PanelMenu.Button`, mutando o microfone sem abrir o menu de Som; remove `bar-scroll-workspaces` de `KEYS` em `lib/panelStyle.js`."
+      ]
+    },
     {
       "version": "2.23.0",
       "date": "2026-12-30",

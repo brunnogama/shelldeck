@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.23.0
+Version:        2.23.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.23.1-1
+- Corrige laço assíncrono no fallback UPower de `lib/clockNow.js` (throttle de 25 s, `_upowerPending` e `_refresh()` apenas em mudança real)
+- Restaura opacidade de todas as janelas modificadas em `destroy()` de `lib/windowPillApplet.js`, indica `(XX%)` na pílula e escuta `notify::visible` de `_remoteAccess`/`_screenRecording`
+- Intercepta botão 2 em `vfunc_event` do `SoundApplet` (`lib/applets.js`) para mutar microfone sem abrir o menu de Som e remove `bar-scroll-workspaces` de `KEYS` em `lib/panelStyle.js`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.23.0-1
 - Novo applet `windowpill` (`lib/windowPillApplet.js`): Pílula de Contexto (Pessoal/Estudo/Trabalho + Pastas de Contexto) + Smart Window Pill no topo esquerdo com opacidade no scroll e ações rápidas da janela ativa
 - Gestos diretos na Topbar: scroll no espaço livre troca workspaces (`bar-scroll-workspaces` em `lib/panelStyle.js`) e clique do meio no Som muta/desmuta microfone (`lib/applets.js`)
