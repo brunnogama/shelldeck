@@ -1,6 +1,15 @@
 {
-  "current": "2.25.1",
+  "current": "2.25.2",
   "releases": [
+    {
+      "version": "2.25.2",
+      "date": "2026-12-30",
+      "title": "Deck de Janelas vertical na borda esquerda (estilo macOS Stage Manager)",
+      "added": [],
+      "fixed": [
+        "Reposiciona o Deck de Janelas (`lib/windowDeck.js`) em uma faixa vertical elegante na borda esquerda da tela (estilo macOS Stage Manager) com entrada lateral suave e rolagem vertical nativa."
+      ]
+    },
     {
       "version": "2.25.1",
       "date": "2026-12-30",

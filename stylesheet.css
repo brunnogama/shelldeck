@@ -1373,18 +1373,18 @@
 .sd-wdeck-panel {
     background-color: rgba(18, 20, 28, 0.80);
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 24px;
-    padding: 16px 18px 12px;
-    spacing: 12px;
+    border-radius: 22px;
+    padding: 14px 14px 10px;
+    spacing: 10px;
     box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
 }
-.sd-wdeck-hdr { spacing: 10px; }
+.sd-wdeck-hdr { spacing: 8px; }
 .sd-wdeck-title {
-    font-size: 0.98em;
+    font-size: 0.94em;
     font-weight: 700;
     color: #ffffff;
 }
-.sd-wdeck-filters { spacing: 6px; padding-left: 6px; }
+.sd-wdeck-filters { spacing: 5px; }
 .sd-wdeck-chip {
     padding: 3px 10px;
     border-radius: 99px;
@@ -1419,19 +1419,19 @@
     color: #ffffff;
 }
 .sd-wdeck-scroll {
-    padding-bottom: 4px;
+    padding-right: 2px;
 }
 .sd-wdeck-strip {
-    spacing: 12px;
+    spacing: 10px;
     padding: 2px;
 }
 .sd-wdeck-card {
     background-color: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 16px;
-    padding: 8px;
+    border-radius: 15px;
+    padding: 7px;
     spacing: 6px;
-    width: 266px;
+    width: 256px;
     transition-duration: 130ms;
 }
 .sd-wdeck-card:hover {
