@@ -6512,6 +6512,11 @@
     background-color: rgba(255, 159, 10, 0.22);
     color: #ffd180;
 }
+.sd-card-ico-btn-warn:hover,
+.sd-card-ico-btn-warn:focus {
+    background-color: rgba(255, 159, 10, 0.32);
+    color: #ffd180;
+}
 .sd-card-ico-btn-danger:hover,
 .sd-card-ico-btn-danger:focus {
     background-color: rgba(255, 69, 58, 0.28);

@@ -167,6 +167,8 @@ StBoxLayout.painel-menu .slider, StBoxLayout.casa-menu .slider {
 .painel-menu .sd-card-ico-btn { background-color: rgba(0, 0, 0, 0.06); color: #2b2b2e; }
 .painel-menu .sd-card-ico-btn:hover, .painel-menu .sd-card-ico-btn:focus { background-color: rgba(0, 0, 0, 0.13); color: #000000; }
 .painel-menu .sd-card-ico-btn-on, .painel-menu .sd-card-ico-btn-on:hover, .painel-menu .sd-card-ico-btn-on:focus { background-color: rgba(0, 122, 255, 0.18); color: #0055b8; }
+.painel-menu .sd-card-ico-btn-warn, .painel-menu .sd-card-ico-btn-warn:hover, .painel-menu .sd-card-ico-btn-warn:focus { background-color: rgba(255, 149, 0, 0.22); color: #b25000; }
+.painel-menu .sd-card-ico-btn-danger:hover, .painel-menu .sd-card-ico-btn-danger:focus { background-color: rgba(255, 59, 48, 0.22); color: #c0392b; }
 .painel-menu .sd-seg-bar, .painel-menu .sd-cc-pill-row { background-color: rgba(0, 0, 0, 0.06); }
 .painel-menu .sd-seg-btn, .painel-menu .sd-cc-pill { color: #55555a; background-color: transparent; }
 .painel-menu .sd-seg-btn:hover, .painel-menu .sd-cc-pill:hover { background-color: rgba(0, 0, 0, 0.07); color: #1c1c1e; }
