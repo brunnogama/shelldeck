@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.28.0
+Version:        2.28.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.28.1-1
+- Corrige achados da auditoria da Onda 2 (`lib/appFoldersUi.js`, `lib/galaxyWidgets.js`, `stylesheet.css`, `styles/claro.css`):
+  - Restaura destaque ciano do drag-and-drop em `.sd-app-folder-tile.sd-app-folder-tile-drop` (acima de `.sd-app-folder-tile` e `.sd-app-folder-tile-focused`)
+  - Adiciona regras de tema claro para `.sd-dl-act` (`styles/claro.css`), foco de teclado `.sd-dl-act:focus` e converte botão `Silenciar` da chamada em botão-ícone (`lib/galaxyWidgets.js`)
+  - Usa modo `compact: true` no trilho de perfis do editor de pastas (`lib/appFoldersUi.js`) e melhora contraste de `.sd-app-folder-entry`
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.28.0-1
 - Onda 2 do alinhamento global de UI ao novo Design System (`lib/appFoldersUi.js`, `stylesheet.css`):
   - Pastas de Apps na Dock: cabeçalho com hairline inferior, botão editar circular `26×26px` (`sd-card-ico-btn`), seletor de perfil convertido para trilho segmentado unificado (`makeSegmentedBar`) e editor/tiles sem bordas duras

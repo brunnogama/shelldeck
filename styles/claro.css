@@ -192,4 +192,7 @@ StBoxLayout.painel-menu .slider, StBoxLayout.casa-menu .slider {
 .painel-menu .sd-wpill-mc-card.active { background-color: rgba(0, 122, 255, 0.14); }
 .painel-menu .sd-wpill-mc-title { color: #1c1c1e; }
 .painel-menu .sd-wpill-mc-empty { color: #55555a; }
+.painel-menu .sd-dl-act { background-color: rgba(0, 0, 0, 0.06); color: #2b2b2e; }
+.painel-menu .sd-dl-act:hover, .painel-menu .sd-dl-act:focus { background-color: rgba(0, 0, 0, 0.13); color: #000000; }
+.painel-menu .sd-dl-act.sd-dl-del:hover, .painel-menu .sd-dl-act.sd-dl-del:focus { background-color: rgba(255, 59, 48, 0.22); color: #c0392b; }
 

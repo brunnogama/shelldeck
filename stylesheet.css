@@ -7019,8 +7019,7 @@
 
 /* Stacks (Downloads, Documentos, Pastas customizadas) */
 .sd-add-stack-hdr {
-    padding-bottom: 8px;
-    margin-bottom: 4px;
+    padding-bottom: 6px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 .sd-stack-tile {
@@ -7040,11 +7039,14 @@
     background-color: rgba(255, 255, 255, 0.06);
     border: none;
 }
-.sd-dl-act:hover {
+.sd-dl-act:hover,
+.sd-dl-act:focus {
     background-color: rgba(255, 255, 255, 0.16);
 }
 .sd-dl-act.sd-dl-del:hover,
-.sd-dl-act.sd-pin-close-btn:hover {
+.sd-dl-act.sd-dl-del:focus,
+.sd-dl-act.sd-pin-close-btn:hover,
+.sd-dl-act.sd-pin-close-btn:focus {
     background-color: rgba(255, 69, 58, 0.34);
     color: #ffffff;
 }
@@ -7077,10 +7079,10 @@
 .sd-app-folder-entry {
     border-radius: 9px;
     border: 1px solid transparent;
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: rgba(0, 0, 0, 0.24);
 }
 .sd-app-folder-entry:focus {
-    background-color: rgba(255, 255, 255, 0.10);
+    background-color: rgba(0, 0, 0, 0.32);
     border: 1px solid rgba(100, 210, 255, 0.56);
 }
 .sd-app-folder-act-btn {
@@ -7098,6 +7100,10 @@
 .sd-app-folder-tile-focused {
     background-color: rgba(100, 210, 255, 0.14);
     border: none;
+}
+.sd-app-folder-tile.sd-app-folder-tile-drop {
+    background-color: rgba(100, 210, 255, 0.24);
+    border: 1.5px solid rgba(100, 210, 255, 0.85);
 }
 
 
