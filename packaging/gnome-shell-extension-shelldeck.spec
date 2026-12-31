@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.24.3
+Version:        2.24.4
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.24.4-1
+- Simplifica o popover das Pastas de Apps em `lib/appFoldersUi.js` removendo a faixa Ativar/Isolar/Abrir todos (mantidas no clique direito da pasta na Dock)
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.24.3-1
 - Define largura mínima fixa (`.sd-logo-menu { min-width: 356px; }`) no Menu do Logo (`lib/logoApplet.js`) para não encolher durante a verificação de atualizações
 - Deixa o squircle das Pastas de Apps em vidro neutro (`lib/appFoldersUi.js`) mantendo a cor apenas no ponto indicador embaixo da pasta (`lib/dock.js`)

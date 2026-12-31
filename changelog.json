@@ -1,6 +1,15 @@
 {
-  "current": "2.24.3",
+  "current": "2.24.4",
   "releases": [
+    {
+      "version": "2.24.4",
+      "date": "2026-12-30",
+      "title": "Popover das Pastas de Apps mais limpo",
+      "added": [],
+      "fixed": [
+        "Remove a faixa de botões (Ativar / Isolar / Abrir todos) de dentro do popover das Pastas de Apps (`lib/appFoldersUi.js`) para deixá-lo mais limpo; essas ações continuam disponíveis no clique direito sobre a pasta na Dock."
+      ]
+    },
     {
       "version": "2.24.3",
       "date": "2026-12-30",
