@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.9
+Version:        2.37.10
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.10-1
+- **Refinos da auditoria (`lib/shelldeck_drop.py`, `lib/dock.js`, `lib/notificationCenter.js`, `lib/motion.js`, `lib/wallpaperCore.js`, `changelog.json`):**
+  - Corrige condição de corrida em `/api/offer` do LAN Drop reservando `transfer_id` (em `pending`/`tokens`) e aplicando limite global (5) + por IP (2) dentro da mesma seção crítica `daemon.lock`
+  - Atualiza foco dos botões de pasta (`_foldersBox`) em `_refreshFocusAndDots()` e conecta `tracked-windows-changed` no `Shell.WindowTracker` da Dock
+  - Usa `\b` nas regexes de `inferNativeActionIcon` e restringe destaque primário a ações positivas mapeadas (evitando destacar "Recusar"/"Cancelar")
+  - Só marca `_triggered = true` no `FpsGuard` quando houver efeitos realmente reduzidos e valida host `https://(w|th).wallhaven.cc/` no Wallhaven
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.9-1
 - **UI de Notificações (`lib/applets.js`, `lib/galaxyContinuity.js`, `lib/notificationCenter.js`, `stylesheet.css`):**
   - Corrige largura do painel de Histórico de Notificações e Agrupadas (`width: 24em; max-width: 24em` em `.sd-notif-panel` + quebra/ellipsize do corpo), impedindo que o popup se estique pela tela inteira

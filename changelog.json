@@ -1,6 +1,18 @@
 {
-  "current": "2.37.9",
+  "current": "2.37.10",
   "releases": [
+    {
+      "version": "2.37.10",
+      "date": "2026-12-31",
+      "title": "Refinos da auditoria: trava atômica no LAN Drop, foco de pastas na Dock e ações nativas",
+      "added": [],
+      "fixed": [
+        "Elimina condição de corrida em `/api/offer` do LAN Drop (`lib/shelldeck_drop.py`) reservando `transfer_id` e limites (5 globais / 2 por IP) na mesma seção crítica `daemon.lock`.",
+        "Atualiza o destaque de foco das pastas de apps na Dock (`_foldersBox`) e conecta `tracked-windows-changed` em `lib/dock.js`.",
+        "Usa fronteiras de palavra (`\\b`) na inferência de ícones de ações nativas de notificações e impede destaque primário em ações negativas (como 'Recusar').",
+        "Evita travar `_triggered` no `FpsGuard` quando não há efeitos a reduzir e valida o host de URLs do Wallhaven."
+      ]
+    },
     {
       "version": "2.37.9",
       "date": "2026-12-31",

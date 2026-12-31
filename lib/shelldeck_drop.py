@@ -1331,44 +1331,12 @@ class DropDaemon:
                 except OSError:
                     pass
 
-                with daemon.lock:
-                    if tid in daemon.pending or tid in daemon.tokens or tid in daemon.active:
-                        self._send_json(409, {"accepted": False, "reason": "ID de transferência já em uso"}, close=True)
-                        return
-                    if len(daemon.pending) >= 5:
-                        self._send_json(429, {"accepted": False, "reason": "Muitas ofertas pendentes"}, close=True)
-                        return
-
                 if re.fullmatch(r"[0-9a-f]{16}", from_id):
                     daemon.register_peer(from_id, from_name, from_ip, daemon.settings["port"], "Fedora", "offer")
 
                 trust_key = f"{from_id}@{from_ip}" if re.fullmatch(r"[0-9a-f]{16}", from_id) else None
                 trusted = bool(trust_key and trust_key in daemon.settings.get("trusted_ids", []))
                 auto = bool(daemon.settings.get("auto_accept", False)) or trusted
-                accepted = auto
-
-                if not auto:
-                    ev = threading.Event()
-                    info = {
-                        "transfer_id": tid,
-                        "from_id": from_id,
-                        "from_name": from_name,
-                        "from_ip": from_ip,
-                        "files": files,
-                        "total_bytes": total_bytes,
-                    }
-                    with daemon.lock:
-                        daemon.pending[tid] = {"info": info, "event": ev, "decision": None, "created_at": time.time()}
-                    daemon.write_status(force=True)
-                    ev.wait(timeout=60.0)
-                    with daemon.lock:
-                        entry = daemon.pending.pop(tid, None)
-                    daemon.write_status(force=True)
-                    accepted = bool(entry and entry.get("decision"))
-
-                if not accepted:
-                    self._send_json(200, {"accepted": False, "reason": "Recusado pelo usuário"})
-                    return
 
                 token = secrets.token_hex(16)
                 first_name = (files[0].get("rel_path") if files else "Arquivo").split("/")[0]
@@ -1376,8 +1344,9 @@ class DropDaemon:
                 save_dir = daemon.settings["save_dir"]
                 os.makedirs(save_dir, exist_ok=True)
 
-                with daemon.lock:
-                    daemon.tokens[tid] = {
+                def _make_token_entry():
+                    now_ts = time.time()
+                    return {
                         "token": token,
                         "from_name": from_name,
                         "from_ip": from_ip,
@@ -1388,11 +1357,52 @@ class DropDaemon:
                         "reserved_bytes": 0,
                         "total_bytes": total_bytes,
                         "done_bytes": 0,
-                        "start_ts": time.time(),
-                        "last_ts": time.time(),
+                        "start_ts": now_ts,
+                        "last_ts": now_ts,
                         "save_dir": save_dir,
                         "saved_paths": [],
                     }
+
+                ev = None
+                with daemon.lock:
+                    if tid in daemon.pending or tid in daemon.tokens or tid in daemon.active:
+                        self._send_json(409, {"accepted": False, "reason": "ID de transferência já em uso"}, close=True)
+                        return
+                    if not auto:
+                        ip_pending = sum(
+                            1 for e in daemon.pending.values()
+                            if e.get("info", {}).get("from_ip") == from_ip
+                        )
+                        if len(daemon.pending) >= 5 or ip_pending >= 2:
+                            self._send_json(429, {"accepted": False, "reason": "Muitas ofertas pendentes"}, close=True)
+                            return
+                        ev = threading.Event()
+                        info = {
+                            "transfer_id": tid,
+                            "from_id": from_id,
+                            "from_name": from_name,
+                            "from_ip": from_ip,
+                            "files": files,
+                            "total_bytes": total_bytes,
+                        }
+                        daemon.pending[tid] = {"info": info, "event": ev, "decision": None, "created_at": time.time()}
+                    else:
+                        daemon.tokens[tid] = _make_token_entry()
+
+                if not auto:
+                    daemon.write_status(force=True)
+                    ev.wait(timeout=60.0)
+                    accepted = False
+                    with daemon.lock:
+                        entry = daemon.pending.pop(tid, None)
+                        if entry and entry.get("decision"):
+                            if tid not in daemon.tokens and tid not in daemon.active:
+                                daemon.tokens[tid] = _make_token_entry()
+                                accepted = True
+                    daemon.write_status(force=True)
+                    if not accepted:
+                        self._send_json(200, {"accepted": False, "reason": "Recusado pelo usuário"})
+                        return
                     daemon.active[tid] = {
                         "id": tid,
                         "direction": "receive",
