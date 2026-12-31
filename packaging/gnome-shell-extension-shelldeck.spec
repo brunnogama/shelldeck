@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.30.0
+Version:        2.30.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.30.1-1
+- Remove resíduo CSS sem uso (`.sd-sp-size-bar` e `.sd-sp-resize-btn`) e alinha os 5 botões de cabeçalho do Painel Lateral e Widgets de Desktop (`lib/sidePanel.js`) ao padrão `sd-card-ico-btn` (usando `sd-card-ico-btn-danger` no botão remover e mantendo `sd-dw-hdr-btn` com `:focus`)
+- Adiciona `:focus` em `.sd-card-ico-btn-on` e `.sd-card-ico-btn-danger` (`stylesheet.css` e `styles/claro.css`) para evitar perda de destaque ao focar por clique ou teclado
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.30.0-1
 - Fecha os achados da auditoria da Onda 3 (`lib/sidePanel.js`, `lib/appletManager.js`, `stylesheet.css`): adiciona `:focus` em todos os estados `-on` (`.sd-seg-btn-on`, `.sd-sp-tile-on`, `.sd-dw-cat-btn-on`, `.sd-dw-picker-tile-on`), restaura indicador ciano de fixado em `.sd-sp-iconbtn.casa-pill-on`, padroniza `pinBtn`/`closeBtn` em `26×26px` (removendo dimensões fixas no JS), alinha o botão fechar da Galeria de Applets em `lib/appletManager.js` (`sd-card-ico-btn`) e remove contorno branco no hover de `.sd-app-folder-tile`
 - Onda 4 (final) do alinhamento global de UI (`stylesheet.css`, `styles/claro.css`, `.agent/rules/applet-popup-ui.md`): alinha Drop Shelf (`.sd-shelf*`, `.sd-galaxy-pill*` incluindo tema claro) e Diálogo de Atualização (`.sd-update-*`), e consolida o Design System Global permanente em `.agent/rules/applet-popup-ui.md`

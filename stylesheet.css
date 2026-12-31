@@ -589,19 +589,6 @@
 .sd-sp-pair { spacing: 10px; }
 .sd-sp-card-compact { padding: 10px; spacing: 7px; }
 .sd-sp-card-compact .sd-sp-card-title { font-size: 0.80em; }
-.sd-sp-resize-btn {
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border-radius: 9999px;
-    background-color: transparent;
-    color: rgba(255, 255, 255, 0.36);
-    transition-duration: 120ms;
-}
-.sd-sp-resize-btn:hover {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.92);
-}
 .sd-sp-card-dragging {
     background-color: rgba(120, 174, 237, 0.18);
     border-color: rgba(120, 174, 237, 0.62);
@@ -746,7 +733,6 @@
     background-color: rgba(100, 210, 255, 0.12);
 }
 .sd-sp-mail-col { spacing: 4px; padding: 1px 0; }
-.sd-sp-size-bar { spacing: 6px; padding-bottom: 4px; }
 .sd-sp-ev-time {
     font-size: 0.78em;
     font-weight: 700;
@@ -2171,7 +2157,8 @@
 .sd-dw-hdr-btn {
     opacity: 0.65;
 }
-.sd-dw-hdr-btn:hover {
+.sd-dw-hdr-btn:hover,
+.sd-dw-hdr-btn:focus {
     opacity: 1;
 }
 
@@ -6516,14 +6503,17 @@
     background-color: rgba(100, 210, 255, 0.24);
     color: #ffffff;
 }
-.sd-card-ico-btn-on:hover {
+.sd-card-ico-btn-on:hover,
+.sd-card-ico-btn-on:focus {
     background-color: rgba(100, 210, 255, 0.34);
+    color: #ffffff;
 }
 .sd-card-ico-btn-warn {
     background-color: rgba(255, 159, 10, 0.22);
     color: #ffd180;
 }
-.sd-card-ico-btn-danger:hover {
+.sd-card-ico-btn-danger:hover,
+.sd-card-ico-btn-danger:focus {
     background-color: rgba(255, 69, 58, 0.28);
     color: #ffffff;
 }

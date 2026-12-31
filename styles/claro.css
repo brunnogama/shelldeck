@@ -165,8 +165,8 @@ StBoxLayout.painel-menu .slider, StBoxLayout.casa-menu .slider {
 .painel-menu .meny-card-detail { color: #66666b; }
 .painel-menu .meny-card-detail-hint { color: #0066d6; }
 .painel-menu .sd-card-ico-btn { background-color: rgba(0, 0, 0, 0.06); color: #2b2b2e; }
-.painel-menu .sd-card-ico-btn:hover { background-color: rgba(0, 0, 0, 0.13); color: #000000; }
-.painel-menu .sd-card-ico-btn-on { background-color: rgba(0, 122, 255, 0.18); color: #0055b8; }
+.painel-menu .sd-card-ico-btn:hover, .painel-menu .sd-card-ico-btn:focus { background-color: rgba(0, 0, 0, 0.13); color: #000000; }
+.painel-menu .sd-card-ico-btn-on, .painel-menu .sd-card-ico-btn-on:hover, .painel-menu .sd-card-ico-btn-on:focus { background-color: rgba(0, 122, 255, 0.18); color: #0055b8; }
 .painel-menu .sd-seg-bar, .painel-menu .sd-cc-pill-row { background-color: rgba(0, 0, 0, 0.06); }
 .painel-menu .sd-seg-btn, .painel-menu .sd-cc-pill { color: #55555a; background-color: transparent; }
 .painel-menu .sd-seg-btn:hover, .painel-menu .sd-cc-pill:hover { background-color: rgba(0, 0, 0, 0.07); color: #1c1c1e; }
