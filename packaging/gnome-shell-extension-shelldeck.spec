@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.19.0
+Version:        2.19.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.19.1-1
+- Filtra apps pertencentes a Pastas de Apps da lista solta da Dock (`getAllFolderAppIds`) e adiciona diálogo de 1 clique "Simplificar para 1 área de trabalho" após importar favoritos
+- Prioriza janelas da área ativa em `activateFolderContext`, restringe Isolar a `Meta.WindowType.NORMAL` com opção "Desfazer isolamento" e informa limite em `launch-all`
+- Rastreia `GLib.idle_add` em `dock.js` e `appFoldersUi.js`, protege `remove_style_class_name` no DnD, evita rebuild desnecessário em `workspace-profiles`, faz debounce no nome da pasta em `prefs.js` e preserva visibilidade original de `activities` em `panelStyle.js`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.19.0-1
 - Novas Pastas de Apps / Pastas de Contexto na Dock (`lib/appFoldersStore.js` + `lib/appFoldersUi.js`): squircle translúcido com mini-grade 2x2, badges somados, drag-and-drop de apps na pasta, popover em vidro fosco com edição inline e ações Ativar/Isolar/Abrir todos
 - Vínculo de perfil (Pessoal/Estudo/Trabalho) por pasta + migração em 1 clique dos favoritos de `dock-workspace-favs` nas Preferências

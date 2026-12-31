@@ -1,6 +1,20 @@
 {
-  "current": "2.19.0",
+  "current": "2.19.1",
   "releases": [
+    {
+      "version": "2.19.1",
+      "date": "2026-12-30",
+      "title": "Refinos das Pastas de Apps e Isolamento de Contexto",
+      "added": [
+        "Opção \"Desfazer isolamento\" (restaura janelas minimizadas pelo modo Isolar) no popover e no menu de contexto da pasta.",
+        "Diálogo \"Simplificar para 1 área de trabalho?\" após importar favoritos das áreas nas Preferências (desativa favoritos por área, oculta seletor de áreas na Dock e oculta Atividades no topo em 1 clique)."
+      ],
+      "fixed": [
+        "Apps que pertencem a uma Pasta de Apps não aparecem mais duplicados soltos na Dock (`getAllFolderAppIds`).",
+        "Ativar / Isolar agora prioriza janelas da área atual (sem pular de workspace inesperadamente) e restringe a minimização a `Meta.WindowType.NORMAL` de apps identificados.",
+        "Evita reconstrução desnecessária da Dock ao trocar de perfil quando não há pastas vinculadas a perfil, rastreia todos os `GLib.idle_add`, protege classes de hover durante arrasto, faz debounce na edição de nome nas Preferências e preserva a visibilidade original do botão Atividades."
+      ]
+    },
     {
       "version": "2.19.0",
       "date": "2026-12-30",

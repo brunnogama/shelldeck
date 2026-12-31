@@ -1074,6 +1074,25 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 : 'Nenhum favorito extra por área de trabalho encontrado para importar.';
             if (this._window?.add_toast)
                 this._window.add_toast(new Adw.Toast({title: msg, timeout: 4}));
+            if (res.created > 0 || res.merged > 0) {
+                const alert = new Adw.AlertDialog({
+                    heading: 'Simplificar para 1 área de trabalho?',
+                    body: 'Suas pastas de contexto foram criadas. Deseja desativar os favoritos por área, ocultar o seletor de áreas da Dock e ocultar o botão de Atividades no topo?',
+                });
+                alert.add_response('keep', 'Manter como está');
+                alert.add_response('simplify', 'Sim, simplificar');
+                alert.set_response_appearance('simplify', Adw.ResponseAppearance.SUGGESTED);
+                alert.connect('response', (_d, resp) => {
+                    if (resp === 'simplify') {
+                        settings.set_boolean('dock-per-workspace', false);
+                        settings.set_boolean('dock-show-workspaces', false);
+                        settings.set_boolean('bar-hide-activities', true);
+                        if (this._window?.add_toast)
+                            this._window.add_toast(new Adw.Toast({title: 'Modo 1 área com Pastas de Contexto ativado!', timeout: 3}));
+                    }
+                });
+                alert.present(this._window);
+            }
         });
         const newFolderBtn = new Gtk.Button({
             label: '+ Nova pasta',
@@ -1139,15 +1158,35 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             });
             gInfo.add(profRow);
 
+            let saveDebounceId = 0;
             const saveMeta = () => {
+                if (saveDebounceId) {
+                    GLib.source_remove(saveDebounceId);
+                    saveDebounceId = 0;
+                }
                 const nm = nameRow.get_text().trim() || folder.name;
                 const col = FOLDER_COLORS[colorRow.selected]?.hex || folder.color;
                 const pr = profOpts[profRow.selected]?.id ?? '';
                 updateAppFolder(settings, folder.id, {name: nm, color: col, profile: pr});
             };
-            nameRow.connect('changed', saveMeta);
+            nameRow.connect('changed', () => {
+                if (saveDebounceId)
+                    GLib.source_remove(saveDebounceId);
+                saveDebounceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
+                    saveDebounceId = 0;
+                    saveMeta();
+                    return GLib.SOURCE_REMOVE;
+                });
+            });
             colorRow.connect('notify::selected', saveMeta);
             profRow.connect('notify::selected', saveMeta);
+            dlg.connect('closed', () => {
+                if (saveDebounceId) {
+                    GLib.source_remove(saveDebounceId);
+                    saveDebounceId = 0;
+                    saveMeta();
+                }
+            });
             content.append(gInfo);
 
             // Apps na pasta
