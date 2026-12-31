@@ -7408,3 +7408,14 @@
     background-color: rgba(120, 174, 237, 0.18);
     spacing: 8px;
 }
+
+/* Widgets de Desktop redimensionáveis P / M / G / Banner (Onda 4) */
+.sd-dw-sm {
+    padding: 8px 10px;
+}
+.sd-dw-lg {
+    padding: 12px 14px;
+}
+.sd-dw-banner {
+    padding: 8px 14px;
+}

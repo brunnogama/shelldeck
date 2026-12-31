@@ -1107,6 +1107,12 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Fixe qualquer applet diretamente na área de trabalho (compatível com Adw-DING). Você também pode arrastar qualquer cartão do Painel Lateral direto para o Desktop!');
         g1.add(switchRow(settings, 'desktop-widgets-enabled', 'Mostrar widgets no Desktop',
             'Exibe os widgets translúcidos (gnome-blur) acima dos ícones do desktop e abaixo das janelas abertas'));
+        g1.add(switchRow(settings, 'desktop-widgets-grid-snap', 'Alinhar widgets à grade (snap 24px)',
+            'Encaixa suavemente os cartões numa grade invisível ao arrastar (ciclo de tamanhos P · M · G · Banner no ícone de redimensionar)'));
+        g1.add(switchRow(settings, 'desktop-widgets-locked', 'Travar layout dos widgets',
+            'Impede mover ou redimensionar widgets acidentalmente'));
+        g1.add(switchRow(settings, 'desktop-widgets-per-monitor', 'Salvar layout separado por monitor',
+            'Mantém um conjunto independente de widgets para notebook solo vs. monitor externo/Ultrawide'));
 
         const clearRow = new Adw.ActionRow({
             title: 'Limpar todos os widgets do Desktop',
@@ -1709,6 +1715,19 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Adiciona reflexo fino nas bordas do vidro e iluminação sutil acompanhando o cursor em menus, Dock, Drop Shelf e overlays'));
         estilo.add(switchRow(settings, 'liquid-glass-accent-sync', 'Wallpaper Accent Sync (cor viva no Liquid Glass)',
             'Extrai automaticamente a cor de acento do papel de parede atual e aplica um reflexo suave no Liquid Glass e nas Ilhas da Topbar'));
+
+        const motionG = newGroup(page, 'Microinterações & Fluidez',
+            'Curvas consistentes em todos os popups e proteção automática em quedas de quadros.',
+            'microinteracoes animacao perfil rapido suave cinema fps guard desempenho');
+        motionG.add(comboRow(settings, 'motion-profile', 'Perfil de animações', [
+            ['fast', 'Rápido (imediato e objetivo)'],
+            ['smooth', 'Suave (padrão equilibrado)'],
+            ['cinema', 'Cinema (elástico e expressivo)'],
+        ], 'Respeita automaticamente a opção "Reduzir animações" do GNOME'));
+        motionG.add(switchRow(settings, 'microinteractions-enabled', 'Feedback tátil visual ao clicar',
+            'Aplica micro-compressão suave ao clicar em botões e cartões interativos'));
+        motionG.add(switchRow(settings, 'fps-guard-enabled', 'Guardião de FPS (proteção de fluidez)',
+            'Se detectar queda sustentada abaixo de 24 fps, reduz efeitos pesados automaticamente com aviso'));
 
         newGroup(page, 'Desfoque',
             'O estilo "GNOME com blur" usa o Blur my Shell, que faz parte do ShellDeck (liga e desliga em Geral → Recursos do ShellDeck). As demais opções do desfoque ' +

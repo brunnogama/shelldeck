@@ -39,6 +39,7 @@ import {LivePillController} from './lib/livePill.js';
 import {WindowDeckController} from './lib/windowDeck.js';
 import {ShellDeckLockScreenController} from './lib/lockScreen.js';
 import {MorningBriefController} from './lib/morningBrief.js';
+import {FpsGuardController} from './lib/motion.js';
 import {NoWindowIsReadyController} from './lib/noWindowIsReady.js';
 import {closeQuickLook, destroyQuickLook} from './lib/quickLook.js';
 import {RadialMenuController} from './lib/radialMenu.js';
@@ -903,6 +904,12 @@ export default class PainelTopoExtension extends Extension {
         } catch (e) {
             console.error(`[meny] wallpaper engine: ${e.message}`);
         }
+        try {
+            this._fpsGuard = new FpsGuardController(this._settings);
+            this._fpsGuard.enable();
+        } catch (e) {
+            console.error(`[meny] fps guard: ${e.message}`);
+        }
         if (global._shelldeck) {
             Object.assign(global._shelldeck, {
                 dock: this._dock,
@@ -1021,6 +1028,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_hudOsd');
         safeKill('_desktopClock');
         safeKill('_wallpaperEngine');
+        safeKill('_fpsGuard');
         safeKill('_appGridEnhancer');
         safeKill('_workspaceEnv');
         safeKill('_dock');

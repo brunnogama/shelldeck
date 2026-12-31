@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.35.0
+Version:        2.36.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.36.0-1
+- **Onda 4 — Widgets Redimensionáveis, Microinterações & Ícones Unificados (`lib/desktopWidgets.js`, `lib/motion.js`, `assets/claude-symbolic.svg`, `icons/gemini-symbolic.svg`, `extension.js`, `prefs.js`, `schemas/`, `stylesheet.css`):**
+  - **Widgets do Desktop (Item 18 + Extra #3):** ciclo de 4 tamanhos reais (`P · M · G · Banner`), alinhamento magnético em grade de 24px (`desktop-widgets-grid-snap`), trava de layout (`desktop-widgets-locked`) e perfis de layout salvos por monitor (`desktop-widgets-per-monitor`)
+  - **Microinterações & Guardião de FPS (Item 15):** novo módulo `lib/motion.js` com perfis de animação (`fast`, `smooth`, `cinema`), helper `attachPressFeedback` e `FpsGuardController` que reduz efeitos pesados automaticamente em quedas sustentadas abaixo de 24 fps
+  - **Ícones SVG simbólicos unificados (Item 17):** padroniza `assets/claude-symbolic.svg` e `icons/gemini-symbolic.svg` para `16×16` + `#bebebe` no padrão simbólico GNOME (recolorização automática em tema claro e escuro)
+  - **Ajustes da auditoria da Onda 3 (`lib/notificationSmart.js`, `lib/applets.js`):** regex `mensage(?:m|ns)` para singular/plural, remoção da conversa ao adiar na lista expandida, mesclagem do snapshot no Desfazer limpar (5s) e cálculo de "próximas 9h"
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.35.0-1
 - **Onda 3 — Central de Notificações v2 (`lib/notificationSmart.js`, `lib/applets.js`, `lib/notificationCenter.js`, `prefs.js`, `stylesheet.css`):**
   - **Agrupamento hierárquico por App e Conversa/Remetente:** o Sino agora agrupa por app e subgrupos por conversa com resumo natural ("3 mensagens de Ana Clara" / "5 em 2 conversas"), expansão em sanfona (`▸`/`▾`) e soneca por app ou por conversa

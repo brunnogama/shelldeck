@@ -1643,5 +1643,34 @@
       <default>100</default>
       <summary>Escala percentual (70 a 130%) do elemento no Efeito de Profundidade</summary>
     </key>
+    <!-- Widgets Redimensionáveis & Microinterações (Onda 4) -->
+    <key name="desktop-widgets-grid-snap" type="b">
+      <default>true</default>
+      <summary>Alinhar widgets do desktop a uma grade magnética de 24px ao arrastar</summary>
+    </key>
+    <key name="desktop-widgets-locked" type="b">
+      <default>false</default>
+      <summary>Travar posição e tamanho dos widgets no desktop para evitar movimentos acidentais</summary>
+    </key>
+    <key name="desktop-widgets-per-monitor" type="b">
+      <default>false</default>
+      <summary>Salvar layout separado de widgets do desktop por configuração de monitor</summary>
+    </key>
+    <key name="desktop-widgets-monitor-layouts" type="s">
+      <default>'{}'</default>
+      <summary>Mapa JSON de layouts de widgets salvos por configuração de monitor</summary>
+    </key>
+    <key name="motion-profile" type="s">
+      <default>'smooth'</default>
+      <summary>Perfil de animações e microinterações (fast, smooth, cinema)</summary>
+    </key>
+    <key name="microinteractions-enabled" type="b">
+      <default>true</default>
+      <summary>Ativar microinterações táteis visuais consistentes em botões e cartões</summary>
+    </key>
+    <key name="fps-guard-enabled" type="b">
+      <default>false</default>
+      <summary>Guardião de FPS: reduz efeitos pesados automaticamente em quedas sustentadas de quadros</summary>
+    </key>
   </schema>
 </schemalist>
