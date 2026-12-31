@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.22.0
+Version:        2.22.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.22.1-1
+- Corrige detecção de compartilhamento/gravação de tela na Live Pill 2.0 (`screenShareGuard` + `quickSettings._remoteAccess/_screenRecording`) e refina filtro de microfone (`application_id` + `lookup_device_from_stream`)
+- Timer Rápido usa relógio real (`Date.now`), bloqueia `_sync` no Lock Screen com aviso pendente ao desbloquear, ganha presets na Paleta de Comandos (`lib/commandPalette.js`) e clique esquerdo em `privacy` abre Som sem mutar
+- Relógio "Now" usa `dateMenu._calendar._eventSource` + fallback `getAgendaEvents`, oculta título de reunião durante compartilhamento de tela, adiciona fallback UPower D-Bus `DisplayDevice` e protege `_label` no `destroy`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.22.0-1
 - Live Pill 2.0 (`lib/livePill.js`): Privacy Dots ao vivo (Mic via Gvc, Câmera e Tela) com modo de privacidade e mute rápido no clique/hover
 - Timer Rápido integrado na Live Pill (clique direito para presets 5m / 15m / 25m, anel de progresso e controles +5m / Pausar / Cancelar)

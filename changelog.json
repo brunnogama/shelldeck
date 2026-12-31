@@ -1,6 +1,19 @@
 {
-  "current": "2.22.0",
+  "current": "2.22.1",
   "releases": [
+    {
+      "version": "2.22.1",
+      "date": "2026-12-30",
+      "title": "Refinos da Live Pill 2.0 e Relógio \"Now\"",
+      "added": [
+        "Atalhos de Timer Rápido (5 min / 15 min / 25 min) integrados diretamente na Paleta de Comandos (`Super+Space`), acessíveis mesmo com a Live Pill oculta."
+      ],
+      "fixed": [
+        "Detecção de Tela Compartilhada/Gravação na Live Pill 2.0 agora usa os indicadores modernos (`screenShareGuard`, `quickSettings._remoteAccess` e `_screenRecording`).",
+        "Timer Rápido usa relógio real (`Date.now`), não reaparece/pisca na tela de bloqueio (`_sync` guarda `_locked`) e exibe o aviso de conclusão ao desbloquear; clique esquerdo no modo privacidade abre o Som sem mutar acidentalmente.",
+        "Relógio \"Now\" usa `dateMenu._calendar._eventSource` com fallback para a Agenda do ShellDeck, oculta títulos de reunião durante compartilhamento de tela, adiciona fallback UPower D-Bus (`DisplayDevice`) para bateria e protege `_label` contra destruição do ator pai."
+      ]
+    },
     {
       "version": "2.22.0",
       "date": "2026-12-30",
