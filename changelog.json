@@ -1,6 +1,15 @@
 {
-  "current": "2.24.4",
+  "current": "2.24.5",
   "releases": [
+    {
+      "version": "2.24.5",
+      "date": "2026-12-30",
+      "title": "Cabeçalho das Pastas de Apps sem nome duplicado",
+      "added": [],
+      "fixed": [
+        "Remove a pílula duplicada do perfil à direita do título no popover das Pastas de Apps (`lib/appFoldersUi.js`), deixando apenas o ponto colorido + nome da pasta e o botão de editar."
+      ]
+    },
     {
       "version": "2.24.4",
       "date": "2026-12-30",
