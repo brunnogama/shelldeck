@@ -1,6 +1,16 @@
 {
-  "current": "2.25.2",
+  "current": "2.25.3",
   "releases": [
+    {
+      "version": "2.25.3",
+      "date": "2026-12-30",
+      "title": "Ajuste fino no Deck de Janelas vertical (FlowLayout e max-height)",
+      "added": [],
+      "fixed": [
+        "Chips de filtro do Deck de Janelas (`lib/windowDeck.js`) agora usam `Clutter.FlowLayout` para quebrar de linha automaticamente sem estourar a largura do painel.",
+        "Desconta padding + borda (26 px) do `max-height` content-box do painel para nunca encostar ou ultrapassar a borda inferior do monitor."
+      ]
+    },
     {
       "version": "2.25.2",
       "date": "2026-12-30",

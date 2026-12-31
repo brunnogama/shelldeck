@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.25.2
+Version:        2.25.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.3-1
+- Usa `Clutter.FlowLayout` nos chips de filtro e desconta padding+borda (26 px) no `max-height` de `lib/windowDeck.js`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.2-1
 - Converte o Deck de Janelas (`lib/windowDeck.js`) para faixa vertical na borda esquerda estilo macOS Stage Manager com rolagem vertical nativa e animação lateral
 
