@@ -45,6 +45,7 @@ import {PROFILES} from './lib/profilesStore.js';
 
 const APPLETS = [
     ['logo', 'Menu do logo (sistema e atualizações)', 'Logo do Fedora com atalhos e atualização do sistema; pulsa quando há atualização'],
+    ['windowpill', 'Pílula de Contexto e Janela Ativa', 'Mostra o perfil ativo (Pessoal/Estudo/Trabalho) e a janela em foco no topo esquerdo; scroll ajusta opacidade e clique abre ações rápidas'],
     ['monitor', 'Monitor do sistema', 'CPU, memória, temperatura e processos mais pesados'],
     ['taskbar', 'Barra de tarefas por área de trabalho', 'Apps abertos agrupados por área de trabalho; arraste um ícone para mover a janela de área'],
     ['vpndns', 'VPN e DNS', 'Estado de cada VPN (interface, IP, gateway) e os servidores DNS em uso'],
@@ -2188,6 +2189,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Recolhe suavemente a barra superior quando uma janela encosta e reaparece ao encostar o mouse no topo'));
         fundo.add(switchRow(settings, 'clock-now-enabled', 'Relógio "Now" Contextual',
             'Exibe um aviso ultra discreto ao lado do relógio quando há reunião em até 15 min ou bateria ≤ 20%'));
+        fundo.add(switchRow(settings, 'bar-scroll-workspaces', 'Scroll na área livre da barra troca área de trabalho',
+            'Role o mouse sobre o espaço vazio da barra superior para alternar entre áreas de trabalho'));
 
         const esp = newGroup(page, 'Espaço entre os itens');
         esp.add(switchRow(settings, 'spacing-enabled', 'Controlar o espaço entre os itens',

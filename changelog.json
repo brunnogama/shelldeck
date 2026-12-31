@@ -1,6 +1,19 @@
 {
-  "current": "2.22.1",
+  "current": "2.23.0",
   "releases": [
+    {
+      "version": "2.23.0",
+      "date": "2026-12-30",
+      "title": "Topbar Smart Controls: Pílula de Contexto + Smart Window Pill e Gestos na Barra",
+      "added": [
+        "Novo applet \"Contexto e Janela Ativa\" (`windowpill`, canto superior esquerdo): exibe o perfil ativo (Pessoal / Estudo / Trabalho) e o ícone + título limpo da janela em foco (com privacidade em compartilhamento de tela).",
+        "Scroll sobre a Smart Window Pill ajusta a opacidade da janela ativa (35%–100%) ao vivo; clique abre ações rápidas (trocar contexto/pasta, Fixar no topo, Edge Stash, Snap Esquerda/Direita, presets de opacidade, Focus Dim e Fechar).",
+        "Gestos diretos na Topbar: scroll no espaço livre da barra alterna áreas de trabalho (`bar-scroll-workspaces`) e clique do meio no applet de Som muta/desmuta o microfone global."
+      ],
+      "fixed": [
+        "Refinos da Live Pill 2.0 e Relógio \"Now\": filtro pt-BR (`monitor de` / `monitor of` / `.monitor`) para evitar falsos positivos de microfone, fallback de eventos quando o calendário está vazio, atualização imediata da bateria UPower e ocultação instantânea de títulos ao iniciar compartilhamento de tela."
+      ]
+    },
     {
       "version": "2.22.1",
       "date": "2026-12-30",

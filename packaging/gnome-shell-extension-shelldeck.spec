@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.22.1
+Version:        2.23.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.23.0-1
+- Novo applet `windowpill` (`lib/windowPillApplet.js`): Pílula de Contexto (Pessoal/Estudo/Trabalho + Pastas de Contexto) + Smart Window Pill no topo esquerdo com opacidade no scroll e ações rápidas da janela ativa
+- Gestos diretos na Topbar: scroll no espaço livre troca workspaces (`bar-scroll-workspaces` em `lib/panelStyle.js`) e clique do meio no Som muta/desmuta microfone (`lib/applets.js`)
+- Micro-refinos em `lib/livePill.js` (`monitor de`/`.monitor`) e `lib/clockNow.js` (fallback de eventos vazio, `_refresh()` imediato no UPower e sinal `notify::visible` de compartilhamento de tela)
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.22.1-1
 - Corrige detecção de compartilhamento/gravação de tela na Live Pill 2.0 (`screenShareGuard` + `quickSettings._remoteAccess/_screenRecording`) e refina filtro de microfone (`application_id` + `lookup_device_from_stream`)
 - Timer Rápido usa relógio real (`Date.now`), bloqueia `_sync` no Lock Screen com aviso pendente ao desbloquear, ganha presets na Paleta de Comandos (`lib/commandPalette.js`) e clique esquerdo em `privacy` abre Som sem mutar

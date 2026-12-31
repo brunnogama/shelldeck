@@ -542,6 +542,7 @@ export default class PainelTopoExtension extends Extension {
         // applets carregados sob demanda (só se estiverem na lista)
         const wanted = this._settings.get_strv('applets');
         const LAZY = {
+            windowpill: ['./lib/windowPillApplet.js', 'WindowPillApplet'],
             casa: ['./lib/casaApplet.js', 'CasaApplet'],
             taskbar: ['./lib/taskbarApplet.js', 'TaskbarApplet'],
             vpndns: ['./lib/vpnDnsApplet.js', 'VpnDnsApplet'],

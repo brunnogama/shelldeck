@@ -1243,6 +1243,84 @@
     border: 1px solid rgba(255, 69, 58, 0.54);
     color: #ff9c96;
 }
+
+/* ── Fase 5: Pílula de Contexto + Smart Window Pill ── */
+.sd-wpill-bar { spacing: 6px; }
+.sd-wpill-ctx-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+}
+.sd-wpill-ctx-lbl {
+    font-size: 0.88em;
+    font-weight: 700;
+}
+.sd-wpill-sep {
+    opacity: 0.45;
+    font-weight: 700;
+}
+.sd-wpill-ico {
+    width: 16px;
+    height: 16px;
+}
+.sd-wpill-win-lbl {
+    font-size: 0.88em;
+    font-weight: 500;
+    max-width: 240px;
+}
+.sd-wpill-menu-sec {
+    spacing: 7px;
+    padding: 6px 4px;
+    min-width: 260px;
+}
+.sd-wpill-menu-hdr {
+    font-size: 0.78em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.58);
+    padding: 0 2px;
+}
+.sd-wpill-btn-row { spacing: 6px; }
+.sd-wpill-chip {
+    padding: 5px 8px;
+    border-radius: 9px;
+    font-size: 0.82em;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.88);
+    transition-duration: 110ms;
+}
+.sd-wpill-chip:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-wpill-chip.active {
+    background-color: rgba(100, 210, 255, 0.22);
+    border-color: rgba(100, 210, 255, 0.65);
+    color: #ffffff;
+}
+.sd-wpill-act-btn {
+    padding: 6px 8px;
+    border-radius: 10px;
+    font-size: 0.82em;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.92);
+    transition-duration: 110ms;
+}
+.sd-wpill-act-btn:hover {
+    background-color: rgba(120, 174, 237, 0.26);
+    color: #ffffff;
+}
+.sd-wpill-act-btn.danger {
+    background-color: rgba(255, 69, 58, 0.16);
+    color: #ff7a70;
+}
+.sd-wpill-act-btn.danger:hover {
+    background-color: rgba(255, 69, 58, 0.34);
+    color: #ffffff;
+}
 .sd-stack-icon-hdr {
     font-size: 0.78em;
     font-weight: 600;

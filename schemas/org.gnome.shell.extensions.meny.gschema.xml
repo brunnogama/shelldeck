@@ -258,6 +258,10 @@
       <default>true</default>
       <summary>Relógio "Now" Contextual: mostra aviso discreto ao lado do relógio para próxima reunião (≤ 15 min) ou bateria baixa (≤ 20%)</summary>
     </key>
+    <key name="bar-scroll-workspaces" type="b">
+      <default>true</default>
+      <summary>Alternar áreas de trabalho ao rolar o mouse sobre o espaço livre da barra superior</summary>
+    </key>
     <key name="liquid-glass-accent-sync" type="b">
       <default>true</default>
       <summary>Wallpaper Accent Sync: sincroniza o brilho especular do Liquid Glass com a cor dominante do papel de parede</summary>
