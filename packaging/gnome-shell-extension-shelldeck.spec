@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.33.0
+Version:        2.33.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.33.1-1
+- Corrige achados da auditoria da Onda 1 (`lib/prefs/shell.js`, `lib/prefs/helpers.js`, `lib/prefs/shortcutsPage.js`, `prefs.js`):
+  - Evita indexar linhas recriadas/duplicadas da página "Atalhos & Conflitos" (`_sdSkipWidgetIndex`) e adia o primeiro `refresh()` de `ShortcutRegistry` até `buildSearchIndex()`
+  - Melhora `scrollAndHighlightWidget` para expandir `Adw.ExpanderRow` fechados e aguardar a alocação do GTK (com retry suave) antes de rolar
+  - Adiciona `Adw.Breakpoint` (`max-width: 680sp`) para colapsar a sidebar em janelas estreitas
+  - Corrige propriedade CSS GTK4 (`margin-right` em `.sd-conflict-badge`), mantém resultados da busca abertos ao clicar (com navegação por seta `↓` na busca) e atualiza textos/keywords da seção Wallpapers e Relógio
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.33.0-1
 - **Onda 1 — Redesenho completo das Configurações (`prefs.js`, `lib/prefs/shell.js`, `lib/prefs/helpers.js`, `lib/prefs/shortcutsPage.js`):**
   - Corrige os botões da janela de Configurações removendo o botão manual de maximizar e sincronizando `decoration-layout` dinamicamente com `org.gnome.desktop.wm.preferences -> button-layout` (respeitando exatamente Minimizar e Fechar como no resto do sistema)

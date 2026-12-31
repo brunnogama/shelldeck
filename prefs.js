@@ -112,7 +112,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
         shell.section = 'Aparência & Wallpapers';
         const wallpapersPage = newPage(host, 'Wallpapers', 'preferences-desktop-wallpaper-symbolic',
-            'papel de parede fundo workspace horario galeria online procedural');
+            'papel de parede fundo workspace area de trabalho');
         const clockPage = newPage(host, 'Relógio & Profundidade', 'preferences-system-time-symbolic',
             'relogio profundidade depth mask editorial ios hyperos desktop');
         const estilo = newPage(host, 'Estilo & Menus', 'applications-graphics-symbolic',
@@ -3430,7 +3430,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
     _buildClockBrief(page, briefPage, settings) {
         const gClk = newGroup(page, 'Relógio Profundidade (iOS / Xiaomi) & Editorial',
             'Integrado ao desktop abaixo das janelas normais (arraste para mover e dê duplo clique para restaurar). ' +
-            'As opções da Tela de Bloqueio (Super+L) ficam na seção Temas → Bloqueio & Login.');
+            'As opções da Tela de Bloqueio (Super+L) ficam na seção Aparência & Wallpapers → Bloqueio & Login (GDM).');
         gClk.add(switchRow(settings, 'desktop-clock-enabled', 'Mostrar Relógio no Desktop'));
         gClk.add(comboRow(settings, 'desktop-clock-style', 'Estilo visual no Desktop', [
             ['depth', 'Profundidade iOS / Xiaomi (recomendado)'],
