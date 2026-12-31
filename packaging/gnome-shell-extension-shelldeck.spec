@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.14
+Version:        2.37.15
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.15-1
+- **Refinos da auditoria do blur (`lib/blur.js`, `lib/hwProfile.js`):**
+  - Arredonda `x, y, w, h` na entrada de `RoundedBlur.layout()` evitando costuras subpixel em escalas fracionárias
+  - Mantém `blurMaxBands: 0` (1 único `Shell.BlurEffect`) no perfil `low` para preservar economia de shaders/VRAM em iGPUs fracas/4K (sem tint escuro em `.meny-blur-backing`), mantendo `balanced: 2` (5 faixas) e `high: 3` (7 faixas), e atualiza comentários de `blur.js`
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.14-1
 - **Fundo de blur dos Widgets de Desktop e superfícies Glass (`lib/blur.js`, `lib/hwProfile.js`, `stylesheet.css`, `lib/desktopWidgets.js`, `lib/notificationCenter.js`):**
   - Corrige a geometria de faixas do `RoundedBlur.layout()` para que os cantos cubram `[1..r]` e a faixa central `[r..h-r]` ocupe 100% da largura interna (`inset = 1px`), eliminando a moldura lateral de 5 px sem blur e o degrau retangular nos cantos dos widgets (Clima e todos os demais)
