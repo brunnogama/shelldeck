@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.20.0
+Version:        2.20.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.20.1-1
+- Corrige Spring-loaded hover na Dock (dispara em `target.type === 'app'`, rastreia por `appId` sem loop)
+- Corrige `snapWindowHalf` para GNOME Shell 51 / Wayland (`is_maximized()` + `unmaximize()` + 65 ms de espera após desmaximizar)
+- Refina `findStreamsForApp` (tier exato por `application_id`/`icon_name` sem substring genérica) e preserva boost > 100% no scroll de volume
+- Adiciona throttle de 150 ms, cap de 64 entradas e `pruneNotRunning` no `UnityProgressTracker`; `AppExposeOverlay` escuta `unmanaged`, `monitors-changed` e `active-workspace-changed`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.20.0-1
 - Nova Dock Interativa 2.0 (`lib/dockInteractive.js` + `lib/dock.js`): progresso ao vivo e badges via D-Bus (`com.canonical.Unity.LauncherEntry`) direto no ícone da Dock
 - Controle de volume individual por app no scroll do ícone da Dock (Gvc/PipeWire) com HUD transitório em Cairo

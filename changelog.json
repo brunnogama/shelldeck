@@ -1,6 +1,18 @@
 {
-  "current": "2.20.0",
+  "current": "2.20.1",
   "releases": [
+    {
+      "version": "2.20.1",
+      "date": "2026-12-30",
+      "title": "Refinos da Dock Interativa 2.0",
+      "added": [],
+      "fixed": [
+        "Corrige o Spring-loaded hover durante arraste de arquivos (dispara quando `target.type === 'app'`, compara por `appId` e evita reativação em loop).",
+        "Corrige `snapWindowHalf` no GNOME Shell 51 / Wayland (`is_maximized()` / `unmaximize()`, checagem de `allows_resize()` e atraso de 65 ms após desmaximizar).",
+        "Refina o matching de `findStreamsForApp` (prioriza `application_id`/`icon_name` exatos sem falsos positivos por substring) e preserva boost > 100% no scroll de volume.",
+        "Adiciona throttle de 150 ms, limite de 64 entradas e limpeza automática de barras de progresso Unity quando o app fecha; `AppExposeOverlay` acompanha fechamento real via sinal `unmanaged` e fecha em troca de monitor ou workspace."
+      ]
+    },
     {
       "version": "2.20.0",
       "date": "2026-12-30",
