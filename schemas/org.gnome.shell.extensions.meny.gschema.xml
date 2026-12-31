@@ -1550,5 +1550,98 @@
       <default>0</default>
       <summary>Última versão de setup-manifest.json sincronizada nesta máquina</summary>
     </key>
+    <!-- Estúdio de Wallpapers (Onda 2) -->
+    <key name="wallpaper-gallery-folder" type="s">
+      <default>''</default>
+      <summary>Pasta principal da galeria de wallpapers (vazio = Imagens + /usr/share/backgrounds)</summary>
+    </key>
+    <key name="wallpaper-favorites" type="as">
+      <default>[]</default>
+      <summary>Lista de caminhos de wallpapers favoritos</summary>
+    </key>
+    <key name="wallpaper-history" type="s">
+      <default>'[]'</default>
+      <summary>Histórico JSON dos últimos 20 wallpapers aplicados (para desfazer rápido)</summary>
+    </key>
+    <key name="wallpaper-day-enabled" type="b">
+      <default>false</default>
+      <summary>Trocar papel de parede automaticamente conforme o horário e luz do dia</summary>
+    </key>
+    <key name="wallpaper-day-dawn" type="s">
+      <default>''</default>
+      <summary>Caminho do papel de parede para o Amanhecer</summary>
+    </key>
+    <key name="wallpaper-day-day" type="s">
+      <default>''</default>
+      <summary>Caminho do papel de parede para o Dia</summary>
+    </key>
+    <key name="wallpaper-day-dusk" type="s">
+      <default>''</default>
+      <summary>Caminho do papel de parede para o Entardecer</summary>
+    </key>
+    <key name="wallpaper-day-night" type="s">
+      <default>''</default>
+      <summary>Caminho do papel de parede para a Noite</summary>
+    </key>
+    <key name="wallpaper-online-source" type="s">
+      <default>'bing'</default>
+      <summary>Fonte online de wallpaper (bing, wallhaven, nasa, picsum)</summary>
+    </key>
+    <key name="wallpaper-online-auto" type="b">
+      <default>false</default>
+      <summary>Baixar e aplicar novo wallpaper online automaticamente</summary>
+    </key>
+    <key name="wallpaper-online-interval-hours" type="i">
+      <default>24</default>
+      <summary>Intervalo em horas para atualizar o wallpaper online automaticamente</summary>
+    </key>
+    <key name="wallpaper-online-ultrawide" type="b">
+      <default>true</default>
+      <summary>Priorizar resolução Ultrawide (21:9) ao buscar wallpapers online</summary>
+    </key>
+    <key name="wallpaper-online-cache-mb" type="i">
+      <default>150</default>
+      <summary>Limite de cache em MB para wallpapers online em ~/.cache/shelldeck/wallpapers/online</summary>
+    </key>
+    <key name="wallpaper-online-last-ts" type="s">
+      <default>'0'</default>
+      <summary>Timestamp (ms) do último download automático de wallpaper online</summary>
+    </key>
+    <key name="wallpaper-procedural-preset" type="s">
+      <default>'mesh'</default>
+      <summary>Preset procedural (mesh, aurora, topo, grain, accent)</summary>
+    </key>
+    <key name="wallpaper-procedural-resolution" type="s">
+      <default>'2560x1440'</default>
+      <summary>Resolução do wallpaper procedural (1920x1080, 2560x1440, 3440x1440)</summary>
+    </key>
+    <key name="wallpaper-sync-lock" type="b">
+      <default>true</default>
+      <summary>Sincronizar automaticamente o papel de parede do desktop com a Tela de Bloqueio</summary>
+    </key>
+    <key name="wallpaper-lock-blur" type="i">
+      <default>0</default>
+      <summary>Intensidade de desfoque (0 a 30) aplicada ao wallpaper sincronizado da Tela de Bloqueio</summary>
+    </key>
+    <key name="wallpaper-lock-dim" type="i">
+      <default>0</default>
+      <summary>Escurecimento percentual (0 a 60) aplicado ao wallpaper sincronizado da Tela de Bloqueio</summary>
+    </key>
+    <key name="wallpaper-sync-gdm" type="b">
+      <default>false</default>
+      <summary>Sincronizar automaticamente o caminho do wallpaper selecionado com a configuração do GDM</summary>
+    </key>
+    <key name="desktop-clock-depth-element" type="s">
+      <default>'clock'</default>
+      <summary>Elemento secundário exibido atrás do recorte de profundidade (clock, greeting, agenda, weather)</summary>
+    </key>
+    <key name="desktop-clock-depth-y-offset" type="i">
+      <default>0</default>
+      <summary>Ajuste fino vertical (-25 a +35%) do elemento no Efeito de Profundidade</summary>
+    </key>
+    <key name="desktop-clock-depth-scale" type="i">
+      <default>100</default>
+      <summary>Escala percentual (70 a 130%) do elemento no Efeito de Profundidade</summary>
+    </key>
   </schema>
 </schemalist>

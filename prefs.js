@@ -54,6 +54,7 @@ import {
 } from './lib/prefs/helpers.js';
 import {buildPrefsShell} from './lib/prefs/shell.js';
 import {buildShortcutsOverviewPage} from './lib/prefs/shortcutsPage.js';
+import {buildWallpapersStudioPage} from './lib/prefs/wallpapersPage.js';
 
 const APPLETS = [
     ['logo', 'Menu do logo (sistema e atualizações)', 'Logo do Fedora com atalhos e atualização do sistema; pulsa quando há atualização'],
@@ -191,6 +192,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         this._buildLiveHud(liveHudPage, rulesPage, settings);
         this._buildSmartPrint(smartPrintPage, settings);
         this._buildClockBrief(clockPage, briefPage, settings);
+        buildWallpapersStudioPage(wallpapersPage, settings, window);
         this._buildWorkspaceEnv(wsEnvPage, wallpapersPage, settings);
         this._buildEstilo(estilo, settings);
         this._buildBarra(barra, settings);

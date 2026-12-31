@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.33.1
+Version:        2.34.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,16 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.34.0-1
+- **Onda 2 — Estúdio de Wallpapers Unificado (`lib/wallpaperCore.js`, `lib/wallpaperEngine.js`, `lib/prefs/wallpapersPage.js`, `lib/desktopClock.js`, `lib/depthClockCore.js`, `lib/commandPalette.js`, `extension.js`, `prefs.js`, `schemas/`):**
+  - **Galeria com Prévia ao Vivo, Favoritos e Histórico/Desfazer:** grade de miniaturas com hover-preview sem gravar (restaura ao sair), clique para aplicar, estrela ★ de favoritos e histórico dos últimos 20 papéis com ação "Desfazer anterior" nas Configurações e na Paleta (`Super+K`)
+  - **Papel por Horário e Luz do Dia:** troca automática entre Amanhecer, Dia, Entardecer e Noite usando nascer/pôr do sol (com crossfade suave respeitando `enable-animations`) e slider interativo `00h–24h` para testar o ciclo
+  - **Fontes Online:** Bing Foto do Dia (UHD), Wallhaven (com filtro Ultrawide 21:9), NASA APOD e Picsum, com cache limitado em `~/.cache/shelldeck/wallpapers/online` e atualização automática opcional
+  - **Papéis Procedurais em Cairo:** geração local em 1080p/QHD/Ultrawide (Mesh Glass, Aurora Boreal, Topográfico, Grain Minimal e Derivado do Acento do Sistema)
+  - **Sincronização Desktop + Bloqueio + GDM:** aplica o mesmo papel na Tela de Bloqueio (com desfoque e escurecimento opcionais em cache via ImageMagick) e mantém o caminho do GDM sincronizado
+  - **Depth Effect Expandido:** seletor do elemento atrás do sujeito (Relógio + Data, Saudação, Próximo Prazo ou Clima), ajuste fino vertical (Y%) e escala, além de pré-visualização da máscara recortada nas Configurações
+  - **Polimento da Onda 1 (`lib/prefs/shell.js`):** sincroniza seleção na sidebar mesmo com `keepSearch=true`, retorna à lista de Applets ao limpar a busca se um applet estiver aberto e devolve foco à busca com seta `↑` na primeira linha
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.33.1-1
 - Corrige achados da auditoria da Onda 1 (`lib/prefs/shell.js`, `lib/prefs/helpers.js`, `lib/prefs/shortcutsPage.js`, `prefs.js`):
   - Evita indexar linhas recriadas/duplicadas da página "Atalhos & Conflitos" (`_sdSkipWidgetIndex`) e adia o primeiro `refresh()` de `ShortcutRegistry` até `buildSearchIndex()`

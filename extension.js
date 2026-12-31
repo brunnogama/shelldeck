@@ -54,6 +54,7 @@ import {SmartPrintController} from './lib/smartPrint.js';
 import {SnapZonesController} from './lib/snapZones.js';
 import {TrueUsbProgressController} from './lib/trueUsbProgress.js';
 import {UnlockTransitionController} from './lib/unlockTransition.js';
+import {WallpaperEngine} from './lib/wallpaperEngine.js';
 import {WhatsNewController} from './lib/whatsNew.js';
 import {WindowMotionController} from './lib/windowMotion.js';
 import {WindowPinPipController} from './lib/windowPinPip.js';
@@ -291,6 +292,7 @@ export default class PainelTopoExtension extends Extension {
         } else {
             // Reaplica nossa classe customizada em Main.sessionMode.unlockDialog após popMode('unlock-dialog')
             this._lockScreen?.onUnlocked();
+            try { this._wallpaperEngine?.onUnlocked?.(); } catch (_e) {}
             try { this._embedded?.setLocked?.(false); } catch (_e) {}
             try { this._manager?.setLocked?.(false); } catch (_e) {}
             try { this._smartPrint?.setLocked?.(false); } catch (_e) {}
@@ -332,6 +334,7 @@ export default class PainelTopoExtension extends Extension {
                         this._unlockTransition?.play?.({
                             dock: this._dock,
                             desktopClock: this._desktopClock,
+                wallpaperEngine: this._wallpaperEngine,
                             desktopWidgets: this._desktopWidgets,
                         });
                     } catch (_e) {}
@@ -895,12 +898,19 @@ export default class PainelTopoExtension extends Extension {
         } catch (e) {
             console.error(`[meny] hand mirror: ${e.message}`);
         }
+        try {
+            this._wallpaperEngine = new WallpaperEngine(this._settings);
+            this._wallpaperEngine.enable();
+        } catch (e) {
+            console.error(`[meny] wallpaper engine: ${e.message}`);
+        }
         if (global._shelldeck) {
             Object.assign(global._shelldeck, {
                 dock: this._dock,
                 manager: this._manager,
                 workspaceEnv: this._workspaceEnv,
                 desktopClock: this._desktopClock,
+                wallpaperEngine: this._wallpaperEngine,
                 hudOsd: this._hudOsd,
                 audioDeck: this._audioDeck,
                 rulesEngine: this._rulesEngine,
@@ -1011,6 +1021,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_audioDeck');
         safeKill('_hudOsd');
         safeKill('_desktopClock');
+        safeKill('_wallpaperEngine');
         safeKill('_appGridEnhancer');
         safeKill('_workspaceEnv');
         safeKill('_dock');
