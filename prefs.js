@@ -1116,11 +1116,14 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
         const clearRow = new Adw.ActionRow({
             title: 'Limpar todos os widgets do Desktop',
-            subtitle: 'Remove todos os cartões fixados na área de trabalho',
+            subtitle: 'Remove todos os cartões fixados na área de trabalho (incluindo layouts salvos por monitor)',
         });
         const clearBtn = new Gtk.Button({label: 'Limpar', valign: Gtk.Align.CENTER});
         clearBtn.add_css_class('destructive-action');
-        clearBtn.connect('clicked', () => settings.set_string('desktop-widgets', '[]'));
+        clearBtn.connect('clicked', () => {
+            settings.set_string('desktop-widgets-monitor-layouts', '{}');
+            settings.set_string('desktop-widgets', '[]');
+        });
         clearRow.add_suffix(clearBtn);
         g1.add(clearRow);
 

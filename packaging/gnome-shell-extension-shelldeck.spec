@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.36.0
+Version:        2.36.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.36.1-1
+- Corrige todos os achados da auditoria da Onda 4 (`lib/motion.js`, `lib/applet.js`, `lib/desktopWidgets.js`, `lib/notificationCenter.js`, `prefs.js`, `assets/claude-symbolic.svg`):
+  - **Guardião de FPS (Mutter 51):** usa `global.stage.connect('after-update', ...)` em vez de `Clutter.Threads`, guarda os estados originais e restaura automaticamente ao desligar o Guardião ou no `destroy()`
+  - **Perfil de animações e feedback tátil ativos:** conecta `getMotionTokens` e `attachPressFeedback` na classe base `Applet` (`lib/applet.js`, valendo para todos os 34 applets) e em `DesktopWidgetsController` (`lib/desktopWidgets.js`)
+  - **Widgets por monitor & redimensionamento:** sincroniza edições das Preferências e o botão "Limpar" com `desktop-widgets-monitor-layouts`, elimina rebuild duplicado em `_saveList`, e reajusta a posição X à tela ao redimensionar para G/Banner
+  - **Polimento:** rótulo `Próx. 9h` em `lib/notificationCenter.js` e `assets/claude-symbolic.svg` convertido para `<path fill="#bebebe">` para recolorização simbólica nativa
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.36.0-1
 - **Onda 4 — Widgets Redimensionáveis, Microinterações & Ícones Unificados (`lib/desktopWidgets.js`, `lib/motion.js`, `assets/claude-symbolic.svg`, `icons/gemini-symbolic.svg`, `extension.js`, `prefs.js`, `schemas/`, `stylesheet.css`):**
   - **Widgets do Desktop (Item 18 + Extra #3):** ciclo de 4 tamanhos reais (`P · M · G · Banner`), alinhamento magnético em grade de 24px (`desktop-widgets-grid-snap`), trava de layout (`desktop-widgets-locked`) e perfis de layout salvos por monitor (`desktop-widgets-per-monitor`)
