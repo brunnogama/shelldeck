@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.1
+Version:        2.37.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.2-1
+- `lib/shortcutCheatSheet.js`: torna `panel` filho direto de `backdrop` (com coordenadas relativas ao monitor e `ev.get_source() === backdrop` para fechar ao clicar fora), garantindo que `Main.pushModal(backdrop)` entregue eventos normalmente ao campo de filtro, rolagem e botões internos do Cheat Sheet
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.1-1
 - Corrige todos os 8 achados da auditoria da Onda 5 (`lib/shortcutCheatSheet.js`, `lib/touchpadGestures.js`, `lib/prefs/shortcutsPage.js`, `lib/prefs/shell.js`, `prefs.js`, `schemas/`):
   - **Cheat Sheet & Painel Lateral:** corrige chaves reais (`palette-shortcut`, `spotlight-shortcut`, `smart-print-key` string) e métodos reais (`toggleSidePanel`, `toggleActiveWindowPin`, `toggleFocusedWindow`)
