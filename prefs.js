@@ -210,7 +210,28 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         window.set_default_size(1160, 740); // o Blur my Shell redimensiona a janela
         window.search_enabled = false;
         shell.buildSearchIndex();
-        shell.selectFirst();
+
+        const openRequestedPage = () => {
+            const req = (settings.get_string('prefs-open-page') || '').trim();
+            if (!req)
+                return false;
+            settings.set_string('prefs-open-page', '');
+            const opened = shell.selectPageByKey?.(req);
+            if (opened) {
+                try { window.present(); } catch (_e) {}
+            }
+            return opened;
+        };
+
+        if (!openRequestedPage())
+            shell.selectFirst();
+
+        const reqPageSig = settings.connect('changed::prefs-open-page', () => {
+            openRequestedPage();
+        });
+        window.connect('destroy', () => {
+            try { settings.disconnect(reqPageSig); } catch (_e) {}
+        });
     }
 
     // ---------------- Gestos de Touchpad (Onda 5) ----------------

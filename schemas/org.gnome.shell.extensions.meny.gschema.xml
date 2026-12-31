@@ -1725,5 +1725,9 @@
       <default>900</default>
       <summary>Tempo (ms) segurando Super para exibir o Cheat Sheet</summary>
     </key>
+    <key name="prefs-open-page" type="s">
+      <default>''</default>
+      <summary>Página inicial solicitada ao abrir as Configurações do ShellDeck (ex.: wallpapers)</summary>
+    </key>
   </schema>
 </schemalist>

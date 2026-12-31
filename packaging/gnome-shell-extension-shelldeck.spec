@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.2
+Version:        2.37.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.3-1
+- **Botão direito no desktop → Estúdio de Wallpapers (`lib/wallpaperEngine.js`, `lib/prefs/shell.js`, `prefs.js`, `lib/commandPalette.js`, `schemas/`):**
+  - Substitui de forma reversível o item "Alterar plano de fundo…" do menu de botão direito da área de trabalho para abrir diretamente a seção **Wallpapers** das Configurações do ShellDeck (em vez do GNOME Control Center padrão)
+  - Adiciona chave `prefs-open-page` e `shell.selectPageByKey()` para abrir/focar diretamente a página solicitada (mesmo se a janela de Configurações já estiver aberta) e adiciona o atalho "Wallpaper: Abrir Estúdio de Wallpapers" na Paleta (`Super+K`)
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.2-1
 - `lib/shortcutCheatSheet.js`: torna `panel` filho direto de `backdrop` (com coordenadas relativas ao monitor e `ev.get_source() === backdrop` para fechar ao clicar fora), garantindo que `Main.pushModal(backdrop)` entregue eventos normalmente ao campo de filtro, rolagem e botões internos do Cheat Sheet
 
