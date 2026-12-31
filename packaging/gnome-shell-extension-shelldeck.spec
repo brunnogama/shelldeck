@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.10
+Version:        2.37.11
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.11-1
+- **Troca de janelas no Mini Mission Control (`lib/appFoldersUi.js`, `lib/windowPillApplet.js`):**
+  - Usa `global.display.get_current_time_roundtrip()` em `activateWindowReliably()` nos retries de `idle_add`/`timeout_add` (em vez de `global.get_current_time()` que retornava `0` e era ignorado pelo focus-stealing prevention do Mutter em apps Electron/Chromium)
+  - Adia `activateWindowReliably(w)` para o `idle_add` imediatamente após `this.menu.close(false)` em `WindowPillApplet`, evitando que o `popModal` do `PopupMenu` devolva o foco à janela anterior (com cancelamento limpo no `destroy()`)
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.10-1
 - **Refinos da auditoria (`lib/shelldeck_drop.py`, `lib/dock.js`, `lib/notificationCenter.js`, `lib/motion.js`, `lib/wallpaperCore.js`, `changelog.json`):**
   - Corrige condição de corrida em `/api/offer` do LAN Drop reservando `transfer_id` (em `pending`/`tokens`) e aplicando limite global (5) + por IP (2) dentro da mesma seção crítica `daemon.lock`

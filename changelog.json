@@ -1,6 +1,16 @@
 {
-  "current": "2.37.10",
+  "current": "2.37.11",
   "releases": [
+    {
+      "version": "2.37.11",
+      "date": "2026-12-31",
+      "title": "Troca de janelas confiável no Mini Mission Control (Pílula de Contexto)",
+      "added": [],
+      "fixed": [
+        "Usa `global.display.get_current_time_roundtrip()` em `activateWindowReliably()` (`lib/appFoldersUi.js`) para evitar que o Mutter rejeite a troca de foco por timestamp zerado (`0`) em janelas Electron/Wayland.",
+        "Adia a ativação da janela clicada no Mini Mission Control (`lib/windowPillApplet.js`) para o próximo idle após o fechamento do `PopupMenu`, impedindo que o `popModal` devolva o foco para a janela anterior."
+      ]
+    },
     {
       "version": "2.37.10",
       "date": "2026-12-31",
