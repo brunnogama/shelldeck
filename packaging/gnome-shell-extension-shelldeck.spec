@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.24.6
+Version:        2.24.7
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.24.7-1
+- Verifica se o motor Cantos e Bordas embutido está ativo antes de delegar o canto inferior esquerdo em `lib/windowDeck.js`, aplica vínculo apenas em mudanças de opção (sem sobrescrever escolha manual no Overview/fullscreen) e faz cache de `Gio.Settings`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.24.6-1
 - Registra ação nativa `shelldeck-window-deck` no motor Cantos e Bordas (`lib/hotCornersEngine/`) e sincroniza o canto inferior esquerdo em `lib/windowDeck.js` para não abrir a Visão Geral padrão do GNOME
 

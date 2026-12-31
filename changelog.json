@@ -1,6 +1,16 @@
 {
-  "current": "2.24.6",
+  "current": "2.24.7",
   "releases": [
+    {
+      "version": "2.24.7",
+      "date": "2026-12-30",
+      "title": "Refinos da integração Deck de Janelas ↔ Cantos e Bordas",
+      "added": [],
+      "fixed": [
+        "Só vincula `shelldeck-window-deck` ao motor Cantos e Bordas quando o motor embutido está de fato ativo (se a extensão externa original estiver ativa, mantém o sensor próprio funcionando).",
+        "Aplica o vínculo apenas na inicialização e ao alternar `window-deck-hot-corner` / `embed-hot-corners` (sem sobrescrever escolha manual em Overview/fullscreen/bloqueio) e mantém a instância de `Gio.Settings` em cache."
+      ]
+    },
     {
       "version": "2.24.6",
       "date": "2026-12-30",
