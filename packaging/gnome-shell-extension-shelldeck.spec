@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.32.2
+Version:        2.32.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.3-1
+- `lib/sidePanel.js`: `mutateNotes` agora relê o arquivo `local` (fonte canônica do applet Notas), aborta a escrita se `readFileStrictAsync(local)` retornar `!ok` e só re-renderiza se `loaded && prof === curProfile`
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.2-1
 - Fecha os 2 ajustes finais da auditoria da v2.32.1:
   - `lib/galaxyApplet.js`: restaura âncora imediatamente se `menu.open(true)` não abrir e protege `_restoreMenuAnchor()` no `destroy()` com `if (this._dockAnchor)`
