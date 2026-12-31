@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.15
+Version:        2.37.16
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.16-1
+- **Card de Clima (`lib/sidePanel.js`, remoção de `lib/weatherAmbient.js`):**
+  - Remove a faixa atmosférica ("Desktop Vivo" / `createWeatherAmbientStrip`) do card de Clima (Painel Lateral e Widget do Desktop, modos normal e compacto) para manter o visual limpo sem a barra escura no meio do card
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.15-1
 - **Refinos da auditoria do blur (`lib/blur.js`, `lib/hwProfile.js`):**
   - Arredonda `x, y, w, h` na entrada de `RoundedBlur.layout()` evitando costuras subpixel em escalas fracionárias
