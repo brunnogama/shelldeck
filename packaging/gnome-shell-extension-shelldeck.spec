@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.4
+Version:        2.37.5
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.5-1
+- **Transição Seamless GDM → Desktop (`extension.js`, `lib/desktopClock.js`):**
+  - Antecipa a inicialização de `DesktopClockController` para o frame 0 em `_enterUserMode()` (antes do carregamento assíncrono de applets e Dock), eliminando o atraso do relógio do desktop após o login do GDM
+  - Impede que o Relógio do Desktop pisque/oculte durante `_startingUp` quando `skip-overview-on-startup` está ativo
+  - Anima a entrada suave da Dock (`_fluidEntrancePendingDock`) assim que ela termina de montar no `_start()`
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.4-1
 - **Aplicar no GDM direto do Estúdio de Wallpapers (`lib/prefs/wallpapersPage.js`, `prefs.js`):** adiciona botão "Aplicar no GDM" (via `pkexec` com `tema/instalar-tema-gdm.sh`) na seção de Sincronização da página Wallpapers, sem precisar ir à tela de Bloqueio & Login
 - **Entrada fluida direto do GDM para o Desktop (`extension.js`):** aprimora `_installFluidStartup()` + `_runFluidDesktopEntrance()` para fechar a Visão Geral imediatamente caso já tenha começado a abrir no startup, repassar `callback?.()` em `runStartupAnimation` e animar suavemente a entrada da barra superior e da Dock direto na área de trabalho

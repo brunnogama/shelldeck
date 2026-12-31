@@ -142,6 +142,17 @@ export default class PainelTopoExtension extends Extension {
         this._installFluidStartup();
         this._applyStyle();
 
+        // Monta o Relógio do Desktop IMEDIATAMENTE (frame 0, antes dos applets/Dock)
+        // para continuidade visual total com o GDM Seamless Desktop (sem atraso ou "broto" do relógio).
+        if (!this._desktopClock) {
+            try {
+                this._desktopClock = new DesktopClockController(this._settings, this.dir);
+                this._desktopClock.enable();
+            } catch (e) {
+                console.error(`[meny] desktop clock early init: ${e.message}`);
+            }
+        }
+
         // Evita o "pisca" dos ícones padrão e da dock padrão do GNOME no login
         // (usa opacity=0 + height=0 + reactive=false sem .hide() para evitar erros de alocação do dash-label no GNOME 51)
         this._qsContainer = Main.panel.statusArea.quickSettings?.container ?? null;
@@ -178,6 +189,7 @@ export default class PainelTopoExtension extends Extension {
                 }).catch(() => {}));
             }
             if (dockBox) {
+                this._fluidEntrancePendingDock = false;
                 dockBox.set({opacity: 0, translation_y: 34});
                 anims.push(dockBox.easeAsync({
                     opacity: 255,
@@ -185,6 +197,9 @@ export default class PainelTopoExtension extends Extension {
                     duration: 460,
                     mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
                 }).catch(() => {}));
+            } else {
+                // Dock ainda está sendo montada em _start(); anima suavemente assim que nascer
+                this._fluidEntrancePendingDock = true;
             }
         } catch (_e) {}
 
@@ -690,6 +705,17 @@ export default class PainelTopoExtension extends Extension {
             try {
                 this._dock = new ShellDeckDock(this._settings, getPhoneApplet, sendPhoneFiles, () => this._geminiOverlay);
                 this._dock.enable();
+                if (this._fluidEntrancePendingDock && this._dock._box) {
+                    this._fluidEntrancePendingDock = false;
+                    const db = this._dock._box;
+                    db.set({opacity: 0, translation_y: 34});
+                    db.ease({
+                        opacity: 255,
+                        translation_y: 0,
+                        duration: 440,
+                        mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+                    });
+                }
             } catch (e) {
                 console.error(`[meny] dock: ${e.message}`);
             }
@@ -733,11 +759,13 @@ export default class PainelTopoExtension extends Extension {
         } catch (e) {
             console.error(`[meny] setup checker: ${e.message}`);
         }
-        try {
-            this._desktopClock = new DesktopClockController(this._settings, this.dir);
-            this._desktopClock.enable();
-        } catch (e) {
-            console.error(`[meny] desktop clock: ${e.message}`);
+        if (!this._desktopClock) {
+            try {
+                this._desktopClock = new DesktopClockController(this._settings, this.dir);
+                this._desktopClock.enable();
+            } catch (e) {
+                console.error(`[meny] desktop clock: ${e.message}`);
+            }
         }
         try {
             this._hudOsd = new HudOsdController(this._settings);
@@ -1066,8 +1094,11 @@ export default class PainelTopoExtension extends Extension {
 
     disable() {
         this._enabled = false;
+        this._fluidEntrancePendingDock = false;
         this._restoreFluidStartup();
         try { Main.sessionMode.disconnectObject(this); } catch (_e) {}
+        this._desktopClock?.destroy();
+        this._desktopClock = null;
         this._lockScreen?.destroy();
         this._lockScreen = null;
         this._unlockTransition?.destroy();
