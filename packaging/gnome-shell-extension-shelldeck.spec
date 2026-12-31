@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.27.1
+Version:        2.28.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.28.0-1
+- Onda 2 do alinhamento global de UI ao novo Design System (`lib/appFoldersUi.js`, `stylesheet.css`):
+  - Pastas de Apps na Dock: cabeçalho com hairline inferior, botão editar circular `26×26px` (`sd-card-ico-btn`), seletor de perfil convertido para trilho segmentado unificado (`makeSegmentedBar`) e editor/tiles sem bordas duras
+  - Dock Window Previews & Stacks: cabeçalhos com hairline inferior, cards de preview e tiles de Stacks translúcidos contínuos alinhados ao Mini Mission Control e botões `.sd-dl-act` padronizados em `26×26px` circular (preservando hover vermelho em `.sd-dl-del` e `.sd-pin-close-btn`)
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.27.1-1
 - Corrige achados da auditoria da Onda 1 (`lib/windowPillApplet.js`, `stylesheet.css`, `styles/claro.css`):
   - Expande a barra do cabeçalho (`headerWrap` com `x_expand: true`) para que o hairline inferior cubra toda a largura do Mini Mission Control
