@@ -42,6 +42,18 @@ import {
     updateAppFolder,
 } from './lib/appFoldersStore.js';
 import {PROFILES} from './lib/profilesStore.js';
+import {
+    comboRow,
+    escMarkup,
+    mergePages,
+    newGroup,
+    newPage,
+    shortcutRow,
+    spinRow,
+    switchRow,
+} from './lib/prefs/helpers.js';
+import {buildPrefsShell} from './lib/prefs/shell.js';
+import {buildShortcutsOverviewPage} from './lib/prefs/shortcutsPage.js';
 
 const APPLETS = [
     ['logo', 'Menu do logo (sistema e atualizações)', 'Logo do Fedora com atalhos e atualização do sistema; pulsa quando há atualização'],
@@ -80,197 +92,93 @@ const APPLETS = [
     ['session', 'Sessão', 'Bloquear, suspender, reiniciar, desligar e sair'],
 ];
 
-// ---------- helpers de linhas ----------
-// Escapa '&', '<' e '>' pois Adw.PreferencesGroup e Adw.ActionRow interpretam Pango markup
-function escMarkup(s) {
-    return s ? GLib.markup_escape_text(String(s), -1) : '';
-}
-
-function stripAccents(s) {
-    return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
-
-function unescapeMarkup(s) {
-    return String(s || '')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&quot;/g, '"')
-        .replace(/&apos;/g, "'")
-        .replace(/&amp;/g, '&');
-}
-
-function shortcutRow(settings, key, title, subtitle = '', presets = []) {
-    const cur = (settings.get_strv(key)?.[0] || '').trim();
-    const row = new Adw.EntryRow({
-        title: escMarkup(title),
-        text: cur,
-        show_apply_button: true,
-    });
-    if (subtitle)
-        row.set_tooltip_text(subtitle);
-
-    const applyVal = raw => {
-        const val = (raw || '').trim();
-        if (!val) {
-            row.remove_css_class('error');
-            settings.set_strv(key, []);
-            return;
-        }
-        try {
-            const [ok, keyval] = Gtk.accelerator_parse(val);
-            if (!ok || !keyval) {
-                row.add_css_class('error');
-                return;
-            }
-        } catch (_e) {}
-        row.remove_css_class('error');
-        const extras = (settings.get_strv(key) || []).slice(1).filter(x => x && x !== val);
-        settings.set_strv(key, [val, ...extras]);
-    };
-    row.connect('apply', () => applyVal(row.text));
-    row.connect('changed', () => row.remove_css_class('error'));
-
-    if (presets.length) {
-        const menu = new Gio.Menu();
-        const grp = new Gio.SimpleActionGroup();
-        presets.forEach(([accel, label], i) => {
-            const act = new Gio.SimpleAction({name: `p${i}`});
-            act.connect('activate', () => {
-                row.text = accel;
-                applyVal(accel);
-            });
-            grp.add_action(act);
-            menu.append(label, `sc.p${i}`);
-        });
-        row.insert_action_group('sc', grp);
-        const btn = new Gtk.MenuButton({
-            icon_name: 'go-down-symbolic',
-            valign: Gtk.Align.CENTER,
-            menu_model: menu,
-            tooltip_text: 'Escolher atalho pronto',
-        });
-        btn.add_css_class('flat');
-        row.add_suffix(btn);
-    }
-    return row;
-}
-
-function switchRow(settings, key, title, subtitle = '') {
-    const row = new Adw.SwitchRow({title: escMarkup(title), subtitle: escMarkup(subtitle)});
-    settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
-    return row;
-}
-
-function spinRow(settings, key, title, subtitle, lower, upper, step = 1) {
-    const row = new Adw.SpinRow({
-        title: escMarkup(title),
-        subtitle: escMarkup(subtitle),
-        adjustment: new Gtk.Adjustment({lower, upper, step_increment: step}),
-    });
-    settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
-    return row;
-}
-
-function comboRow(settings, key, title, options, subtitle = '') {
-    const row = new Adw.ComboRow({
-        title: escMarkup(title),
-        subtitle: escMarkup(subtitle),
-        model: Gtk.StringList.new(options.map(o => o[1])),
-    });
-    row.selected = Math.max(0, options.findIndex(o => o[0] === settings.get_string(key)));
-    row.connect('notify::selected', () => settings.set_string(key, options[row.selected][0]));
-    return row;
-}
-
-// Reúne os grupos de várias páginas em uma só, com um título por página original.
-function mergePages(pages, title, icon) {
-    const merged = new Adw.PreferencesPage({title, icon_name: icon});
-    const findGroups = (widget, out) => {
-        for (let c = widget.get_first_child(); c; c = c.get_next_sibling()) {
-            if (c instanceof Adw.PreferencesGroup)
-                out.push(c);
-            else
-                findGroups(c, out);
-        }
-        return out;
-    };
-    for (const page of pages) {
-        const groups = findGroups(page, []);
-        if (!groups.length)
-            continue;
-        if (pages.length > 1)
-            merged.add(new Adw.PreferencesGroup({title: escMarkup(`── ${page.title} ──`)}));
-        for (const group of groups) {
-            page.remove(group);
-            merged.add(group);
-        }
-    }
-    return merged;
-}
-
-function newPage(host, title, icon) {
-    const page = new Adw.PreferencesPage({title, icon_name: icon});
-    host.add(page);
-    return page;
-}
-
-function newGroup(page, title, description = '') {
-    const group = new Adw.PreferencesGroup({
-        title: escMarkup(title),
-        description: escMarkup(description),
-    });
-    page.add(group);
-    return group;
-}
-
 export default class ShellDeckPrefs extends ExtensionPreferences {
     async fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        window.set_default_size(1100, 700);
+        window.set_default_size(1160, 740);
         this._window = window;
 
-        // Menu lateral (em vez das abas): uma lista à esquerda e a página à direita.
-        const shell = this._buildShell(window);
+        // Menu lateral redesenhado: busca global com breadcrumbs/highlight,
+        // botões de janela 100% nativos (button-layout), restaurar padrão por página e detector de conflitos.
+        const shell = buildPrefsShell(window, settings);
         const host = {add: page => shell.addPage(page)};
-        // as páginas do Music Pill e do Blur my Shell fazem parte do Meny: entram junto com as demais
         const emb = await this._loadEmbedded(window);
 
-        shell.section = 'Geral';
-        const geral = newPage(host, 'Visão geral', 'preferences-system-symbolic');
-        const dockPage = newPage(host, 'Dock', 'view-grid-symbolic');
-        const sidePanelPage = newPage(host, 'Painel Lateral', 'sidebar-show-right-symbolic');
-        const desktopPage = newPage(host, 'Desktop', 'preferences-desktop-wallpaper-symbolic');
-        if (emb['hotCornersEngine'])
-            shell.addPage(emb['hotCornersEngine']);
-        shell.section = 'Ecossistema';
-        const galaxyHubPage = newPage(host, 'Ecossistema (Hub)', 'starred-symbolic');
-        const galaxyS26Page = newPage(host, 'Smartphone', 'phone-symbolic');
-        const galaxyBudsPage = newPage(host, 'Fones (Buds)', 'audio-headphones-symbolic');
-        const galaxyWatchPage = newPage(host, 'Smartwatch', 'alarm-symbolic');
+        shell.section = 'Início';
+        const geral = newPage(host, 'Visão geral', 'preferences-system-symbolic',
+            'inicio applets barra dinamica recursos comportamento');
+        const shortcutsPage = newPage(host, 'Atalhos & Conflitos', 'preferences-desktop-keyboard-shortcuts-symbolic',
+            'atalhos teclas shortcuts conflito duplicado super ctrl alt');
 
-        shell.section = 'Experiência & UI';
-        const launcherPage = newPage(host, 'Launcher (Super)', 'system-search-symbolic');
-        const windowsPage = newPage(host, 'Janelas & Foco', 'focus-windows-symbolic');
-        const cursorPage = newPage(host, 'Cursor, Radial & Shelf', 'input-keyboard-symbolic');
-        const liveHudPage = newPage(host, 'Ilha Dinâmica & HUD', 'audio-x-generic-symbolic');
-        const smartPrintPage = newPage(host, 'Captura (Print + OCR)', 'camera-photo-symbolic');
-        const clockBriefPage = newPage(host, 'Relógio & Resumo', 'preferences-system-time-symbolic');
-        const wsEnvPage = newPage(host, 'Overview & Workspaces', 'preferences-desktop-wallpaper-symbolic');
-
-        shell.section = 'Temas';
-        const estilo = newPage(host, 'Estilo dos menus', 'applications-graphics-symbolic');
-        const barra = newPage(host, 'Barra', 'preferences-desktop-appearance-symbolic');
-        const notificacoes = newPage(host, 'Notificações', 'preferences-system-notifications-symbolic');
+        shell.section = 'Aparência & Wallpapers';
+        const wallpapersPage = newPage(host, 'Wallpapers', 'preferences-desktop-wallpaper-symbolic',
+            'papel de parede fundo workspace horario galeria online procedural');
+        const clockPage = newPage(host, 'Relógio & Profundidade', 'preferences-system-time-symbolic',
+            'relogio profundidade depth mask editorial ios hyperos desktop');
+        const estilo = newPage(host, 'Estilo & Menus', 'applications-graphics-symbolic',
+            'tema vidro liquid glass claro escuro compacto discreto whitesur');
+        const barra = newPage(host, 'Barra Superior', 'preferences-desktop-appearance-symbolic',
+            'painel topo fundo transparencia espacamento');
         if (emb['blur-my-shell'])
             shell.addPage(emb['blur-my-shell']);
-        const login = newPage(host, 'Bloqueio & Login', 'system-lock-screen-symbolic');
+        const login = newPage(host, 'Bloqueio & Login (GDM)', 'system-lock-screen-symbolic',
+            'lock screen tela bloqueio gdm login senha wallpaper logo');
+
+        shell.section = 'Área de Trabalho';
+        const dockPage = newPage(host, 'Dock', 'view-grid-symbolic',
+            'dock barra inferior icones autohide liquid glass badges');
+        const dockFoldersPage = newPage(host, 'Pastas & Stacks da Dock', 'folder-symbolic',
+            'pastas contexto stacks downloads aplicativos agrupados');
+        const sidePanelPage = newPage(host, 'Painel Lateral', 'sidebar-show-right-symbolic',
+            'gaveta deepin lateral direita notas tarefas');
+        const desktopPage = newPage(host, 'Widgets do Desktop', 'view-app-grid-symbolic',
+            'widgets cards area de trabalho desktop');
+        const wsEnvPage = newPage(host, 'Overview & Workspaces', 'preferences-desktop-workspaces-symbolic',
+            'overview app grid aplicativos ocultos areas de trabalho nomes icones');
+        if (emb['hotCornersEngine'])
+            shell.addPage(emb['hotCornersEngine']);
+
+        shell.section = 'Janelas & Produtividade';
+        const windowsPage = newPage(host, 'Alternador & Janelas', 'focus-windows-symbolic',
+            'alt tab vidro transicoes animacao snap zones ultrawide edge stash sessao');
+        const focusPage = newPage(host, 'Foco & Privacidade', 'night-light-symbolic',
+            'focus cinema hazeover sempre no topo pip scratchpad compartilhamento tela');
+        const cursorPage = newPage(host, 'Cursor, Radial & Shelf', 'input-keyboard-symbolic',
+            'cursor keycaster holofote laser menu radial drop shelf prateleira');
+        const launcherPage = newPage(host, 'Launcher & Snippets', 'system-search-symbolic',
+            'spotlight command palette paleta comandos snippets super k');
+        const smartPrintPage = newPage(host, 'Captura (Print + OCR)', 'camera-photo-symbolic',
+            'screenshot print captura tela ocr texto fixar gemini');
+        const briefPage = newPage(host, 'Resumo do Dia', 'weather-clear-symbolic',
+            'morning brief saudacao resumo diario');
+
+        shell.section = 'Comunicação & Mídia';
+        const notificacoes = newPage(host, 'Notificações', 'preferences-system-notifications-symbolic',
+            'central avisos otp 2fa quick reply privacidade sino dnd snooze');
+        const liveHudPage = newPage(host, 'Ilha Dinâmica, HUD & Áudio', 'audio-x-generic-symbolic',
+            'live pill ilha dinamica osd hud audio deck mixer microfone ambient edge glow');
+        const rulesPage = newPage(host, 'Automações (Rules)', 'emblem-system-symbolic',
+            'regras rules automacao reuniao foco ultrawide bateria');
+
+        shell.section = 'Ecossistema Mobile';
+        const galaxyHubPage = newPage(host, 'Hub (Conexão)', 'starred-symbolic',
+            'ecossistema pixel galaxy gsconnect kde connect home assistant');
+        const galaxyS26Page = newPage(host, 'Smartphone', 'phone-symbolic',
+            'dex desktop scrcpy webcam 4k galeria quick share multi control hotspot');
+        const galaxyBudsPage = newPage(host, 'Fones (Buds)', 'audio-headphones-symbolic',
+            'buds anc transparencia equalizador fones bluetooth');
+        const galaxyWatchPage = newPage(host, 'Smartwatch', 'alarm-symbolic',
+            'watch relogio passos sono bpm proximidade ble bloqueio');
 
         shell.section = 'Sistema';
-        const sync = newPage(host, 'Sincronização', 'emblem-synchronizing-symbolic');
-        const sistema = newPage(host, 'Sistema', 'computer-symbolic');
+        const sync = newPage(host, 'Sincronização', 'emblem-synchronizing-symbolic',
+            'notas area de transferencia clipboard sync pasta');
+        const sistema = newPage(host, 'Sistema & Sessão', 'computer-symbolic',
+            'cafeina sentinela saude atualizacoes logo barra tarefas monitor containers');
 
         this._buildGeral(geral, settings);
-        this._buildDock(dockPage, settings);
+        buildShortcutsOverviewPage(shortcutsPage, shell);
+        this._buildDock(dockPage, dockFoldersPage, settings);
         this._buildSidePanel(sidePanelPage, settings);
         this._buildDesktopWidgets(desktopPage, settings);
         this._buildGalaxyHub(galaxyHubPage, settings);
@@ -278,12 +186,12 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         this._buildGalaxyBuds(galaxyBudsPage, settings);
         this._buildGalaxyWatch(galaxyWatchPage, settings);
         this._buildLauncher(launcherPage, settings);
-        this._buildWindowsFocus(windowsPage, settings);
+        this._buildWindowsFocus(windowsPage, focusPage, settings);
         this._buildCursorRadialShelf(cursorPage, settings);
-        this._buildLiveHud(liveHudPage, settings);
+        this._buildLiveHud(liveHudPage, rulesPage, settings);
         this._buildSmartPrint(smartPrintPage, settings);
-        this._buildClockBrief(clockBriefPage, settings);
-        this._buildWorkspaceEnv(wsEnvPage, settings);
+        this._buildClockBrief(clockPage, briefPage, settings);
+        this._buildWorkspaceEnv(wsEnvPage, wallpapersPage, settings);
         this._buildEstilo(estilo, settings);
         this._buildBarra(barra, settings);
         this._buildNotificacoes(notificacoes, settings);
@@ -298,370 +206,6 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         window.search_enabled = false;
         shell.buildSearchIndex();
         shell.selectFirst();
-    }
-
-    /**
-     * Troca o conteúdo da janela por um painel dividido: menu lateral à
-     * esquerda (com busca global e agrupado por seção) e as páginas à direita,
-     * com botão explícito para maximizar/restaurar a janela.
-     */
-    _buildShell(window) {
-        const stack = new Gtk.Stack({transition_type: Gtk.StackTransitionType.CROSSFADE, hexpand: true, vexpand: true});
-        const title = new Adw.WindowTitle({title: '', subtitle: ''});
-        const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.SINGLE});
-        list.add_css_class('navigation-sidebar');
-
-        const searchList = new Gtk.ListBox({
-            selection_mode: Gtk.SelectionMode.SINGLE,
-            activate_on_single_click: true,
-        });
-        searchList.add_css_class('navigation-sidebar');
-
-        const appletsList = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.SINGLE});
-        appletsList.add_css_class('navigation-sidebar');
-
-        const appletsBackBtn = new Gtk.Button({
-            halign: Gtk.Align.START,
-            margin_start: 8,
-            margin_end: 8,
-            margin_top: 4,
-            margin_bottom: 4,
-        });
-        appletsBackBtn.add_css_class('flat');
-        const backBox = new Gtk.Box({spacing: 6});
-        backBox.append(new Gtk.Image({icon_name: 'go-previous-symbolic'}));
-        backBox.append(new Gtk.Label({label: 'Voltar · Applets'}));
-        appletsBackBtn.set_child(backBox);
-
-        const appletsPane = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, vexpand: true});
-        appletsPane.append(appletsBackBtn);
-        appletsPane.append(new Gtk.Separator({orientation: Gtk.Orientation.HORIZONTAL}));
-        appletsPane.append(new Gtk.ScrolledWindow({
-            hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true, child: appletsList,
-        }));
-
-        const sideStack = new Gtk.Stack({transition_type: Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, vexpand: true});
-        sideStack.add_named(new Gtk.ScrolledWindow({
-            hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true, child: list,
-        }), 'nav');
-        sideStack.add_named(appletsPane, 'applets');
-        sideStack.add_named(new Gtk.ScrolledWindow({
-            hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true, child: searchList,
-        }), 'search');
-
-        appletsBackBtn.connect('clicked', () => {
-            sideStack.set_visible_child_name('nav');
-        });
-
-        const searchEntry = new Gtk.SearchEntry({
-            placeholder_text: 'Buscar configuração…',
-            hexpand: true,
-            margin_start: 10,
-            margin_end: 10,
-            margin_top: 4,
-            margin_bottom: 6,
-        });
-
-        const sideHeader = new Adw.HeaderBar();
-        sideHeader.set_title_widget(new Adw.WindowTitle({title: 'ShellDeck', subtitle: 'Configurações'}));
-        const sideView = new Adw.ToolbarView();
-        sideView.add_top_bar(sideHeader);
-        sideView.add_top_bar(searchEntry);
-        sideView.set_content(sideStack);
-
-        const contentHeader = new Adw.HeaderBar();
-        contentHeader.set_title_widget(title);
-        // Botão explícito de Maximizar / Restaurar (funciona mesmo quando button-layout oculta maximize)
-        const maxBtn = new Gtk.Button({
-            icon_name: window.is_maximized() ? 'window-restore-symbolic' : 'window-maximize-symbolic',
-            tooltip_text: 'Maximizar / Restaurar janela',
-            valign: Gtk.Align.CENTER,
-        });
-        maxBtn.add_css_class('flat');
-        maxBtn.connect('clicked', () => {
-            if (window.is_maximized())
-                window.unmaximize();
-            else
-                window.maximize();
-        });
-        const maxSig = window.connect('notify::maximized', () => {
-            maxBtn.icon_name = window.is_maximized() ? 'window-restore-symbolic' : 'window-maximize-symbolic';
-        });
-        window.connect('destroy', () => {
-            try { window.disconnect(maxSig); } catch (_e) {}
-        });
-        contentHeader.pack_end(maxBtn);
-
-        const contentView = new Adw.ToolbarView();
-        contentView.add_top_bar(contentHeader);
-        contentView.set_content(stack);
-
-        const split = new Adw.NavigationSplitView({
-            min_sidebar_width: 240, max_sidebar_width: 310, sidebar_width_fraction: 0.27,
-            sidebar: new Adw.NavigationPage({title: 'ShellDeck', child: sideView}),
-            content: new Adw.NavigationPage({title: 'Configurações', child: contentView}),
-        });
-
-        // Atalho Ctrl+F na janela foca a busca de configurações
-        const keyCtl = new Gtk.EventControllerKey();
-        keyCtl.connect('key-pressed', (_c, keyval, _kc, state) => {
-            if ((state & Gdk.ModifierType.CONTROL_MASK) !== 0 &&
-                (keyval === Gdk.KEY_f || keyval === Gdk.KEY_F)) {
-                searchEntry.grab_focus();
-                return true;
-            }
-            return false;
-        });
-        window.add_controller(keyCtl);
-
-        list.set_header_func((row, before) => {
-            if (!before || before._section !== row._section) {
-                const label = new Gtk.Label({label: row._section, xalign: 0});
-                label.add_css_class('heading');
-                label.add_css_class('dim-label');
-                label.set_margin_top(row._section === this._firstSection ? 6 : 14);
-                label.set_margin_bottom(4);
-                label.set_margin_start(12);
-                row.set_header(label);
-            } else {
-                row.set_header(null);
-            }
-        });
-
-        let count = 0;
-        const rows = [];
-        const pageMeta = [];
-        let searchIndex = [];
-
-        const collectWidgets = (widget, pageInfo, groupTitle = '') => {
-            if (!widget) return;
-            if (widget instanceof Adw.PreferencesGroup) {
-                const gt = unescapeMarkup(widget.title || '');
-                const gd = unescapeMarkup(widget.description || '');
-                if (gt) {
-                    searchIndex.push({
-                        ...pageInfo,
-                        title: gt,
-                        sub: gd || `${pageInfo.section} · ${pageInfo.title}`,
-                        hay: stripAccents(`${gt} ${gd} ${pageInfo.title} ${pageInfo.section}`),
-                        widget,
-                    });
-                }
-                for (let c = widget.get_first_child(); c; c = c.get_next_sibling())
-                    collectWidgets(c, pageInfo, gt);
-                return;
-            }
-            if (widget instanceof Adw.PreferencesRow) {
-                const rt = unescapeMarkup(widget.title || '');
-                const rs = typeof widget.subtitle === 'string' ? unescapeMarkup(widget.subtitle) : '';
-                if (rt) {
-                    searchIndex.push({
-                        ...pageInfo,
-                        title: rt,
-                        sub: rs || (groupTitle ? `${pageInfo.title} · ${groupTitle}` : `${pageInfo.section} · ${pageInfo.title}`),
-                        hay: stripAccents(`${rt} ${rs} ${groupTitle} ${pageInfo.title} ${pageInfo.section}`),
-                        widget,
-                    });
-                }
-            }
-            for (let c = widget.get_first_child?.(); c; c = c.get_next_sibling?.())
-                collectWidgets(c, pageInfo, groupTitle);
-        };
-
-        const openPageByRow = (navRow, focusWidget = null) => {
-            if (!navRow) return;
-            if (navRow._isAppletRow) {
-                sideStack.set_visible_child_name('applets');
-                appletsList.select_row(navRow);
-            } else {
-                sideStack.set_visible_child_name('nav');
-                list.select_row(navRow);
-            }
-            stack.set_visible_child_name(navRow._name);
-            title.title = navRow._title;
-            title.subtitle = navRow._section;
-            split.show_content = true;
-            if (focusWidget) {
-                GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
-                    try { focusWidget.grab_focus(); } catch (_e) {}
-                    return GLib.SOURCE_REMOVE;
-                });
-            }
-        };
-
-        const updateSearch = () => {
-            const raw = searchEntry.text.trim();
-            if (!raw) {
-                sideStack.set_visible_child_name('nav');
-                return;
-            }
-            sideStack.set_visible_child_name('search');
-            let child;
-            while ((child = searchList.get_first_child()))
-                searchList.remove(child);
-
-            const terms = stripAccents(raw).split(/\s+/).filter(Boolean);
-            const matches = searchIndex.filter(it => terms.every(t => it.hay.includes(t))).slice(0, 40);
-
-            if (!matches.length) {
-                const empty = new Gtk.Label({
-                    label: 'Nenhuma configuração encontrada',
-                    margin_top: 18,
-                    margin_bottom: 18,
-                    margin_start: 12,
-                    margin_end: 12,
-                });
-                empty.add_css_class('dim-label');
-                searchList.append(new Gtk.ListBoxRow({activatable: false, selectable: false, child: empty}));
-                return;
-            }
-
-            for (const m of matches) {
-                const box = new Gtk.Box({
-                    orientation: Gtk.Orientation.VERTICAL,
-                    spacing: 2,
-                    margin_top: 6,
-                    margin_bottom: 6,
-                    margin_start: 10,
-                    margin_end: 10,
-                });
-                const tLbl = new Gtk.Label({label: m.title, xalign: 0, ellipsize: 3});
-                tLbl.add_css_class('heading');
-                const sLbl = new Gtk.Label({label: `${m.section} → ${m.pageTitle}`, xalign: 0, ellipsize: 3});
-                sLbl.add_css_class('caption');
-                sLbl.add_css_class('dim-label');
-                box.append(tLbl);
-                box.append(sLbl);
-                const r = new Gtk.ListBoxRow({child: box});
-                r._match = m;
-                searchList.append(r);
-            }
-        };
-
-        searchEntry.connect('search-changed', updateSearch);
-        searchEntry.connect('stop-search', () => { searchEntry.text = ''; });
-        searchList.connect('row-activated', (_l, row) => {
-            if (!row?._match) return;
-            openPageByRow(row._match.navRow, row._match.widget);
-        });
-
-        const appletRows = [];
-        let appletsEntryRow = null;
-        let appletsCountLbl = null;
-
-        const ensureAppletsEntry = () => {
-            if (appletsEntryRow)
-                return;
-            const box = new Gtk.Box({spacing: 10, margin_top: 8, margin_bottom: 8, margin_start: 8, margin_end: 8});
-            box.append(new Gtk.Image({icon_name: 'view-grid-symbolic'}));
-            box.append(new Gtk.Label({label: 'Applets', xalign: 0, hexpand: true, ellipsize: 3}));
-            appletsCountLbl = new Gtk.Label({label: '0', xalign: 1});
-            appletsCountLbl.add_css_class('caption');
-            appletsCountLbl.add_css_class('dim-label');
-            box.append(appletsCountLbl);
-            box.append(new Gtk.Image({icon_name: 'go-next-symbolic'}));
-            appletsEntryRow = new Gtk.ListBoxRow({child: box, selectable: false});
-            appletsEntryRow._section = 'Applets';
-            appletsEntryRow._isAppletsLauncher = true;
-            list.append(appletsEntryRow);
-        };
-
-        const shell = {
-            section: 'ShellDeck',
-            addPage: page => {
-                // remove o símbolo de origem ("♪ ", "⧉ ") do título: a seção já identifica
-                const clean = (page.title ?? '').replace(/^[♪⧉]\s*/, '') || 'Página';
-                const name = `p${count++}`;
-                stack.add_named(page, name);
-
-                const box = new Gtk.Box({spacing: 10, margin_top: 8, margin_bottom: 8, margin_start: 8, margin_end: 8});
-                box.append(new Gtk.Image({icon_name: page.icon_name || 'preferences-system-symbolic'}));
-                box.append(new Gtk.Label({label: clean, xalign: 0, hexpand: true, ellipsize: 3}));
-                const row = new Gtk.ListBoxRow({child: box});
-                row._section = shell.section;
-                row._name = name;
-                row._title = clean;
-                this._firstSection ??= shell.section;
-                list.append(row);
-                rows.push(row);
-                pageMeta.push({page, navRow: row, pageTitle: clean, title: clean, section: shell.section});
-            },
-            addAppletPage: page => {
-                ensureAppletsEntry();
-                const clean = (page.title ?? '').replace(/^[♪⧉]\s*/, '') || 'Applet';
-                const name = `p${count++}`;
-                stack.add_named(page, name);
-
-                const box = new Gtk.Box({spacing: 10, margin_top: 7, margin_bottom: 7, margin_start: 8, margin_end: 8});
-                box.append(new Gtk.Image({icon_name: page.icon_name || 'view-grid-symbolic'}));
-                box.append(new Gtk.Label({label: clean, xalign: 0, hexpand: true, ellipsize: 3}));
-                const row = new Gtk.ListBoxRow({child: box});
-                row._section = 'Applets';
-                row._name = name;
-                row._title = clean;
-                row._isAppletRow = true;
-                appletsList.append(row);
-                appletRows.push(row);
-                if (appletsCountLbl)
-                    appletsCountLbl.label = String(appletRows.length);
-                pageMeta.push({page, navRow: row, pageTitle: clean, title: clean, section: 'Applets'});
-            },
-            buildSearchIndex: () => {
-                searchIndex = [];
-                for (const pm of pageMeta) {
-                    searchIndex.push({
-                        ...pm,
-                        sub: pm.section,
-                        hay: stripAccents(`${pm.pageTitle} ${pm.section}`),
-                        widget: null,
-                    });
-                    collectWidgets(pm.page, pm);
-                }
-            },
-            selectFirst: () => {
-                if (rows[0])
-                    list.select_row(rows[0]);
-            },
-        };
-
-        list.connect('row-activated', (_l, row) => {
-            if (row?._isAppletsLauncher) {
-                sideStack.set_visible_child_name('applets');
-                if (appletRows[0] && !appletsList.get_selected_row())
-                    appletsList.select_row(appletRows[0]);
-            }
-        });
-
-        list.connect('row-selected', (_l, row) => {
-            if (!row || row._isAppletsLauncher)
-                return;
-            appletsList.unselect_all();
-            stack.set_visible_child_name(row._name);
-            title.title = row._title;
-            title.subtitle = row._section;
-            split.show_content = true;
-        });
-
-        appletsList.connect('row-selected', (_l, row) => {
-            if (!row)
-                return;
-            list.unselect_all();
-            stack.set_visible_child_name(row._name);
-            title.title = row._title;
-            title.subtitle = row._section;
-            split.show_content = true;
-        });
-
-        try {
-            window.set_content(split);
-        } catch (e) {
-            console.error(`[meny] menu lateral indisponível, usando abas: ${e.message}`);
-            shell.addPage = page => window.add(page);
-            shell.addAppletPage = page => window.add(page);
-            shell.buildSearchIndex = () => {};
-            shell.selectFirst = () => {};
-        }
-        return shell;
     }
 
     // ---------------- Geral ----------------
@@ -996,7 +540,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
     }
 
     // ---------------- Dock ----------------
-    _buildDock(page, settings) {
+    _buildDock(page, foldersPage, settings) {
         const g1 = newGroup(page, 'Dock nativa do ShellDeck',
             'Dock flutuante no padrão gnome-blur com Intellihide, prévia de janelas, ampliação magnética e ilhas separadas.');
         g1.add(switchRow(settings, 'dock-enabled', 'Ativar Dock nativa',
@@ -1054,7 +598,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Cada área (Pessoal, Estudo, Trabalho) mantém seus próprios apps fixados e janelas abertas'));
 
         // ── Pastas de Apps / Pastas de Contexto ──
-        const gAppFolders = newGroup(page, 'Pastas de Apps (Pastas de Contexto)',
+        const gAppFolders = newGroup(foldersPage, 'Pastas de Apps (Pastas de Contexto)',
             'Agrupe aplicativos em pastas estilo iOS/iPadOS na Dock. Cada pasta pode ser vinculada a um perfil (Pessoal, Estudo, Trabalho) para trocar Tarefas/Notas e focar/isolar apps sem precisar de 3 áreas de trabalho.');
 
         const folderToolbarRow = new Adw.ActionRow({
@@ -1343,7 +887,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         };
         rebuildAppFolderList();
         const sigAppFoldersId = settings.connect('changed::dock-app-folders', rebuildAppFolderList);
-        page.connect('destroy', () => settings.disconnect(sigAppFoldersId));
+        foldersPage.connect('destroy', () => settings.disconnect(sigAppFoldersId));
 
         const g2 = newGroup(page, 'Applets da Dock',
             'Escolha quais itens extras aparecem integrados na Dock. Role o mouse sobre um app para alternar janelas ou sobre a dock para trocar de área.');
@@ -1363,7 +907,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Contador ao vivo, esvaziar no clique direito e arrastar arquivos para excluir'));
 
         // Stacks de pastas personalizados
-        const gStacks = newGroup(page, 'Stacks de pastas personalizados',
+        const gStacks = newGroup(foldersPage, 'Stacks de pastas personalizados',
             'Fixe pastas favoritas (Documentos, Projetos, Imagens…) na dock e personalize o ícone de cada Stack (também disponível no clique direito sobre a Stack).');
         const expandHome = p => {
             if (!p) return '';
@@ -1482,7 +1026,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         rebuildStackList();
         const sigStacksId = settings.connect('changed::dock-custom-stacks', rebuildStackList);
         const sigIconsId = settings.connect('changed::dock-stack-icons', rebuildStackList);
-        page.connect('destroy', () => {
+        foldersPage.connect('destroy', () => {
             settings.disconnect(sigStacksId);
             settings.disconnect(sigIconsId);
         });
@@ -3307,7 +2851,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
     }
 
     // ── Experiência & UI Avançada ───────────────────────────────────────────
-    _buildLiveHud(page, settings) {
+    _buildLiveHud(page, rulesPage, settings) {
         const gPill = newGroup(page, 'Ilha Dinâmica no Topo ("Live Pill")',
             'Pílula central em vidro fosco que só aparece quando algo está acontecendo ao vivo (mídia, Pomodoro, downloads, reuniões ou Ecossistema Mobile).');
         gPill.add(switchRow(settings, 'live-pill-enabled', 'Ativar Ilha Dinâmica',
@@ -3344,7 +2888,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['<Super><Shift>a', 'Super + Shift + A'],
         ]));
 
-        const gRules = newGroup(page, 'ShellDeck Rules — Automações Contextuais',
+        const gRules = newGroup(rulesPage, 'ShellDeck Rules — Automações Contextuais',
             'Regras leves "SE → ENTÃO" orientadas a eventos que adaptam mídia, Não Perturbe, foco, layout ultrawide e energia automaticamente.');
         gRules.add(switchRow(settings, 'rules-engine-enabled', 'Ativar motor de automações contextuais'));
         const rMeet = switchRow(settings, 'rules-meeting-auto', 'Modo Reunião automático (Meet, Zoom, Teams, Jitsi)',
@@ -3577,7 +3121,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
     }
 
     // ── Janelas & Foco (Alt+Tab, Scratchpad, Pin/PiP, Focus Dim, Snap, Sessão) ──
-    _buildWindowsFocus(page, settings) {
+    _buildWindowsFocus(page, focusPage, settings) {
         const gSw = newGroup(page, 'Alt+Tab Moderno em Vidro com Prévia ao Vivo',
             'Substitui o Alt+Tab padrão por cartões Control Center Glass com miniaturas ao vivo, filtro (/), fechar (W), minimizar (M) e fixar no topo (T).');
         gSw.add(switchRow(settings, 'alt-tab-enabled', 'Ativar Alt+Tab em vidro ao vivo'));
@@ -3586,7 +3130,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gSw.add(switchRow(settings, 'window-deck-hot-corner', 'Deck de Janelas no canto inferior esquerdo (estilo iOS/Android)',
             'Encostar o cursor no canto inferior esquerdo abre um carrossel em vidro fosco com as janelas abertas, scroll horizontal e clique do meio para fechar'));
 
-        const gScr = newGroup(page, 'App Scratchpad / Gaveta Quake-Style',
+        const gScr = newGroup(focusPage, 'App Scratchpad / Gaveta Quake-Style',
             'Pressione o atalho em qualquer área de trabalho para deslizar seu aplicativo escolhido por cima da tela; pressione novamente para recolher e voltar o foco.');
         gScr.add(switchRow(settings, 'scratchpad-enabled', 'Ativar gaveta Scratchpad'));
 
@@ -3665,7 +3209,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gScr.add(spinRow(settings, 'scratchpad-width-pct', 'Largura da gaveta (%)', '', 35, 95, 2));
         gScr.add(spinRow(settings, 'scratchpad-height-pct', 'Altura da gaveta (%)', '', 35, 90, 2));
 
-        const gPin = newGroup(page, 'Sempre no Topo & Recortar PiP ao Vivo',
+        const gPin = newGroup(focusPage, 'Sempre no Topo & Recortar PiP ao Vivo',
             'Fixe qualquer janela sempre acima das outras com borda ciano ou recorte uma região de janela em uma mini janela PiP ao vivo.');
         gPin.add(switchRow(settings, 'window-pin-enabled', 'Ativar Sempre no Topo e PiP de Região'));
         gPin.add(shortcutRow(settings, 'window-pin-shortcut', 'Atalho: Fixar / Desfixar janela no topo', '', [
@@ -3678,7 +3222,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             ['<Super><Shift>p', 'Super + Shift + P'],
         ]));
 
-        const gDim = newGroup(page, 'Focus Cinema ("HazeOver" + Borda Luminosa)',
+        const gDim = newGroup(focusPage, 'Focus Cinema ("HazeOver" + Borda Luminosa)',
             'Escurece e dessatura suavemente janelas em segundo plano, aplica véu em monitores secundários e destaca a janela ativa com uma borda luminosa adaptativa.');
         gDim.add(switchRow(settings, 'ws-dim-inactive', 'Ativar Focus Cinema agora'));
         gDim.add(shortcutRow(settings, 'ws-dim-shortcut', 'Atalho para ligar/desligar Focus Cinema', '', [
@@ -3810,7 +3354,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gSess.add(switchRow(settings, 'session-restore-enabled', 'Reabrir janelas ao deslogar ou reiniciar',
             'Você também pode salvar ou restaurar manualmente no menu de Sessão da barra superior'));
 
-        const gShare = newGroup(page, 'Modo Compartilhamento de Tela Automático',
+        const gShare = newGroup(focusPage, 'Modo Compartilhamento de Tela Automático',
             'Detecta apresentações/gravações (Meet, Zoom, OBS, Screencast) e protege sua privacidade automaticamente.');
         gShare.add(switchRow(settings, 'screenshare-privacy-enabled', 'Ativar privacidade automática ao compartilhar tela',
             'Liga a máscara de notificações e oculta badges de WhatsApp/E-mail enquanto compartilha, restaurando ao terminar'));
@@ -3883,7 +3427,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         ]));
     }
 
-    _buildClockBrief(page, settings) {
+    _buildClockBrief(page, briefPage, settings) {
         const gClk = newGroup(page, 'Relógio Profundidade (iOS / Xiaomi) & Editorial',
             'Integrado ao desktop abaixo das janelas normais (arraste para mover e dê duplo clique para restaurar). ' +
             'As opções da Tela de Bloqueio (Super+L) ficam na seção Temas → Bloqueio & Login.');
@@ -3951,7 +3495,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gClk.add(switchRow(settings, 'desktop-clock-dim-windows', 'Esmaecer quando houver janelas abertas',
             'Reduz suavemente a opacidade para manter o foco sem distrações'));
 
-        const gBrief = newGroup(page, 'Cartão "Resumo do Dia" (Morning Brief)',
+        const gBrief = newGroup(briefPage, 'Cartão "Resumo do Dia" (Morning Brief)',
             'Saudação editorial no primeiro uso do dia com Clima, Tarefas, Prazos e Baterias do ecossistema mobile.');
         gBrief.add(switchRow(settings, 'morning-brief-enabled', 'Exibir automaticamente no primeiro uso diário',
             'Também pode ser aberto a qualquer momento pelo Super+K ou Menu Radial'));
@@ -3979,7 +3523,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gBrief.add(resetRow);
     }
 
-    _buildWorkspaceEnv(page, settings) {
+    _buildWorkspaceEnv(page, wallpapersPage, settings) {
         const gOv = newGroup(page, 'Visão Geral (Overview) & Miniaturas',
             'Substitui nativamente a extensão GNOME 4x/5x UI Improvements com suporte às miniaturas arredondadas e wallpapers por área de trabalho.');
 
@@ -4124,7 +3668,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         // Nome e ícone simbólico de cada área de trabalho diretamente na aba de Áreas de Trabalho
         this._addWorkspaceNamingGroup(page, settings);
 
-        const gWp = newGroup(page, 'Papel de Parede por Área de Trabalho',
+        const gWp = newGroup(wallpapersPage, 'Papel de Parede por Área de Trabalho',
             'Substitui nativamente a extensão Customised Workspaces. Áreas sem imagem definida mantêm o papel de parede padrão do GNOME.');
         gWp.add(switchRow(settings, 'ws-wallpaper-enabled', 'Ativar papel de parede por área de trabalho'));
 

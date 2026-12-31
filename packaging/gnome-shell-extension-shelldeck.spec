@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.32.5
+Version:        2.33.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,14 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.33.0-1
+- **Onda 1 — Redesenho completo das Configurações (`prefs.js`, `lib/prefs/shell.js`, `lib/prefs/helpers.js`, `lib/prefs/shortcutsPage.js`):**
+  - Corrige os botões da janela de Configurações removendo o botão manual de maximizar e sincronizando `decoration-layout` dinamicamente com `org.gnome.desktop.wm.preferences -> button-layout` (respeitando exatamente Minimizar e Fechar como no resto do sistema)
+  - Modulariza a base de Preferências em `lib/prefs/` e reorganiza a sidebar em seções mais granulares (separando Wallpapers, Relógio & Profundidade, Pastas & Stacks da Dock, Alternador & Janelas, Foco & Privacidade, Resumo do Dia e Automações/Rules)
+  - Busca global turbinada (`Ctrl+F` + `Enter`) com ranking por relevância, sinônimos/keywords, breadcrumbs completos, scroll automático e destaque visual (`.sd-search-hit`) no item encontrado, além de filtro rápido no submenu de Applets
+  - Botão **Restaurar padrão** por página com confirmação (`Adw.AlertDialog`) e indicador discreto de páginas com opções personalizadas
+  - Nova página **Atalhos & Conflitos** + detector automático em tempo real que sinaliza atalhos duplicados entre recursos do ShellDeck com navegação em 1 clique
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.5-1
 - Aumenta o respiro vertical nos cartões da lista de Wi-Fi (`.sd-wifi-list .sd-cc-row` com `padding: 10px 11px` e `.sd-wifi-list .sd-cc-sub` com `padding-top: 2px`) para a legenda ("Conectada", "Protegida", "Aberta") não ficar imprensada na borda
 
