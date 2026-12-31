@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.12
+Version:        2.37.13
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,16 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.13-1
+- **Menu de contexto do desktop (`lib/wallpaperEngine.js`):**
+  - Remove o ícone do item "Alterar plano de fundo…" (`PopupMenuItem`) para manter o padrão visual nativo do GNOME
+  - Mantém o primeiro item nativo de plano de fundo oculto via `notify::visible` e `open-state-changed` (inclusive após lock/unlock), restaurando `Main.sessionMode.allowSettings` e desconectando sinais/menus destruídos no `disable()`
+- **Overview & Workspaces (`lib/appGridEnhancer.js`, `stylesheet.css`):**
+  - Oculta o overlay das pílulas de workspaces durante `window-drag-*` e `item-drag-*` e torna as pílulas `St.Bin` não-reativas, desbloqueando o arraste de janelas e apps para as miniaturas de workspaces no Overview
+- **Blur e estabilidade (`lib/blur.js`, `lib/notificationCenter.js`, `lib/desktopWidgets.js`, `lib/shortcutCheatSheet.js`, `lib/updateDialog.js`, `lib/appletManager.js`, `lib/embedded.js`):**
+  - Reescreve a geometria de faixas/cantos do `RoundedBlur` acompanhando o `border-radius` CSS (HiDPI) e respeitando o perfil de hardware em `maxBands`
+  - Reaproveita blur dos cards na Central de Notificações, sincroniza o diálogo de atualização e mantém o brilho dos widgets de desktop acima do fundo após arraste
+  - Protege parsing de `layout` não-objeto em `appletManager` e desfaz `enable()` parcial / restaura bandeja e Music Pill após desbloqueio em `embedded`
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.12-1
 - **LAN Drop (`lib/shelldeck_drop.py`):**
   - Corrige regressão da v2.37.10 registrando `daemon.active[tid]` sob `daemon.lock` também no caminho de auto-aceite / par confiável (restaurando progresso e velocidade no applet)

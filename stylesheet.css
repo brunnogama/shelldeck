@@ -5785,11 +5785,6 @@
   font-weight: 600;
   transition-duration: 140ms;
 }
-.sd-ag-ws-pill:hover {
-  background-color: rgba(34, 38, 50, 0.82);
-  border-color: rgba(255, 255, 255, 0.32);
-  color: #ffffff;
-}
 .sd-ag-ws-pill-active {
   background-color: rgba(100, 210, 255, 0.24);
   border-color: rgba(120, 220, 255, 0.72);
@@ -6945,10 +6940,6 @@
     background-color: rgba(20, 22, 28, 0.56);
     border: none;
     color: rgba(255, 255, 255, 0.78);
-}
-.sd-ag-ws-pill:hover {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
 }
 .sd-ag-ws-pill-active {
     background-color: rgba(255, 255, 255, 0.20);
