@@ -1,6 +1,15 @@
 {
-  "current": "2.19.2",
+  "current": "2.19.3",
   "releases": [
+    {
+      "version": "2.19.3",
+      "date": "2026-12-30",
+      "title": "Ajuste fino no Drag-and-Drop de Favoritos na Dock",
+      "added": [],
+      "fixed": [
+        "Corrige soltar um app no fim da fila da Dock (flag explícita `atEnd`) e soltar um ícone sobre a própria metade esquerda (`beforeAppId === appId`), mantendo a posição original sem deslocamentos."
+      ]
+    },
     {
       "version": "2.19.2",
       "date": "2026-12-30",

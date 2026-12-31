@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.19.2
+Version:        2.19.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.19.3-1
+- Corrige soltura no fim da fila (`atEnd`) e soltura sobre o próprio ícone (`beforeAppId === appId`) em `_computePinSlot` / `_pinAppAtPos` no `lib/dock.js`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.19.2-1
 - Mapeia posição de drop na Dock por `beforeAppId` em `_computePinSlot` / `_pinAppAtPos` e remove o app da pasta ao soltá-lo diretamente na barra solta
 - Acumula janelas isoladas em `lib/appFoldersUi.js`, limpa referências em `destroy()` (`clearIsolatedWindows`), evita minimizar a área atual quando o grupo só existe em outra área, atualiza destaque em `active-workspace-changed` e limpa debounce no `destroy` do diálogo em `prefs.js`
