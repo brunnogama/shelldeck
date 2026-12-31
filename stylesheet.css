@@ -2740,6 +2740,8 @@
     background-color: rgba(255, 255, 255, 0.14);
 }
 .sd-notif-panel {
+    width: 24em;
+    max-width: 24em;
     spacing: 6px;
     padding: 4px 2px;
 }
@@ -6051,6 +6053,8 @@
     font-weight: 600;
     color: rgba(255, 255, 255, 0.92);
     background-color: rgba(255, 255, 255, 0.09);
+    background-gradient-direction: none;
+    box-shadow: none;
     border: 1px solid rgba(255, 255, 255, 0.08);
     transition-duration: 120ms;
 }
@@ -7445,7 +7449,7 @@
 }
 .sd-notif-cat-pill {
     font-size: 11px;
-    padding: 3px 6px;
+    padding: 3px 4px;
     border-radius: 99px;
     background-color: rgba(255, 255, 255, 0.06);
     color: rgba(255, 255, 255, 0.78);

@@ -1,6 +1,32 @@
 {
-  "current": "2.25.6",
+  "current": "2.37.9",
   "releases": [
+    {
+      "version": "2.37.9",
+      "date": "2026-12-31",
+      "title": "UI do Histórico de Notificações, Galeria do Celular e Auditoria Geral",
+      "added": [
+        "Notificação dedicada de sincronização de fotos da Galeria (`folder-pictures-symbolic`) com miniatura da foto mais recente e ações rápidas com ícones ('Abrir Galeria' e 'Abrir pasta')."
+      ],
+      "fixed": [
+        "Largura do painel de Histórico de Notificações e Agrupadas fixada em `24em` com quebra e truncamento corretos do texto, evitando esticar pela tela inteira.",
+        "Dock agora acompanha abertura/fechamento de múltiplas janelas sem reconstruir todos os ícones a cada troca de foco (Alt+Tab) e usa lista de janelas ao vivo nos cliques.",
+        "Edge Glow redesenhado para 4 faixas estreitas nas bordas do monitor em vez de um canvas 4K de tela cheia.",
+        "Segurança e estabilidade: checagem de `null` no `lockScreen`, restrição de `pkexec` a scripts em `/usr/share/`, proteção contra symlinks/espaço em disco/DoS no LAN Drop, validação de URLs em Wallpapers, correção do `FpsGuard`, `UpdateDialog`, `friendlyError` do DNF, `hudOsd` e alinhamento de minuto nos relógios."
+      ]
+    },
+    {
+      "version": "2.37.8",
+      "date": "2026-12-31",
+      "title": "Polimentos de GDM, Relógio do Desktop, Notificações e Estabilidade",
+      "added": [
+        "Relógio de profundidade no Desktop e GDM Seamless Desktop com transição fluida de desbloqueio.",
+        "Central de Notificações redesenhada com histórico pesquisável, filtros por categoria, resposta rápida inline e detecção de códigos 2FA."
+      ],
+      "fixed": [
+        "Diversas melhorias de estabilidade, performance, privacidade no bloqueio de tela e compatibilidade com GNOME 51."
+      ]
+    },
     {
       "version": "2.25.6",
       "date": "2026-12-31",

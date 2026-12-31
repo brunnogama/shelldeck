@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.8
+Version:        2.37.9
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,18 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.9-1
+- **UI de Notificações (`lib/applets.js`, `lib/galaxyContinuity.js`, `lib/notificationCenter.js`, `stylesheet.css`):**
+  - Corrige largura do painel de Histórico de Notificações e Agrupadas (`width: 24em; max-width: 24em` em `.sd-notif-panel` + quebra/ellipsize do corpo), impedindo que o popup se estique pela tela inteira
+  - Cria `MessageTray.Source` dedicado (`Galeria` com `folder-pictures-symbolic`) para notificações de sincronização de fotos do celular, com miniatura da foto mais recente e ações rápidas com ícones (`Abrir Galeria` e `Abrir pasta`)
+  - Infere ícones simbólicos e estilo primário para ações nativas em `NotificationCenter`, reseta gradiente/sombra em `.sd-nc-btn` e restringe a heurística de caminhos de texto a pastas (sem abrir arquivos arbitrários de notificações externas)
+- **Auditoria de Estabilidade, Performance e Segurança (`lib/dock.js`, `lib/edgeGlow.js`, `extension.js`, `prefs.js`, `lib/prefs/wallpapersPage.js`, `lib/shelldeck_drop.py`, `lib/motion.js`, `lib/updateDialog.js`, `lib/updates.js`, `lib/wallpaperCore.js`, `lib/hudOsd.js`, `lib/desktopClock.js`, `lib/lockScreenClock.js`, `changelog.json`):**
+  - Dock reage a `window-created` / `destroy`, atualiza foco e indicadores de janelas em memória (`_refreshFocusAndDots`) sem reconstruir todos os ícones no Alt+Tab, consulta janelas ao vivo nos cliques e pausa polling de `git status` quando oculta
+  - `EdgeGlow` redesenhado para 4 faixas estreitas nas bordas em vez de canvas 4K de tela cheia
+  - Protege `this._lockScreen?.onLocked()`, preserva `_desktopClock` em rebuilds e evita vazamento de `_readyId` em `extension.js`
+  - Restringe `pkexec` no instalador GDM a scripts instalados em `/usr/share/`
+  - LAN Drop ignora symlinks ao enviar pastas, valida espaço livre em disco, impede sobrescrita de `transfer_id` e limita ofertas pendentes simultâneas
+  - Corrige `_triggered` no `FpsGuard`, `onStopped` no `UpdateDialog`, regex de `friendlyError` no DNF, validação de URL do Bing/Wallhaven, guarda de `ancMode` no `hudOsd`, alinhamento de minuto nos relógios, remove módulo morto `lib/calendarExtras.js` e atualiza `changelog.json` para `2.37.9`
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.8-1
 - **UpdateDialog minimizado + cancelamento do Polkit (`lib/updateDialog.js`):**
   - Registra `_sawAuthModal` mesmo quando a janela de atualização já está minimizada no ícone do Fedora, fechando silenciosamente se o usuário cancelar a senha no Polkit

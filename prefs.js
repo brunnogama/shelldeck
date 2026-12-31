@@ -2481,7 +2481,16 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             rest.sensitive = false;
             actions.subtitle = busyText;
             try {
-                const file = GLib.build_filenamev([this.path, 'tema', script]);
+                const sysFile = `/usr/share/gnome-shell/extensions/meny@brunogama/tema/${script}`;
+                const file = GLib.file_test(sysFile, GLib.FileTest.IS_REGULAR)
+                    ? sysFile
+                    : GLib.build_filenamev([this.path, 'tema', script]);
+                if (!file.startsWith('/usr/share/')) {
+                    inst.sensitive = true;
+                    rest.sensitive = true;
+                    actions.subtitle = 'Por segurança, instale o ShellDeck via pacote RPM (/usr/share/) para aplicar o tema GDM com pkexec.';
+                    return;
+                }
                 const proc = Gio.Subprocess.new(
                     ['pkexec', 'bash', file, ...args],
                     Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);

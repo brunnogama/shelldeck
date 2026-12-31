@@ -316,13 +316,16 @@ def collect_files_for_send(paths):
             seen_roots[base_name] = 0
             root_rel = base_name
 
+        if os.path.islink(p):
+            continue
         if os.path.isfile(p):
             sz = os.path.getsize(p)
             items.append((p, root_rel, sz, False))
             total_bytes += sz
         elif os.path.isdir(p):
             has_any = False
-            for dirpath, dirnames, filenames in os.walk(p):
+            for dirpath, dirnames, filenames in os.walk(p, followlinks=False):
+                dirnames[:] = [d for d in dirnames if not os.path.islink(os.path.join(dirpath, d))]
                 rel_dir = os.path.relpath(dirpath, p)
                 prefix = root_rel if rel_dir == "." else os.path.join(root_rel, rel_dir)
                 if not filenames and not dirnames:
@@ -330,7 +333,7 @@ def collect_files_for_send(paths):
                     has_any = True
                 for fn in filenames:
                     fp = os.path.join(dirpath, fn)
-                    if not os.path.isfile(fp):
+                    if os.path.islink(fp) or not os.path.isfile(fp):
                         continue
                     try:
                         sz = os.path.getsize(fp)
@@ -1317,6 +1320,24 @@ class DropDaemon:
                 if not files or total_bytes > 50 * 1024 * 1024 * 1024:
                     self._send_json(400, {"accepted": False, "reason": "Oferta inválida ou grande demais"}, close=True)
                     return
+
+                save_dir_check = daemon.settings["save_dir"]
+                try:
+                    os.makedirs(save_dir_check, exist_ok=True)
+                    free_bytes = shutil.disk_usage(save_dir_check).free
+                    if total_bytes > 0 and free_bytes < total_bytes + 100 * 1024 * 1024:
+                        self._send_json(507, {"accepted": False, "reason": "Espaço em disco insuficiente"}, close=True)
+                        return
+                except OSError:
+                    pass
+
+                with daemon.lock:
+                    if tid in daemon.pending or tid in daemon.tokens or tid in daemon.active:
+                        self._send_json(409, {"accepted": False, "reason": "ID de transferência já em uso"}, close=True)
+                        return
+                    if len(daemon.pending) >= 5:
+                        self._send_json(429, {"accepted": False, "reason": "Muitas ofertas pendentes"}, close=True)
+                        return
 
                 if re.fullmatch(r"[0-9a-f]{16}", from_id):
                     daemon.register_peer(from_id, from_name, from_ip, daemon.settings["port"], "Fedora", "offer")

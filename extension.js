@@ -131,7 +131,7 @@ export default class PainelTopoExtension extends Extension {
         syncGdmPrefs();
 
         if (Main.sessionMode.currentMode === 'unlock-dialog') {
-            this._lockScreen.onLocked();
+            this._lockScreen?.onLocked();
             return;
         }
         this._enterUserMode();
@@ -430,6 +430,10 @@ export default class PainelTopoExtension extends Extension {
             console.error('[meny] painel não ficou pronto');
             this._qsContainer?.set_opacity(255);
             return;
+        }
+        if (this._readyId) {
+            GLib.source_remove(this._readyId);
+            this._readyId = 0;
         }
         this._readyId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
             this._readyId = 0;
@@ -1024,7 +1028,7 @@ export default class PainelTopoExtension extends Extension {
             return;
         this._rebuildId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this._rebuildId = 0;
-            this._stop();
+            this._stop(true);
             this._whenPanelReady(() => this._start().catch(e => {
                 console.error(`[meny] falha inesperada ao reiniciar: ${e}\n${e?.stack ?? ''}`);
                 this._qsContainer?.set_opacity(255);
@@ -1033,7 +1037,7 @@ export default class PainelTopoExtension extends Extension {
         });
     }
 
-    _stop() {
+    _stop(isDisable = false) {
         this._started = false;
         this._generation = (this._generation ?? 0) + 1;
         const safeKill = (prop, method = 'destroy') => {
@@ -1079,7 +1083,8 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_rulesEngine');
         safeKill('_audioDeck');
         safeKill('_hudOsd');
-        safeKill('_desktopClock');
+        if (isDisable)
+            safeKill('_desktopClock');
         safeKill('_wallpaperEngine');
         safeKill('_fpsGuard');
         safeKill('_touchpadGestures');
@@ -1137,7 +1142,7 @@ export default class PainelTopoExtension extends Extension {
                 .unload_stylesheet(this._styleFile);
             this._styleFile = null;
         }
-        this._stop();
+        this._stop(true);
         closeHttp();
         resetHwProfile();
         this._settings = null;
