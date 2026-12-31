@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.6
+Version:        2.37.7
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.7-1
+- **Cancelamento limpo do Polkit no UpdateDialog (`lib/updateDialog.js`):**
+  - Fecha silenciosamente sem flash nem tela/notificação de erro ao cancelar a senha do Polkit (`Sem autorização` / `_sawAuthModal` + debounce de 180 ms no reveal após fechar o modal)
+  - Acompanha também `notify::visible` dos modais no `modalDialogGroup` e remove resquícios da fase `autorizando`
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.6-1
 - **Atualizações sem senha duplicada (`lib/updates.js`, `lib/updateDialog.js`):**
   - Remove a autorização manual antecipada (`org.freedesktop.policykit.exec`) em `UpdateTransaction`, seguindo o padrão nativo do Fedora/GNOME Software: pacotes assinados atualizam sem senha para usuários do grupo `wheel`, e pacotes não assinados/terceiros pedem a senha do Polkit apenas 1 vez sob demanda em `do_transaction`
