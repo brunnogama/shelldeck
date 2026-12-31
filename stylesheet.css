@@ -6426,4 +6426,354 @@
     box-shadow: 0 0 16px rgba(100, 210, 255, 0.95);
 }
 
+/* ============================================================================
+ * Design System Unificado de Popups de Applets (Slim Header + Contínuo + Ícones)
+ * ============================================================================ */
+
+/* 1) Cabeçalho Slim de 1 linha (sem caixa/borda própria, separado por hairline) */
+.meny-card {
+    spacing: 8px;
+    padding: 2px 2px 8px 2px;
+    margin-bottom: 6px;
+    border-radius: 0;
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.meny-card.meny-card-actions-only {
+    padding: 0 0 4px 0;
+    margin-bottom: 4px;
+    border-bottom: none;
+}
+.meny-card-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: none;
+    color: rgba(255, 255, 255, 0.88);
+}
+.meny-card-badge.sd-clima-hero-badge {
+    width: 28px;
+    height: 28px;
+    background-color: transparent;
+}
+.meny-card-active .meny-card-badge {
+    background-color: rgba(100, 210, 255, 0.20);
+    border: none;
+    color: #9ce4ff;
+}
+.meny-card-text {
+    spacing: 5px;
+}
+.meny-card-title {
+    font-weight: 700;
+    font-size: 0.92em;
+    color: #ffffff;
+}
+.meny-card-sep {
+    font-size: 0.80em;
+    color: rgba(255, 255, 255, 0.34);
+}
+.meny-card-detail {
+    font-size: 0.78em;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.56);
+    opacity: 1;
+}
+.meny-card-detail-hint {
+    color: rgba(145, 224, 255, 0.92);
+    font-weight: 600;
+}
+.meny-card-inline-slot {
+    spacing: 4px;
+    margin-right: 2px;
+}
+.meny-card-actions {
+    spacing: 4px;
+}
+.meny-card-switch {
+    padding: 0 2px;
+}
+
+/* 2) Botões-ícone compactos padronizados (26×26px) */
+.sd-card-ico-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: none;
+    color: rgba(255, 255, 255, 0.82);
+    transition-duration: 120ms;
+}
+.sd-card-ico-btn:hover,
+.sd-card-ico-btn:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-card-ico-btn-on {
+    background-color: rgba(100, 210, 255, 0.24);
+    color: #ffffff;
+}
+.sd-card-ico-btn-on:hover {
+    background-color: rgba(100, 210, 255, 0.34);
+}
+.sd-card-ico-btn-warn {
+    background-color: rgba(255, 159, 10, 0.22);
+    color: #ffd180;
+}
+.sd-card-ico-btn-danger:hover {
+    background-color: rgba(255, 69, 58, 0.28);
+    color: #ffffff;
+}
+
+/* 3) Trilho Segmentado Unificado (filtros e abas sem bordas pesadas) */
+.sd-seg-bar {
+    spacing: 2px;
+    padding: 3px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: none;
+}
+.sd-seg-bar-compact {
+    padding: 2px;
+    margin-bottom: 0;
+    border-radius: 8px;
+}
+.sd-seg-inner {
+    spacing: 5px;
+}
+.sd-seg-btn {
+    padding: 4px 9px;
+    border-radius: 7px;
+    background-color: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 0.78em;
+    font-weight: 600;
+    transition-duration: 120ms;
+}
+.sd-seg-bar-compact .sd-seg-btn {
+    padding: 3px 7px;
+    border-radius: 6px;
+    font-size: 0.74em;
+}
+.sd-seg-btn:hover,
+.sd-seg-btn:focus {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+.sd-seg-btn-on {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-seg-btn-on:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+.sd-seg-lbl {
+    font-weight: 600;
+}
+
+/* 4) Grupos Contínuos e Superfícies Limpas (sem caixas dentro de caixas) */
+.sd-group {
+    spacing: 0;
+    padding: 3px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.045);
+    border: none;
+}
+.sd-group .meny-expander {
+    margin: 0;
+    border-radius: 9px;
+    background-color: transparent;
+    border: none;
+}
+.sd-group .meny-expander + .meny-expander {
+    border-top: 1px solid rgba(255, 255, 255, 0.055);
+    border-radius: 0 0 9px 9px;
+}
+
+/* Refinamento global dos cards/pílulas/linhas legados (sd-cc-*) para o novo visual limpo */
+.sd-cc-box {
+    spacing: 4px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.045);
+    border: none;
+}
+.sd-cc-pill-row {
+    spacing: 3px;
+    padding: 2px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.045);
+}
+.sd-cc-pill {
+    padding: 4px 8px;
+    border-radius: 7px;
+    font-size: 0.76em;
+    font-weight: 600;
+    background-color: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.70);
+}
+.sd-cc-pill:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+.sd-cc-pill-on {
+    background-color: rgba(255, 255, 255, 0.16);
+    border: none;
+    color: #ffffff;
+}
+.sd-cc-row {
+    spacing: 8px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: none;
+}
+.sd-cc-row:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+    border: none;
+}
+.sd-cc-row-active {
+    background-color: rgba(100, 210, 255, 0.13);
+    border: none;
+    border-left: 3px solid rgba(100, 210, 255, 0.85);
+}
+
+/* Expanders padronizados (sem caixas pesadas com borda) */
+.meny-expander {
+    margin: 2px 0;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.045);
+    border: none;
+}
+.meny-expander-head {
+    padding: 7px 10px;
+    border-radius: 10px;
+    background-color: transparent;
+    border: none;
+}
+.meny-expander-head:hover,
+.meny-expander-head:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 5) Rodapé Unificado de 28px (dots de status + hint no hover + ícones) */
+.sd-footer {
+    spacing: 6px;
+    padding-top: 7px;
+    margin-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sd-footer-dots {
+    spacing: 8px;
+}
+.sd-footer-dot-item {
+    spacing: 4px;
+}
+.sd-footer-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background-color: #30d158;
+}
+.sd-footer-dot-info { background-color: #64d2ff; }
+.sd-footer-dot-warn { background-color: #ff9f0a; }
+.sd-footer-dot-muted { background-color: rgba(255, 255, 255, 0.30); }
+.sd-footer-dot-lbl {
+    font-size: 0.72em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.56);
+}
+.sd-footer-hint {
+    font-size: 0.73em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.56);
+    padding: 0 4px;
+}
+.sd-footer-actions {
+    spacing: 4px;
+}
+.sd-footer-ico-btn {
+    width: 24px;
+    height: 24px;
+}
+
+/* 6) Refinamentos específicos: Agenda, Ecossistema e Energia */
+.agenda-day {
+    font-size: 0.72em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.50);
+    padding: 6px 4px 2px 4px;
+}
+.agenda-row {
+    spacing: 8px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: none;
+}
+.agenda-row:hover {
+    background-color: rgba(255, 255, 255, 0.085);
+}
+.agenda-next {
+    background-color: rgba(100, 210, 255, 0.11);
+    border: none;
+    border-left: 3px solid #64d2ff;
+}
+.agenda-urgent-row {
+    background-color: rgba(255, 69, 58, 0.16);
+    border: none;
+    border-left: 3px solid #ff453a;
+}
+.agenda-time-pill {
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.76em;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: rgba(255, 255, 255, 0.88);
+}
+.agenda-next .agenda-time-pill {
+    background-color: rgba(100, 210, 255, 0.22);
+    color: #c8f0ff;
+}
+
+/* Ecossistema: card de anéis limpo, sem borda pesada, labels sem truncar */
+.sd-galaxy-card {
+    padding: 10px 6px 8px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.045);
+    border: none;
+}
+.sd-galaxy-ring-lbl {
+    font-size: 0.74em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+}
+.sd-galaxy-ring-sub {
+    font-size: 0.68em;
+    color: rgba(255, 255, 255, 0.48);
+}
+
+/* Energia: barra rápida de brilho + atalhos de tela/teclado em ícones */
+.sd-pwr-quick-row {
+    spacing: 6px;
+    padding: 2px 2px 4px;
+    margin-bottom: 4px;
+}
+.sd-pwr-quick-icons {
+    spacing: 4px;
+}
+
+
 

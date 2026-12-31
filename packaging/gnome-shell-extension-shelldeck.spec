@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.25.11
+Version:        2.26.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.26.0-1
+- Reformulação e padronização total do Design System de popups de applets (`lib/card.js`, `stylesheet.css`, `styles/claro.css`): cabeçalho slim de 1 linha sem borda própria, hover-hint automático nos botões-ícone, trilho segmentado unificado (`makeSegmentedBar`), grupos contínuos (`makeGroupBox`) e rodapé padrão com status dots (`makeActionFooter`)
+- Refatora Agenda (filtro `7d | Hoje` inline no cabeçalho), Ecossistema Mobile (Modo Foco como botão-ícone no cabeçalho, abas com texto só na ativa, anéis sem truncamento e dots de conexão no rodapé), Energia (seletor segmentado direto de 1 clique em `lib/powerProfileRow.js` + grupo contínuo para Saúde e Tela/teclado) e Clipboard (filtros segmentados com ícones + botão-ícone de envio para celular)
+- Padroniza títulos curtos e detalhes limpos nos demais applets (Notificações, Clima, Containers, Portas, Discos, Monitores, Pomodoro e Ultrawide) e registra a regra permanente em `.agent/rules/applet-popup-ui.md`
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.11-1
 - Corrige causa raiz que bloqueava 100% do drag-and-drop na Dock e Pastas de Apps/Workspaces no GNOME Shell 51 (`lib/blur.js`): oculta `_sheen` e `_root` do `Clutter.PickMode.ALL` via `Shell.util_set_hidden_from_pick`
 - Adiciona botão "Sair da sessão" no diálogo de atualização (`lib/updateDialog.js`) ao atualizar `gnome-shell-extension-shelldeck`, salvando a sessão antes do logout no Wayland

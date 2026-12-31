@@ -155,3 +155,28 @@ StBoxLayout.painel-menu .slider, StBoxLayout.casa-menu .slider {
 
 .painel-menu StScrollBar StButton#vhandle, .meny-thin-scroll StScrollBar StButton#vhandle { background-color: rgba(0,0,0,.28); }
 .meny-expander-action:hover, .meny-expander-action:focus, .wifi-connect { background-color: rgba(0,0,0,.08); }
+
+/* Design System Unificado no tema claro */
+.painel-menu .meny-card { border-bottom-color: rgba(0, 0, 0, 0.09); background-color: transparent; border-top: none; border-left: none; border-right: none; }
+.painel-menu .meny-card-badge { background-color: rgba(0, 0, 0, 0.07); color: #2b2b2e; }
+.painel-menu .meny-card-active .meny-card-badge { background-color: rgba(0, 122, 255, 0.16); color: #0066d6; }
+.painel-menu .meny-card-title { color: #1c1c1e; }
+.painel-menu .meny-card-sep { color: rgba(0, 0, 0, 0.30); }
+.painel-menu .meny-card-detail { color: #66666b; }
+.painel-menu .meny-card-detail-hint { color: #0066d6; }
+.painel-menu .sd-card-ico-btn { background-color: rgba(0, 0, 0, 0.06); color: #2b2b2e; }
+.painel-menu .sd-card-ico-btn:hover { background-color: rgba(0, 0, 0, 0.13); color: #000000; }
+.painel-menu .sd-card-ico-btn-on { background-color: rgba(0, 122, 255, 0.18); color: #0055b8; }
+.painel-menu .sd-seg-bar, .painel-menu .sd-cc-pill-row { background-color: rgba(0, 0, 0, 0.06); }
+.painel-menu .sd-seg-btn, .painel-menu .sd-cc-pill { color: #55555a; background-color: transparent; }
+.painel-menu .sd-seg-btn:hover, .painel-menu .sd-cc-pill:hover { background-color: rgba(0, 0, 0, 0.07); color: #1c1c1e; }
+.painel-menu .sd-seg-btn-on, .painel-menu .sd-cc-pill-on { background-color: #ffffff; color: #1c1c1e; }
+.painel-menu .sd-group, .painel-menu .sd-cc-box, .painel-menu .meny-expander, .painel-menu .sd-galaxy-card { background-color: rgba(0, 0, 0, 0.045); }
+.painel-menu .sd-group .meny-expander + .meny-expander { border-top-color: rgba(0, 0, 0, 0.07); }
+.painel-menu .sd-footer { border-top-color: rgba(0, 0, 0, 0.09); }
+.painel-menu .sd-footer-dot-lbl, .painel-menu .sd-footer-hint { color: #66666b; }
+.painel-menu .agenda-day { color: #66666b; }
+.painel-menu .agenda-row { background-color: rgba(0, 0, 0, 0.04); }
+.painel-menu .agenda-next { background-color: rgba(0, 122, 255, 0.10); border-left-color: #007aff; }
+.painel-menu .agenda-time-pill { background-color: rgba(0, 0, 0, 0.07); color: #1c1c1e; }
+
