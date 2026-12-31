@@ -1417,6 +1417,9 @@
     font-size: 0.74em;
     color: rgba(255, 255, 255, 0.46);
 }
+.sd-logo-menu {
+    min-width: 356px;
+}
 .sd-stack-icon-hdr {
     font-size: 0.78em;
     font-weight: 600;

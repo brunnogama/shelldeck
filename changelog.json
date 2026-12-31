@@ -1,6 +1,16 @@
 {
-  "current": "2.24.2",
+  "current": "2.24.3",
   "releases": [
+    {
+      "version": "2.24.3",
+      "date": "2026-12-30",
+      "title": "Largura fixa no Menu do Logo e Pastas Neutras com Ponto Colorido",
+      "added": [],
+      "fixed": [
+        "Fixa largura mínima (`min-width: 356px` em `.sd-logo-menu`) no Menu do Logo (`lib/logoApplet.js`) para a janela não encolher ao clicar em Verificar Atualizações.",
+        "Remove o tingimento colorido das Pastas de Apps na Dock (`lib/appFoldersUi.js`), deixando o squircle em vidro fosco neutro e a cor da pasta apenas no ponto indicador abaixo dela (`lib/dock.js`)."
+      ]
+    },
     {
       "version": "2.24.2",
       "date": "2026-12-30",
