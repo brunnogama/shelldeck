@@ -41,6 +41,7 @@ import {ShellDeckLockScreenController} from './lib/lockScreen.js';
 import {MorningBriefController} from './lib/morningBrief.js';
 import {FpsGuardController} from './lib/motion.js';
 import {NoWindowIsReadyController} from './lib/noWindowIsReady.js';
+import {PolkitGlassController} from './lib/polkitGlass.js';
 import {closeQuickLook, destroyQuickLook} from './lib/quickLook.js';
 import {RadialMenuController} from './lib/radialMenu.js';
 import {RulesEngineController} from './lib/rulesEngine.js';
@@ -955,6 +956,12 @@ export default class PainelTopoExtension extends Extension {
         } catch (e) {
             console.error(`[meny] shortcut cheatsheet: ${e.message}`);
         }
+        try {
+            this._polkitGlass = new PolkitGlassController();
+            this._polkitGlass.enable();
+        } catch (e) {
+            console.error(`[meny] polkit glass: ${e.message}`);
+        }
         if (global._shelldeck) {
             Object.assign(global._shelldeck, {
                 dock: this._dock,
@@ -1077,6 +1084,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_fpsGuard');
         safeKill('_touchpadGestures');
         safeKill('_cheatSheet');
+        safeKill('_polkitGlass');
         safeKill('_appGridEnhancer');
         safeKill('_workspaceEnv');
         safeKill('_dock');

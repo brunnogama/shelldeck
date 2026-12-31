@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.5
+Version:        2.37.6
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,14 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.6-1
+- **Atualizações sem senha duplicada (`lib/updates.js`, `lib/updateDialog.js`):**
+  - Remove a autorização manual antecipada (`org.freedesktop.policykit.exec`) em `UpdateTransaction`, seguindo o padrão nativo do Fedora/GNOME Software: pacotes assinados atualizam sem senha para usuários do grupo `wheel`, e pacotes não assinados/terceiros pedem a senha do Polkit apenas 1 vez sob demanda em `do_transaction`
+  - Sincroniza `UpdateDialog` com `Main.layoutManager.modalDialogGroup` para recolher suavemente apenas quando o Polkit realmente abrir e retornar assim que fechar
+- **Diálogo de senha Polkit no padrão UI Glass do ShellDeck (`lib/polkitGlass.js`, `stylesheet.css`, `extension.js`):**
+  - Adiciona `PolkitGlassController` aplicando `RoundedBlur` real, brilho especular e animação suave de entrada ao diálogo oficial de autenticação (`.prompt-dialog`), preservando 100% do fluxo nativo Polkit/PAM
+  - Unifica tipografia, campo de senha, mensagens de erro e botões do `.prompt-dialog` no padrão Control Center Glass do ShellDeck
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.5-1
 - **Transição Seamless GDM → Desktop (`extension.js`, `lib/desktopClock.js`):**
   - Antecipa a inicialização de `DesktopClockController` para o frame 0 em `_enterUserMode()` (antes do carregamento assíncrono de applets e Dock), eliminando o atraso do relógio do desktop após o login do GDM
