@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.32.3
+Version:        2.32.4
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.4-1
+- `lib/sidePanel.js`: alinha `loadNotes()` ao arquivo `local` (mesma fonte canônica de `mutateNotes` e `notasApplet`) e ressincroniza a UI via `loadNotes()` em caso de abort ou erro na fila de escrita
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.3-1
 - `lib/sidePanel.js`: `mutateNotes` agora relê o arquivo `local` (fonte canônica do applet Notas), aborta a escrita se `readFileStrictAsync(local)` retornar `!ok` e só re-renderiza se `loaded && prof === curProfile`
 
