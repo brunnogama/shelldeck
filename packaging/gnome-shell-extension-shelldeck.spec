@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.11
+Version:        2.37.12
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.12-1
+- **LAN Drop (`lib/shelldeck_drop.py`):**
+  - Corrige regressão da v2.37.10 registrando `daemon.active[tid]` sob `daemon.lock` também no caminho de auto-aceite / par confiável (restaurando progresso e velocidade no applet)
+  - Envia respostas HTTP `409`/`429` fora do `daemon.lock` e garante limpeza de `daemon.pending[tid]` com `try/finally` em volta de `ev.wait()`
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.11-1
 - **Troca de janelas no Mini Mission Control (`lib/appFoldersUi.js`, `lib/windowPillApplet.js`):**
   - Usa `global.display.get_current_time_roundtrip()` em `activateWindowReliably()` nos retries de `idle_add`/`timeout_add` (em vez de `global.get_current_time()` que retornava `0` e era ignorado pelo focus-stealing prevention do Mutter em apps Electron/Chromium)

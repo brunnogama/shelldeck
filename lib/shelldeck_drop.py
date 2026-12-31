@@ -1363,47 +1363,8 @@ class DropDaemon:
                         "saved_paths": [],
                     }
 
-                ev = None
-                with daemon.lock:
-                    if tid in daemon.pending or tid in daemon.tokens or tid in daemon.active:
-                        self._send_json(409, {"accepted": False, "reason": "ID de transferência já em uso"}, close=True)
-                        return
-                    if not auto:
-                        ip_pending = sum(
-                            1 for e in daemon.pending.values()
-                            if e.get("info", {}).get("from_ip") == from_ip
-                        )
-                        if len(daemon.pending) >= 5 or ip_pending >= 2:
-                            self._send_json(429, {"accepted": False, "reason": "Muitas ofertas pendentes"}, close=True)
-                            return
-                        ev = threading.Event()
-                        info = {
-                            "transfer_id": tid,
-                            "from_id": from_id,
-                            "from_name": from_name,
-                            "from_ip": from_ip,
-                            "files": files,
-                            "total_bytes": total_bytes,
-                        }
-                        daemon.pending[tid] = {"info": info, "event": ev, "decision": None, "created_at": time.time()}
-                    else:
-                        daemon.tokens[tid] = _make_token_entry()
-
-                if not auto:
-                    daemon.write_status(force=True)
-                    ev.wait(timeout=60.0)
-                    accepted = False
-                    with daemon.lock:
-                        entry = daemon.pending.pop(tid, None)
-                        if entry and entry.get("decision"):
-                            if tid not in daemon.tokens and tid not in daemon.active:
-                                daemon.tokens[tid] = _make_token_entry()
-                                accepted = True
-                    daemon.write_status(force=True)
-                    if not accepted:
-                        self._send_json(200, {"accepted": False, "reason": "Recusado pelo usuário"})
-                        return
-                    daemon.active[tid] = {
+                def _make_active_entry():
+                    return {
                         "id": tid,
                         "direction": "receive",
                         "peer_name": from_name,
@@ -1415,6 +1376,55 @@ class DropDaemon:
                         "speed_bps": 0,
                         "state": "transferring",
                     }
+
+                ev = None
+                err_resp = None
+                with daemon.lock:
+                    if tid in daemon.pending or tid in daemon.tokens or tid in daemon.active:
+                        err_resp = (409, "ID de transferência já em uso")
+                    elif not auto:
+                        ip_pending = sum(
+                            1 for e in daemon.pending.values()
+                            if e.get("info", {}).get("from_ip") == from_ip
+                        )
+                        if len(daemon.pending) >= 5 or ip_pending >= 2:
+                            err_resp = (429, "Muitas ofertas pendentes")
+                        else:
+                            ev = threading.Event()
+                            info = {
+                                "transfer_id": tid,
+                                "from_id": from_id,
+                                "from_name": from_name,
+                                "from_ip": from_ip,
+                                "files": files,
+                                "total_bytes": total_bytes,
+                            }
+                            daemon.pending[tid] = {"info": info, "event": ev, "decision": None, "created_at": time.time()}
+                    else:
+                        daemon.tokens[tid] = _make_token_entry()
+                        daemon.active[tid] = _make_active_entry()
+
+                if err_resp:
+                    self._send_json(err_resp[0], {"accepted": False, "reason": err_resp[1]}, close=True)
+                    return
+
+                if not auto:
+                    accepted = False
+                    try:
+                        daemon.write_status(force=True)
+                        ev.wait(timeout=60.0)
+                    finally:
+                        with daemon.lock:
+                            entry = daemon.pending.pop(tid, None)
+                            if entry and entry.get("decision"):
+                                if tid not in daemon.tokens and tid not in daemon.active:
+                                    daemon.tokens[tid] = _make_token_entry()
+                                    daemon.active[tid] = _make_active_entry()
+                                    accepted = True
+                        daemon.write_status(force=True)
+                    if not accepted:
+                        self._send_json(200, {"accepted": False, "reason": "Recusado pelo usuário"})
+                        return
                 daemon.write_status(force=True)
                 self._send_json(200, {"accepted": True, "token": token})
 

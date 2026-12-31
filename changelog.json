@@ -1,6 +1,15 @@
 {
-  "current": "2.37.11",
+  "current": "2.37.12",
   "releases": [
+    {
+      "version": "2.37.12",
+      "date": "2026-12-31",
+      "title": "Correção de progresso no auto-aceite do LAN Drop",
+      "added": [],
+      "fixed": [
+        "Registra `daemon.active[tid]` sob `daemon.lock` tanto no caminho de auto-aceite/par confiável quanto no aceite manual (`lib/shelldeck_drop.py`), envia respostas `409`/`429` fora do lock e protege `daemon.pending.pop` com `try/finally`."
+      ]
+    },
     {
       "version": "2.37.11",
       "date": "2026-12-31",
