@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.26.4
+Version:        2.26.5
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.26.5-1
+- Cria automaticamente um novo workspace vinculado ao perfil em `switchToProfileWorkspace` (`lib/appFoldersUi.js`) quando nenhum workspace existente possui o perfil da pasta (ex.: workspaces dinâmicos com menos de 3 áreas), sem sobrescrever perfis existentes
+- Lê `wm.get_active_workspace_index()` no momento do clique na aba do Mini Mission Control (`lib/windowPillApplet.js`)
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.26.4-1
 - Impede que abrir pastas ou apps na Dock sobrescreva o perfil de todos os workspaces (`lib/appFoldersUi.js`): `switchToProfileWorkspace` ativa o workspace correspondente ao perfil em vez de renomear a área atual para o perfil da pasta
 - Sincroniza imediatamente a troca de workspace no Mini Mission Control (`lib/windowPillApplet.js`): clicar em uma aba já ativa o workspace e gestos/trocas externas (`active-workspace-changed`) atualizam a pílula e o popup aberto em tempo real
