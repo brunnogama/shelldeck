@@ -1,6 +1,16 @@
 {
-  "current": "2.23.2",
+  "current": "2.23.3",
   "releases": [
+    {
+      "version": "2.23.3",
+      "date": "2026-12-30",
+      "title": "Menu da Smart Window Pill unificado e mais claro",
+      "added": [],
+      "fixed": [
+        "Remove a duplicação de Pessoal / Estudo / Trabalho no menu da Pílula de Contexto (`lib/windowPillApplet.js`): os 3 botões agora unificam a troca de perfil (Tarefas & Notas) com a ativação da Pasta de Contexto correspondente na Dock e exibem feedback na Live Pill.",
+        "Deixa os títulos e rótulos das ações da janela ativa autoexplicativos (Fixar no topo, Guardar na borda, Metade esq./dir., Opacidade da janela, Escurecer fundo e Fechar janela)."
+      ]
+    },
     {
       "version": "2.23.2",
       "date": "2026-12-30",
