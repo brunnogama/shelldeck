@@ -1,6 +1,17 @@
 {
-  "current": "2.25.5",
+  "current": "2.25.6",
   "releases": [
+    {
+      "version": "2.25.6",
+      "date": "2026-12-31",
+      "title": "Refinos de ciclo de vida OAuth do Google Drive",
+      "added": [],
+      "fixed": [
+        "Restringe o envio de `SIGTERM` ao encerrar o applet Google Drive ou fechar as Preferências apenas aos comandos `setup`/`reconnect`, evitando interromper um `bisync` em andamento.",
+        "Usa `close-request` na janela de Preferências (`prefs.js`) em vez de `destroy` no grupo para encerramento imediato de OAuth pendente.",
+        "Aguarda o encerramento do processo `rclone` (`wait` com fallback `kill` + `wait`) em `_run_oauth_cmd` (`lib/shelldeck_gdrive.py`) para liberar a porta 53682 imediatamente."
+      ]
+    },
     {
       "version": "2.25.5",
       "date": "2026-12-31",

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.25.5
+Version:        2.25.6
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.6-1
+- Restringe envio de SIGTERM ao destruir applet/fechar Preferências apenas a `setup`/`reconnect`, usando `close-request` em `prefs.js` (`lib/gdriveApplet.js`, `prefs.js`)
+- Aguarda término completo do processo `rclone` em `_run_oauth_cmd` (`lib/shelldeck_gdrive.py`) para liberar a porta 53682 imediatamente
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.5-1
 - Torna a reconexão OAuth do Google Drive não destrutiva (`rclone config update`), com lock exclusivo, restauração do serviço em falhas e propagação de SIGTERM (`lib/shelldeck_gdrive.py`, `lib/gdriveApplet.js` e `prefs.js`)
 - Prioriza detecção de offline antes de sessão expirada, lê cauda do ciclo no `sync.log` e atualiza `changelog.json`

@@ -4691,6 +4691,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const defaultFolder = GLib.build_filenamev([GLib.get_home_dir(), 'Google Drive']);
         let busy = false;
         let activeProc = null;
+        let activeCmd = null;
         let lastStatus = {};
 
         const runHelper = (args, onDone = null) => {
@@ -4702,11 +4703,15 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 const proc = Gio.Subprocess.new(
                     ['python3', helperPath, ...args],
                     Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
-                if (args[0] !== 'status')
+                if (args[0] !== 'status') {
                     activeProc = proc;
+                    activeCmd = args[0] || null;
+                }
                 proc.communicate_utf8_async(null, null, (p, res) => {
-                    if (activeProc === p)
+                    if (activeProc === p) {
                         activeProc = null;
+                        activeCmd = null;
+                    }
                     if (args[0] !== 'status')
                         busy = false;
                     let ok = false, out = '', err = '';
@@ -4727,9 +4732,13 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
         const gConn = newGroup(page, 'Google Drive',
             'Sincroniza uma pasta local nos dois sentidos com o Google Drive usando rclone bisync + serviço systemd de usuário, com pastas sob demanda (Offline ou Apenas online).');
-        gConn.connect('destroy', () => {
-            try { activeProc?.send_signal(15); } catch (_e) {}
+        this._window?.connect('close-request', () => {
+            if (activeProc && (activeCmd === 'setup' || activeCmd === 'reconnect')) {
+                try { activeProc.send_signal(15); } catch (_e) {}
+            }
             activeProc = null;
+            activeCmd = null;
+            return false;
         });
 
         const statusRow = new Adw.ActionRow({

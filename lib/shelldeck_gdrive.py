@@ -648,15 +648,24 @@ def install_service():
     subprocess.run(["systemctl", "--user", "restart", UNIT], check=False)
 
 
+def _terminate_proc(proc):
+    try:
+        proc.terminate()
+        proc.wait(timeout=3)
+    except Exception:
+        try:
+            proc.kill()
+            proc.wait(timeout=2)
+        except Exception:
+            pass
+
+
 def _run_oauth_cmd(cmd, timeout=300):
     """Executa comando OAuth do rclone encerrando o filho caso o helper receba SIGTERM/SIGINT."""
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
     def _on_term(_sig, _frame):
-        try:
-            proc.terminate()
-        except OSError:
-            pass
+        _terminate_proc(proc)
         sys.exit(143)
 
     prev_term = signal.signal(signal.SIGTERM, _on_term)
@@ -665,14 +674,7 @@ def _run_oauth_cmd(cmd, timeout=300):
         out, err = proc.communicate(timeout=timeout)
         return proc.returncode, out, err
     except subprocess.TimeoutExpired:
-        try:
-            proc.terminate()
-            proc.wait(timeout=3)
-        except Exception:
-            try:
-                proc.kill()
-            except OSError:
-                pass
+        _terminate_proc(proc)
         raise
     finally:
         signal.signal(signal.SIGTERM, prev_term)
