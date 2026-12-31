@@ -36,6 +36,7 @@ import {HealthSentinelController} from './lib/healthSentinel.js';
 import {HudOsdController} from './lib/hudOsd.js';
 import {ClockNowController} from './lib/clockNow.js';
 import {LivePillController} from './lib/livePill.js';
+import {WindowDeckController} from './lib/windowDeck.js';
 import {ShellDeckLockScreenController} from './lib/lockScreen.js';
 import {MorningBriefController} from './lib/morningBrief.js';
 import {NoWindowIsReadyController} from './lib/noWindowIsReady.js';
@@ -267,6 +268,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._sidePanel?.close?.(); } catch (_e) {}
             try { this._livePill?.setLocked?.(true); } catch (_e) {}
             try { this._clockNow?.setLocked?.(true); } catch (_e) {}
+            try { this._windowDeck?.setLocked?.(true); } catch (_e) {}
             try { this._commNotify?.setLocked?.(true); } catch (_e) {}
             try { this._trueUsbProgress?.setLocked?.(true); } catch (_e) {}
             try { this._screenShareGuard?.setLocked?.(true); } catch (_e) {}
@@ -300,6 +302,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._workspaceEnv?.setLocked?.(false); } catch (_e) {}
             try { this._livePill?.setLocked?.(false); } catch (_e) {}
             try { this._clockNow?.setLocked?.(false); } catch (_e) {}
+            try { this._windowDeck?.setLocked?.(false); } catch (_e) {}
             try { this._commNotify?.setLocked?.(false); } catch (_e) {}
             try { this._trueUsbProgress?.setLocked?.(false); } catch (_e) {}
             try { this._screenShareGuard?.setLocked?.(false); } catch (_e) {}
@@ -766,6 +769,12 @@ export default class PainelTopoExtension extends Extension {
             console.error(`[meny] clock now: ${e.message}`);
         }
         try {
+            this._windowDeck = new WindowDeckController(this._settings);
+            this._windowDeck.enable();
+        } catch (e) {
+            console.error(`[meny] window deck: ${e.message}`);
+        }
+        try {
             this._commNotify = new NotificationCenterController(
                 this._settings, this.dir, () => this._manager, () => this._livePill
             );
@@ -889,6 +898,7 @@ export default class PainelTopoExtension extends Extension {
                 whatsNew: this._whatsNew,
                 showWhatsNew: () => this._whatsNew?.showManual?.(),
                 livePill: this._livePill,
+                windowDeck: this._windowDeck,
                 commNotify: this._commNotify,
                 edgeStash: this._edgeStash,
                 screenShareGuard: this._screenShareGuard,
@@ -980,6 +990,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_edgeStash');
         safeKill('_screenShareGuard');
         safeKill('_commNotify');
+        safeKill('_windowDeck');
         safeKill('_clockNow');
         safeKill('_livePill');
         safeKill('_whatsNew');

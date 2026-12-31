@@ -262,6 +262,10 @@
       <default>true</default>
       <summary>Alternar áreas de trabalho ao rolar o mouse sobre o espaço livre da barra superior</summary>
     </key>
+    <key name="window-deck-hot-corner" type="b">
+      <default>true</default>
+      <summary>Deck de Janelas no canto inferior esquerdo: abre um carrossel em vidro fosco com as janelas abertas da área atual</summary>
+    </key>
     <key name="liquid-glass-accent-sync" type="b">
       <default>true</default>
       <summary>Wallpaper Accent Sync: sincroniza o brilho especular do Liquid Glass com a cor dominante do papel de parede</summary>

@@ -1321,6 +1321,102 @@
     background-color: rgba(255, 69, 58, 0.34);
     color: #ffffff;
 }
+
+/* ── Deck de Janelas (Canto Inferior Esquerdo — estilo iOS/Android) ── */
+.sd-wdeck-backdrop {
+    background-color: rgba(8, 10, 16, 0.42);
+}
+.sd-wdeck-panel {
+    background-color: rgba(18, 20, 28, 0.80);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    padding: 16px 18px 12px;
+    spacing: 12px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
+}
+.sd-wdeck-hdr { spacing: 10px; }
+.sd-wdeck-title {
+    font-size: 0.98em;
+    font-weight: 700;
+    color: #ffffff;
+}
+.sd-wdeck-filters { spacing: 6px; padding-left: 6px; }
+.sd-wdeck-chip {
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 0.78em;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.86);
+    transition-duration: 110ms;
+}
+.sd-wdeck-chip:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-wdeck-chip.active {
+    background-color: rgba(100, 210, 255, 0.24);
+    border-color: rgba(100, 210, 255, 0.70);
+    color: #ffffff;
+}
+.sd-wdeck-hdr-act {
+    padding: 4px 11px;
+    border-radius: 99px;
+    font-size: 0.80em;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.90);
+    transition-duration: 110ms;
+}
+.sd-wdeck-hdr-act:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+}
+.sd-wdeck-scroll {
+    padding-bottom: 4px;
+}
+.sd-wdeck-strip {
+    spacing: 12px;
+    padding: 2px;
+}
+.sd-wdeck-card {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 16px;
+    padding: 8px;
+    spacing: 6px;
+    width: 266px;
+    transition-duration: 130ms;
+}
+.sd-wdeck-card:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.26);
+}
+.sd-wdeck-card.active {
+    background-color: rgba(120, 174, 237, 0.14);
+    border-color: rgba(120, 174, 237, 0.72);
+}
+.sd-wdeck-card.minimized {
+    opacity: 0.78;
+}
+.sd-wdeck-card-top { spacing: 7px; }
+.sd-wdeck-card-title {
+    font-size: 0.84em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-wdeck-empty {
+    font-size: 0.90em;
+    color: rgba(255, 255, 255, 0.62);
+    text-align: center;
+    padding: 26px 12px;
+}
+.sd-wdeck-hint {
+    font-size: 0.74em;
+    color: rgba(255, 255, 255, 0.46);
+}
 .sd-stack-icon-hdr {
     font-size: 0.78em;
     font-weight: 600;

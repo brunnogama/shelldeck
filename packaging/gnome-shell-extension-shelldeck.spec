@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.23.4
+Version:        2.24.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.24.0-1
+- Separa as Pastas de Apps / Pastas de Contexto numa ilha própria (`_foldersIsland` + `_blurFolders`) entre os favoritos e a ilha de Stacks/Utilitários em `lib/dock.js`
+- Novo Deck de Janelas no canto inferior esquerdo (`lib/windowDeck.js` + `window-deck-hot-corner`): carrossel em vidro fosco estilo App Switcher iOS/Android com prévias ao vivo, scroll horizontal, filtro por pasta, clique do meio para fechar, micro-ações e "Mostrar Desktop"
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.23.4-1
 - Mantém pastas secundárias de mesmo perfil visíveis em `extraFolders`, exibe todas em linhas de 3 (sem corte em 4) e encurta cabeçalhos em `lib/windowPillApplet.js`
 

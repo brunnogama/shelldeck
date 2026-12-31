@@ -1,6 +1,16 @@
 {
-  "current": "2.23.4",
+  "current": "2.24.0",
   "releases": [
+    {
+      "version": "2.24.0",
+      "date": "2026-12-30",
+      "title": "Ilha de Pastas na Dock e Deck de Janelas no Canto Inferior Esquerdo",
+      "added": [
+        "Ilha separada dedicada para Pastas de Apps / Pastas de Contexto na Dock (`lib/dock.js`): posicionada exatamente entre os favoritos/apps abertos e a ilha de Stacks/Utilitários, com Liquid Glass próprio (`RoundedBlur`) no modo de ilhas separadas e ocultação automática quando vazia.",
+        "Novo Deck de Janelas no canto inferior esquerdo (`lib/windowDeck.js` + `window-deck-hot-corner`): encostar o cursor no canto inferior esquerdo (~180 ms) abre um carrossel em vidro fosco estilo iOS/Android com prévias ao vivo (`Clutter.Clone`) das janelas abertas da área atual, scroll horizontal, filtros por Pasta de Contexto, clique do meio para fechar, micro-ações (Fixar no topo, Edge Stash, Snap Esq/Dir) e botão \"Mostrar Desktop\"."
+      ],
+      "fixed": []
+    },
     {
       "version": "2.23.4",
       "date": "2026-12-30",

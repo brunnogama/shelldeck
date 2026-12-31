@@ -3585,6 +3585,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gSw.add(switchRow(settings, 'alt-tab-enabled', 'Ativar Alt+Tab em vidro ao vivo'));
         gSw.add(switchRow(settings, 'alt-tab-all-workspaces', 'Mostrar janelas de todas as áreas de trabalho',
             'Exibe um selo colorido indicando em qual área cada janela está'));
+        gSw.add(switchRow(settings, 'window-deck-hot-corner', 'Deck de Janelas no canto inferior esquerdo (estilo iOS/Android)',
+            'Encostar o cursor no canto inferior esquerdo abre um carrossel em vidro fosco com as janelas abertas, scroll horizontal e clique do meio para fechar'));
 
         const gScr = newGroup(page, 'App Scratchpad / Gaveta Quake-Style',
             'Pressione o atalho em qualquer área de trabalho para deslizar seu aplicativo escolhido por cima da tela; pressione novamente para recolher e voltar o foco.');
