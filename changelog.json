@@ -1,6 +1,19 @@
 {
-  "current": "2.19.3",
+  "current": "2.20.0",
   "releases": [
+    {
+      "version": "2.20.0",
+      "date": "2026-12-30",
+      "title": "Dock Interativa 2.0: Progresso Ao Vivo, Volume por App, Previews 2.0 e App Exposé",
+      "added": [
+        "Progresso ao vivo e contadores via D-Bus (`com.canonical.Unity.LauncherEntry`) desenhados diretamente sobre o ícone do app na Dock (Firefox, Chrome, Nautilus, Steam, Telegram, Flatpaks).",
+        "Volume individual por aplicativo via scroll no ícone da Dock (PipeWire/Gvc): role o mouse sobre um app emitindo som (ou `Shift+Scroll` em apps com várias janelas) para ajustar o volume só dele com barra HUD ao vivo no ícone.",
+        "Previews Interativos 2.0: micro-ações rápidas em cada miniatura de janela (Fixar no topo, Guardar no Edge Stash, Snap Esquerda/Direita) e botão de Mutar app + botão Exposé no cabeçalho do preview.",
+        "App Exposé (`Alt+Clique` num ícone com 2+ janelas ou botão no preview): grade centralizada em vidro fosco com Liquid Glass apenas das janelas daquele app.",
+        "Spring-loaded hover na Dock: segurar um arquivo arrastado sobre um app aberto por ~520 ms traz a janela dele para frente automaticamente."
+      ],
+      "fixed": []
+    },
     {
       "version": "2.19.3",
       "date": "2026-12-30",

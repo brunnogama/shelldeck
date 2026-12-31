@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.19.3
+Version:        2.20.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.20.0-1
+- Nova Dock Interativa 2.0 (`lib/dockInteractive.js` + `lib/dock.js`): progresso ao vivo e badges via D-Bus (`com.canonical.Unity.LauncherEntry`) direto no ícone da Dock
+- Controle de volume individual por app no scroll do ícone da Dock (Gvc/PipeWire) com HUD transitório em Cairo
+- Previews Interativos 2.0 com micro-ações (Fixar no topo, Edge Stash, Snap Esq/Dir, Mutar app) e novo App Exposé em vidro fosco (`Alt+Clique` ou botão no preview)
+- Spring-loaded hover ao arrastar arquivos sobre apps abertos na Dock (~520 ms)
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.19.3-1
 - Corrige soltura no fim da fila (`atEnd`) e soltura sobre o próprio ícone (`beforeAppId === appId`) em `_computePinSlot` / `_pinAppAtPos` no `lib/dock.js`
 

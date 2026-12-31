@@ -1093,6 +1093,98 @@
     text-align: center;
     padding: 12px 6px;
 }
+
+/* ── Fase 2: Previews Interativos 2.0 & App Exposé ── */
+.sd-preview-hdr-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.86);
+    margin-left: 4px;
+    transition-duration: 120ms;
+}
+.sd-preview-hdr-btn:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+}
+.sd-preview-hdr-btn.muted {
+    background-color: rgba(255, 69, 58, 0.26);
+    color: #ff6961;
+}
+.sd-preview-act-bar {
+    spacing: 4px;
+    padding-top: 4px;
+}
+.sd-preview-act-btn {
+    width: 26px;
+    height: 22px;
+    border-radius: 7px;
+    background-color: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.80);
+    transition-duration: 110ms;
+}
+.sd-preview-act-btn:hover {
+    background-color: rgba(120, 174, 237, 0.28);
+    color: #ffffff;
+}
+.sd-expose-backdrop {
+    background-color: rgba(8, 10, 16, 0.56);
+}
+.sd-expose-panel {
+    background-color: rgba(18, 20, 28, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    padding: 18px;
+    spacing: 14px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
+}
+.sd-expose-hdr { spacing: 10px; }
+.sd-expose-title {
+    font-size: 1.05em;
+    font-weight: 700;
+    color: #ffffff;
+}
+.sd-expose-hdr-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.09);
+    color: rgba(255, 255, 255, 0.88);
+    transition-duration: 120ms;
+}
+.sd-expose-hdr-btn:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+}
+.sd-expose-hdr-btn.muted {
+    background-color: rgba(255, 69, 58, 0.28);
+    color: #ff6961;
+}
+.sd-expose-grid { spacing: 12px; }
+.sd-expose-row { spacing: 12px; }
+.sd-expose-card {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    padding: 8px;
+    spacing: 6px;
+    transition-duration: 120ms;
+}
+.sd-expose-card:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.24);
+}
+.sd-expose-card.active {
+    border-color: rgba(120, 174, 237, 0.72);
+    background-color: rgba(120, 174, 237, 0.14);
+}
+.sd-expose-card-top { spacing: 6px; }
+.sd-expose-card-title {
+    font-size: 0.84em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
 .sd-stack-icon-hdr {
     font-size: 0.78em;
     font-weight: 600;
