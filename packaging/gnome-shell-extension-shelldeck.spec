@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.25.7
+Version:        2.25.8
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.8-1
+- Adia `onReopen`/`onClose` em `gridBox._delegate.acceptDrop` com `GLib.idle_add` (rastreado e cancelado no `destroy`) e zera `_dockInternalDrag` em `_closePopover()` para evitar travamento do autohide da dock (`lib/appFoldersUi.js`, `lib/dock.js`)
+- Adiciona watchdog de 180 ms para limpar `.sd-app-folder-tile-drop` quando o ponteiro sai da pasta durante o drag (`lib/appFoldersUi.js`)
+- Move ativação por clique esquerdo do cartão do Mini Mission Control para `button-release-event` (`lib/windowPillApplet.js`)
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.7-1
 - Notificação de captura de tela (`lib/smartPrint.js`) usa `MessageTray.Source` dedicado (`camera-photo-symbolic`), miniatura da captura (`Gio.BytesIcon`/`Gio.FileIcon`) e ações rápidas (Salvar, Copiar, Fixar / Abrir imagem, Abrir pasta, Copiar)
 - Permite arrastar e reordenar ícones para qualquer posição na dock de favoritos (excluindo o próprio ícone arrastado do cálculo de slot e gravando `favorite-apps` atomicamente), além de arrastar apps de pastas da área de trabalho para a dock/outra pasta e reorganizar ícones dentro das pastas (`lib/dock.js`, `lib/appFoldersUi.js`, `lib/appFoldersStore.js`, `stylesheet.css`)
