@@ -2158,6 +2158,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Os menus deslizam e aparecem suavemente'));
         estilo.add(switchRow(settings, 'liquid-glass-sheen', 'Brilho especular Liquid Glass',
             'Adiciona reflexo fino nas bordas do vidro e iluminação sutil acompanhando o cursor em menus, Dock, Drop Shelf e overlays'));
+        estilo.add(switchRow(settings, 'liquid-glass-accent-sync', 'Wallpaper Accent Sync (cor viva no Liquid Glass)',
+            'Extrai automaticamente a cor de acento do papel de parede atual e aplica um reflexo suave no Liquid Glass e nas Ilhas da Topbar'));
 
         newGroup(page, 'Desfoque',
             'O estilo "GNOME com blur" usa o Blur my Shell, que faz parte do ShellDeck (liga e desliga em Geral → Recursos do ShellDeck). As demais opções do desfoque ' +
@@ -2169,7 +2171,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const fundo = newGroup(page, 'Fundo da barra',
             'Transparência e cor (une o Panel Color Matcher e o Transparent Top Bar).');
         fundo.add(comboRow(settings, 'bar-mode', 'Fundo', [['padrao', 'Padrão do GNOME'],
-            ['transparente', 'Transparente'], ['cor', 'Cor do papel de parede / janela']]));
+            ['transparente', 'Transparente'], ['cor', 'Cor do papel de parede / janela'],
+            ['ilhas', 'Ilhas Flutuantes (morph ao maximizar)']]));
         fundo.add(switchRow(settings, 'bar-color-transparent-free', 'No modo "cor": transparente quando nenhuma janela encosta',
             'Livre = totalmente transparente; janela encostada = a barra pega a cor dela'));
         fundo.add(spinRow(settings, 'bar-opacity', 'Opacidade do fundo transparente (%)',
@@ -2181,6 +2184,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         fundo.add(switchRow(settings, 'bar-shadow', 'Sombra no texto e nos ícones'));
         fundo.add(switchRow(settings, 'bar-hide-activities', 'Ocultar botão de Áreas de Trabalho (Atividades)',
             'Remove o indicador de áreas de trabalho no canto superior esquerdo para liberar espaço na barra'));
+        fundo.add(switchRow(settings, 'bar-autohide', 'Auto-Hide Zen (ocultar com janela maximizada)',
+            'Recolhe suavemente a barra superior quando uma janela encosta e reaparece ao encostar o mouse no topo'));
 
         const esp = newGroup(page, 'Espaço entre os itens');
         esp.add(switchRow(settings, 'spacing-enabled', 'Controlar o espaço entre os itens',

@@ -250,6 +250,14 @@
       <default>false</default>
       <summary>Ocultar o botão de Atividades / Áreas de trabalho no canto superior esquerdo da barra</summary>
     </key>
+    <key name="bar-autohide" type="b">
+      <default>false</default>
+      <summary>Auto-Hide Zen: recolhe a barra superior quando uma janela encosta ou maximiza e reaparece ao encostar no topo</summary>
+    </key>
+    <key name="liquid-glass-accent-sync" type="b">
+      <default>true</default>
+      <summary>Wallpaper Accent Sync: sincroniza o brilho especular do Liquid Glass com a cor dominante do papel de parede</summary>
+    </key>
     <key name="spacing-enabled" type="b">
       <default>false</default>
       <summary>Controlar o espaço entre os itens da barra</summary>

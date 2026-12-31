@@ -1,6 +1,17 @@
 {
-  "current": "2.20.1",
+  "current": "2.21.0",
   "releases": [
+    {
+      "version": "2.21.0",
+      "date": "2026-12-30",
+      "title": "Topbar Visual 2.0: Ilhas Flutuantes, Auto-Hide Zen e Wallpaper Accent Sync",
+      "added": [
+        "Modo \"Ilhas Flutuantes\" (`bar-mode: ilhas`) na Topbar: separa Esquerda, Centro e Direita em pílulas flutuantes de vidro fosco quando o desktop está livre e faz morph automático para barra contínua quando uma janela maximiza.",
+        "Auto-Hide Zen da Topbar (`bar-autohide`): recolhe suavemente a barra superior quando uma janela encosta/maximiza e revela ao encostar o cursor na borda superior da tela (respeita menus abertos, Overview, Lock Screen e reduced motion).",
+        "Wallpaper Accent Sync (`lib/wallpaperAccent.js` + `liquid-glass-accent-sync`): extrai de forma assíncrona a cor de acento dominante do papel de parede atual e sincroniza o brilho especular do Liquid Glass da Dock, menus, overlays e borda das Ilhas da Topbar."
+      ],
+      "fixed": []
+    },
     {
       "version": "2.20.1",
       "date": "2026-12-30",

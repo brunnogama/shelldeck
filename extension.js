@@ -8,6 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {AppletManager, registerApplet} from './lib/appletManager.js';
 import {enableMenuBlur, setLiquidGlassEnabled} from './lib/blur.js';
+import {WallpaperAccentSync} from './lib/wallpaperAccent.js';
 import {CalendarTweaks} from './lib/calendar.js';
 import {EmbeddedExtensions} from './lib/embedded.js';
 import {publishGdmStatus} from './lib/gdmStatusSync.js';
@@ -85,6 +86,9 @@ export default class PainelTopoExtension extends Extension {
         setLiquidGlassEnabled(this._settings.get_boolean('liquid-glass-sheen'));
         this._settings.connectObject('changed::liquid-glass-sheen',
             () => setLiquidGlassEnabled(this._settings.get_boolean('liquid-glass-sheen')), this);
+        this._wallpaperAccent = new WallpaperAccentSync(this._settings,
+            () => this._manager?._panelStyle?.refreshAccent?.());
+        this._wallpaperAccent.enable();
 
         const GDM_PREF_KEYS = [
             'gdm-show-weather', 'gdm-show-mail', 'gdm-show-agenda',
@@ -1006,6 +1010,8 @@ export default class PainelTopoExtension extends Extension {
             this._rebuildId = 0;
         }
         this._syncBlur(false);
+        this._wallpaperAccent?.destroy();
+        this._wallpaperAccent = null;
         setLiquidGlassEnabled(false);
         this._qsContainer?.set_opacity(255);
         this._qsContainer = null;

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.20.1
+Version:        2.21.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.21.0-1
+- Novo modo "Ilhas Flutuantes" (`bar-mode: ilhas`) na Topbar em `lib/panelStyle.js`, com morph automático para barra contínua ao maximizar janelas
+- Novo Auto-Hide Zen da Topbar (`bar-autohide`) com faixa sensora de 2 px no topo, respeito a menus abertos, Overview, Lock Screen e `reduced_motion`
+- Novo Wallpaper Accent Sync (`lib/wallpaperAccent.js` + `lib/blur.js`): extração assíncrona da cor de acento dominante do papel de parede aplicada ao brilho especular Liquid Glass e às Ilhas da Topbar
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.20.1-1
 - Corrige Spring-loaded hover na Dock (dispara em `target.type === 'app'`, rastreia por `appId` sem loop)
 - Corrige `snapWindowHalf` para GNOME Shell 51 / Wayland (`is_maximized()` + `unmaximize()` + 65 ms de espera após desmaximizar)
