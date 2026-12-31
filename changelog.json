@@ -1,6 +1,16 @@
 {
-  "current": "2.24.0",
+  "current": "2.24.1",
   "releases": [
+    {
+      "version": "2.24.1",
+      "date": "2026-12-30",
+      "title": "Avisos Contextuais na Área Dinâmica (Live Pill) sem Duplicar Bateria",
+      "added": [],
+      "fixed": [
+        "Move os avisos contextuais do Relógio \"Now\" (`lib/clockNow.js`) para a área dinâmica da Topbar via `LivePill.setContextual()` (mantendo o relógio centralizado e limpo).",
+        "Evita duplicação de bateria: o aviso de bateria baixa só aparece na área dinâmica se o applet de Energia (`power`) não estiver ativo na barra superior."
+      ]
+    },
     {
       "version": "2.24.0",
       "date": "2026-12-30",

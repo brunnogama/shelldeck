@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.24.0
+Version:        2.24.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.24.1-1
+- Move os avisos contextuais de `lib/clockNow.js` para a área dinâmica da Topbar (`LivePill.setContextual` em `lib/livePill.js`) mantendo o relógio centralizado
+- Não duplica aviso de bateria baixa quando o applet `power` já está ativo na Topbar
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.24.0-1
 - Separa as Pastas de Apps / Pastas de Contexto numa ilha própria (`_foldersIsland` + `_blurFolders`) entre os favoritos e a ilha de Stacks/Utilitários em `lib/dock.js`
 - Novo Deck de Janelas no canto inferior esquerdo (`lib/windowDeck.js` + `window-deck-hot-corner`): carrossel em vidro fosco estilo App Switcher iOS/Android com prévias ao vivo, scroll horizontal, filtro por pasta, clique do meio para fechar, micro-ações e "Mostrar Desktop"
