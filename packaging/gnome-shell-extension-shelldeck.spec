@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.25.10
+Version:        2.25.11
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.11-1
+- Corrige causa raiz que bloqueava 100% do drag-and-drop na Dock e Pastas de Apps/Workspaces no GNOME Shell 51 (`lib/blur.js`): oculta `_sheen` e `_root` do `Clutter.PickMode.ALL` via `Shell.util_set_hidden_from_pick`
+- Adiciona botão "Sair da sessão" no diálogo de atualização (`lib/updateDialog.js`) ao atualizar `gnome-shell-extension-shelldeck`, salvando a sessão antes do logout no Wayland
+- Corrige erro contínuo de `vfunc_event` no `SoundApplet` (`lib/applets.js`), reforça ativação de janela após fechar menu do topo (`lib/appFoldersUi.js`) e remove código morto `_pinDragCapId` (`lib/smartPrint.js`)
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.10-1
 - Corrige reordenação manual de favoritos e arraste para Pastas de Apps / Workspaces na Dock (`lib/dock.js`): aplica `Shell.util_set_hidden_from_pick` nos overlays de drop, substitui watchdog de 220ms por `DND.addDragMonitor` com zona magnética segura (`_pinDropCatcher`), histerese de slot e afastamento suave dos ícones
 - Compacta a barra do SmartPrint (`lib/smartPrint.js`, `stylesheet.css`) para 2 níveis com gaveta retrátil de anotações e destaca o botão Fixar com cartão flutuante aprimorado na tela
