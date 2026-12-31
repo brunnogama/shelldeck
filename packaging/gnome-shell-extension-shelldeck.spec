@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.26.6
+Version:        2.26.7
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.26.7-1
+- Restringe reaproveitamento do último workspace vazio em `switchToProfileWorkspace` (`lib/appFoldersUi.js`) ao modo `Meta.prefs_get_dynamic_workspaces()` e ignora janelas `is_on_all_workspaces()` ao checar se o workspace está vazio
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.26.6-1
 - Reaproveita o último workspace vazio em `switchToProfileWorkspace` (`lib/appFoldersUi.js`) antes de chamar `append_new_workspace`, evitando deslocamento de índices pelo Mutter com workspaces dinâmicos
 
