@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.23.3
+Version:        2.23.4
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.23.4-1
+- Mantém pastas secundárias de mesmo perfil visíveis em `extraFolders`, exibe todas em linhas de 3 (sem corte em 4) e encurta cabeçalhos em `lib/windowPillApplet.js`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.23.3-1
 - Unifica Perfis e Pastas de Contexto numa única linha no menu de `lib/windowPillApplet.js` (sem duplicar Pessoal/Estudo/Trabalho, acionando a pasta vinculada + feedback na Live Pill) e torna os rótulos das ações da janela ativa mais claros
 

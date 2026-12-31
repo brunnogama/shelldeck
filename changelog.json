@@ -1,6 +1,15 @@
 {
-  "current": "2.23.3",
+  "current": "2.23.4",
   "releases": [
+    {
+      "version": "2.23.4",
+      "date": "2026-12-30",
+      "title": "Ajuste em Outras Pastas da Dock no menu da Window Pill",
+      "added": [],
+      "fixed": [
+        "Pastas secundárias que compartilham o mesmo perfil e listas com mais de 4 pastas extras agora aparecem todas organizadas em linhas de 3 no menu da Smart Window Pill (`lib/windowPillApplet.js`), com cabeçalhos mais compactos."
+      ]
+    },
     {
       "version": "2.23.3",
       "date": "2026-12-30",
