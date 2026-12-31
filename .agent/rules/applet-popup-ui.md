@@ -4,6 +4,7 @@ Todo popup de applet (existente ou novo) do ShellDeck DEVE seguir o Design Syste
 
 ## 1. Cabeçalho Slim (`MenuCard` — 1 linha, sem caixa/borda própria)
 - Usar sempre `new MenuCard({iconName, title, detail, withSwitch, withRefresh})`.
+- **Nunca aplicar a classe `.meny-card` manualmente** em cards de conteúdo (ex.: player de mídia usa `.meny-media-top`); `.meny-card` é exclusiva do componente `MenuCard`.
 - O cabeçalho é **plano** (sem fundo de card nem borda própria), separado do conteúdo por um divisor hairline (`border-bottom`), com altura compacta (~32–36px) e ícone simbólico de 16px (sem badge circular de 40px).
 - **Zero subtítulos genéricos/decorativos** (nunca repetir a descrição do applet; `detail` só deve mostrar dado vivo útil como contagem, status ou métrica curta).
 - **Hover-hint obrigatório:** todo botão de ação no cabeçalho (`card.addAction(icon, label, cb)`) exibe automaticamente seu rótulo curto na área de status/detail ao passar o mouse.

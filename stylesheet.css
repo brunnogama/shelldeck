@@ -6591,9 +6591,27 @@
     background-color: transparent;
     border: none;
 }
-.sd-group .meny-expander + .meny-expander {
+.sd-group .sd-group-sep {
     border-top: 1px solid rgba(255, 255, 255, 0.055);
     border-radius: 0 0 9px 9px;
+}
+
+/* MediaApplet: cabeçalho próprio do player (isolado do cabeçalho slim MenuCard) */
+.meny-media-top {
+    spacing: 10px;
+    padding: 4px 2px 6px;
+}
+.meny-media-text {
+    spacing: 2px;
+}
+.meny-media-title {
+    font-weight: 700;
+    font-size: 1.05em;
+    color: #ffffff;
+}
+.meny-media-detail {
+    font-size: 0.82em;
+    color: rgba(255, 255, 255, 0.65);
 }
 
 /* Refinamento global dos cards/pílulas/linhas legados (sd-cc-*) para o novo visual limpo */

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.26.0
+Version:        2.26.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.26.1-1
+- Isola o card do player em `lib/mediaApplet.js` (`.meny-media-top`) para não herdar o cabeçalho slim `.meny-card`
+- Corrige hover-hint preso ao fechar popups (`notify::mapped` em `lib/card.js`) e ao alternar perfis em `lib/powerProfileRow.js` (evitando reconstrução desnecessária dos botões, guardando `_destroyed` em `read()`/`_choose()` e respeitando `activeId` nulo em `makeSegmentedBar`)
+- Melhora detalhe da Agenda (`lib/agendaApplet.js`) para refletir o filtro ativo (`HH:MM · N` ou `N eventos`)
+- Substitui combinador `+` por classe explícita `.sd-group-sep` via `makeGroupBox().addGroupItem()`, corrige fundo duplicado de expanders no tema claro (`styles/claro.css`), oculta hint/actions vazios no `makeActionFooter`, exibe `+N` nos dots do Ecossistema e remove código morto `_filterBtns` no Clipboard
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.26.0-1
 - Reformulação e padronização total do Design System de popups de applets (`lib/card.js`, `stylesheet.css`, `styles/claro.css`): cabeçalho slim de 1 linha sem borda própria, hover-hint automático nos botões-ícone, trilho segmentado unificado (`makeSegmentedBar`), grupos contínuos (`makeGroupBox`) e rodapé padrão com status dots (`makeActionFooter`)
 - Refatora Agenda (filtro `7d | Hoje` inline no cabeçalho), Ecossistema Mobile (Modo Foco como botão-ícone no cabeçalho, abas com texto só na ativa, anéis sem truncamento e dots de conexão no rodapé), Energia (seletor segmentado direto de 1 clique em `lib/powerProfileRow.js` + grupo contínuo para Saúde e Tela/teclado) e Clipboard (filtros segmentados com ícones + botão-ícone de envio para celular)

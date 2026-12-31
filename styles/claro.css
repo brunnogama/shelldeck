@@ -172,7 +172,10 @@ StBoxLayout.painel-menu .slider, StBoxLayout.casa-menu .slider {
 .painel-menu .sd-seg-btn:hover, .painel-menu .sd-cc-pill:hover { background-color: rgba(0, 0, 0, 0.07); color: #1c1c1e; }
 .painel-menu .sd-seg-btn-on, .painel-menu .sd-cc-pill-on { background-color: #ffffff; color: #1c1c1e; }
 .painel-menu .sd-group, .painel-menu .sd-cc-box, .painel-menu .meny-expander, .painel-menu .sd-galaxy-card { background-color: rgba(0, 0, 0, 0.045); }
-.painel-menu .sd-group .meny-expander + .meny-expander { border-top-color: rgba(0, 0, 0, 0.07); }
+.painel-menu .sd-group .meny-expander { background-color: transparent; }
+.painel-menu .sd-group .sd-group-sep { border-top-color: rgba(0, 0, 0, 0.07); }
+.painel-menu .meny-media-title { color: #1c1c1e; }
+.painel-menu .meny-media-detail { color: #66666b; }
 .painel-menu .sd-footer { border-top-color: rgba(0, 0, 0, 0.09); }
 .painel-menu .sd-footer-dot-lbl, .painel-menu .sd-footer-hint { color: #66666b; }
 .painel-menu .agenda-day { color: #66666b; }
