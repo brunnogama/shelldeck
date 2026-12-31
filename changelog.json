@@ -1,6 +1,16 @@
 {
-  "current": "2.21.1",
+  "current": "2.21.2",
   "releases": [
+    {
+      "version": "2.21.2",
+      "date": "2026-12-30",
+      "title": "Blindagem final do Auto-Hide Zen e Wallpaper Accent Sync",
+      "added": [],
+      "fixed": [
+        "Auto-Hide Zen verifica coordenadas X e Y do monitor primário em `_isPointerOverPanel()` e reagenda enquanto `_panelHovered` continuar ativo sobre a barra.",
+        "Wallpaper Accent Sync cancela `_cancellable` imediatamente ao desligar a opção, evitando condição de corrida com decodificação em andamento."
+      ]
+    },
     {
       "version": "2.21.1",
       "date": "2026-12-30",
