@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.32.0
+Version:        2.32.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.1-1
+- Corrige achados da auditoria da v2.32.0:
+  - **Ecossistema / Celular na Dock (`lib/galaxyApplet.js`):** usa `this.menu._boxPointer.updateArrowSide(side)` (atualizando `_userArrowSide` no GNOME Shell 51), restaura `sourceActor`/`_arrowSide` também em `destroy()` via `_restoreMenuAnchor()` e fecha o popup se o `anchor` da Dock for destruído
+  - **RoundedBlur (`lib/blur.js`):** ajusta o inset para `r - (i * bandH + 1)` (evitando vazamento de blur fora do raio de 16px) e garante `Math.max(1, w - 2 * inset)` também nas faixas inferiores
+  - **Notas Rápidas (`lib/sidePanel.js`):** preserva linhas originais (`rawLines`), evita recarregar `notasApplet` quando `_dirty` estiver ativo, adiciona `.catch()` em `writeQueue`, limpa a lista ao trocar perfil e exibe contador `+N mais` acima de 12 notas
+  - **Wi-Fi conectado (`stylesheet.css`, `styles/claro.css`):** usa `box-shadow: inset 3px 0 0` em vez de `border-left: 3px` para zero deslocamento de alinhamento
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.0-1
 - Polimento geral de UI e correções visuais reportadas:
   - **Wi-Fi, Rede e VPN (`lib/applets.js`, `lib/wifiList.js`, `stylesheet.css`, `styles/claro.css`):** largura estável no card de velocidade (2 colunas homogêneas + `min-width: 296px`) para o menu não pular de largura; `padding-right: 10px` na lista de Wi-Fi para a barra de rolagem não sobrepor os cadeados; remoção do tick `✓` e destaque em tom verde (`.sd-wifi-connected`) na rede ativa para alinhamento perfeito

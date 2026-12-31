@@ -200,7 +200,7 @@ StBoxLayout.painel-menu .slider, StBoxLayout.casa-menu .slider {
 .painel-menu .sd-galaxy-pill { background-color: rgba(0, 0, 0, 0.06); color: #2b2b2e; }
 .painel-menu .sd-galaxy-pill:hover, .painel-menu .sd-galaxy-pill:focus { background-color: rgba(0, 0, 0, 0.12); color: #000000; }
 .painel-menu .sd-galaxy-pill-on, .painel-menu .sd-galaxy-pill-on:hover, .painel-menu .sd-galaxy-pill-on:focus { background-color: rgba(0, 122, 255, 0.18); color: #0055b8; }
-.painel-menu .sd-cc-row.sd-wifi-connected { background-color: rgba(40, 180, 75, 0.14); border-left: 3px solid #1e8e3e; }
+.painel-menu .sd-cc-row.sd-wifi-connected { background-color: rgba(40, 180, 75, 0.14); box-shadow: inset 3px 0 0 #1e8e3e; }
 .painel-menu .sd-cc-row.sd-wifi-connected:hover, .painel-menu .sd-cc-row.sd-wifi-connected:focus { background-color: rgba(40, 180, 75, 0.22); }
 .painel-menu .sd-cc-row.sd-wifi-connected .sd-cc-ico-badge { background-color: rgba(40, 180, 75, 0.20); color: #1e8e3e; }
 

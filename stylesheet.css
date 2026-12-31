@@ -7334,7 +7334,7 @@
 }
 .sd-cc-row.sd-wifi-connected {
     background-color: rgba(48, 209, 88, 0.16);
-    border-left: 3px solid #30d158;
+    box-shadow: inset 3px 0 0 #30d158;
 }
 .sd-cc-row.sd-wifi-connected:hover,
 .sd-cc-row.sd-wifi-connected:focus {
