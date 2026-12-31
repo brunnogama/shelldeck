@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.28.1
+Version:        2.29.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.29.0-1
+- Fecha os 3 micro-ajustes da auditoria da Onda 2 (`lib/appFoldersUi.js`, `lib/galaxyWidgets.js`, `stylesheet.css`): `x_expand: true` nos botões internos do trilho de perfil, `border: 1.5px solid transparent` no tile base da pasta para eliminar salto no drop e `y_align: CENTER` no botão de silenciar chamada
+- Onda 3 do alinhamento global de UI ao novo Design System (`lib/sidePanel.js`, `lib/desktopWidgets.js`, `stylesheet.css`):
+  - Painel Lateral e Widgets de Desktop: botão-ícone direto (1 clique) para alternar tamanho Compacto/Normal dos cards (removendo `sizeBar` de texto), cabeçalhos com hairline, botões `26×26px` com `:focus` e superfícies translúcidas contínuas sem bordas duras
+  - Galeria de Widgets (`sd-dw-picker`): cabeçalho slim com botão fechar `sd-card-ico-btn`, busca com foco ciano sem salto, barra de categorias em trilho segmentado limpo e tiles suaves
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.28.1-1
 - Corrige achados da auditoria da Onda 2 (`lib/appFoldersUi.js`, `lib/galaxyWidgets.js`, `stylesheet.css`, `styles/claro.css`):
   - Restaura destaque ciano do drag-and-drop em `.sd-app-folder-tile.sd-app-folder-tile-drop` (acima de `.sd-app-folder-tile` e `.sd-app-folder-tile-focused`)

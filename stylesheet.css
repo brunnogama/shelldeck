@@ -7095,16 +7095,170 @@
 }
 .sd-app-folder-tile {
     border-radius: 11px;
-    border: none;
+    border: 1.5px solid transparent;
 }
 .sd-app-folder-tile-focused {
     background-color: rgba(100, 210, 255, 0.14);
-    border: none;
+    border: 1.5px solid transparent;
 }
 .sd-app-folder-tile.sd-app-folder-tile-drop {
     background-color: rgba(100, 210, 255, 0.24);
     border: 1.5px solid rgba(100, 210, 255, 0.85);
 }
+
+/* ============================================================================
+ * Onda 3 — Alinhamento Visual: Painel Lateral, Widgets de Desktop e Galeria
+ * ============================================================================ */
+
+/* Painel Lateral */
+.sd-sp-header {
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sd-sp-iconbtn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: none;
+}
+.sd-sp-iconbtn:hover,
+.sd-sp-iconbtn:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+.sd-sp-card {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 10px 11px;
+    spacing: 8px;
+}
+.sd-sp-card-compact {
+    padding: 9px 10px;
+    spacing: 6px;
+}
+.sd-sp-card-hdr {
+    spacing: 7px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.sd-sp-card-dragging {
+    background-color: rgba(100, 210, 255, 0.16);
+    border-color: rgba(100, 210, 255, 0.62);
+}
+.sd-sp-tile {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: none;
+    border-radius: 11px;
+}
+.sd-sp-tile:hover,
+.sd-sp-tile:focus {
+    background-color: rgba(255, 255, 255, 0.11);
+}
+.sd-sp-tile-on {
+    background-color: rgba(100, 210, 255, 0.18);
+    border: none;
+}
+.sd-sp-tile-on:hover {
+    background-color: rgba(100, 210, 255, 0.25);
+}
+
+/* Widgets de Desktop */
+.sd-dw-card {
+    background-color: rgba(20, 22, 28, 0.44);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 16px;
+    padding: 11px 12px;
+}
+.sd-dw-card:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+}
+.sd-dw-card.sd-dw-dragging {
+    background-color: rgba(24, 28, 40, 0.56);
+    border-color: rgba(100, 210, 255, 0.72);
+}
+.sd-dw-card.sd-dw-landing {
+    border-color: rgba(100, 210, 255, 0.82);
+}
+.sd-dw-card.sd-dw-closing {
+    border-color: rgba(255, 105, 97, 0.78);
+}
+
+/* Galeria de Widgets (sd-dw-picker) */
+.sd-dw-picker {
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.sd-dw-picker-hdr {
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sd-dw-picker-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background-color: rgba(100, 210, 255, 0.14);
+    border: none;
+}
+.sd-dw-search {
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+.sd-dw-search:focus {
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(100, 210, 255, 0.56);
+}
+.sd-dw-cat-bar {
+    spacing: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: none;
+}
+.sd-dw-cat-btn {
+    padding: 4px 8px;
+    border-radius: 7px;
+    background-color: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.70);
+}
+.sd-dw-cat-btn:hover,
+.sd-dw-cat-btn:focus {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+.sd-dw-cat-btn-on {
+    background-color: rgba(255, 255, 255, 0.16);
+    border: none;
+    color: #ffffff;
+}
+.sd-dw-cat-btn-on:hover {
+    background-color: rgba(255, 255, 255, 0.21);
+}
+.sd-dw-picker-tile {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: none;
+    border-radius: 12px;
+}
+.sd-dw-picker-tile:hover,
+.sd-dw-picker-tile:focus {
+    background-color: rgba(255, 255, 255, 0.095);
+    border: none;
+}
+.sd-dw-picker-tile-on {
+    background-color: rgba(100, 210, 255, 0.14);
+    border: none;
+}
+.sd-dw-picker-tile-on:hover {
+    background-color: rgba(100, 210, 255, 0.20);
+}
+.sd-dw-picker-footer {
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
 
 
 
