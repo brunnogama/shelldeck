@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.31.0
+Version:        2.31.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.31.1-1
+- Corrige achados da auditoria do applet unificado **Wi-Fi, Rede e VPN** (`lib/applets.js`):
+  - Reseta `_prevNet` e histórico do gráfico quando `net-show-speed` está desligado e o menu fechado (e ignora deltas `> 10s`), evitando leitura falsa na primeira amostra ao abrir o menu
+  - Protege `_fetchPublicIp` contra cliques repetidos (`_fetchingIp` + `reactive = false`) e limpa o IP público do botão ao fechar o menu (`onClose`)
+  - Inclui o nome da conexão em `_vpnKey` (`uuid:id`) para refletir VPNs renomeadas no NetworkManager
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.31.0-1
 - Unifica os applets "Rede e VPN" (`rede`) e "Wi-Fi e Rede" (`wifi`) em um único applet **Wi-Fi, Rede e VPN** (`lib/applets.js`, `extension.js`, `lib/appletManager.js`, `prefs.js`):
   - Integra velocidade de download/upload ao vivo na barra (opcional via `net-show-speed`), gráfico Cairo em tempo real, IP local, consulta sob demanda de IP público e switches liga/desliga de VPN/WireGuard (NetworkManager) diretamente no popup de `WifiApplet`
