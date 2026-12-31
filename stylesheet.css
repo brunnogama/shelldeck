@@ -7332,6 +7332,12 @@
 .sd-wifi-list {
     padding-right: 10px;
 }
+.sd-wifi-list .sd-cc-row {
+    padding: 10px 11px;
+}
+.sd-wifi-list .sd-cc-sub {
+    padding-top: 2px;
+}
 .sd-cc-row.sd-wifi-connected {
     background-color: rgba(48, 209, 88, 0.16);
     box-shadow: inset 3px 0 0 #30d158;

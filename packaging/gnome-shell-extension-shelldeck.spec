@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.32.4
+Version:        2.32.5
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.5-1
+- Aumenta o respiro vertical nos cartões da lista de Wi-Fi (`.sd-wifi-list .sd-cc-row` com `padding: 10px 11px` e `.sd-wifi-list .sd-cc-sub` com `padding-top: 2px`) para a legenda ("Conectada", "Protegida", "Aberta") não ficar imprensada na borda
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.4-1
 - `lib/sidePanel.js`: alinha `loadNotes()` ao arquivo `local` (mesma fonte canônica de `mutateNotes` e `notasApplet`) e ressincroniza a UI via `loadNotes()` em caso de abort ou erro na fila de escrita
 
