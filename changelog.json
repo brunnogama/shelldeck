@@ -1,6 +1,17 @@
 {
-  "current": "2.21.0",
+  "current": "2.21.1",
   "releases": [
+    {
+      "version": "2.21.1",
+      "date": "2026-12-30",
+      "title": "Refinos do Auto-Hide Zen, Ilhas Flutuantes e Wallpaper Accent Sync",
+      "added": [],
+      "fixed": [
+        "Auto-Hide Zen agora libera de fato a reserva (strut) do `panelBox` para janelas maximizadas ocuparem 100% do topo, reagenda checagem quando um menu da barra fecha ou ao sair do sensor e desativa o sensor de 2 px em modo tela cheia.",
+        "Wallpaper Accent Sync agora decodifica imagens em thread de I/O via `GdkPixbuf.Pixbuf.new_from_stream_at_scale_async` (ignorando arquivos > 30 MB) e limpa o acento se o formato falhar.",
+        "Modo Ilhas Flutuantes mantém altura constante da Topbar (`padding: 0 10px` e `margin: 2px 0` nas pílulas) para zero salto de 4 px no morph e só calcula `_windowNear()` quando necessário."
+      ]
+    },
     {
       "version": "2.21.0",
       "date": "2026-12-30",

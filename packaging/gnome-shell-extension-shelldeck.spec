@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.21.0
+Version:        2.21.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.21.1-1
+- Auto-Hide Zen libera o strut do `panelBox` (ganho real de espaço vertical), reagenda ocultação ao fechar menus ou sair do sensor e desativa o sensor de 2 px em tela cheia
+- Wallpaper Accent Sync usa `Pixbuf.new_from_stream_at_scale_async` fora da thread principal (cap de 30 MB) e zera acento em falha de decodificação
+- Modo Ilhas mantém altura constante no morph (`margin: 2px 0` nas pílulas) e evita `_windowNear()` no modo padrão sem Auto-Hide
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.21.0-1
 - Novo modo "Ilhas Flutuantes" (`bar-mode: ilhas`) na Topbar em `lib/panelStyle.js`, com morph automático para barra contínua ao maximizar janelas
 - Novo Auto-Hide Zen da Topbar (`bar-autohide`) com faixa sensora de 2 px no topo, respeito a menus abertos, Overview, Lock Screen e `reduced_motion`
