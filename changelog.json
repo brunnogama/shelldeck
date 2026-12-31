@@ -1,6 +1,16 @@
 {
-  "current": "2.23.1",
+  "current": "2.23.2",
   "releases": [
+    {
+      "version": "2.23.2",
+      "date": "2026-12-30",
+      "title": "Correção GNOME Shell 51 (St.BoxLayout orientation) nas Pastas de Apps e Window Pill",
+      "added": [],
+      "fixed": [
+        "Corrige erro `No property vertical on StBoxLayout` no GNOME Shell 51 (substitui `vertical: true` por `orientation: Clutter.Orientation.VERTICAL` em `appFoldersUi.js`, `dockInteractive.js`, `windowPillApplet.js` e `dock.js`), fazendo as Pastas de Apps, favoritos na Dock, App Exposé e menu da Smart Window Pill funcionarem normalmente.",
+        "Botão \"Simplificar para 1 área de trabalho\" nas Preferências agora também desativa o applet `taskbar` (as 3 cápsulas de áreas no topo) e ativa `windowpill` automaticamente."
+      ]
+    },
     {
       "version": "2.23.1",
       "date": "2026-12-30",

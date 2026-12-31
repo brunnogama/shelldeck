@@ -1078,7 +1078,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             if (res.created > 0 || res.merged > 0) {
                 const alert = new Adw.AlertDialog({
                     heading: 'Simplificar para 1 área de trabalho?',
-                    body: 'Suas pastas de contexto foram criadas. Deseja desativar os favoritos por área, ocultar o seletor de áreas da Dock e ocultar o botão de Atividades no topo?',
+                    body: 'Suas pastas de contexto foram criadas. Deseja desativar os favoritos por área, ocultar o seletor de áreas da Dock, desativar a Barra de Tarefas por Área no topo e ocultar o botão de Atividades?',
                 });
                 alert.add_response('keep', 'Manter como está');
                 alert.add_response('simplify', 'Sim, simplificar');
@@ -1088,6 +1088,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                         settings.set_boolean('dock-per-workspace', false);
                         settings.set_boolean('dock-show-workspaces', false);
                         settings.set_boolean('bar-hide-activities', true);
+                        const curApplets = settings.get_strv('applets').filter(id => id !== 'taskbar');
+                        if (!curApplets.includes('windowpill'))
+                            curApplets.push('windowpill');
+                        settings.set_strv('applets', curApplets);
                         if (this._window?.add_toast)
                             this._window.add_toast(new Adw.Toast({title: 'Modo 1 área com Pastas de Contexto ativado!', timeout: 3}));
                     }

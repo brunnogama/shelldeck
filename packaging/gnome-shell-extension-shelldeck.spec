@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.23.1
+Version:        2.23.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.23.2-1
+- Corrige `No property vertical on StBoxLayout` no GNOME Shell 51 em `lib/appFoldersUi.js`, `lib/dockInteractive.js`, `lib/windowPillApplet.js` e `lib/dock.js` (usa `orientation: Clutter.Orientation.VERTICAL`)
+- Ação "Simplificar para 1 área de trabalho" em `prefs.js` agora também desativa o applet `taskbar` no topo e ativa `windowpill`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.23.1-1
 - Corrige laço assíncrono no fallback UPower de `lib/clockNow.js` (throttle de 25 s, `_upowerPending` e `_refresh()` apenas em mudança real)
 - Restaura opacidade de todas as janelas modificadas em `destroy()` de `lib/windowPillApplet.js`, indica `(XX%)` na pílula e escuta `notify::visible` de `_remoteAccess`/`_screenRecording`
