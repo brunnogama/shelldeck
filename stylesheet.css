@@ -1268,58 +1268,102 @@
     font-weight: 500;
     max-width: 240px;
 }
-.sd-wpill-menu-sec {
-    spacing: 7px;
-    padding: 6px 4px;
-    min-width: 260px;
+.sd-wpill-mc-root {
+    spacing: 10px;
+    padding: 4px 2px;
+    min-width: 428px;
 }
-.sd-wpill-menu-hdr {
-    font-size: 0.78em;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.58);
-    padding: 0 2px;
+.sd-wpill-ws-tabs {
+    spacing: 6px;
 }
-.sd-wpill-btn-row { spacing: 6px; }
-.sd-wpill-chip {
-    padding: 5px 8px;
-    border-radius: 9px;
-    font-size: 0.82em;
-    font-weight: 600;
-    background-color: rgba(255, 255, 255, 0.08);
+.sd-wpill-ws-tab {
+    padding: 5px 11px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.10);
-    color: rgba(255, 255, 255, 0.88);
+    color: rgba(255, 255, 255, 0.86);
     transition-duration: 110ms;
 }
-.sd-wpill-chip:hover {
+.sd-wpill-ws-tab:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+}
+.sd-wpill-ws-tab.selected {
     background-color: rgba(255, 255, 255, 0.16);
     color: #ffffff;
 }
-.sd-wpill-chip.active {
-    background-color: rgba(100, 210, 255, 0.22);
-    border-color: rgba(100, 210, 255, 0.65);
-    color: #ffffff;
+.sd-wpill-ws-name {
+    font-size: 0.84em;
+    font-weight: 700;
 }
-.sd-wpill-act-btn {
-    padding: 6px 8px;
-    border-radius: 10px;
-    font-size: 0.82em;
-    font-weight: 600;
-    background-color: rgba(255, 255, 255, 0.08);
+.sd-wpill-ws-count {
+    font-size: 0.74em;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-wpill-ws-add {
+    width: 28px;
+    height: 28px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.10);
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.82);
     transition-duration: 110ms;
 }
-.sd-wpill-act-btn:hover {
-    background-color: rgba(120, 174, 237, 0.26);
+.sd-wpill-ws-add:hover {
+    background-color: rgba(255, 255, 255, 0.18);
     color: #ffffff;
 }
-.sd-wpill-act-btn.danger {
-    background-color: rgba(255, 69, 58, 0.16);
-    color: #ff7a70;
-}
-.sd-wpill-act-btn.danger:hover {
-    background-color: rgba(255, 69, 58, 0.34);
+.sd-wpill-go-ws {
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 0.82em;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     color: #ffffff;
+    transition-duration: 110ms;
+}
+.sd-wpill-go-ws:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+.sd-wpill-mc-scroll {
+    max-height: 360px;
+}
+.sd-wpill-mc-grid { spacing: 8px; }
+.sd-wpill-mc-row { spacing: 8px; }
+.sd-wpill-mc-card {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 13px;
+    padding: 6px;
+    spacing: 5px;
+    width: 210px;
+    transition-duration: 120ms;
+}
+.sd-wpill-mc-card:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.24);
+}
+.sd-wpill-mc-card.active {
+    background-color: rgba(120, 174, 237, 0.14);
+    border-color: rgba(120, 174, 237, 0.72);
+}
+.sd-wpill-mc-card.minimized { opacity: 0.76; }
+.sd-wpill-mc-top { spacing: 6px; }
+.sd-wpill-mc-title {
+    font-size: 0.80em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
+.sd-wpill-mc-empty {
+    font-size: 0.86em;
+    color: rgba(255, 255, 255, 0.56);
+    text-align: center;
+    padding: 22px 12px;
 }
 
 /* ── Deck de Janelas (Canto Inferior Esquerdo — estilo iOS/Android) ── */

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.24.7
+Version:        2.25.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.0-1
+- Reformula o menu do applet `windowpill` (`lib/windowPillApplet.js`) em um Mini Mission Control limpo: abas de áreas de trabalho com nome/cor/contador/`+` no topo e grade 2xN de miniaturas ao vivo (`Clutter.Clone`) das janelas da área selecionada (clique foca, clique do meio/`×` fecha, scroll na pílula cicla janelas)
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.24.7-1
 - Verifica se o motor Cantos e Bordas embutido está ativo antes de delegar o canto inferior esquerdo em `lib/windowDeck.js`, aplica vínculo apenas em mudanças de opção (sem sobrescrever escolha manual no Overview/fullscreen) e faz cache de `Gio.Settings`
 

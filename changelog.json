@@ -1,6 +1,16 @@
 {
-  "current": "2.24.7",
+  "current": "2.25.0",
   "releases": [
+    {
+      "version": "2.25.0",
+      "date": "2026-12-30",
+      "title": "Mini Mission Control na Pílula do Topo Esquerdo",
+      "added": [
+        "Novo menu Mini Mission Control no applet `windowpill` (`lib/windowPillApplet.js`): abas de áreas de trabalho com nome, ponto colorido, contador de janelas e botão `+` no topo, seguidas por uma grade 2×N de miniaturas ao vivo (`Clutter.Clone`) das janelas abertas da área selecionada.",
+        "Clique numa miniatura ativa a janela (trocando para a área dela se necessário), clique do meio ou `×` fecha a janela com atualização ao vivo, e rolar o mouse sobre a pílula na Topbar alterna entre as janelas abertas da área atual."
+      ],
+      "fixed": []
+    },
     {
       "version": "2.24.7",
       "date": "2026-12-30",
