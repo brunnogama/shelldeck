@@ -14,6 +14,7 @@
 #
 # Uso: shelldeck_gdrive.py COMMAND [ARGS]
 #   setup                autentica no navegador (se necessário), sincroniza e inicia o serviço
+#   reconnect            refaz o login OAuth no navegador (quando o token expira ou troca conta)
 #   daemon               serviço em segundo plano (Gio.FileMonitor + intervalo de poll)
 #   sync                 sincroniza agora (acorda o serviço, ou executa diretamente)
 #   status               imprime status.json enriquecido com rclone_installed e connected
@@ -192,6 +193,15 @@ def full_status():
     st["daemon_running"] = bool(pid)
     st["nautilus_pinned"] = nautilus_is_pinned(settings["folder"])
     st["log_path"] = LOG
+    st.setdefault("auth_expired", False)
+    if st.get("state") == "error" and not st.get("auth_expired") and os.path.isfile(LOG):
+        try:
+            size = os.path.getsize(LOG)
+            if is_auth_error(read_log_since(max(0, size - 4096))):
+                st["auth_expired"] = True
+                st["message"] = "Sessão do Google expirada — clique em Reconectar conta"
+        except OSError:
+            pass
     return st
 
 
@@ -400,6 +410,31 @@ def bisync_args(settings, resync=False):
 OFFLINE_HINTS = ("no such host", "dial tcp", "network is unreachable", "connection refused",
                  "i/o timeout", "tls handshake timeout", "temporary failure in name resolution")
 
+AUTH_ERROR_HINTS = (
+    "invalid_grant",
+    "token expired",
+    "couldn't fetch token",
+    "cannot fetch token",
+    "oauth2:",
+    "unauthorized_client",
+    "invalid_client",
+    "token has been expired or revoked",
+)
+
+
+def read_log_since(offset):
+    try:
+        with open(LOG, "r", errors="replace") as f:
+            f.seek(max(0, offset))
+            return f.read(65536)
+    except OSError:
+        return ""
+
+
+def is_auth_error(text):
+    low = (text or "").lower()
+    return any(h in low for h in AUTH_ERROR_HINTS)
+
 
 def needs_resync(stderr):
     text = (stderr or "").lower()
@@ -407,11 +442,11 @@ def needs_resync(stderr):
 
 
 def last_error(stderr):
-    lines = [l for l in (stderr or "").splitlines() if "ERROR" in l or "NOTICE" in l or "Failed" in l]
+    lines = [l for l in (stderr or "").splitlines() if "CRITICAL" in l or "ERROR" in l or "NOTICE" in l or "Failed" in l]
     if not lines:
         lines = (stderr or "").strip().splitlines()
     line = lines[-1] if lines else "Falha na sincronização"
-    return line.split(": ", 1)[-1][:300] if "ERROR" in line else line[:300]
+    return line.split(": ", 1)[-1][:300] if ("ERROR" in line or "CRITICAL" in line) else line[:300]
 
 
 def sync_once(settings, resync=False):
@@ -425,20 +460,27 @@ def sync_once(settings, resync=False):
             resync = True     # bisync exige --resync quando os filtros mudam
         if not os.path.isdir(WORKDIR) or not any(n.endswith(".lst") for n in os.listdir(WORKDIR)):
             resync = True
-        write_status(settings, "syncing", "Sincronizando…")
+        log_pos = os.path.getsize(LOG) if os.path.isfile(LOG) else 0
+        write_status(settings, "syncing", "Sincronizando…", auth_expired=False)
         result = rclone(settings, *bisync_args(settings, resync), check=False)
-        if result.returncode != 0 and not resync and needs_resync(result.stderr):
+        diag = (result.stderr or "") + "\n" + read_log_since(log_pos)
+        if result.returncode != 0 and not resync and needs_resync(diag):
+            log_pos = os.path.getsize(LOG) if os.path.isfile(LOG) else 0
             result = rclone(settings, *bisync_args(settings, True), check=False)
+            diag = (result.stderr or "") + "\n" + read_log_since(log_pos)
         try:
             refresh_placeholders(settings)
         except SystemExit:
             pass
         if result.returncode == 0:
-            write_status(settings, "idle", "", last_sync=int(time.time()), downloading=[])
+            write_status(settings, "idle", "", last_sync=int(time.time()), downloading=[], auth_expired=False)
             return "idle"
-        error = last_error(result.stderr)
+        if is_auth_error(diag):
+            write_status(settings, "error", "Sessão do Google expirada — clique em Reconectar conta", auth_expired=True)
+            return "error"
+        error = last_error(diag)
         state = "offline" if any(h in error.lower() for h in OFFLINE_HINTS) else "error"
-        write_status(settings, state, error)
+        write_status(settings, state, error, auth_expired=False)
         return state
 
 
@@ -595,17 +637,26 @@ def install_service():
     subprocess.run(["systemctl", "--user", "restart", UNIT], check=False)
 
 
-def setup():
+def setup(force_reconnect=False):
     settings = load_settings()
     save_settings(settings)
-    if not remote_configured(settings):
-        write_status(settings, "setup", "Aguardando login do Google no navegador…")
-        result = subprocess.run([rclone_path(), "config", "create", settings["remote"], "drive",
-                                 "scope=drive"], capture_output=True, text=True)
+    if force_reconnect:
+        subprocess.run(["systemctl", "--user", "stop", UNIT], check=False)
+        if remote_configured(settings):
+            subprocess.run([rclone_path(), "config", "delete", settings["remote"]],
+                           capture_output=True, text=True, check=False)
+    if force_reconnect or not remote_configured(settings):
+        write_status(settings, "setup", "Aguardando login do Google no navegador…", auth_expired=False)
+        try:
+            result = subprocess.run([rclone_path(), "config", "create", settings["remote"], "drive",
+                                     "scope=drive"], capture_output=True, text=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            write_status(settings, "setup", "Tempo esgotado no login do Google", auth_expired=False)
+            die("tempo esgotado aguardando login no Google", 6)
         if result.returncode != 0 or not remote_configured(settings):
-            write_status(settings, "setup", "Login não concluído")
+            write_status(settings, "setup", "Login não concluído", auth_expired=False)
             die("login no Google não foi concluído", 6)
-    write_status(settings, "syncing", "Lendo pastas do seu Google Drive…")
+    write_status(settings, "syncing", "Lendo pastas do seu Google Drive…", auth_expired=False)
     os.makedirs(settings["folder"], exist_ok=True)
     nautilus_pin(settings["folder"])
     make_filters(settings)
@@ -751,10 +802,12 @@ def share(path):
 
 def main():
     if len(sys.argv) < 2:
-        die("uso: shelldeck_gdrive.py setup|daemon|sync|status|keep|online-only|url|open|share|set-folder|set-remote|set-poll|disconnect", 2)
+        die("uso: shelldeck_gdrive.py setup|reconnect|daemon|sync|status|keep|online-only|url|open|share|set-folder|set-remote|set-poll|disconnect", 2)
     command, args = sys.argv[1], [a for a in sys.argv[2:] if a != "--"]
     if command == "setup":
-        setup()
+        setup(force_reconnect=False)
+    elif command == "reconnect":
+        setup(force_reconnect=True)
     elif command == "daemon":
         daemon()
     elif command == "sync":

@@ -4766,11 +4766,12 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         connectBtn.add_css_class('suggested-action');
         const syncBtn = new Gtk.Button({label: 'Sincronizar agora', hexpand: true});
         syncBtn.add_css_class('suggested-action');
+        const reconnectBtn = new Gtk.Button({label: 'Reconectar conta', hexpand: true});
         const openFolderBtn = new Gtk.Button({label: 'Abrir pasta', hexpand: true});
         const openWebBtn = new Gtk.Button({label: 'Web', hexpand: true});
         const disconnectBtn = new Gtk.Button({label: 'Desconectar'});
         disconnectBtn.add_css_class('destructive-action');
-        for (const b of [connectBtn, syncBtn, openFolderBtn, openWebBtn, disconnectBtn])
+        for (const b of [connectBtn, syncBtn, reconnectBtn, openFolderBtn, openWebBtn, disconnectBtn])
             actBox.append(b);
         actionsRow.set_child(actBox);
         gConn.add(actionsRow);
@@ -4860,9 +4861,18 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             lastStatus = st || {};
             const hasRc = Boolean(st.rclone_installed);
             const connected = hasRc && Boolean(st.remote_configured);
+            const needsReauth = connected && (Boolean(st.auth_expired) || st.state === 'error');
             rcloneRow.visible = !hasRc;
             connectBtn.visible = hasRc && !connected;
             syncBtn.visible = connected;
+            reconnectBtn.visible = connected;
+            if (needsReauth) {
+                reconnectBtn.add_css_class('suggested-action');
+                syncBtn.remove_css_class('suggested-action');
+            } else {
+                reconnectBtn.remove_css_class('suggested-action');
+                syncBtn.add_css_class('suggested-action');
+            }
             disconnectBtn.visible = connected && Boolean(st.daemon_running);
 
             if (st.folder)
@@ -4991,6 +5001,14 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         syncBtn.connect('clicked', () => {
             statusRow.subtitle = 'Sincronizando…';
             runHelper(['sync'], (ok, _out, err) => {
+                if (!ok && err)
+                    statusRow.subtitle = escMarkup(err.replace(/^shelldeck-gdrive:\s*/, ''));
+                refresh();
+            });
+        });
+        reconnectBtn.connect('clicked', () => {
+            statusRow.subtitle = 'Aguardando novo login do Google no navegador…';
+            runHelper(['reconnect'], (ok, _out, err) => {
                 if (!ok && err)
                     statusRow.subtitle = escMarkup(err.replace(/^shelldeck-gdrive:\s*/, ''));
                 refresh();

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.25.3
+Version:        2.25.4
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.4-1
+- Centraliza abas e grade de miniaturas no popup da Pílula de Contexto (`lib/windowPillApplet.js` e `stylesheet.css`), removendo espaço vazio à direita
+- Adiciona fluxo de reconexão OAuth (`reconnect`) e detecção de sessão expirada no Google Drive (`lib/shelldeck_gdrive.py`, `lib/gdriveApplet.js` e `prefs.js`)
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.3-1
 - Usa `Clutter.FlowLayout` nos chips de filtro e desconta padding+borda (26 px) no `max-height` de `lib/windowDeck.js`
 
