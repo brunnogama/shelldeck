@@ -246,6 +246,10 @@
       <default>false</default>
       <summary>Sombra no texto e nos ícones (melhora a leitura sobre o papel de parede)</summary>
     </key>
+    <key name="bar-hide-activities" type="b">
+      <default>false</default>
+      <summary>Ocultar o botão de Atividades / Áreas de trabalho no canto superior esquerdo da barra</summary>
+    </key>
     <key name="spacing-enabled" type="b">
       <default>false</default>
       <summary>Controlar o espaço entre os itens da barra</summary>
@@ -468,6 +472,10 @@
     <key name="dock-util-liquid-glass" type="b">
       <default>true</default>
       <summary>Acabamento Liquid Glass com borda especular e divisória fina na ilha de utilitários</summary>
+    </key>
+    <key name="dock-app-folders" type="s">
+      <default>'[]'</default>
+      <summary>Pastas de Apps / Pastas de Contexto na Dock (JSON array de {id, name, color, profile, apps})</summary>
     </key>
     <key name="desktop-widgets-enabled" type="b">
       <default>true</default>

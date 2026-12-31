@@ -30,6 +30,18 @@ import {
     resolveStackIcon,
     saveStackIcon,
 } from './lib/stackIcons.js';
+import {
+    FOLDER_COLORS,
+    addAppToFolder,
+    createAppFolder,
+    deleteAppFolder,
+    migrateWorkspacesToFolders,
+    moveAppFolder,
+    readAppFolders,
+    removeAppFromFolder,
+    updateAppFolder,
+} from './lib/appFoldersStore.js';
+import {PROFILES} from './lib/profilesStore.js';
 
 const APPLETS = [
     ['logo', 'Menu do logo (sistema e atualizações)', 'Logo do Fedora com atalhos e atualização do sistema; pulsa quando há atualização'],
@@ -1042,6 +1054,242 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gFx.add(switchRow(settings, 'dock-per-workspace', 'Apps fixados separados por área de trabalho',
             'Cada área (Pessoal, Estudo, Trabalho) mantém seus próprios apps fixados e janelas abertas'));
 
+        // ── Pastas de Apps / Pastas de Contexto ──
+        const gAppFolders = newGroup(page, 'Pastas de Apps (Pastas de Contexto)',
+            'Agrupe aplicativos em pastas estilo iOS/iPadOS na Dock. Cada pasta pode ser vinculada a um perfil (Pessoal, Estudo, Trabalho) para trocar Tarefas/Notas e focar/isolar apps sem precisar de 3 áreas de trabalho.');
+
+        const folderToolbarRow = new Adw.ActionRow({
+            title: 'Importar favoritos das áreas de trabalho',
+            subtitle: 'Transforma os apps fixados de cada área em Pastas de Contexto e opcionalmente simplifica para 1 área',
+        });
+        const migrateBtn = new Gtk.Button({
+            label: 'Importar áreas',
+            valign: Gtk.Align.CENTER,
+        });
+        migrateBtn.add_css_class('suggested-action');
+        migrateBtn.connect('clicked', () => {
+            const res = migrateWorkspacesToFolders(settings);
+            const msg = (res.created > 0 || res.merged > 0)
+                ? `Importado: ${res.created} pasta(s) criada(s), ${res.merged} atualizada(s) (${res.totalApps} apps).`
+                : 'Nenhum favorito extra por área de trabalho encontrado para importar.';
+            if (this._window?.add_toast)
+                this._window.add_toast(new Adw.Toast({title: msg, timeout: 4}));
+        });
+        const newFolderBtn = new Gtk.Button({
+            label: '+ Nova pasta',
+            valign: Gtk.Align.CENTER,
+        });
+        newFolderBtn.connect('clicked', () => {
+            const cur = readAppFolders(settings);
+            const color = FOLDER_COLORS[cur.length % FOLDER_COLORS.length].hex;
+            createAppFolder(settings, {
+                name: `Pasta ${cur.length + 1}`,
+                color,
+                profile: '',
+                apps: [],
+            });
+        });
+        const tbBox = new Gtk.Box({spacing: 6, valign: Gtk.Align.CENTER});
+        tbBox.append(migrateBtn);
+        tbBox.append(newFolderBtn);
+        folderToolbarRow.add_suffix(tbBox);
+        gAppFolders.add(folderToolbarRow);
+
+        const openFolderEditor = folder => {
+            const dlg = new Adw.Dialog({
+                title: `Editar pasta: ${folder.name}`,
+                content_width: 440,
+                content_height: 540,
+            });
+            const tv = new Adw.ToolbarView();
+            const hb = new Adw.HeaderBar();
+            tv.add_top_bar(hb);
+
+            const scroll = new Gtk.ScrolledWindow({vexpand: true});
+            const content = new Gtk.Box({
+                orientation: Gtk.Orientation.VERTICAL,
+                spacing: 14,
+                margin_top: 14,
+                margin_bottom: 16,
+                margin_start: 16,
+                margin_end: 16,
+            });
+            scroll.set_child(content);
+
+            const gInfo = new Adw.PreferencesGroup({title: 'Identidade e contexto'});
+            const nameRow = new Adw.EntryRow({title: 'Nome da pasta', text: folder.name});
+            gInfo.add(nameRow);
+
+            const colorNames = FOLDER_COLORS.map(c => c.label);
+            const colorIdx = Math.max(0, FOLDER_COLORS.findIndex(c => c.hex.toLowerCase() === folder.color.toLowerCase()));
+            const colorRow = new Adw.ComboRow({
+                title: 'Cor de destaque',
+                model: Gtk.StringList.new(colorNames),
+                selected: colorIdx,
+            });
+            gInfo.add(colorRow);
+
+            const profOpts = [{id: '', label: 'Nenhum (pasta comum)'}, ...PROFILES.map(p => ({id: p.id, label: p.label}))];
+            const profIdx = Math.max(0, profOpts.findIndex(p => p.id === (folder.profile || '')));
+            const profRow = new Adw.ComboRow({
+                title: 'Perfil de Tarefas & Notas vinculado',
+                subtitle: 'Ativar a pasta muda o perfil ativo na área de trabalho atual',
+                model: Gtk.StringList.new(profOpts.map(p => p.label)),
+                selected: profIdx,
+            });
+            gInfo.add(profRow);
+
+            const saveMeta = () => {
+                const nm = nameRow.get_text().trim() || folder.name;
+                const col = FOLDER_COLORS[colorRow.selected]?.hex || folder.color;
+                const pr = profOpts[profRow.selected]?.id ?? '';
+                updateAppFolder(settings, folder.id, {name: nm, color: col, profile: pr});
+            };
+            nameRow.connect('changed', saveMeta);
+            colorRow.connect('notify::selected', saveMeta);
+            profRow.connect('notify::selected', saveMeta);
+            content.append(gInfo);
+
+            // Apps na pasta
+            const gApps = new Adw.PreferencesGroup({
+                title: 'Aplicativos na pasta',
+                description: 'Adicione ou remova aplicativos deste grupo.',
+            });
+            const installedApps = Gio.AppInfo.get_all()
+                .filter(a => a.should_show() && a.get_id())
+                .sort((a, b) => (a.get_name() || '').localeCompare(b.get_name() || ''));
+
+            const addRow = new Adw.ComboRow({
+                title: 'Adicionar aplicativo',
+                model: Gtk.StringList.new(installedApps.map(a => a.get_name() || a.get_id())),
+            });
+            const addAppBtn = new Gtk.Button({
+                icon_name: 'list-add-symbolic',
+                valign: Gtk.Align.CENTER,
+                tooltip_text: 'Adicionar à pasta',
+            });
+            addAppBtn.add_css_class('suggested-action');
+            addRow.add_suffix(addAppBtn);
+            gApps.add(addRow);
+
+            const appRows = [];
+            const rebuildAppsInDlg = () => {
+                for (const r of appRows.splice(0))
+                    gApps.remove(r);
+                const latest = readAppFolders(settings).find(f => f.id === folder.id);
+                const ids = latest?.apps ?? [];
+                if (!ids.length) {
+                    const emptyRow = new Adw.ActionRow({
+                        title: 'Nenhum aplicativo ainda',
+                        subtitle: 'Escolha um app acima ou arraste um ícone sobre a pasta na Dock',
+                    });
+                    gApps.add(emptyRow);
+                    appRows.push(emptyRow);
+                    return;
+                }
+                for (const appId of ids) {
+                    const info = Gio.DesktopAppInfo.new(appId);
+                    const row = new Adw.ActionRow({
+                        title: info?.get_name() || appId,
+                        subtitle: appId,
+                    });
+                    const rm = new Gtk.Button({
+                        icon_name: 'user-trash-symbolic',
+                        valign: Gtk.Align.CENTER,
+                        tooltip_text: 'Remover da pasta',
+                    });
+                    rm.add_css_class('flat');
+                    rm.connect('clicked', () => {
+                        removeAppFromFolder(settings, folder.id, appId);
+                        rebuildAppsInDlg();
+                    });
+                    row.add_suffix(rm);
+                    gApps.add(row);
+                    appRows.push(row);
+                }
+            };
+            addAppBtn.connect('clicked', () => {
+                const chosen = installedApps[addRow.selected];
+                if (!chosen) return;
+                addAppToFolder(settings, folder.id, chosen.get_id());
+                rebuildAppsInDlg();
+            });
+            rebuildAppsInDlg();
+            content.append(gApps);
+
+            tv.set_content(scroll);
+            dlg.set_child(tv);
+            dlg.present(this._window);
+        };
+
+        const appFolderRows = [];
+        const rebuildAppFolderList = () => {
+            for (const r of appFolderRows.splice(0))
+                gAppFolders.remove(r);
+            const folders = readAppFolders(settings);
+            if (!folders.length) {
+                const empty = new Adw.ActionRow({
+                    title: 'Nenhuma pasta criada',
+                    subtitle: 'Clique em "Importar áreas" ou "+ Nova pasta" acima, ou clique direito em qualquer app na Dock',
+                });
+                gAppFolders.add(empty);
+                appFolderRows.push(empty);
+                return;
+            }
+            folders.forEach((folder, idx) => {
+                const profMeta = PROFILES.find(p => p.id === folder.profile);
+                const sub = [
+                    `${folder.apps.length} app${folder.apps.length === 1 ? '' : 's'}`,
+                    profMeta ? `Perfil: ${profMeta.label}` : null,
+                ].filter(Boolean).join(' · ');
+
+                const row = new Adw.ActionRow({title: folder.name, subtitle: sub});
+                const upBtn = new Gtk.Button({
+                    icon_name: 'go-up-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    sensitive: idx > 0,
+                    tooltip_text: 'Mover para esquerda na Dock',
+                });
+                upBtn.add_css_class('flat');
+                upBtn.connect('clicked', () => moveAppFolder(settings, folder.id, -1));
+
+                const dnBtn = new Gtk.Button({
+                    icon_name: 'go-down-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    sensitive: idx < folders.length - 1,
+                    tooltip_text: 'Mover para direita na Dock',
+                });
+                dnBtn.add_css_class('flat');
+                dnBtn.connect('clicked', () => moveAppFolder(settings, folder.id, 1));
+
+                const editBtn = new Gtk.Button({
+                    icon_name: 'document-edit-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    tooltip_text: 'Editar pasta e aplicativos',
+                });
+                editBtn.add_css_class('flat');
+                editBtn.connect('clicked', () => openFolderEditor(folder));
+
+                const delBtn = new Gtk.Button({
+                    icon_name: 'user-trash-symbolic',
+                    valign: Gtk.Align.CENTER,
+                    tooltip_text: 'Excluir pasta',
+                });
+                delBtn.add_css_class('flat');
+                delBtn.connect('clicked', () => deleteAppFolder(settings, folder.id));
+
+                row.add_suffix(upBtn);
+                row.add_suffix(dnBtn);
+                row.add_suffix(editBtn);
+                row.add_suffix(delBtn);
+                gAppFolders.add(row);
+                appFolderRows.push(row);
+            });
+        };
+        rebuildAppFolderList();
+        const sigAppFoldersId = settings.connect('changed::dock-app-folders', rebuildAppFolderList);
+        page.connect('destroy', () => settings.disconnect(sigAppFoldersId));
+
         const g2 = newGroup(page, 'Applets da Dock',
             'Escolha quais itens extras aparecem integrados na Dock. Role o mouse sobre um app para alternar janelas ou sobre a dock para trocar de área.');
         g2.add(switchRow(settings, 'dock-show-workspaces', 'Seletor rápido de áreas de trabalho',
@@ -1879,6 +2127,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         fundo.add(comboRow(settings, 'bar-text', 'Cor do texto e dos ícones',
             [['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']]));
         fundo.add(switchRow(settings, 'bar-shadow', 'Sombra no texto e nos ícones'));
+        fundo.add(switchRow(settings, 'bar-hide-activities', 'Ocultar botão de Áreas de Trabalho (Atividades)',
+            'Remove o indicador de áreas de trabalho no canto superior esquerdo para liberar espaço na barra'));
 
         const esp = newGroup(page, 'Espaço entre os itens');
         esp.add(switchRow(settings, 'spacing-enabled', 'Controlar o espaço entre os itens',

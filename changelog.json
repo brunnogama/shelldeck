@@ -1,6 +1,18 @@
 {
-  "current": "2.18.0",
+  "current": "2.19.0",
   "releases": [
+    {
+      "version": "2.19.0",
+      "date": "2026-12-30",
+      "title": "Pastas de Apps (Pastas de Contexto) na Dock e Topbar Limpa",
+      "added": [
+        "Pastas de Apps / Pastas de Contexto na Dock (estilo iOS/iPadOS em vidro fosco): squircle com mini-grade 2×2 dos aplicativos, badges de notificação somados, indicadores de apps abertos, drag-and-drop direto na pasta e menu de contexto \"Mover para pasta\".",
+        "Vínculo opcional de perfil (Pessoal / Estudo / Trabalho) em cada pasta: permite trocar Tarefas e Notas e focar, isolar (minimizar outros) ou abrir todos os apps do grupo sem precisar de 3 áreas de trabalho.",
+        "Botão \"Importar áreas\" nas Preferências da Dock para converter automaticamente seus favoritos separados por área de trabalho em Pastas de Contexto em 1 clique.",
+        "Nova opção na Barra Superior para ocultar o botão de Áreas de Trabalho (Atividades) no canto superior esquerdo (`bar-hide-activities`)."
+      ],
+      "fixed": []
+    },
     {
       "version": "2.18.0",
       "date": "2026-12-30",

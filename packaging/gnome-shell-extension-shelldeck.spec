@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.18.0
+Version:        2.19.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.19.0-1
+- Novas Pastas de Apps / Pastas de Contexto na Dock (`lib/appFoldersStore.js` + `lib/appFoldersUi.js`): squircle translúcido com mini-grade 2x2, badges somados, drag-and-drop de apps na pasta, popover em vidro fosco com edição inline e ações Ativar/Isolar/Abrir todos
+- Vínculo de perfil (Pessoal/Estudo/Trabalho) por pasta + migração em 1 clique dos favoritos de `dock-workspace-favs` nas Preferências
+- Nova opção `bar-hide-activities` em `lib/panelStyle.js` e Preferências para ocultar o botão de Áreas de Trabalho (Atividades) no topo esquerdo
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.18.0-1
 - Prateleira de Arquivos (Drop Shelf) com aba indicadora retrátil na borda esquerda estilo macOS Stage Manager (auto-recolhe ao soltar/sair do hover, abre ao passar o mouse na aba, cooldown anti-loop e suporte multi-monitor)
 - Corrige piscar ao abrir programas no WindowMotion aplicando a animação antes do primeiro frame via `Meta.LaterType.BEFORE_REDRAW` no GNOME Shell 51

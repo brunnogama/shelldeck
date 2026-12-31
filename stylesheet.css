@@ -927,6 +927,172 @@
 .sd-dock-pop-list { spacing: 6px; }
 .sd-dock-pop-title { font-weight: 700; font-size: 0.95em; color: #ffffff; padding: 0 4px 2px; }
 .sd-dock-danger { color: #ff6961; }
+
+/* ── Pastas de Apps / Pastas de Contexto na Dock ── */
+.sd-dock-folder-sep {
+    width: 1px;
+    height: 26px;
+    margin: 0 4px;
+    background-color: rgba(255, 255, 255, 0.16);
+}
+.sd-dock-folder-drop {
+    background-color: rgba(100, 210, 255, 0.22);
+    border-radius: 16px;
+    box-shadow: 0 0 14px rgba(100, 210, 255, 0.45);
+}
+.sd-app-folder-pop {
+    min-width: 286px;
+    max-width: 320px;
+    spacing: 10px;
+}
+.sd-app-folder-hdr { spacing: 8px; }
+.sd-app-folder-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 99px;
+}
+.sd-app-folder-prof-pill {
+    font-size: 0.76em;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.88);
+    transition-duration: 120ms;
+}
+.sd-app-folder-prof-pill:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+.sd-app-folder-prof-active {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+.sd-app-folder-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.82);
+    transition-duration: 120ms;
+}
+.sd-app-folder-icon-btn:hover,
+.sd-app-folder-icon-btn.active {
+    background-color: rgba(100, 210, 255, 0.24);
+    color: #ffffff;
+}
+.sd-app-folder-edit-box {
+    spacing: 8px;
+    padding: 8px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.sd-app-folder-entry {
+    border-radius: 9px;
+    padding: 6px 10px;
+    background-color: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 0.9em;
+}
+.sd-app-folder-swatches { spacing: 6px; }
+.sd-app-folder-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 99px;
+    border: 2px solid transparent;
+}
+.sd-app-folder-swatch.active {
+    border-color: #ffffff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+}
+.sd-app-folder-prof-row { spacing: 5px; }
+.sd-app-folder-chip {
+    font-size: 0.76em;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.80);
+}
+.sd-app-folder-chip.active {
+    background-color: rgba(100, 210, 255, 0.28);
+    color: #ffffff;
+}
+.sd-app-folder-edit-actions { spacing: 6px; }
+.sd-app-folder-save-btn {
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: 0.82em;
+    font-weight: 700;
+    background-color: rgba(100, 210, 255, 0.28);
+    color: #ffffff;
+}
+.sd-app-folder-save-btn:hover { background-color: rgba(100, 210, 255, 0.42); }
+.sd-app-folder-del-btn {
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: 0.82em;
+    font-weight: 600;
+    background-color: rgba(255, 69, 58, 0.18);
+    color: #ff6961;
+}
+.sd-app-folder-del-btn:hover { background-color: rgba(255, 69, 58, 0.34); }
+.sd-app-folder-actions { spacing: 6px; }
+.sd-app-folder-act-btn {
+    padding: 5px 8px;
+    border-radius: 10px;
+    font-size: 0.80em;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.92);
+    transition-duration: 120ms;
+}
+.sd-app-folder-act-btn:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+.sd-app-folder-grid { spacing: 6px; }
+.sd-app-folder-row { spacing: 6px; }
+.sd-app-folder-tile {
+    padding: 8px 6px 6px;
+    border-radius: 12px;
+    min-width: 84px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid transparent;
+    transition-duration: 120ms;
+}
+.sd-app-folder-tile:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+.sd-app-folder-tile-focused {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: rgba(120, 174, 237, 0.40);
+}
+.sd-app-folder-tile-lbl {
+    font-size: 0.78em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    max-width: 78px;
+}
+.sd-app-folder-tile-spacer { min-width: 84px; }
+.sd-app-folder-rm-badge {
+    width: 20px;
+    height: 20px;
+    border-radius: 99px;
+    background-color: rgba(255, 69, 58, 0.90);
+    color: #ffffff;
+    margin: 2px;
+}
+.sd-app-folder-rm-badge:hover { background-color: #ff453a; }
+.sd-app-folder-empty {
+    font-size: 0.84em;
+    color: rgba(255, 255, 255, 0.62);
+    text-align: center;
+    padding: 12px 6px;
+}
 .sd-stack-icon-hdr {
     font-size: 0.78em;
     font-weight: 600;
