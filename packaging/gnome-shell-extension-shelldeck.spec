@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.3
+Version:        2.37.4
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.4-1
+- **Aplicar no GDM direto do Estúdio de Wallpapers (`lib/prefs/wallpapersPage.js`, `prefs.js`):** adiciona botão "Aplicar no GDM" (via `pkexec` com `tema/instalar-tema-gdm.sh`) na seção de Sincronização da página Wallpapers, sem precisar ir à tela de Bloqueio & Login
+- **Entrada fluida direto do GDM para o Desktop (`extension.js`):** aprimora `_installFluidStartup()` + `_runFluidDesktopEntrance()` para fechar a Visão Geral imediatamente caso já tenha começado a abrir no startup, repassar `callback?.()` em `runStartupAnimation` e animar suavemente a entrada da barra superior e da Dock direto na área de trabalho
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.3-1
 - **Botão direito no desktop → Estúdio de Wallpapers (`lib/wallpaperEngine.js`, `lib/prefs/shell.js`, `prefs.js`, `lib/commandPalette.js`, `schemas/`):**
   - Substitui de forma reversível o item "Alterar plano de fundo…" do menu de botão direito da área de trabalho para abrir diretamente a seção **Wallpapers** das Configurações do ShellDeck (em vez do GNOME Control Center padrão)

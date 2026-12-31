@@ -195,7 +195,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         this._buildLiveHud(liveHudPage, rulesPage, settings);
         this._buildSmartPrint(smartPrintPage, settings);
         this._buildClockBrief(clockPage, briefPage, settings);
-        buildWallpapersStudioPage(wallpapersPage, settings, window);
+        buildWallpapersStudioPage(wallpapersPage, settings, window, this.path);
         this._buildWorkspaceEnv(wsEnvPage, wallpapersPage, settings);
         this._buildEstilo(estilo, settings);
         this._buildBarra(barra, settings);

@@ -159,19 +159,60 @@ export default class PainelTopoExtension extends Extension {
         }));
     }
 
-    // Substitui a abertura da Visão Geral no login por uma entrada fluida e elegante direto no Desktop.
+    // Substitui a abertura da Visão Geral no login (vindo do GDM) por uma entrada fluida direto no Desktop.
+    _runFluidDesktopEntrance() {
+        const lm = Main.layoutManager;
+        const panelBox = lm.panelBox;
+        const dockBox = this._dock?._box ?? null;
+        const panelH = Math.max(panelBox?.height || 36, 32);
+
+        const anims = [];
+        try {
+            if (panelBox) {
+                panelBox.set({opacity: 0, translation_y: -panelH});
+                anims.push(panelBox.easeAsync({
+                    opacity: 255,
+                    translation_y: 0,
+                    duration: 420,
+                    mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+                }).catch(() => {}));
+            }
+            if (dockBox) {
+                dockBox.set({opacity: 0, translation_y: 34});
+                anims.push(dockBox.easeAsync({
+                    opacity: 255,
+                    translation_y: 0,
+                    duration: 460,
+                    mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
+                }).catch(() => {}));
+            }
+        } catch (_e) {}
+
+        return Promise.all(anims).finally(() => {
+            try { panelBox?.set({opacity: 255, translation_y: 0}); } catch (_e) {}
+            try { dockBox?.set({opacity: 255, translation_y: 0}); } catch (_e) {}
+        });
+    }
+
     _installFluidStartup() {
         if (!Main.layoutManager._startingUp || !this._settings?.get_boolean('skip-overview-on-startup'))
             return;
         if (this._origRunStartupAnim)
             return;
 
-        // Se a Visão Geral já começou a abrir antes do enable(), fecha ao concluir o startup
+        // Caso 1: a Visão Geral já começou a abrir durante o startup vindo do GDM
         if (Main.overview.visible) {
+            try {
+                // Fecha imediatamente sem esperar o startup-complete exibir os workspaces
+                Main.overview.hide();
+            } catch (_e) {}
             Main.layoutManager.connectObject('startup-complete', () => {
                 Main.layoutManager.disconnectObject(this);
-                if (this._enabled && Main.overview.visible)
-                    Main.overview.hide();
+                if (this._enabled) {
+                    if (Main.overview.visible)
+                        Main.overview.hide();
+                    this._runFluidDesktopEntrance();
+                }
             }, this);
             return;
         }
@@ -183,54 +224,16 @@ export default class PainelTopoExtension extends Extension {
         this._origRunStartupOwn = Object.prototype.hasOwnProperty.call(Main.overview, 'runStartupAnimation');
         const self = this;
 
-        Main.overview.runStartupAnimation = async function () {
+        Main.overview.runStartupAnimation = async function (callback) {
             self._restoreFluidStartup();
-            const lm = Main.layoutManager;
-            const panelBox = lm.panelBox;
-            const dockBox = self._dock?._box ?? null;
-            const panelH = Math.max(panelBox?.height || 36, 32);
-
-            // Mantém papel de parede e relógio do desktop 100% estáveis (sem fade do uiGroup nem abertura de workspaces):
-            // apenas a barra superior e a dock surgem suavemente.
             try {
-                if (panelBox) {
-                    panelBox.set({
-                        opacity: 0,
-                        translation_y: -panelH,
-                    });
-                }
-                if (dockBox) {
-                    dockBox.set({
-                        opacity: 0,
-                        translation_y: 32,
-                    });
-                }
-
-                const anims = [];
-                if (panelBox) {
-                    anims.push(panelBox.easeAsync({
-                        opacity: 255,
-                        translation_y: 0,
-                        duration: 420,
-                        mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
-                    }).catch(() => {}));
-                }
-                if (dockBox) {
-                    anims.push(dockBox.easeAsync({
-                        opacity: 255,
-                        translation_y: 0,
-                        duration: 460,
-                        mode: Clutter.AnimationMode.EASE_OUT_CUBIC,
-                    }).catch(() => {}));
-                }
-                if (anims.length)
-                    await Promise.all(anims);
+                if (Main.overview.visible)
+                    Main.overview.hide();
+                await self._runFluidDesktopEntrance();
             } finally {
                 try {
-                    panelBox?.set({opacity: 255, translation_y: 0});
-                } catch (_e) {}
-                try {
-                    dockBox?.set({opacity: 255, translation_y: 0});
+                    if (typeof callback === 'function')
+                        callback();
                 } catch (_e) {}
             }
         };
