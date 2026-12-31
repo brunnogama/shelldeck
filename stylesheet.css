@@ -6793,5 +6793,171 @@
     spacing: 4px;
 }
 
+/* ============================================================================
+ * Onda 1 — Alinhamento Visual: Mini Mission Control, App Grid, Switcher e Deck
+ * ============================================================================ */
+
+/* Mini Mission Control (WindowPillApplet) */
+.sd-wpill-ws-hdr {
+    spacing: 6px;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sd-wpill-ws-tabs {
+    margin-bottom: 0;
+}
+.sd-wpill-ws-tab {
+    padding: 4px 10px;
+    border-radius: 7px;
+    background-color: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+}
+.sd-wpill-ws-tab:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+.sd-wpill-ws-tab.selected {
+    background-color: rgba(255, 255, 255, 0.16);
+    border: none;
+    color: #ffffff;
+}
+.sd-wpill-ws-add {
+    width: 26px;
+    height: 26px;
+    border-radius: 99px;
+    border: none;
+}
+.sd-wpill-mc-card {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: none;
+    border-radius: 12px;
+}
+.sd-wpill-mc-card:hover {
+    background-color: rgba(255, 255, 255, 0.095);
+    border: none;
+}
+.sd-wpill-mc-card.active {
+    background-color: rgba(100, 210, 255, 0.14);
+    border: none;
+}
+
+/* App Grid (Workspaces, Categorias e Painéis Laterais) */
+.sd-ag-ws-pill {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background-color: rgba(20, 22, 28, 0.56);
+    border: none;
+    color: rgba(255, 255, 255, 0.78);
+}
+.sd-ag-ws-pill:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+.sd-ag-ws-pill-active {
+    background-color: rgba(255, 255, 255, 0.20);
+    border: none;
+    color: #ffffff;
+}
+.sd-ag-ws-add {
+    width: 26px;
+    height: 26px;
+    border-radius: 99px;
+    background-color: rgba(20, 22, 28, 0.56);
+    border: none;
+}
+.sd-ag-cat-bar {
+    spacing: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background-color: rgba(20, 22, 28, 0.58);
+    border: none;
+}
+.sd-ag-cat-btn {
+    padding: 4px 11px;
+    border-radius: 7px;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+}
+.sd-ag-cat-btn-on {
+    background-color: rgba(255, 255, 255, 0.18);
+    border: none;
+    color: #ffffff;
+}
+.sd-ag-side-panel {
+    border-radius: 14px;
+    background-color: rgba(20, 22, 28, 0.56);
+    border: none;
+}
+
+/* Alt+Tab Glass Switcher */
+.sd-switcher {
+    border-radius: 18px;
+    padding: 12px 14px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.sd-switcher-hdr {
+    padding: 0 2px 8px 2px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sd-switcher-entry {
+    border-radius: 9px;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+.sd-switcher-card {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: none;
+    border-radius: 12px;
+}
+.sd-switcher-card:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    border: none;
+}
+.sd-switcher-card-on {
+    background-color: rgba(100, 210, 255, 0.16);
+    border: none;
+    box-shadow: none;
+}
+
+/* Window Deck (Deck de Janelas vertical) */
+.sd-wdeck-chip {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+}
+.sd-wdeck-chip:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+.sd-wdeck-chip.active {
+    background-color: rgba(255, 255, 255, 0.18);
+    border: none;
+    color: #ffffff;
+}
+.sd-wdeck-hdr-act {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: none;
+}
+.sd-wdeck-card {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: none;
+    border-radius: 12px;
+}
+.sd-wdeck-card:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    border: none;
+}
+.sd-wdeck-card.active {
+    background-color: rgba(100, 210, 255, 0.14);
+    border: none;
+}
+
+
 
 
