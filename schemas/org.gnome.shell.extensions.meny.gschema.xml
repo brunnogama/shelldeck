@@ -1596,7 +1596,7 @@
       <summary>Intervalo em horas para atualizar o wallpaper online automaticamente</summary>
     </key>
     <key name="wallpaper-online-ultrawide" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Priorizar resolução Ultrawide (21:9) ao buscar wallpapers online</summary>
     </key>
     <key name="wallpaper-online-cache-mb" type="i">
@@ -1616,7 +1616,7 @@
       <summary>Resolução do wallpaper procedural (1920x1080, 2560x1440, 3440x1440)</summary>
     </key>
     <key name="wallpaper-sync-lock" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Sincronizar automaticamente o papel de parede do desktop com a Tela de Bloqueio</summary>
     </key>
     <key name="wallpaper-lock-blur" type="i">

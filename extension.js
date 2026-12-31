@@ -334,7 +334,6 @@ export default class PainelTopoExtension extends Extension {
                         this._unlockTransition?.play?.({
                             dock: this._dock,
                             desktopClock: this._desktopClock,
-                wallpaperEngine: this._wallpaperEngine,
                             desktopWidgets: this._desktopWidgets,
                         });
                     } catch (_e) {}

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.34.0
+Version:        2.34.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,17 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.34.1-1
+- Corrige todos os achados da auditoria da Onda 2 (`lib/wallpaperCore.js`, `lib/wallpaperEngine.js`, `lib/prefs/wallpapersPage.js`, `lib/climaApplet.js`, `extension.js`, `schemas/`):
+  - **Sync GDM:** corrige a chave gravada de `gdm-wallpaper-path` para `gdm-wallpaper`
+  - **Crossfade GNOME Shell 51:** substitui `Clutter.Color` por `St.Widget` estilizado fazendo fade-in antes da troca e fade-out depois
+  - **Ciclo do dia:** aplica apenas quando o período do dia muda (ou quando os slots são editados), sem sobrescrever escolhas manuais, online, procedurais ou Desfazer
+  - **Cache protegido:** `pruneOnlineCache`, `clearOnlineCache` e `pruneDirByCount` preservam o papel atual, favoritos, histórico e slots do dia
+  - **Ciclo solar real:** `lib/climaApplet.js` agora solicita e grava `sunrise`/`sunset` no `weather-last.json`
+  - **Memória e segurança:** libera `cr.$dispose()` e `surface.finish()` no gerador procedural, bloqueia downgrade HTTP pós-redirect, valida magic bytes/MIME de imagem, e grava variantes do ImageMagick atomicamente com `mtime` na chave de cache
+  - **Prévia ao vivo e slider:** preserva ambas as URIs claro/escuro (`captureBackgroundState`/`restoreBackgroundState`), pausa sync durante hover (`.preview-lock`), grava o papel anterior real no histórico ao clicar e inclui botão Restaurar no slider de teste
+  - **Padrões e limpeza:** `wallpaper-sync-lock` e `wallpaper-online-ultrawide` agora vêm `false` (opt-in), listagem local balanceada por pasta e removida linha extra em `extension.js`
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.34.0-1
 - **Onda 2 — Estúdio de Wallpapers Unificado (`lib/wallpaperCore.js`, `lib/wallpaperEngine.js`, `lib/prefs/wallpapersPage.js`, `lib/desktopClock.js`, `lib/depthClockCore.js`, `lib/commandPalette.js`, `extension.js`, `prefs.js`, `schemas/`):**
   - **Galeria com Prévia ao Vivo, Favoritos e Histórico/Desfazer:** grade de miniaturas com hover-preview sem gravar (restaura ao sair), clique para aplicar, estrela ★ de favoritos e histórico dos últimos 20 papéis com ação "Desfazer anterior" nas Configurações e na Paleta (`Super+K`)
