@@ -1159,11 +1159,14 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             gInfo.add(profRow);
 
             let saveDebounceId = 0;
+            let dlgClosed = false;
             const saveMeta = () => {
                 if (saveDebounceId) {
                     GLib.source_remove(saveDebounceId);
                     saveDebounceId = 0;
                 }
+                if (dlgClosed)
+                    return;
                 const nm = nameRow.get_text().trim() || folder.name;
                 const col = FOLDER_COLORS[colorRow.selected]?.hex || folder.color;
                 const pr = profOpts[profRow.selected]?.id ?? '';
@@ -1180,11 +1183,21 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             });
             colorRow.connect('notify::selected', saveMeta);
             profRow.connect('notify::selected', saveMeta);
-            dlg.connect('closed', () => {
+            const flushAndClean = () => {
                 if (saveDebounceId) {
                     GLib.source_remove(saveDebounceId);
                     saveDebounceId = 0;
-                    saveMeta();
+                    if (!dlgClosed)
+                        saveMeta();
+                }
+                dlgClosed = true;
+            };
+            dlg.connect('closed', flushAndClean);
+            dlg.connect('destroy', () => {
+                dlgClosed = true;
+                if (saveDebounceId) {
+                    GLib.source_remove(saveDebounceId);
+                    saveDebounceId = 0;
                 }
             });
             content.append(gInfo);

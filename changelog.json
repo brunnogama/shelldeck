@@ -1,6 +1,16 @@
 {
-  "current": "2.19.1",
+  "current": "2.19.2",
   "releases": [
+    {
+      "version": "2.19.2",
+      "date": "2026-12-30",
+      "title": "Precisão de Reordenação na Dock e Acúmulo de Isolamento",
+      "added": [],
+      "fixed": [
+        "Reordenação por arrastar na Dock agora mapeia pelo ID do ícone vizinho (`beforeAppId`), evitando deslocamento quando há favoritos agrupados em pastas, e arrastar um app de pasta para a barra solta retira-o da pasta para fixá-lo visivelmente.",
+        "Modo Isolar agora acumula janelas minimizadas entre isolamentos consecutivos (com limpeza em `destroy()`), não minimiza a área atual se o grupo só tiver janelas em outra área, atualiza o destaque de contexto ao trocar de área e limpa o debounce de edição mesmo ao fechar a janela de Preferências diretamente."
+      ]
+    },
     {
       "version": "2.19.1",
       "date": "2026-12-30",

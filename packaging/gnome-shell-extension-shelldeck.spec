@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.19.1
+Version:        2.19.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.19.2-1
+- Mapeia posição de drop na Dock por `beforeAppId` em `_computePinSlot` / `_pinAppAtPos` e remove o app da pasta ao soltá-lo diretamente na barra solta
+- Acumula janelas isoladas em `lib/appFoldersUi.js`, limpa referências em `destroy()` (`clearIsolatedWindows`), evita minimizar a área atual quando o grupo só existe em outra área, atualiza destaque em `active-workspace-changed` e limpa debounce no `destroy` do diálogo em `prefs.js`
+
 * Wed Dec 30 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.19.1-1
 - Filtra apps pertencentes a Pastas de Apps da lista solta da Dock (`getAllFolderAppIds`) e adiciona diálogo de 1 clique "Simplificar para 1 área de trabalho" após importar favoritos
 - Prioriza janelas da área ativa em `activateFolderContext`, restringe Isolar a `Meta.WindowType.NORMAL` com opção "Desfazer isolamento" e informa limite em `launch-all`
