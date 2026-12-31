@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.25.6
+Version:        2.25.7
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.7-1
+- Notificação de captura de tela (`lib/smartPrint.js`) usa `MessageTray.Source` dedicado (`camera-photo-symbolic`), miniatura da captura (`Gio.BytesIcon`/`Gio.FileIcon`) e ações rápidas (Salvar, Copiar, Fixar / Abrir imagem, Abrir pasta, Copiar)
+- Permite arrastar e reordenar ícones para qualquer posição na dock de favoritos (excluindo o próprio ícone arrastado do cálculo de slot e gravando `favorite-apps` atomicamente), além de arrastar apps de pastas da área de trabalho para a dock/outra pasta e reorganizar ícones dentro das pastas (`lib/dock.js`, `lib/appFoldersUi.js`, `lib/appFoldersStore.js`, `stylesheet.css`)
+- Mantém indicador de pasta de contexto como ponto (`sd-dock-dot`) quando não há apps abertos nela, reservando o traço largo (`sd-dock-dot-active`) apenas para pastas com app em foco (`lib/dock.js`)
+- Melhora a ativação de janelas Wayland/Electron (como Antigravity) com `activateWindowReliably`, filtro de janelas `Meta.WindowType.NORMAL` e clique no cartão inteiro da Pílula de Contexto (`lib/appFoldersUi.js`, `lib/dock.js`, `lib/windowPillApplet.js`)
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.25.6-1
 - Restringe envio de SIGTERM ao destruir applet/fechar Preferências apenas a `setup`/`reconnect`, usando `close-request` em `prefs.js` (`lib/gdriveApplet.js`, `prefs.js`)
 - Aguarda término completo do processo `rclone` em `_run_oauth_cmd` (`lib/shelldeck_gdrive.py`) para liberar a porta 53682 imediatamente

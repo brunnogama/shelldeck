@@ -1071,6 +1071,10 @@
     background-color: rgba(255, 255, 255, 0.12);
     border-color: rgba(120, 174, 237, 0.40);
 }
+.sd-app-folder-tile-drop {
+    background-color: rgba(100, 210, 255, 0.22);
+    border: 1px solid rgba(100, 210, 255, 0.85);
+}
 .sd-app-folder-tile-lbl {
     font-size: 0.78em;
     font-weight: 600;
