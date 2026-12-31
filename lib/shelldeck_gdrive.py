@@ -49,6 +49,7 @@ FILTERS = os.path.join(CONFIG_DIR, "filters.txt")
 STATUS = os.path.join(CACHE_DIR, "status.json")
 PIDFILE = os.path.join(CACHE_DIR, "daemon.pid")
 LOCKFILE = os.path.join(CACHE_DIR, "sync.lock")
+SETUP_LOCKFILE = os.path.join(CACHE_DIR, "setup.lock")
 LOG = os.path.join(CACHE_DIR, "sync.log")
 WORKDIR = os.path.join(CACHE_DIR, "bisync")
 UNIT = "shelldeck-gdrive.service"
@@ -193,15 +194,17 @@ def full_status():
     st["daemon_running"] = bool(pid)
     st["nautilus_pinned"] = nautilus_is_pinned(settings["folder"])
     st["log_path"] = LOG
-    st.setdefault("auth_expired", False)
-    if st.get("state") == "error" and not st.get("auth_expired") and os.path.isfile(LOG):
-        try:
-            size = os.path.getsize(LOG)
-            if is_auth_error(read_log_since(max(0, size - 4096))):
-                st["auth_expired"] = True
-                st["message"] = "Sessão do Google expirada — clique em Reconectar conta"
-        except OSError:
-            pass
+    if st.get("auth_expired") is None:
+        st["auth_expired"] = False
+        if st.get("state") == "error" and os.path.isfile(LOG):
+            try:
+                size = os.path.getsize(LOG)
+                tail = read_log_since(max(0, size - 4096))
+                if not is_offline_error(tail) and is_auth_error(tail):
+                    st["auth_expired"] = True
+                    st["message"] = "Sessão do Google expirada — clique em Reconectar conta"
+            except OSError:
+                pass
     return st
 
 
@@ -412,23 +415,30 @@ OFFLINE_HINTS = ("no such host", "dial tcp", "network is unreachable", "connecti
 
 AUTH_ERROR_HINTS = (
     "invalid_grant",
+    "token has been expired or revoked",
     "token expired",
-    "couldn't fetch token",
-    "cannot fetch token",
-    "oauth2:",
     "unauthorized_client",
     "invalid_client",
-    "token has been expired or revoked",
 )
 
 
 def read_log_since(offset):
     try:
         with open(LOG, "r", errors="replace") as f:
-            f.seek(max(0, offset))
+            f.seek(0, os.SEEK_END)
+            end = f.tell()
+            if end <= offset:
+                return ""
+            start = max(offset, end - 65536)
+            f.seek(start)
             return f.read(65536)
     except OSError:
         return ""
+
+
+def is_offline_error(text):
+    low = (text or "").lower()
+    return any(h in low for h in OFFLINE_HINTS)
 
 
 def is_auth_error(text):
@@ -475,13 +485,14 @@ def sync_once(settings, resync=False):
         if result.returncode == 0:
             write_status(settings, "idle", "", last_sync=int(time.time()), downloading=[], auth_expired=False)
             return "idle"
+        if is_offline_error(diag):
+            write_status(settings, "offline", last_error(diag), auth_expired=False)
+            return "offline"
         if is_auth_error(diag):
             write_status(settings, "error", "Sessão do Google expirada — clique em Reconectar conta", auth_expired=True)
             return "error"
-        error = last_error(diag)
-        state = "offline" if any(h in error.lower() for h in OFFLINE_HINTS) else "error"
-        write_status(settings, state, error, auth_expired=False)
-        return state
+        write_status(settings, "error", last_error(diag), auth_expired=False)
+        return "error"
 
 
 # ---------------------------------------------------------------- daemon
@@ -637,32 +648,106 @@ def install_service():
     subprocess.run(["systemctl", "--user", "restart", UNIT], check=False)
 
 
+def _run_oauth_cmd(cmd, timeout=300):
+    """Executa comando OAuth do rclone encerrando o filho caso o helper receba SIGTERM/SIGINT."""
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    def _on_term(_sig, _frame):
+        try:
+            proc.terminate()
+        except OSError:
+            pass
+        sys.exit(143)
+
+    prev_term = signal.signal(signal.SIGTERM, _on_term)
+    prev_int = signal.signal(signal.SIGINT, _on_term)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+        return proc.returncode, out, err
+    except subprocess.TimeoutExpired:
+        try:
+            proc.terminate()
+            proc.wait(timeout=3)
+        except Exception:
+            try:
+                proc.kill()
+            except OSError:
+                pass
+        raise
+    finally:
+        signal.signal(signal.SIGTERM, prev_term)
+        signal.signal(signal.SIGINT, prev_int)
+
+
 def setup(force_reconnect=False):
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    lock_f = open(SETUP_LOCKFILE, "w")
+    try:
+        fcntl.flock(lock_f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        lock_f.close()
+        die("login no Google já está em andamento no navegador", 7)
+
     settings = load_settings()
     save_settings(settings)
-    if force_reconnect:
-        subprocess.run(["systemctl", "--user", "stop", UNIT], check=False)
-        if remote_configured(settings):
-            subprocess.run([rclone_path(), "config", "delete", settings["remote"]],
-                           capture_output=True, text=True, check=False)
-    if force_reconnect or not remote_configured(settings):
-        write_status(settings, "setup", "Aguardando login do Google no navegador…", auth_expired=False)
+    prev_status = read_status()
+    prev_state = prev_status.get("state", "stopped")
+    prev_auth_expired = bool(prev_status.get("auth_expired", False))
+    was_active = daemon_pid() is not None
+    had_remote = remote_configured(settings)
+    succeeded = False
+
+    try:
+        if force_reconnect and had_remote:
+            if was_active:
+                subprocess.run(["systemctl", "--user", "stop", UNIT], check=False)
+            write_status(settings, "syncing", "Aguardando novo login do Google no navegador…", auth_expired=prev_auth_expired)
+            try:
+                rc, _out, _err = _run_oauth_cmd(
+                    [rclone_path(), "config", "update", settings["remote"], "config_refresh_token=true"],
+                    timeout=300,
+                )
+            except subprocess.TimeoutExpired:
+                write_status(settings, prev_state if prev_state in ("error", "stopped", "idle") else "error",
+                             "Tempo esgotado no login do Google", auth_expired=prev_auth_expired)
+                die("tempo esgotado aguardando login no Google", 6)
+            if rc != 0:
+                write_status(settings, prev_state if prev_state in ("error", "stopped", "idle") else "error",
+                             "Reconexão não concluída", auth_expired=prev_auth_expired)
+                die("login no Google não foi concluído", 6)
+        elif not had_remote:
+            write_status(settings, "setup", "Aguardando login do Google no navegador…", auth_expired=False)
+            try:
+                rc, _out, _err = _run_oauth_cmd(
+                    [rclone_path(), "config", "create", settings["remote"], "drive", "scope=drive"],
+                    timeout=300,
+                )
+            except subprocess.TimeoutExpired:
+                write_status(settings, "setup", "Tempo esgotado no login do Google", auth_expired=False)
+                die("tempo esgotado aguardando login no Google", 6)
+            if rc != 0 or not remote_configured(settings):
+                write_status(settings, "setup", "Login não concluído", auth_expired=False)
+                die("login no Google não foi concluído", 6)
+
+        write_status(settings, "syncing", "Lendo pastas do seu Google Drive…", auth_expired=False)
+        os.makedirs(settings["folder"], exist_ok=True)
+        nautilus_pin(settings["folder"])
+        make_filters(settings)
         try:
-            result = subprocess.run([rclone_path(), "config", "create", settings["remote"], "drive",
-                                     "scope=drive"], capture_output=True, text=True, timeout=300)
-        except subprocess.TimeoutExpired:
-            write_status(settings, "setup", "Tempo esgotado no login do Google", auth_expired=False)
-            die("tempo esgotado aguardando login no Google", 6)
-        if result.returncode != 0 or not remote_configured(settings):
-            write_status(settings, "setup", "Login não concluído", auth_expired=False)
-            die("login no Google não foi concluído", 6)
-    write_status(settings, "syncing", "Lendo pastas do seu Google Drive…", auth_expired=False)
-    os.makedirs(settings["folder"], exist_ok=True)
-    nautilus_pin(settings["folder"])
-    make_filters(settings)
-    refresh_placeholders(settings)
-    install_service()
-    print(settings["folder"])
+            refresh_placeholders(settings)
+        except SystemExit:
+            pass
+        install_service()
+        succeeded = True
+        print(settings["folder"])
+    finally:
+        if not succeeded and was_active and remote_configured(settings):
+            subprocess.run(["systemctl", "--user", "start", UNIT], check=False)
+        try:
+            fcntl.flock(lock_f, fcntl.LOCK_UN)
+            lock_f.close()
+        except OSError:
+            pass
 
 
 def disconnect():

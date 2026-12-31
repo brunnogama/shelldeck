@@ -1,6 +1,28 @@
 {
-  "current": "2.25.3",
+  "current": "2.25.5",
   "releases": [
+    {
+      "version": "2.25.5",
+      "date": "2026-12-31",
+      "title": "Reconexão OAuth segura no Google Drive e refinos na Pílula de Contexto",
+      "added": [],
+      "fixed": [
+        "Reconexão OAuth do Google Drive (`lib/shelldeck_gdrive.py`) agora usa `rclone config update <remote> config_refresh_token=true` sem apagar o remote existente, com lock exclusivo (`setup.lock`), restauração do serviço systemd em caso de falha/cancelamento e encerramento limpo do `rclone` ao receber `SIGTERM`.",
+        "Classificação de erros do Google Drive agora verifica estado offline antes de sessão expirada, restringe hints de autenticação, lê o final (últimos 64 KB) do ciclo no `sync.log` e destaca o botão 'Reconectar conta' apenas quando `auth_expired` for verdadeiro.",
+        "Encerramento limpo (`SIGTERM`) de subprocessos pendentes ao destruir o applet Google Drive ou fechar as Preferências, e centralização do `St.ScrollView` na `WindowPillApplet`."
+      ]
+    },
+    {
+      "version": "2.25.4",
+      "date": "2026-12-31",
+      "title": "Centralização do Mini Mission Control e reconexão no Google Drive",
+      "added": [
+        "Botão 'Reconectar conta' no applet e nas Preferências do Google Drive com detecção automática de token OAuth expirado."
+      ],
+      "fixed": [
+        "Remove o espaçador vazio e o `min-width` fixo na Pílula de Contexto (`lib/windowPillApplet.js` e `stylesheet.css`), centralizando abas e janelas para 0, 1 ou várias janelas."
+      ]
+    },
     {
       "version": "2.25.3",
       "date": "2026-12-30",

@@ -4690,6 +4690,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const helperPath = this.dir.get_child('lib').get_child('shelldeck_gdrive.py').get_path();
         const defaultFolder = GLib.build_filenamev([GLib.get_home_dir(), 'Google Drive']);
         let busy = false;
+        let activeProc = null;
         let lastStatus = {};
 
         const runHelper = (args, onDone = null) => {
@@ -4701,7 +4702,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 const proc = Gio.Subprocess.new(
                     ['python3', helperPath, ...args],
                     Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+                if (args[0] !== 'status')
+                    activeProc = proc;
                 proc.communicate_utf8_async(null, null, (p, res) => {
+                    if (activeProc === p)
+                        activeProc = null;
                     if (args[0] !== 'status')
                         busy = false;
                     let ok = false, out = '', err = '';
@@ -4722,6 +4727,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
         const gConn = newGroup(page, 'Google Drive',
             'Sincroniza uma pasta local nos dois sentidos com o Google Drive usando rclone bisync + serviço systemd de usuário, com pastas sob demanda (Offline ou Apenas online).');
+        gConn.connect('destroy', () => {
+            try { activeProc?.send_signal(15); } catch (_e) {}
+            activeProc = null;
+        });
 
         const statusRow = new Adw.ActionRow({
             title: 'Status da sincronização',
@@ -4861,7 +4870,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             lastStatus = st || {};
             const hasRc = Boolean(st.rclone_installed);
             const connected = hasRc && Boolean(st.remote_configured);
-            const needsReauth = connected && (Boolean(st.auth_expired) || st.state === 'error');
+            const needsReauth = connected && Boolean(st.auth_expired);
             rcloneRow.visible = !hasRc;
             connectBtn.visible = hasRc && !connected;
             syncBtn.visible = connected;
