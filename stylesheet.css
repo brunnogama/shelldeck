@@ -6569,8 +6569,10 @@
     background-color: rgba(255, 255, 255, 0.16);
     color: #ffffff;
 }
-.sd-seg-btn-on:hover {
+.sd-seg-btn-on:hover,
+.sd-seg-btn-on:focus {
     background-color: rgba(255, 255, 255, 0.20);
+    color: #ffffff;
 }
 .sd-seg-lbl {
     font-weight: 600;
@@ -7097,6 +7099,9 @@
     border-radius: 11px;
     border: 1.5px solid transparent;
 }
+.sd-app-folder-tile:hover {
+    border-color: transparent;
+}
 .sd-app-folder-tile-focused {
     background-color: rgba(100, 210, 255, 0.14);
     border: 1.5px solid transparent;
@@ -7126,6 +7131,15 @@
 .sd-sp-iconbtn:hover,
 .sd-sp-iconbtn:focus {
     background-color: rgba(255, 255, 255, 0.16);
+}
+.sd-sp-iconbtn.casa-pill-on {
+    background-color: rgba(100, 210, 255, 0.24);
+    color: #ffffff;
+}
+.sd-sp-iconbtn.casa-pill-on:hover,
+.sd-sp-iconbtn.casa-pill-on:focus {
+    background-color: rgba(100, 210, 255, 0.34);
+    color: #ffffff;
 }
 .sd-sp-card {
     background-color: rgba(255, 255, 255, 0.045);
@@ -7160,7 +7174,8 @@
     background-color: rgba(100, 210, 255, 0.18);
     border: none;
 }
-.sd-sp-tile-on:hover {
+.sd-sp-tile-on:hover,
+.sd-sp-tile-on:focus {
     background-color: rgba(100, 210, 255, 0.25);
 }
 
@@ -7234,8 +7249,10 @@
     border: none;
     color: #ffffff;
 }
-.sd-dw-cat-btn-on:hover {
+.sd-dw-cat-btn-on:hover,
+.sd-dw-cat-btn-on:focus {
     background-color: rgba(255, 255, 255, 0.21);
+    color: #ffffff;
 }
 .sd-dw-picker-tile {
     background-color: rgba(255, 255, 255, 0.045);
@@ -7251,12 +7268,58 @@
     background-color: rgba(100, 210, 255, 0.14);
     border: none;
 }
-.sd-dw-picker-tile-on:hover {
+.sd-dw-picker-tile-on:hover,
+.sd-dw-picker-tile-on:focus {
     background-color: rgba(100, 210, 255, 0.20);
 }
 .sd-dw-picker-footer {
     padding-top: 8px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* ============================================================================
+ * Onda 4 — Alinhamento Visual: Drop Shelf, Diálogos e Overlays
+ * ============================================================================ */
+
+/* Drop Shelf */
+.sd-shelf {
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.sd-shelf-hdr {
+    spacing: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sd-galaxy-pill {
+    border-radius: 9px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: none;
+}
+.sd-galaxy-pill:hover,
+.sd-galaxy-pill:focus {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.sd-galaxy-pill-on {
+    background-color: rgba(100, 210, 255, 0.22);
+    border: none;
+    color: #ffffff;
+}
+.sd-galaxy-pill-on:hover,
+.sd-galaxy-pill-on:focus {
+    background-color: rgba(100, 210, 255, 0.30);
+    color: #ffffff;
+}
+
+/* Diálogo de Atualização */
+.sd-update-win {
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.sd-update-hdr {
+    spacing: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 

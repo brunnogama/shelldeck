@@ -1,32 +1,31 @@
-# Padrão Obrigatório de UI/UX para Popups de Applets do ShellDeck
+# Design System Global Obrigatório do ShellDeck (Applets, Painéis, Widgets, Dock, Stacks e Overlays)
 
-Todo popup de applet (existente ou novo) do ShellDeck DEVE seguir o Design System unificado definido em `lib/card.js`, `lib/expander.js` e `stylesheet.css` (seção `Design System Unificado de Applets`):
+Toda superfície de UI do ShellDeck (popups de applets, Painel Lateral, Widgets de Desktop, Galeria de Widgets/Applets, Mini Mission Control, App Grid, Glass Switcher, Window Deck, Dock Previews, Stacks, Pastas de Apps, Drop Shelf e Diálogos) DEVE seguir este Design System unificado definido em `lib/card.js`, `stylesheet.css` e `styles/claro.css`.
 
-## 1. Cabeçalho Slim (`MenuCard` — 1 linha, sem caixa/borda própria)
-- Usar sempre `new MenuCard({iconName, title, detail, withSwitch, withRefresh})`.
+## 1. Cabeçalhos Slim (`MenuCard` e headers de painéis/popups)
+- Nos applets, usar sempre `new MenuCard({iconName, title, detail, withSwitch, withRefresh})`.
 - **Nunca aplicar a classe `.meny-card` manualmente** em cards de conteúdo (ex.: player de mídia usa `.meny-media-top`); `.meny-card` é exclusiva do componente `MenuCard`.
-- O cabeçalho é **plano** (sem fundo de card nem borda própria), separado do conteúdo por um divisor hairline (`border-bottom`), com altura compacta (~32–36px) e ícone simbólico de 16px (sem badge circular de 40px).
-- **Zero subtítulos genéricos/decorativos** (nunca repetir a descrição do applet; `detail` só deve mostrar dado vivo útil como contagem, status ou métrica curta).
-- **Hover-hint obrigatório:** todo botão de ação no cabeçalho (`card.addAction(icon, label, cb)`) exibe automaticamente seu rótulo curto na área de status/detail ao passar o mouse.
-- Quando houver um filtro binário curto (ex.: `7d | Hoje`), preferir embuti-lo no cabeçalho com `card.setInlineSegmented(...)` para economizar uma linha inteira.
+- Cabeçalhos são **planos de 1 linha** (sem caixa/borda própria), separados do conteúdo por hairline (`border-bottom: 1px solid rgba(255, 255, 255, 0.07)`), ícone 14–16px e **zero subtítulos genéricos/decorativos**.
+- Todo botão-ícone do cabeçalho (`card.addAction(...)`) exibe hover-hint automático na área de detalhe (e limpa em `notify::mapped` ao fechar o popup).
+- Filtros binários curtos (ex.: `7d | Hoje`) devem ir inline no cabeçalho via `card.setInlineSegmented(...)`.
 
 ## 2. Botões: Ícone primeiro, Texto só quando indispensável
-- Ações universais (Adicionar, Atualizar, Configurações, Abrir app, Limpar, Fixar, Copiar, Excluir, Mudo, Modo Foco, Ejetar, Reconectar) DEVEM ser **botões-ícone compactos (`26×26px` / `sd-card-ico-btn` ou `sd-ico-btn`)** com `accessible_name` descritivo e hint no hover.
-- Evitar botões de texto de largura total para toggles simples (ex.: Modo Foco, DND).
-- Usar texto explícito apenas em ações primárias ambíguas ou destrutivas/confirmação (ex.: `Aceitar` / `Recusar`).
+- Ações universais (Adicionar, Atualizar, Configurações, Abrir app, Limpar, Fixar, Copiar, Excluir, Mudo, Modo Foco, Recolher, Fechar) DEVEM ser **botões-ícone circulares `26×26px`** (`sd-card-ico-btn` / `makeIconButton` / `sd-dl-act` / `sd-sp-iconbtn`) com `accessible_name` descritivo e `:focus` visível.
+- Nunca fixar `width`/`height` no JS em botões já padronizados pelo CSS.
+- Usar texto explícito apenas em ações primárias ou destrutivas/confirmação (ex.: `Salvar`, `Aceitar`, `Recusar`).
 
 ## 3. Controles Segmentados (`makeSegmentedBar`)
-- Filtros e abas DEVEM usar `makeSegmentedBar(items, {activeId, onChange, compact, activeLabelOnly})` de `lib/card.js`.
-- Renderiza um trilho único compacto (`sd-seg-bar`) sem bordas pesadas por botão.
-- Em 4+ abas (ex.: Ecossistema, Clipboard), usar `activeLabelOnly: true` ou só ícones com hint para nunca truncar rótulos com `...`.
+- Filtros, abas e seletores de perfil/categoria DEVEM usar `makeSegmentedBar(items, {activeId, onChange, compact, activeLabelOnly})` (ou o estilo visual `.sd-seg-bar` / `.sd-seg-btn`): trilho único compacto sem bordas por botão.
+- `activeId = undefined` marca o 1º item; `activeId = null` não marca nenhum; `activeId = ''` marca o item de `id: ''`.
+- Com `compact: true` dentro de largura fixa, se quiser botões dividindo toda a largura, setar `x_expand = true` nos botões filhos além do container.
 
-## 4. Superfícies Contínuas (Sem "caixas dentro de caixas")
-- Evitar empilhar múltiplos cards com borda individual para listas e expanders.
-- Usar **grupos contínuos** (`sd-group` + `sd-group-item` / `makeExpander`) com fundo translúcido leve e divisores internos sutis (`1px rgba(255,255,255,0.06)`).
-- Itens destacados (ex.: próximo evento, rede conectada) usam fundo sutil + barra lateral colorida ou badge discreto, sem bordas grossas saturadas.
+## 4. Superfícies Contínuas e Regras de St CSS
+- Evitar "caixas dentro de caixas": usar fundos translúcidos suaves (`rgba(255, 255, 255, 0.045)`) sem bordas duras; usar `makeGroupBox().addGroupItem(child)` (`.sd-group` + `.sd-group-sep`) para grupos de linhas/expanders — **nunca** depender do combinador `+` no St CSS.
+- **Zero salto de layout:** quando um componente ganha borda em `:focus` ou drag/drop (ex.: `St.Entry`, tiles de drop), declarar `border: 1px solid transparent` (ou `1.5px`) no estado base.
+- **Especificidade `:focus`:** sempre parear `:focus` com `:hover` nos estados ativos (`-on:hover, -on:focus`) para que o botão selecionado não perca o destaque após o clique.
 
 ## 5. Rodapé Unificado (`makeActionFooter`)
-- Quando o applet tiver status de backends/conexões ou ações secundárias, usar o rodapé padrão de `28px` (`makeActionFooter` em `lib/card.js`, seguindo o padrão da toolbar das Notificações): dots de status discretos à esquerda, área central de hint no hover, e botões-ícone secundários à direita.
+- Quando a superfície tiver status de backends/conexões ou ações secundárias, usar `makeActionFooter()` (dots de status à esquerda, hint no hover ao centro, ícones à direita).
 
-## 6. Compatibilidade com os 6 Temas
-- Usar sempre as classes semânticas do Design System (`.meny-card`, `.sd-seg-bar`, `.sd-group`, `.sd-footer`, `.sd-ico-btn`, `.sd-card-ico-btn`) e garantir contraste no tema claro (`styles/claro.css`) e compacto (`styles/compacto.css`).
+## 6. Compatibilidade com o Tema Claro (`styles/claro.css`)
+- Toda nova classe usada dentro de `.painel-menu` (popups de applets e menus da barra) DEVE ter regra correspondente em `styles/claro.css` com contraste adequado para texto, fundo, hover/focus e ícones.
