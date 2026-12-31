@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.26.2
+Version:        2.26.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.26.3-1
+- Corrige cliques nos botões do cabeçalho da captura fixada (Fechar, Recolher, Copiar, Salvar, Drop Shelf, OCR e Gemini) em `lib/smartPrint.js`: verifica `global.stage.get_event_actor(ev)` antes de reordenar o ator (`set_child_above_sibling`), evita reordenar quando já está no topo, exige deslocamento mínimo de 3 px para iniciar drag e atualiza a região de entrada do `layoutManager` ao finalizar animação e arraste
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.26.2-1
 - Ajusta padrão `activeId = undefined` em `MenuCard.setInlineSegmented` e mantém alinhamento à direita de `rightBox` em `makeActionFooter` quando `hintLbl` está oculto (`lib/card.js`)
 - Exibe `"Agora"` para evento em andamento e formato `HH:MM · +N` no cabeçalho da Agenda (`lib/agendaApplet.js`)
