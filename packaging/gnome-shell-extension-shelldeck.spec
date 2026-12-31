@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.30.2
+Version:        2.30.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.30.3-1
+- Reorganiza o menu do Logo (`lib/logoApplet.js`): remove o switch "Verificar atualizações auto" do card de Atualizações (mantido nas Configurações com padrão ativo `update-auto: true`) e move "Sempre ativo (não suspender)" para um bloco próprio separado do card de Atualizações
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.30.2-1
 - Adiciona regras de `.sd-card-ico-btn-warn` (base, `:hover`, `:focus`) e `.sd-card-ico-btn-danger` (`:hover`, `:focus`) no tema claro (`styles/claro.css`), preservando avisos âmbar e ações destrutivas vermelhas dentro de `.painel-menu`
 - Adiciona `.sd-card-ico-btn-warn:hover, :focus` em `stylesheet.css` para que botões em estado de aviso não percam o destaque âmbar ao manter foco após clique
