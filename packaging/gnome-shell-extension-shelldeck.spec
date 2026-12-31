@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.32.1
+Version:        2.32.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.2-1
+- Fecha os 2 ajustes finais da auditoria da v2.32.1:
+  - `lib/galaxyApplet.js`: restaura âncora imediatamente se `menu.open(true)` não abrir e protege `_restoreMenuAnchor()` no `destroy()` com `if (this._dockAnchor)`
+  - `lib/sidePanel.js`: relê o arquivo mais recente antes de gravar mutações em `_cardNotes()` (`mutateNotes`), evitando sobrescrever edições feitas pelo applet Notas
+
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.32.1-1
 - Corrige achados da auditoria da v2.32.0:
   - **Ecossistema / Celular na Dock (`lib/galaxyApplet.js`):** usa `this.menu._boxPointer.updateArrowSide(side)` (atualizando `_userArrowSide` no GNOME Shell 51), restaura `sourceActor`/`_arrowSide` também em `destroy()` via `_restoreMenuAnchor()` e fecha o popup se o `anchor` da Dock for destruído
