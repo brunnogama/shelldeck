@@ -213,7 +213,8 @@ side-navigation-content {{
     backdrop-filter: blur(18px) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.09) !important;
 }}
-.input-area-container {{
+.input-area-container,
+input-container:not(:has(.input-area-container)) {{
     max-width: 86% !important;
     margin-left: auto !important;
     margin-right: auto !important;
@@ -424,6 +425,7 @@ class GeminiWebApp(Adw.Application):
         self._toast_rev = None
         self._toast_lbl = None
         self._toast_tid = 0
+        self._close_fallback_tid = 0
         self._pending_prompt = None
         self._pending_image = None
         self._pending_auto_submit = False
@@ -581,7 +583,7 @@ class GeminiWebApp(Adw.Application):
         menu_btn.set_popover(self._build_options_popover())
         right.append(menu_btn)
 
-        right.append(mk_btn('window-close-symbolic', 'Ocultar (Esc)', lambda _b: self._hide_window(), 'sd-gem-web-close'))
+        right.append(mk_btn('window-close-symbolic', 'Ocultar (Esc)', lambda _b: self._request_close(), 'sd-gem-web-close'))
         bar.set_end_widget(right)
 
         handle.set_child(bar)
@@ -728,12 +730,12 @@ class GeminiWebApp(Adw.Application):
             pass
 
     def _on_close_request(self, _win):
-        self._hide_window()
+        self._request_close()
         return True
 
     def _on_key_pressed(self, _ctrl, keyval, _keycode, _state):
         if keyval == Gdk.KEY_Escape:
-            self._hide_window()
+            self._request_close()
             return True
         return False
 
@@ -1048,7 +1050,31 @@ a.btn:hover {{
         self._sync_pin_btn()
         emit({'event': 'pin_changed', 'pinned': self._pinned})
 
+    def _cancel_close_fallback(self):
+        if self._close_fallback_tid:
+            GLib.source_remove(self._close_fallback_tid)
+            self._close_fallback_tid = 0
+
+    def _request_close(self):
+        if self._popover:
+            try:
+                self._popover.popdown()
+            except Exception:
+                pass
+        if not self._win or not self._win.get_visible():
+            return
+        emit({'event': 'request_close'})
+        self._cancel_close_fallback()
+
+        def _fallback():
+            self._close_fallback_tid = 0
+            self._hide_window()
+            return GLib.SOURCE_REMOVE
+
+        self._close_fallback_tid = GLib.timeout_add(280, _fallback)
+
     def _hide_window(self):
+        self._cancel_close_fallback()
         if self._popover:
             try:
                 self._popover.popdown()
@@ -1100,6 +1126,7 @@ a.btn:hover {{
             return
 
         if cmd == 'show':
+            self._cancel_close_fallback()
             if 'accent' in msg:
                 new_acc = sanitize_accent(msg.get('accent'))
                 if new_acc != self._accent:

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.8
+Version:        2.38.9
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.9-1
+- **Gemini Web — animação sincronizada no `map`, fechamento fluido via `X`/`Esc` e largura resiliente:**
+  - Dispara a animação de abertura do Gemini Web no sinal `map` (`Meta.LaterType.BEFORE_REDRAW`) em `lib/geminiOverlay.js`, substituindo sempre a animação padrão do GNOME Shell 51 sem disputa de timers (e reanima imediatamente se a janela ainda estiver mapeada em cliques rápidos)
+  - Roteia o botão `X`, a tecla `Esc` e `close-request` em `lib/shelldeck_gemini_web.py` via evento `request_close` (com fallback seguro de 280 ms cancelado em `hide`/`show`) para fechar com a mesma animação fluida do botão da Dock
+  - Adiciona fallback não cumulativo `input-container:not(:has(.input-area-container))` para manter `max-width: 86%` no campo de prompt mesmo se o Google alterar o contêiner externo
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.8-1
 - **Correções da auditoria da v2.38.7 (`lib/windowMotion.js`, `lib/geminiOverlay.js`, `lib/shelldeck_gemini_web.py`, `lib/windowPillApplet.js`):**
   - Exclui `br.brunogama.shelldeck.GeminiWeb` do `WindowMotionController` (`lib/windowMotion.js`), eliminando disputa de transições na abertura da janela
