@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.16
+Version:        2.37.17
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,14 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.17-1
+- **Dock — Lixeira e Tooltips (`lib/dock.js`):**
+  - Notificação ao esvaziar a Lixeira agora usa fonte própria (`MessageTray.Source` "Lixeira") com ícone `user-trash-symbolic` (e `dialog-warning-symbolic` em erro), eliminando o ícone genérico de engrenagem ("Sistema")
+  - Evita duplicação na tooltip das pastas de workspaces (ex.: `Estudo · Estudo` → `Estudo`) quando o nome da pasta coincide com o rótulo do perfil associado
+- **Barra do Print (`lib/smartPrint.js`):**
+  - Adiciona ícones que faltavam nos botões `OCR` (`scanner-symbolic`), `Gemini` (`icons/gemini-symbolic.svg`), na barra de gravação (`Parar (MP4)`, `GIF` e `Teclas`) e desenha ícones vetoriais Cairo nítidos para todas as ferramentas de anotação (`select`, `arrow`, `line`, `rect`, `ellipse`, `highlight`, `text`, `step` e espessura do traço)
+- **Wi-Fi, Rede, VPN e DNS (`lib/applets.js`, `extension.js`, `lib/appletManager.js`, `prefs.js`):**
+  - Unifica o applet de VPN e DNS dentro do applet `Wi-Fi, Rede, VPN e DNS` (com detalhes de interface/IP/gateway das VPNs, servidores DNS por conexão, domínios de busca e saída do `resolvectl dns`), migrando automaticamente usuários com `vpndns` ativo para `wifi`
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.16-1
 - **Card de Clima (`lib/sidePanel.js`, remoção de `lib/weatherAmbient.js`):**
   - Remove a faixa atmosférica ("Desktop Vivo" / `createWeatherAmbientStrip`) do card de Clima (Painel Lateral e Widget do Desktop, modos normal e compacto) para manter o visual limpo sem a barra escura no meio do card

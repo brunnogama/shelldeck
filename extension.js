@@ -572,10 +572,10 @@ export default class PainelTopoExtension extends Extension {
         }
         try {
             const curApplets = this._settings.get_strv('applets');
-            if (curApplets.includes('rede')) {
+            if (curApplets.includes('rede') || curApplets.includes('vpndns')) {
                 const migrated = [];
                 for (const id of curApplets) {
-                    const nextId = id === 'rede' ? 'wifi' : id;
+                    const nextId = (id === 'rede' || id === 'vpndns') ? 'wifi' : id;
                     if (!migrated.includes(nextId))
                         migrated.push(nextId);
                 }
@@ -588,7 +588,6 @@ export default class PainelTopoExtension extends Extension {
             windowpill: ['./lib/windowPillApplet.js', 'WindowPillApplet'],
             casa: ['./lib/casaApplet.js', 'CasaApplet'],
             taskbar: ['./lib/taskbarApplet.js', 'TaskbarApplet'],
-            vpndns: ['./lib/vpnDnsApplet.js', 'VpnDnsApplet'],
             monitores: ['./lib/monitoresApplet.js', 'MonitoresApplet'],
             pomodoro: ['./lib/pomodoroApplet.js', 'PomodoroApplet'],
             downloads: ['./lib/downloadsApplet.js', 'DownloadsApplet'],

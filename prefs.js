@@ -61,7 +61,6 @@ const APPLETS = [
     ['windowpill', 'Pílula de Contexto e Janela Ativa', 'Mostra o perfil ativo (Pessoal/Estudo/Trabalho) e a janela em foco no topo esquerdo; scroll ajusta opacidade e clique abre ações rápidas'],
     ['monitor', 'Monitor do sistema', 'CPU, memória, temperatura e processos mais pesados'],
     ['taskbar', 'Barra de tarefas por área de trabalho', 'Apps abertos agrupados por área de trabalho; arraste um ícone para mover a janela de área'],
-    ['vpndns', 'VPN e DNS', 'Estado de cada VPN (interface, IP, gateway) e os servidores DNS em uso'],
     ['monitores', 'Monitores externos e Ultrawide', 'Só aparece com monitor conectado: brilho, contraste, HDMI/DP (DDC/CI), Hz, Modo Mesa e layouts Ultrawide 21:9 + Modo Foco'],
     ['pomodoro', 'Pomodoro e relógio mundial', 'Timer de foco na barra com Não perturbe automático e fuso horário de cidades'],
     ['downloads', 'Downloads', 'Arquivos em andamento e recentes da pasta Downloads, com aviso ao concluir'],
@@ -84,7 +83,7 @@ const APPLETS = [
     ['casa', 'Casa (Home Assistant)', 'Luzes, tomadas, clima, câmeras e mais, direto da barra'],
     ['mail', 'E-mail', 'Não lidos no topo e lidos abaixo, das Contas Online'],
     ['notifications', 'Notificações (sino)', 'Não perturbe e lista de notificações'],
-    ['wifi', 'Wi-Fi, Rede e VPN', 'Redes Wi-Fi, cabeada, velocidade ao vivo, IP local/público e VPN'],
+    ['wifi', 'Wi-Fi, Rede, VPN e DNS', 'Redes Wi-Fi, cabeada, velocidade ao vivo, IP local/público, VPN (interface/gateway) e servidores DNS'],
     ['bluetooth', 'Bluetooth e periféricos', 'Dispositivos Bluetooth pareados/conectados e bateria de periféricos sem fio'],
     ['sound', 'Som', 'Volume, microfone e dispositivos'],
     ['power', 'Energia, bateria e tela', 'Bateria, modo de energia, brilho, saúde e limite de carga (60/80/100%), e tela/teclado'],
@@ -275,7 +274,6 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             logo: 'start-here-symbolic',
             monitor: 'utilities-system-monitor-symbolic',
             taskbar: 'focus-windows-symbolic',
-            vpndns: 'network-vpn-symbolic',
             monitores: 'video-display-symbolic',
             pomodoro: 'alarm-symbolic',
             downloads: 'folder-download-symbolic',
@@ -1924,7 +1922,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 rows.push(row);
             }
         });
-        const net = newGroup(page, 'Wi-Fi, Rede e VPN');
+        const net = newGroup(page, 'Wi-Fi, Rede, VPN e DNS');
         net.add(switchRow(settings, 'net-show-speed', 'Velocidade de rede na barra', 'Mostra ↓ e ↑ ao lado do ícone de Wi-Fi e Rede'));
     }
 
@@ -4971,16 +4969,12 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 desc: 'Lista de tarefas em Markdown com contador na barra e sincronização pela pasta das Notas.',
             },
             {
-                id: 'vpndns', title: 'VPN e DNS', icon: 'network-vpn-symbolic',
-                desc: 'Estado de cada VPN ativa (interface, IP, gateway) e servidores DNS em uso.',
-            },
-            {
                 id: 'whatsapp', title: 'WhatsApp', icon: 'mail-unread-symbolic',
                 desc: 'Mensagens novas lidas das notificações do app e atalho rápido para abrir.',
             },
             {
-                id: 'wifi', title: 'Wi-Fi, Rede e VPN', icon: 'network-wireless-symbolic',
-                desc: 'Redes Wi-Fi disponíveis, conexão cabeada, velocidade ao vivo, IP local/público e alternância rápida de VPN.',
+                id: 'wifi', title: 'Wi-Fi, Rede, VPN e DNS', icon: 'network-wireless-symbolic',
+                desc: 'Redes Wi-Fi disponíveis, conexão cabeada, velocidade ao vivo, IP local/público, VPN (interface, IP e gateway) e servidores DNS.',
                 build: p => {
                     const g = newGroup(p, 'Velocidade na barra');
                     g.add(switchRow(settings, 'net-show-speed', 'Velocidade de rede na barra',
