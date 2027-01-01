@@ -174,14 +174,8 @@ def build_page_css(accent: str, compact: bool) -> str:
         .conversation-container,
         main,
         [class*="chat-window"] {
-            padding-left: 8px !important;
-            padding-right: 8px !important;
-        }
-        .input-area-container,
-        input-container {
-            padding-left: 8px !important;
-            padding-right: 8px !important;
-            padding-bottom: 10px !important;
+            padding-left: 10px !important;
+            padding-right: 10px !important;
         }
     }
     """ if compact else ""
@@ -219,21 +213,46 @@ side-navigation-content {{
     backdrop-filter: blur(18px) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.09) !important;
 }}
+.input-area-container,
+input-container {{
+    max-width: 86% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: 14px !important;
+}}
 .input-area,
 input-container .input-area,
-.input-area-container .input-area,
-.text-input-field,
-.input-area fieldset {{
+.input-area-container .input-area {{
     background: rgba(255, 255, 255, 0.065) !important;
+    backdrop-filter: blur(18px) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-radius: 22px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24) !important;
+    border-radius: 26px !important;
+    padding: 4px 10px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.11) !important;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease !important;
 }}
 .input-area:focus-within,
-.text-input-field:focus-within,
-.input-area fieldset:focus-within {{
+input-container .input-area:focus-within,
+.input-area-container .input-area:focus-within {{
+    background: rgba(255, 255, 255, 0.09) !important;
     border-color: {accent}aa !important;
-    box-shadow: 0 0 0 1px {accent}44, 0 8px 28px rgba(0, 0, 0, 0.30) !important;
+    box-shadow: 0 0 0 1px {accent}44, 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}}
+.input-area .text-input-field,
+.input-area-container .text-input-field,
+.input-area fieldset,
+.input-area rich-textarea,
+.input-area .ql-editor,
+.input-area .input-box,
+.input-area .text-input-field_textarea-wrapper,
+.input-area [class*="background"] {{
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
 }}
 .user-query-bubble-with-background {{
     background: rgba(255, 255, 255, 0.11) !important;
@@ -269,6 +288,60 @@ hallucination-disclaimer {{
     display: none !important;
 }}
 {compact_css}
+"""
+
+
+def build_page_js() -> str:
+    return """
+(() => {
+    if (window.__sdGemUiPatched) return;
+    window.__sdGemUiPatched = true;
+
+    const TASK_LABELS = new Set(['tarefas', 'tasks']);
+    const CHAT_LABELS = new Set(['chat', 'bate-papo']);
+    let rafId = 0;
+
+    function hideChatTasksSwitcher() {
+        const btns = Array.from(document.querySelectorAll('button, [role="tab"], [role="radio"]'));
+        for (const taskBtn of btns) {
+            const tTxt = (taskBtn.textContent || '').trim().toLowerCase();
+            if (!TASK_LABELS.has(tTxt)) continue;
+
+            let cur = taskBtn.parentElement;
+            for (let depth = 0; depth < 3 && cur && cur !== document.body; depth++) {
+                if (cur.querySelector('textarea, [contenteditable="true"], input'))
+                    break;
+                const siblings = Array.from(cur.querySelectorAll('button, [role="tab"], [role="radio"]'));
+                if (siblings.length >= 2 && siblings.length <= 4) {
+                    const chatBtn = siblings.find(el => CHAT_LABELS.has((el.textContent || '').trim().toLowerCase()));
+                    if (chatBtn) {
+                        if (chatBtn.getAttribute('aria-selected') === 'false' ||
+                            chatBtn.getAttribute('aria-pressed') === 'false') {
+                            try { chatBtn.click(); } catch (_e) {}
+                        }
+                        cur.style.setProperty('display', 'none', 'important');
+                        return;
+                    }
+                }
+                cur = cur.parentElement;
+            }
+        }
+    }
+
+    function schedule() {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            hideChatTasksSwitcher();
+        });
+    }
+
+    hideChatTasksSwitcher();
+    if (document.body) {
+        const obs = new MutationObserver(schedule);
+        obs.observe(document.body, {childList: true, subtree: true});
+    }
+})();
 """
 
 
@@ -392,6 +465,13 @@ class GeminiWebApp(Adw.Application):
 
         self._ucm = WebKit.UserContentManager()
         self._apply_page_css()
+        self._ucm.add_script(WebKit.UserScript(
+            build_page_js(),
+            WebKit.UserContentInjectedFrames.TOP_FRAME,
+            WebKit.UserScriptInjectionTime.END,
+            ['https://gemini.google.com/*'],
+            None,
+        ))
 
         settings = WebKit.Settings()
         settings.set_enable_javascript(True)

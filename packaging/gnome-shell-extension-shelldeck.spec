@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.6
+Version:        2.38.7
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.7-1
+- **Gemini Web — polimento visual, ancoragem sobre o botão, animação fluida e ocultação na Dock:**
+  - Oculta o seletor `Chat` / `Tarefas` mantendo `Chat` ativo por padrão via `WebKit.UserScript` seguro (`lib/shelldeck_gemini_web.py`)
+  - Redesenha o campo de prompt: menos largo (`max-width: 86%` centralizado), pílula glass moderna de camada única (`border-radius: 26px`) e remoção da borda dupla interna
+  - Oculta o processo auxiliar `br.brunogama.shelldeck.GeminiWeb` da Dock (`lib/dock.js`), da barra de tarefas (`lib/taskbarApplet.js`) e do Window Deck (`lib/windowDeck.js`)
+  - Ancora o formato flutuante diretamente acima do botão do Gemini (na Dock ou barra superior) em vez do centro da tela (`lib/geminiOverlay.js`)
+  - Adiciona animação fluida de abertura e fechamento (`Clutter.AnimationMode.EASE_OUT_BACK` / `EASE_IN_QUAD`) emergindo do botão do Gemini
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.6-1
 - **Gemini Web — página de erro offline própria e limpeza no SIGTERM (`lib/shelldeck_gemini_web.py`):**
   - Substitui a página de erro padrão do WebKit por página glass própria via `load_alternate_html(...)` (retornando `True` em `_on_load_failed`), garantindo contraste e legibilidade no cenário sem rede mesmo com o WebView transparente
