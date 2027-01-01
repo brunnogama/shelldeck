@@ -611,6 +611,7 @@ export default class PainelTopoExtension extends Extension {
             devports: ['./lib/devPortsApplet.js', 'DevPortsApplet'],
             iptv: ['./lib/iptvApplet.js', 'IptvApplet'],
             gdrive: ['./lib/gdriveApplet.js', 'GdriveApplet'],
+            fotos: ['./lib/fotosApplet.js', 'FotosApplet'],
             landrop: ['./lib/lanDropApplet.js', 'LanDropApplet'],
             flow: ['./lib/flowApplet.js', 'FlowApplet'],
         };

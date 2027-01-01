@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.41.7
+Version:        2.42.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,15 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.42.0-1
+- **Integração nativa ShellDeck ↔ Fotos (`org.brunogama.Fotos`):**
+  - Novo `lib/fotosBridge.js` (ponte assíncrona Session D-Bus sem fallback de filesystem para respeitar fotos Ocultas/PIN e `safeCssFileUrl` com escape seguro de URI).
+  - Novo applet **Fotos** (`lib/fotosApplet.js`, registrado em `extension.js`, `lib/appletManager.js` e `prefs.js`) com grade compacta 3×3 (Recentes e Neste dia), clique para abrir, botão direito para wallpaper e botão de sync do celular.
+  - Novo widget de área de trabalho **Fotos / Memórias** (`lib/desktopWidgets.js`, `lib/sidePanel.js`) com porta-retratos rotacionando a cada 25 s.
+  - Progresso de backup/sync do Fotos na **Live Pill** (`lib/livePill.js`) via `Gio.FileMonitor` em `~/.cache/org.brunogama.Fotos/sync_status.json`, com expiração automática de 300 s verificada no poll.
+  - Quick Actions **Sem EXIF** e **Fotos** no **Drop Shelf** (`lib/dropQuickActions.js`) mantendo `Gemini` visível (`slice(0, 5)`).
+  - Busca na **Command Palette** (`lib/commandPalette.js`) com prefixos `foto `, `fotos ` e `pessoa `, debounce de 180 ms e limpeza completa ao fechar.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.7-1
 - **Ícone simbólico do Fedora no Logo / Menu e menu de contexto em toda a topbar (`lib/appletManager.js`, `lib/applet.js`, `lib/prefs/shell.js`, `prefs.js`):**
   - Substitui `start-here-symbolic` (que exibia o logo da Apple em temas como o WhiteSur) pelo SVG empacotado `assets/fedora-logo-symbolic.svg` nas Configurações (sidebar de Applets e lista em Geral) e na Galeria de Applets, adicionando suporte a `page._sdGicon` na barra lateral das Configurações.
