@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.41.0
+Version:        2.41.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,14 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.1-1
+- **Auditoria DND Sync & Localizar (`lib/galaxyHub.js`, `lib/galaxyWidgets.js`, `lib/galaxyApplet.js`, `lib/livePill.js`):**
+  - Rastreia `_lastDndSourceId` e reinicia `_lastWatchDnd` ao trocar a entidade fonte de DND (Watch ↔ Celular), evitando alterações espúrias no Não Perturbe do PC; mantém reconciliação via celular mesmo sem relógio no HA e mantém `watch.dndSensorAvailable` restrito ao sensor do relógio.
+  - Evita envio duplicado de `command_dnd` quando `setEcosystemFocus` (Pomodoro) altera `show-banners` logo em seguida.
+  - Corrige corrida e timers órfãos em `findBuds()` usando contador de geração (`_findGen`), interrompe bipes imediatamente se os fones desconectarem e direciona o som de localização diretamente para o sink Bluetooth (`paplay --device=...`) em vez do alto-falante padrão.
+  - Restaura botões "Tocar Esq" / "Tocar Dir" para Samsung Galaxy Buds e oculta o Equalizador nos Pixel Buds (não suportado via CLI).
+  - Limpa `_showBudsPopup` órfão, `_lastBudsConn`, fallback de marca na aba Buds (`galaxyApplet.js`) e restringe ícone `galaxy-buds4-pro` ao modelo Buds 4 Pro.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.0-1
 - **Notificações unificadas ao conectar Pixel Buds (`lib/livePill.js`, `lib/hudOsd.js`, `lib/bluetoothMist.js`, `lib/galaxyHub.js`, `prefs.js`):**
   - Remove o flash duplicado da Live Pill no topo esquerdo e o pop-up flutuante do canto inferior direito ao conectar os Buds, mantendo apenas o cartão central inferior (Névoa Royal).
