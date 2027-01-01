@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.39.0
+Version:        2.39.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.39.1-1
+- **Animação de Carregamento — Névoa Royal (`lib/chargingMist.js`):**
+  - Corrige `Gjs-CRITICAL` de ator já destruído ao desconectar o cabo durante o fade-out automático (`_hiding` evita duplo `_hide(true)`).
+  - Aplica `Shell.util_set_hidden_from_pick` em `_mist` e `_pill` para não interceptar drag-and-drop (`PickMode.ALL`) sobre a Dock/pastas enquanto a névoa está visível.
+  - Filtra `UPower.Device.Type === 2` (Battery) para evitar disparos falsos com nobreak/UPS em desktops.
+  - Passa a respeitar `St.Settings.reduced_motion` além de `enable_animations` na entrada, loop e saída.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.39.0-1
 - **Animação de Carregamento — Névoa Royal (`lib/chargingMist.js`):**
   - Nova animação centralizada na parte inferior ao conectar o carregador: bateria em vidro fosco (`RoundedBlur` no estilo `gnome-blur`), preenchimento animado até a porcentagem atual e halo azul royal pulsante em Cairo.
