@@ -11,6 +11,7 @@ import re
 import signal
 import sys
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -247,7 +248,8 @@ input-container .input-area,
     border: 1px solid rgba(255, 255, 255, 0.16) !important;
     border-radius: 22px !important;
     min-height: 38px !important;
-    padding: 2px 8px !important;
+    padding: 3px 8px !important;
+    row-gap: 0 !important;
     box-shadow: none !important;
     transition: border-color 150ms ease, background-color 150ms ease !important;
 }}
@@ -282,12 +284,21 @@ input-container .input-area:focus-within,
 }}
 .input-area .text-input-field {{
     padding: 0 4px !important;
-    min-height: 34px !important;
+    min-height: 32px !important;
+    row-gap: 0 !important;
+}}
+.input-area .text-input-field_textarea-wrapper,
+.input-area rich-textarea {{
+    min-height: 24px !important;
+    padding: 0 !important;
+    margin: 0 !important;
 }}
 .input-area .leading-actions-wrapper,
 .input-area .trailing-actions-wrapper,
 .input-area .input-buttons-wrapper-bottom,
 .input-area .input-buttons-wrapper-top {{
+    height: 32px !important;
+    min-height: 32px !important;
     margin: 0 !important;
     padding: 0 !important;
 }}
@@ -303,9 +314,9 @@ input-container .input-area:focus-within,
     color: rgba(255, 255, 255, 0.94) !important;
     caret-color: #ffffff !important;
     font-size: 13.5px !important;
-    line-height: 1.35 !important;
-    min-height: 20px !important;
-    padding: 5px 4px !important;
+    line-height: 20px !important;
+    min-height: 24px !important;
+    padding: 3px 4px !important;
 }}
 .input-area .ql-editor.ql-blank::before,
 .input-area textarea::placeholder {{
@@ -316,11 +327,20 @@ html[data-sd-hide-bar="1"] top-bar-actions,
 html[data-sd-hide-bar="1"] .top-bar-actions,
 html[data-sd-hide-bar="1"] bard-mode-switcher,
 html[data-sd-hide-bar="1"] side-nav-menu-button,
-html[data-sd-hide-bar="1"] .side-nav-menu-button,
-html[data-sd-hide-bar="1"] #gb,
-html[data-sd-hide-bar="1"] google-one-bar,
-html[data-sd-hide-bar="1"] a[aria-label*="Conta do Google" i],
-html[data-sd-hide-bar="1"] a[aria-label*="Google Account" i] {{
+html[data-sd-hide-bar="1"] .side-nav-menu-button {{
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}}
+html[data-sd-hide-bar="1"]:not([data-sd-show-gb="1"]) #gb,
+html[data-sd-hide-bar="1"]:not([data-sd-show-gb="1"]) google-one-bar,
+html[data-sd-hide-bar="1"]:not([data-sd-show-gb="1"]) a[aria-label*="Conta do Google" i],
+html[data-sd-hide-bar="1"]:not([data-sd-show-gb="1"]) a[aria-label*="Google Account" i] {{
     height: 0 !important;
     min-height: 0 !important;
     max-height: 0 !important;
@@ -669,10 +689,8 @@ class GeminiWebApp(Adw.Application):
         left = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
         left.set_valign(Gtk.Align.CENTER)
 
-        self._avatar_img = Gtk.Picture()
-        self._avatar_img.set_size_request(20, 20)
-        self._avatar_img.set_content_fit(Gtk.ContentFit.COVER)
-        self._avatar_img.set_can_shrink(True)
+        self._avatar_img = Gtk.Image()
+        self._avatar_img.set_pixel_size(20)
         self._avatar_btn = Gtk.Button(child=self._avatar_img)
         self._avatar_btn.add_css_class('sd-gem-web-avatar')
         self._avatar_btn.set_overflow(Gtk.Overflow.HIDDEN)
@@ -889,6 +907,31 @@ class GeminiWebApp(Adw.Application):
             return False
         return host == 'googleusercontent.com' or host.endswith('.googleusercontent.com')
 
+    def _clear_header_avatar(self):
+        self._avatar_url = ''
+        if self._avatar_btn:
+            self._avatar_btn.set_visible(False)
+        if self._brand_ico:
+            self._brand_ico.set_visible(True)
+
+    def _download_safe_avatar(self, url: str) -> bytes | None:
+        if not self._is_safe_avatar_url(url):
+            return None
+        is_safe = self._is_safe_avatar_url
+
+        class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                if not is_safe(newurl):
+                    raise urllib.error.URLError('Unsafe avatar redirect blocked')
+                return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+        opener = urllib.request.build_opener(_SafeRedirect)
+        req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+        with opener.open(req, timeout=5) as resp:
+            if not self._is_safe_avatar_url(resp.geturl()):
+                return None
+            return resp.read(262144)
+
     def _sync_header_avatar(self):
         if not is_gemini_page(self._webview.get_uri() or ''):
             return
@@ -920,24 +963,25 @@ class GeminiWebApp(Adw.Application):
                     url = val.to_string() or ''
             except Exception:
                 url = ''
-            if not url or not self._is_safe_avatar_url(url) or url == self._avatar_url:
+            if not url:
+                self._clear_header_avatar()
                 return
-            self._avatar_url = url
+            if not self._is_safe_avatar_url(url) or url == self._avatar_url:
+                return
 
             def _fetch(target_url: str):
                 try:
-                    req = urllib.request.Request(target_url, headers={'User-Agent': USER_AGENT})
-                    with urllib.request.urlopen(req, timeout=5) as resp:
-                        data = resp.read(262144)
+                    data = self._download_safe_avatar(target_url)
                     if not data:
                         return
 
                     def _apply():
-                        if target_url != self._avatar_url or not self._avatar_img or not self._avatar_btn:
+                        if not self._avatar_img or not self._avatar_btn:
                             return GLib.SOURCE_REMOVE
                         try:
                             tex = Gdk.Texture.new_from_bytes(GLib.Bytes.new(data))
-                            self._avatar_img.set_paintable(tex)
+                            self._avatar_url = target_url
+                            self._avatar_img.set_from_paintable(tex)
                             self._avatar_btn.set_visible(True)
                             if self._brand_ico:
                                 self._brand_ico.set_visible(False)
@@ -954,17 +998,57 @@ class GeminiWebApp(Adw.Application):
         self._run_js(js, _done)
 
     def _open_google_account(self):
-        self._click_page_selectors(
-            [
+        if not is_gemini_page(self._webview.get_uri() or ''):
+            return
+        js = """
+        (() => {
+            const root = document.documentElement;
+            const wasShowing = root.getAttribute('data-sd-show-gb') === '1';
+            root.setAttribute('data-sd-show-gb', '1');
+            const selectors = [
                 'a[aria-label*="Conta do Google" i]',
                 'a[aria-label*="Google Account" i]',
                 'button[aria-label*="Conta do Google" i]',
                 'button[aria-label*="Google Account" i]',
                 'a[href*="SignOutOptions"]',
                 '.gb_A, .gb_B',
-            ],
-            'Conta Google não encontrada — use "Mostrar barra do Gemini"',
-        )
+            ];
+            let clicked = false;
+            for (const s of selectors) {
+                const el = document.querySelector(s);
+                if (el) { el.click(); clicked = true; break; }
+            }
+            if (!clicked) {
+                if (!wasShowing) root.removeAttribute('data-sd-show-gb');
+                return false;
+            }
+            if (!window.__sdGbDismissBound) {
+                window.__sdGbDismissBound = true;
+                document.addEventListener('click', (ev) => {
+                    const gb = document.querySelector('#gb, google-one-bar');
+                    if (gb && gb.contains(ev.target)) return;
+                    document.documentElement.removeAttribute('data-sd-show-gb');
+                }, true);
+                document.addEventListener('keydown', (ev) => {
+                    if (ev.key === 'Escape')
+                        document.documentElement.removeAttribute('data-sd-show-gb');
+                }, true);
+            }
+            return true;
+        })();
+        """
+
+        def _done(wv, res, *_):
+            ok = False
+            try:
+                val = wv.evaluate_javascript_finish(res)
+                ok = bool(val and val.is_boolean() and val.to_boolean())
+            except Exception:
+                ok = False
+            if not ok:
+                self._show_toast('Conta Google não encontrada — use "Mostrar barra do Gemini"', 3400)
+
+        self._run_js(js, _done)
 
     def _set_layout_user(self, layout: str):
         if layout not in LAYOUT_ORDER or layout == self._layout:

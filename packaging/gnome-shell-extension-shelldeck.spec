@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.12
+Version:        2.38.13
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.13-1
+- **Correções da auditoria da v2.38.12 (`lib/shelldeck_gemini_web.py`):**
+  - Substitui `Gtk.Picture` por `Gtk.Image` com `set_pixel_size(20)` para o avatar no cabeçalho, mantendo tamanho fixo de `20×20` independente da resolução real da foto (32/64/96 px)
+  - Bloqueia redirecionamentos inseguros no download do avatar (`HTTPRedirectHandler` + validação de `resp.geturl()`), limpa o avatar ao sair da conta e permite retry em caso de falha transitória
+  - Reexibe temporariamente `#gb` (`data-sd-show-gb="1"`) ao abrir a Conta Google e recolhe automaticamente ao clicar fora ou apertar `Esc`
+  - Enxuga `row-gap` e wrappers internos do campo de prompt (`.text-input-field`, `rich-textarea`, `.leading/trailing-actions-wrapper`) para altura mais fina em 1 linha
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.12-1
 - **Gemini Web — prompt ultra-fino translúcido, avatar no cabeçalho à esquerda e "Sempre no topo" desmarcado por padrão:**
   - Campo de prompt ainda mais fino (`min-height: 38px`, botões internos compactos de `32px`, `max-width: 80%`) e mais translúcido (`rgba(255,255,255,0.055)`, borda fina `0.16`, foco `0.115`/`0.38`) em `lib/shelldeck_gemini_web.py`
