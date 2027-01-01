@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.40.0
+Version:        2.40.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.1-1
+- **Névoa Royal — Carregamento e Bluetooth (`lib/bluetoothMist.js`, `lib/chargingMist.js`):**
+  - Adiciona contador de geração (`_gen`) por aparelho no `BluetoothMistController` para descartar respostas D-Bus/UPower atrasadas se o dispositivo desconectar durante o `await`.
+  - Evita que desconectar o carregador apague um cartão Bluetooth em exibição (`this._card === null`).
+  - Limpa `this._queue` em `monitors-changed` para não travar cartões antigos na fila.
+  - Devolve o cartão Bluetooth atual ao início da fila quando o carregador é conectado durante a exibição.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.0-1
 - **Névoa Royal para Conexão Bluetooth (`lib/bluetoothMist.js`, `lib/chargingMist.js`):**
   - Exibe cartão em vidro fosco com halo azul royal no centro inferior quando qualquer aparelho Bluetooth pareado conecta (ícone, nome e porcentagem de bateria via `org.bluez.Battery1` ou fallback `UPower`).
