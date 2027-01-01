@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.16
+Version:        2.38.17
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.17-1
+- **WhatsApp Applet (`lib/whatsappApplet.js`, `stylesheet.css`):**
+  - Remove os 4 chips de frases prontas (`QUICK_REPLIES` e `.sd-wa-chips` / `.sd-wa-chip`)
+  - Corrige o parse de notificações do WhatsApp vindas do celular via GSConnect (`"WhatsApp"` + `"Contato: mensagem"`), associando o `replyId` à conversa real do contato sem duplicar a mensagem já exibida pelo app de desktop (janela de espelhamento `MIRROR_WINDOW_MS = 60s`)
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.16-1
 - **Gemini Web — desfoque real de vidro pelo GNOME Shell + fonte da dica do prompt corrigida:**
   - Aplica `RoundedBlur` (`24 px`) no compositor atrás da janela do Gemini Web (`lib/geminiOverlay.js`), acompanhando posição, tamanho, empilhamento (`restacked`) e animações de abertura/fechamento, com desacoplamento limpo no `unmanaging`/`destroy`/`_stopWebHelper`
