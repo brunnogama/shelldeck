@@ -638,7 +638,14 @@
 .sd-res-temp { color: #30d158; }
 .sd-res-warn { color: #ff9f0a; }
 .sd-res-crit { color: #ff453a; }
-.sd-net-pill { spacing: 7px; }
+.sd-net-pill {
+    spacing: 4px;
+    width: 114px;
+}
+.sd-net-val {
+    font-feature-settings: "tnum";
+    text-align: center;
+}
 .sd-clima-pill { color: #e5e5ea; }
 .sd-clima-warm {
     background-color: rgba(255, 180, 40, 0.20);

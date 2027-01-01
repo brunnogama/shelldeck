@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.40.2
+Version:        2.40.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,14 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.3-1
+- **Pílula de velocidade de rede (`lib/applets.js`, `stylesheet.css`):**
+  - Fixa a largura de `.sd-net-pill` (`114px`) com `homogeneous = true`, `font-feature-settings: "tnum"` e formatação compacta acima de 100 MB/s para a pílula não variar de tamanho na barra superior.
+- **Ecossistema Pixel / Watch via Home Assistant (`lib/galaxyHub.js`, `lib/galaxyWidgets.js`):**
+  - Rastreia `watch.haConnected` quando o relógio já responde pelo HA Companion, evitando as mensagens falsas "Passos: aguardando HA" e "Conecte via HA Companion ou Bluetooth".
+  - Amplia a descoberta de sensores de passos e batimentos para nomes em português (`passo`, `batimento`, `frequencia_cardiaca`, `sono`, `energia`) e integrações Fitbit / Google Fit.
+  - Sincronização de Não Perturbe (DND) em 2 vias (`GNOME show-banners ↔ Watch` via HA Companion `command_dnd` + `do_not_disturb_sensor`) com proteção anti-loop e janela de debounce de 15 s.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.2-1
 - **Névoa Royal (`lib/chargingMist.js`):**
   - Evita recolocar na fila um cartão Bluetooth que já está em fade-out (`!this._hiding`) quando o carregador é conectado durante a saída.
