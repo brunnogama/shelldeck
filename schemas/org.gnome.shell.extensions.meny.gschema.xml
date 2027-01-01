@@ -434,12 +434,16 @@
       <summary>Separar o seletor de áreas de trabalho em sua própria ilha flutuante à esquerda</summary>
     </key>
     <key name="dock-per-workspace" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Apps fixados e abertos separados por área de trabalho (Pessoal/Estudo/Trabalho)</summary>
     </key>
     <key name="dock-workspace-favs" type="s">
       <default>'{}'</default>
       <summary>Aplicativos fixados na Dock por área de trabalho (JSON índice → lista de IDs)</summary>
+    </key>
+    <key name="dock-workspace-folders-migrated" type="b">
+      <default>false</default>
+      <summary>Indica se a união inicial entre favoritos por workspace e pastas de perfil já foi executada</summary>
     </key>
     <key name="dock-custom-stacks" type="as">
       <default>[]</default>

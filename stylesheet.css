@@ -1366,15 +1366,77 @@
 .sd-wdeck-backdrop {
     background-color: rgba(8, 10, 16, 0.42);
 }
+.sd-wdeck-stack {
+    spacing: 10px;
+}
 .sd-wdeck-panel {
     background-color: rgba(18, 20, 28, 0.80);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 22px;
-    padding: 14px 14px 10px;
-    spacing: 10px;
+    padding: 12px 12px 10px;
+    spacing: 8px;
     box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
 }
-.sd-wdeck-hdr { spacing: 8px; }
+.sd-wdeck-ws-active {
+    background-color: rgba(22, 26, 36, 0.86);
+    border-width: 1.5px;
+}
+.sd-wdeck-ws-empty {
+    padding: 10px 12px;
+    spacing: 5px;
+}
+.sd-wdeck-hdr { spacing: 6px; }
+.sd-wdeck-ws-hdr-btn {
+    border-radius: 12px;
+    padding: 3px 6px;
+    transition-duration: 110ms;
+}
+.sd-wdeck-ws-hdr-btn:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+.sd-wdeck-ws-hdr-inner { spacing: 7px; }
+.sd-wdeck-active-tag {
+    border-radius: 99px;
+    padding: 1px 7px;
+    font-size: 0.68em;
+    font-weight: 700;
+    color: #0b0d12;
+}
+.sd-wdeck-count-pill {
+    border-radius: 99px;
+    padding: 1px 7px;
+    font-size: 0.74em;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.88);
+}
+.sd-wdeck-empty-btn {
+    border-radius: 11px;
+    padding: 6px 10px;
+    font-size: 0.78em;
+    color: rgba(255, 255, 255, 0.56);
+    background-color: rgba(255, 255, 255, 0.04);
+    transition-duration: 110ms;
+}
+.sd-wdeck-empty-btn:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-wdeck-move-btn {
+    padding: 2px 6px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.07);
+    transition-duration: 110ms;
+}
+.sd-wdeck-move-btn:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+.sd-wdeck-move-lbl {
+    font-size: 0.70em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.92);
+}
 .sd-wdeck-title {
     font-size: 0.94em;
     font-weight: 700;

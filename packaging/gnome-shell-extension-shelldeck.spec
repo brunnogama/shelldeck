@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.42.1
+Version:        2.43.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,14 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.43.0-1
+- **Dock inteligente por área de trabalho (`lib/dock.js`, `lib/appFoldersStore.js`, `lib/appFoldersUi.js`, `schemas/`):**
+  - Favoritos da dock unificados 1-para-1 por área de trabalho (Pessoal, Estudo e Trabalho) com `dock-per-workspace` ativado por padrão e migração única (`dock-workspace-folders-migrated`) preservando todos os apps legados.
+  - Exibe dinamicamente apenas as 2 pastas correspondentes às áreas de trabalho inativas, com pontos coloridos de janelas abertas atualizados ao vivo, atalho rápido para trocar de área e transição direcional escalonada com cor do perfil ativo.
+  - Lançamento silencioso de apps em outra área de trabalho pela pasta (mantendo o usuário na área atual) com interceptação Wayland (`window-created`, `notify::wm-class`, `notify::gtk-application-id`), ícone voando até a pasta destino, halo pulsante e confirmação na Live Pill.
+- **WindowDeck lateral em 3 pílulas (`lib/windowDeck.js`, `stylesheet.css`):**
+  - Refeito para exibir 3 pílulas em vidro fosco empilhadas na borda esquerda (Pessoal, Estudo e Trabalho, além de áreas extras ocupadas/ativas), cada uma com `RoundedBlur` próprio, miniaturas ao vivo, troca direta de área e botões rápidos para mover janelas entre áreas de trabalho.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.42.1-1
 - **Live Pill sem pílula de música (`lib/livePill.js`, `prefs.js`):**
   - Remove o modo de mídia, o equalizador, os controles de faixa e o poll MPRIS a cada 2 s da Live Pill (mantendo a pílula de música dedicada da barra e o card de música da tela de bloqueio).
