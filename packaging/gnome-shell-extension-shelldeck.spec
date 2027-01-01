@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.40.4
+Version:        2.40.5
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.5-1
+- **DND 2 vias e Reset HA do Watch (`lib/galaxyHub.js`):**
+  - Substitui a janela baseada em clock por fila de envios pendentes de confirmação (`_pendingDndPushes`, TTL de 3 min) em `_reconcileWatchDnd()`, eliminando falhas por ecos atrasados, alternâncias rápidas e diferença de relógio entre PC e HA.
+  - `_clearWatchHa()` agora limpa também `watch.dnd`, `watch.haNotify`, `_lastWatchDnd` e `_pendingDndPushes`, e é acionado ao desligar `galaxy-ha-auto` ou quando a consulta ao HA falha.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.4-1
 - **Ecossistema Pixel / Watch & Home Assistant (`lib/galaxyHub.js`, `lib/casa/ha.js`, `prefs.js`):**
   - Reseta `watch.haConnected` e métricas HA-only quando o relógio não possui entidades disponíveis no prefixo configurado (evitando falso "conectado").
