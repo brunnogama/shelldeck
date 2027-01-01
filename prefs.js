@@ -304,6 +304,10 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             tray: 'view-more-horizontal-symbolic',
             session: 'system-shutdown-symbolic',
         };
+        const fedoraLogoFile = this.dir.get_child('assets').get_child('fedora-logo-symbolic.svg');
+        const fedoraLogoGicon = fedoraLogoFile.query_exists(null)
+            ? new Gio.FileIcon({file: fedoraLogoFile})
+            : null;
         const applets = newGroup(page, 'Ícones da barra',
             'Cada ícone é um applet com menu próprio. Arraste-os com o mouse na barra para reposicionar.');
         for (const [id, title, subtitle] of APPLETS) {
@@ -311,10 +315,12 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 title: escMarkup(title),
                 subtitle: escMarkup(subtitle),
             });
-            row.add_prefix(new Gtk.Image({
-                icon_name: APPLET_ICONS[id] || 'view-grid-symbolic',
-                pixel_size: 16,
-            }));
+            row.add_prefix(id === 'logo' && fedoraLogoGicon
+                ? new Gtk.Image({gicon: fedoraLogoGicon, pixel_size: 16})
+                : new Gtk.Image({
+                    icon_name: APPLET_ICONS[id] || 'view-grid-symbolic',
+                    pixel_size: 16,
+                }));
             row.active = settings.get_strv('applets').includes(id);
             row.connect('notify::active', () => {
                 const set = new Set(settings.get_strv('applets'));
@@ -4932,7 +4938,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 desc: 'Listas .m3u/.m3u8, logos personalizados, favoritos e player flutuante PiP.',
             },
             {
-                id: 'logo', title: 'Logo / Menu', icon: 'start-here-symbolic',
+                id: 'logo', title: 'Logo / Menu', icon: 'start-here-symbolic', customSvg: 'fedora-logo-symbolic.svg',
                 desc: 'Menu do sistema com atalhos rápidos e verificador automático de atualizações.',
                 build: p => {
                     const gLogo = newGroup(p, 'Aparência do Logo');
@@ -5056,6 +5062,11 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 title: item.title,
                 icon_name: item.icon || 'view-grid-symbolic',
             });
+            if (item.customSvg) {
+                const svgFile = this.dir.get_child('assets').get_child(item.customSvg);
+                if (svgFile.query_exists(null))
+                    p._sdGicon = new Gio.FileIcon({file: svgFile});
+            }
             this._appletPresenceGroup(p, settings, item.id, item.desc || '');
             item.build?.(p);
             shell.addAppletPage(p);

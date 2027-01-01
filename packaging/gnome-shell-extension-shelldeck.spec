@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.41.6
+Version:        2.41.7
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.7-1
+- **Ícone simbólico do Fedora no Logo / Menu e menu de contexto em toda a topbar (`lib/appletManager.js`, `lib/applet.js`, `lib/prefs/shell.js`, `prefs.js`):**
+  - Substitui `start-here-symbolic` (que exibia o logo da Apple em temas como o WhiteSur) pelo SVG empacotado `assets/fedora-logo-symbolic.svg` nas Configurações (sidebar de Applets e lista em Geral) e na Galeria de Applets, adicionando suporte a `page._sdGicon` na barra lateral das Configurações.
+  - Troca `button-press-event` por `captured-event` em `Main.panel` para permitir abrir o menu "Barra Superior · ShellDeck" (com "Adicionar / Gerenciar applets…") com o botão direito em qualquer espaço livre ou elemento nativo da topbar, preservando os menus próprios dos applets do ShellDeck, ícones de bandeja e extensões de terceiros.
+  - Zera as flags `_panelCtxPressed`/`_ctxPressed` no início de cada `BUTTON_PRESS` do botão 3 e fecha o menu da barra em `setLocked(true)`.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.6-1
 - **Menu de Energia/Periféricos compacto, ícones de alertas térmicos e cartão do Ecossistema no App Grid (`lib/applets.js`, `lib/monitorApplet.js`, `lib/healthSentinel.js`, `lib/appGridEnhancer.js`):**
   - Encurta os textos do cabeçalho do applet de Energia/Periféricos (`Periféricos · N dispositivos` / `Energia · Sem periféricos`) para evitar menu excessivamente largo.
