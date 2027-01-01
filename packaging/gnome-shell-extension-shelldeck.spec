@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.17
+Version:        2.37.18
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.18-1
+- **Refinos da auditoria (`lib/applets.js`, `changelog.json`, remoção de `lib/vpnDnsApplet.js`):**
+  - Filtra interfaces sem servidores DNS (linhas terminadas em `:`, ex.: `Link N (docker0):`) na saída de `resolvectl dns` antes do `.slice(0, 6)` em `WifiApplet._readResolvedDns()`
+  - Remove o módulo órfão `lib/vpnDnsApplet.js` (unificado em `WifiApplet`)
+  - Atualiza `changelog.json` para `2.37.18` para exibir as novidades recentes em "O que há de novo"
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.17-1
 - **Dock — Lixeira e Tooltips (`lib/dock.js`):**
   - Notificação ao esvaziar a Lixeira agora usa fonte própria (`MessageTray.Source` "Lixeira") com ícone `user-trash-symbolic` (e `dialog-warning-symbolic` em erro), eliminando o ícone genérico de engrenagem ("Sistema")

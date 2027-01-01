@@ -1,6 +1,20 @@
 {
-  "current": "2.37.12",
+  "current": "2.37.18",
   "releases": [
+    {
+      "version": "2.37.18",
+      "date": "2026-12-31",
+      "title": "Lixeira, barra do Print, tooltips de workspaces e VPN/DNS unificados",
+      "added": [
+        "VPN e DNS unificados dentro do applet `Wi-Fi, Rede, VPN e DNS` (detalhes de interface, IP, gateway, servidores DNS por conexão e saída filtrada do `resolvectl dns`), com migração automática de `vpndns` para `wifi`.",
+        "Ícones vetoriais Cairo para todas as ferramentas de anotação e espessura do SmartPrint, além de ícones nos botões OCR, Gemini e barra de gravação (MP4, GIF e Teclas)."
+      ],
+      "fixed": [
+        "Notificação ao esvaziar a Lixeira agora usa fonte própria (`Lixeira`) com ícone `user-trash-symbolic`, eliminando o ícone genérico de engrenagem (`Sistema`).",
+        "Remove duplicação na tooltip das pastas de workspaces (`Estudo · Estudo` → `Estudo`) quando o nome da pasta coincide com o perfil.",
+        "Filtra interfaces sem servidores DNS (linhas terminadas em `:`) na leitura do `resolvectl dns` antes do limite de linhas, e remove o arquivo órfão `lib/vpnDnsApplet.js`."
+      ]
+    },
     {
       "version": "2.37.12",
       "date": "2026-12-31",
