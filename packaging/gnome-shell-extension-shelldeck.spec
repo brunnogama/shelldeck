@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.40.5
+Version:        2.40.6
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.6-1
+- **DND 2 vias & Resiliência HA (`lib/galaxyHub.js`):**
+  - Esvazia `_pendingDndPushes` após 2 leituras seguidas estáveis no valor do último envio depois de 60 s, evitando ignorar uma mudança real no relógio após alternância dupla rápida no PC.
+  - Em falha transitória de consulta ao HA, `_clearWatchHa({keepNotify: true})` limpa os dados exibidos mas preserva `haNotify`/`haPrefix` para manter o envio de DND funcionando quando o HA oscila.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.5-1
 - **DND 2 vias e Reset HA do Watch (`lib/galaxyHub.js`):**
   - Substitui a janela baseada em clock por fila de envios pendentes de confirmação (`_pendingDndPushes`, TTL de 3 min) em `_reconcileWatchDnd()`, eliminando falhas por ecos atrasados, alternâncias rápidas e diferença de relógio entre PC e HA.
