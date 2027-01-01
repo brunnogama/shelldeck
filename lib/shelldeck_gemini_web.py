@@ -286,14 +286,15 @@ input-container .input-area:focus-within,
 }}
 html[data-sd-hide-bar="1"] bard-header,
 html[data-sd-hide-bar="1"] top-bar-actions,
-html[data-sd-hide-bar="1"] .top-bar-actions {{
+html[data-sd-hide-bar="1"] .top-bar-actions,
+html[data-sd-hide-bar="1"] bard-mode-switcher,
+html[data-sd-hide-bar="1"] side-nav-menu-button,
+html[data-sd-hide-bar="1"] .side-nav-menu-button {{
     height: 0 !important;
     min-height: 0 !important;
     max-height: 0 !important;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
     overflow: hidden !important;
     opacity: 0 !important;
     pointer-events: none !important;
@@ -354,16 +355,25 @@ def build_page_js() -> str:
             document.documentElement.removeAttribute('data-sd-hide-bar');
             return;
         }
-        const bar = document.querySelector('bard-header, top-bar-actions, .top-bar-actions');
-        let needsLogin = false;
-        if (bar) {
-            const links = bar.querySelectorAll('a, button');
-            for (const el of links) {
-                const t = (el.textContent || '').trim().toLowerCase();
-                if (LOGIN_LABELS.has(t)) {
-                    needsLogin = true;
-                    break;
+        const bars = document.querySelectorAll('bard-header, top-bar-actions, .top-bar-actions');
+        let needsLogin = Boolean(document.querySelector('a[href*="accounts.google.com/ServiceLogin"]'));
+        if (!needsLogin) {
+            for (const bar of bars) {
+                const links = bar.querySelectorAll('a, button');
+                for (const el of links) {
+                    const txt = (el.textContent || '').trim().toLowerCase();
+                    const lbl = (el.getAttribute('aria-label') || '').trim().toLowerCase();
+                    if (
+                        LOGIN_LABELS.has(txt) ||
+                        LOGIN_LABELS.has(lbl) ||
+                        txt.endsWith('fazer login') ||
+                        txt.endsWith('sign in')
+                    ) {
+                        needsLogin = true;
+                        break;
+                    }
                 }
+                if (needsLogin) break;
             }
         }
         if (needsLogin)
@@ -774,77 +784,68 @@ class GeminiWebApp(Adw.Application):
         self._sync_bar_btn()
         self._apply_google_bar_visibility()
 
-    def _open_model_picker(self):
+    def _click_page_selectors(self, selectors: list[str], fail_msg: str):
         if not is_gemini_page(self._webview.get_uri() or ''):
             return
-        if self._hide_google_bar:
-            self._hide_google_bar = False
-            self._sync_bar_btn()
-            self._apply_google_bar_visibility()
-        js = """
-        (() => {
-            const bar = document.querySelector('bard-header, top-bar-actions, .top-bar-actions') || document;
-            const selectors = [
+        sel_json = json.dumps(selectors)
+        js = f"""
+        (() => {{
+            const selectors = {sel_json};
+            for (const s of selectors) {{
+                const el = document.querySelector(s);
+                if (el) {{ el.click(); return true; }}
+            }}
+            return false;
+        }})();
+        """
+
+        def _done(wv, res, *_):
+            ok = False
+            try:
+                val = wv.evaluate_javascript_finish(res)
+                ok = bool(val and val.is_boolean() and val.to_boolean())
+            except Exception:
+                ok = False
+            if not ok and fail_msg:
+                self._show_toast(fail_msg, 3400)
+
+        self._run_js(js, _done)
+
+    def _open_model_picker(self):
+        self._click_page_selectors(
+            [
                 'bard-mode-switcher button',
                 '[data-test-id="bard-mode-menu-button"]',
-                'button[aria-haspopup="menu"]',
-                'button[aria-label*="model" i]',
                 'button[aria-label*="modelo" i]',
-            ];
-            for (const s of selectors) {
-                const el = bar.querySelector(s);
-                if (el) { el.click(); return; }
-            }
-        })();
-        """
-        GLib.timeout_add(60, lambda: (self._run_js(js), GLib.SOURCE_REMOVE)[1])
+                'button[aria-label*="model" i]',
+            ],
+            'Seletor de modelo não encontrado nesta tela',
+        )
 
     def _toggle_temp_chat(self):
-        if not is_gemini_page(self._webview.get_uri() or ''):
-            return
-        js = """
-        (() => {
-            const bar = document.querySelector('bard-header, top-bar-actions, .top-bar-actions') || document;
-            const selectors = [
+        self._click_page_selectors(
+            [
                 'button[aria-label*="tempor" i]',
                 'button[aria-label*="Temporary" i]',
                 'button[data-test-id*="temp" i]',
                 '[mattooltip*="tempor" i]',
                 '[mattooltip*="Temporary" i]',
-            ];
-            for (const s of selectors) {
-                const el = bar.querySelector(s);
-                if (el) { el.click(); return; }
-            }
-        })();
-        """
-        self._run_js(js)
+            ],
+            'Botão de chat temporário não encontrado nesta tela',
+        )
 
     def _open_google_account(self):
-        if not is_gemini_page(self._webview.get_uri() or ''):
-            return
-        if self._hide_google_bar:
-            self._hide_google_bar = False
-            self._sync_bar_btn()
-            self._apply_google_bar_visibility()
-        js = """
-        (() => {
-            const bar = document.querySelector('bard-header, top-bar-actions, .top-bar-actions') || document;
-            const selectors = [
+        self._click_page_selectors(
+            [
                 'a[aria-label*="Conta do Google" i]',
                 'a[aria-label*="Google Account" i]',
                 'button[aria-label*="Conta do Google" i]',
                 'button[aria-label*="Google Account" i]',
                 'a[href*="SignOutOptions"]',
                 '.gb_A, .gb_B',
-            ];
-            for (const s of selectors) {
-                const el = bar.querySelector(s);
-                if (el) { el.click(); return; }
-            }
-        })();
-        """
-        GLib.timeout_add(60, lambda: (self._run_js(js), GLib.SOURCE_REMOVE)[1])
+            ],
+            'Conta Google não encontrada — use "Mostrar barra do Gemini"',
+        )
 
     def _set_layout_user(self, layout: str):
         if layout not in LAYOUT_ORDER or layout == self._layout:

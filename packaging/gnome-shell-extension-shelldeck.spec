@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.10
+Version:        2.38.11
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.11-1
+- **Correções da auditoria da v2.38.10 (`lib/shelldeck_gemini_web.py`):**
+  - Corrige "Trocar modelo do Gemini" para buscar `bard-mode-switcher button` no documento inteiro (fora de `top-bar-actions`), sem reexibir a barra nem usar o seletor genérico `button[aria-haspopup="menu"]`
+  - Inclui `bard-mode-switcher`, `side-nav-menu-button` e `.side-nav-menu-button` no recolhimento `html[data-sd-hide-bar="1"]` para esconder toda a faixa superior do Gemini de forma limpa
+  - Usa `querySelectorAll` e `a[href*="accounts.google.com/ServiceLogin"]` / `aria-label` na detecção de login (cobrindo ícones no texto e múltiplos contêineres)
+  - Unifica os cliques do menu `⋯` em `_click_page_selectors` com aviso em toast caso o botão não esteja presente na tela atual
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.10-1
 - **Gemini Web — campo de prompt no estilo GDM + barra do Gemini recolhida no menu `⋯`:**
   - Estiliza o campo de prompt no mesmo padrão do campo de senha do tema GDM do ShellDeck: pílula translúcida minimalista (`rgba(255,255,255,0.12)`, borda `rgba(255,255,255,0.20)`, sem sombra pesada, altura enxuta `44px`, foco em `0.19`/`0.46` e texto branco nítido)
