@@ -1755,10 +1755,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             /pixel\s*buds|galaxy\s*buds|buds/i
         );
 
-        const g1 = newGroup(page, 'Pop-up & Automação',
+        const g1 = newGroup(page, 'Automação',
             'Experiência fluida no desktop Linux para Pixel Buds e Galaxy Buds.');
-        g1.add(switchRow(settings, 'galaxy-buds-popup', 'Pop-up flutuante ao conectar os Buds',
-            'Mostra cartão translúcido com baterias (Esq / Dir / Estojo) e botões de ANC ao abrir/conectar'));
         g1.add(switchRow(settings, 'galaxy-buds-auto-anc', 'Ativar ANC automaticamente em Foco e Reunião',
             'Liga Cancelamento de Ruído ao iniciar Pomodoro ou câmera de reunião e restaura ao terminar'));
         g1.add(switchRow(settings, 'galaxy-buds-autoswitch', 'Auto-Switch inteligente (PC ↔ Celular)',
@@ -1970,7 +1968,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             }
         });
         const net = newGroup(page, 'Wi-Fi, Rede, VPN e DNS');
-        net.add(switchRow(settings, 'net-show-speed', 'Velocidade de rede na barra', 'Mostra ↓ e ↑ ao lado do ícone de Wi-Fi e Rede'));
+        net.add(switchRow(settings, 'net-show-speed', 'Velocidade de rede na pílula da barra',
+            'Mostra ↓ e ↑ ao lado do ícone de conexão; desative para manter apenas o ícone de Wi-Fi/Rede'));
     }
 
     // ---------------- Casa (Home Assistant) ----------------
@@ -5031,8 +5030,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                 desc: 'Redes Wi-Fi disponíveis, conexão cabeada, velocidade ao vivo, IP local/público, VPN (interface, IP e gateway) e servidores DNS.',
                 build: p => {
                     const g = newGroup(p, 'Velocidade na barra');
-                    g.add(switchRow(settings, 'net-show-speed', 'Velocidade de rede na barra',
-                        'Mostra ↓ e ↑ ao lado do ícone de Wi-Fi e Rede'));
+                    g.add(switchRow(settings, 'net-show-speed', 'Velocidade de rede na pílula da barra',
+                        'Mostra ↓ e ↑ ao lado do ícone de conexão; desative para manter apenas o ícone de Wi-Fi/Rede'));
                 },
             },
         ];

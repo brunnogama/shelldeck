@@ -1785,6 +1785,15 @@
     padding: 9px 11px;
     spacing: 10px;
 }
+.sd-galaxy-buds-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background-color: rgba(191, 90, 242, 0.18);
+    border: 1px solid rgba(191, 90, 242, 0.38);
+    color: #ffffff;
+}
+.sd-galaxy-eq-body { spacing: 6px; padding-top: 4px; }
 .sd-galaxy-hero-title { font-size: 13px; font-weight: 700; color: #ffffff; }
 .sd-galaxy-hero-sub { font-size: 11px; color: rgba(255, 255, 255, 0.68); }
 .sd-galaxy-conn-row { spacing: 5px; padding: 2px 0; }

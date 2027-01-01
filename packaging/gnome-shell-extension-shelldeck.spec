@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.40.6
+Version:        2.41.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,21 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.0-1
+- **Notificações unificadas ao conectar Pixel Buds (`lib/livePill.js`, `lib/hudOsd.js`, `lib/bluetoothMist.js`, `lib/galaxyHub.js`, `prefs.js`):**
+  - Remove o flash duplicado da Live Pill no topo esquerdo e o pop-up flutuante do canto inferior direito ao conectar os Buds, mantendo apenas o cartão central inferior (Névoa Royal).
+  - Suprime brevemente (3,5 s) o OSD automático de volume ao conectar aparelho Bluetooth para evitar sobreposição com a notificação de conexão.
+- **Pílula de velocidade de rede opcional no applet (`lib/applets.js`, `prefs.js`):**
+  - Adiciona botão de toggle rápido direto no cabeçalho do menu de Wi-Fi/Rede para ocultar/exibir a pílula de velocidade (`↓/↑`) na barra superior, deixando apenas o ícone de conexão.
+- **Nova UI do Pixel Buds & Ícone unificado (`lib/galaxyWidgets.js`, `lib/galaxyApplet.js`, `lib/card.js`, `stylesheet.css`):**
+  - Aplica o mesmo ícone dos Pixel Buds (`icons/pixel-buds-symbolic.svg`) da notificação na aba Buds e no cartão Hero.
+  - Reorganiza a aba Buds com Hero horizontal (nome completo sem truncar + anel de bateria integrado), ações principais compactas e Equalizador em seção recolhível (capitalização corrigida).
+- **Localizar em todos os ecossistemas (`lib/galaxyHub.js`, `lib/galaxyWidgets.js`):**
+  - Adiciona botão "Localizar" nas abas Celular (`ringS26`), Watch (`findWatch` via HA high-priority alarm + vibração) e Buds (`findBuds` com fallback de pulsos sonoros para Pixel Buds).
+- **DND Sync bidirecional aprimorado (`lib/galaxyHub.js`, `lib/galaxyWidgets.js`):**
+  - Envia `command_dnd` com `ttl: 0` e `priority: high` para Watch e Celular (além de fallback ADB) ao alternar Não Perturbe no PC.
+  - Amplia detecção de sensores DND (`sensor`/`binary_sensor` do Watch com fallback para o Celular) e exibe aviso orientando ativar o sensor "Não Perturbe" no app HA do relógio quando ausente.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.6-1
 - **DND 2 vias & Resiliência HA (`lib/galaxyHub.js`):**
   - Esvazia `_pendingDndPushes` após 2 leituras seguidas estáveis no valor do último envio depois de 60 s, evitando ignorar uma mudança real no relógio após alternância dupla rápida no PC.
