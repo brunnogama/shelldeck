@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.41.2
+Version:        2.41.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.3-1
+- **Ícones próprios nas notificações do Ecossistema Pixel/Galaxy (`lib/galaxyHub.js`, `lib/galaxyBridge.js`, `lib/galaxyContinuity.js`, `lib/notificationCenter.js`):**
+  - Substitui `Main.notify()` por fontes `MessageTray.Source` dedicadas por aparelho (celular `phone-symbolic`, relógio `icons/watch-symbolic.svg`, fones `icons/pixel-buds-symbolic.svg` / `galaxy-buds4-pro-symbolic.svg`) com nome real do dispositivo no cabeçalho.
+  - Corrige `isMediaThumbnailGicon()` no Notification Center para não tratar `Gio.FileIcon` de `-symbolic.svg` como miniatura de foto e amplia o reconhecimento do ecossistema em `classifyNotification()`.
+- **Animação de carregamento em verde (`lib/chargingMist.js`):**
+  - Troca o halo e o preenchimento da bateria de carregamento para o verde Apple Charging (`#30D158`), mantendo o azul royal nos cartões de conexão Bluetooth e adicionando reconhecimento de relógios Pixel/Galaxy Watch em `OWN_ICONS`.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.2-1
 - **Correções finais de DND e Localizar Buds (`lib/galaxyHub.js`, `lib/galaxyApplet.js`):**
   - Preserva o estado de reconciliação DND (`keepDnd`) em `_clearWatchHa()` quando o celular fornece o sensor DND sem relógio disponível no HA, e registra `_recordLocalDndPush` em `setEcosystemFocus()` também quando o envio é feito só ao celular/ADB.
