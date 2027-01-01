@@ -703,7 +703,11 @@ export default class PainelTopoExtension extends Extension {
         const sendPhoneFiles = (paths, _anchor) => {
             const filesOnly = (paths ?? []).filter(p => !GLib.file_test(p, GLib.FileTest.IS_DIR));
             if (!filesOnly.length) {
-                Main.notify('Ecossistema Mobile', 'Envio de pastas direto para o celular não é suportado. Compacte em ZIP ou solte arquivos.');
+                const msg = 'Envio de pastas direto para o celular não é suportado. Compacte em ZIP ou solte arquivos.';
+                if (this._galaxy?.notifyDevice)
+                    this._galaxy.notifyDevice('s26', 'Ecossistema Mobile', msg);
+                else
+                    Main.notify('Ecossistema Mobile', msg);
                 return;
             }
             if (this._galaxy?.sendFilesToS26 && (this._galaxy.state?.s26?.gsconnectConnected || this._galaxy.state?.s26?.connected))

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.41.3
+Version:        2.41.4
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.4-1
+- **Correções da auditoria das notificações do Ecossistema (`lib/galaxyHub.js`, `lib/galaxyBridge.js`, `lib/notificationCenter.js`, `extension.js`, `lib/dropShelf.js`):**
+  - Marca fontes próprias do ShellDeck com `_shelldeckOwn` / `_shelldeckKind` e ignora essas fontes em `GalaxyBridge._classifySource()` para não reler avisos locais como se viessem do celular via GSConnect.
+  - Define `isTransient: true` nas notificações criadas por `notifyDevice()` para evitar acúmulo de avisos passageiros na bandeja.
+  - Remove o caminho completo do `FileIcon` da string `hay` em `classifyNotification()` (evitando falso positivo de `/dev/` ou `~/dev/` como categoria `ai`), classificando fontes próprias antes das regras genéricas e usando apenas o basename no fallback `isEcosystem`.
+  - Evita aplicar ícone de Pixel Buds a fones genéricos de outras marcas apenas pelo celular ser Pixel, e migra os dois avisos restantes de envio ao celular (`extension.js` e `lib/dropShelf.js`) para `notifyDevice('s26', ...)`.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.3-1
 - **Ícones próprios nas notificações do Ecossistema Pixel/Galaxy (`lib/galaxyHub.js`, `lib/galaxyBridge.js`, `lib/galaxyContinuity.js`, `lib/notificationCenter.js`):**
   - Substitui `Main.notify()` por fontes `MessageTray.Source` dedicadas por aparelho (celular `phone-symbolic`, relógio `icons/watch-symbolic.svg`, fones `icons/pixel-buds-symbolic.svg` / `galaxy-buds4-pro-symbolic.svg`) com nome real do dispositivo no cabeçalho.
