@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.42.0
+Version:        2.42.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.42.1-1
+- **Live Pill sem pílula de música (`lib/livePill.js`, `prefs.js`):**
+  - Remove o modo de mídia, o equalizador, os controles de faixa e o poll MPRIS a cada 2 s da Live Pill (mantendo a pílula de música dedicada da barra e o card de música da tela de bloqueio).
+  - Atualiza a descrição da Live Pill nas Configurações (`prefs.js`).
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.42.0-1
 - **Integração nativa ShellDeck ↔ Fotos (`org.brunogama.Fotos`):**
   - Novo `lib/fotosBridge.js` (ponte assíncrona Session D-Bus sem fallback de filesystem para respeitar fotos Ocultas/PIN e `safeCssFileUrl` com escape seguro de URI).

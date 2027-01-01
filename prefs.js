@@ -3020,9 +3020,9 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
     // ── Experiência & UI Avançada ───────────────────────────────────────────
     _buildLiveHud(page, rulesPage, settings) {
         const gPill = newGroup(page, 'Ilha Dinâmica no Topo ("Live Pill")',
-            'Pílula central em vidro fosco que só aparece quando algo está acontecendo ao vivo (mídia, Pomodoro, downloads, reuniões ou Ecossistema Mobile).');
+            'Pílula central em vidro fosco que só aparece quando algo está acontecendo ao vivo (Pomodoro, downloads, reuniões ou Ecossistema Mobile).');
         gPill.add(switchRow(settings, 'live-pill-enabled', 'Ativar Ilha Dinâmica',
-            'Passe o mouse para controles rápidos de mídia ou clique para pausar/abrir o applet'));
+            'Passe o mouse para controles rápidos ou clique para abrir o applet'));
         gPill.add(switchRow(settings, 'live-pill-progress-enabled', 'Barra de Progresso Viva (Pixel Sync & Tarefas)',
             'Exibe o progresso ao vivo de sincronização de fotos do Pixel e tarefas em andamento na Live Pill'));
         gPill.add(switchRow(settings, 'ai-radar-enabled', 'Radar de Agentes IA & Builds',
