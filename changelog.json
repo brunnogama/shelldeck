@@ -1,6 +1,18 @@
 {
-  "current": "2.38.0",
+  "current": "2.38.1",
   "releases": [
+    {
+      "version": "2.38.1",
+      "date": "2026-12-31",
+      "title": "Endurecimento de segurança e correções do Gemini Web",
+      "added": [],
+      "fixed": [
+        "Corrige envio de capturas/imagens para o Gemini Web usando `Gdk.Clipboard.set(tex)` e preserva o PNG temporário até a cópia ter sucesso.",
+        "Restringe injeção de prompt/imagem a `gemini.google.com`, bloqueia esquemas não-HTTP e abre links externos no navegador padrão com `javascript_can_access_clipboard` desativado.",
+        "Sincroniza a cor de destaque real do papel de parede (`WallpaperAccentSync.currentHex`) ao vivo no tema do Gemini Web.",
+        "Adiciona fallback automático para o modo nativo quando `webkitgtk6.0` não está disponível, escrita assíncrona sem travar o compositor, envio direto em `askDirect` e confirmação ao limpar a sessão Web."
+      ]
+    },
     {
       "version": "2.38.0",
       "date": "2026-12-31",

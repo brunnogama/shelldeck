@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.0
+Version:        2.38.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.1-1
+- **Correções da auditoria do Gemini Web (`lib/shelldeck_gemini_web.py`, `lib/geminiOverlay.js`, `lib/wallpaperAccent.js`, `extension.js`, `prefs.js`):**
+  - Corrige cópia de imagem para o clipboard em GTK4 (`cb.set(tex)` em vez de `set_texture`), apagando o PNG temporário somente após sucesso e limpando pendentes no encerramento
+  - Restringe navegação interna e injeção de prompt/imagem estritamente aos hosts permitidos (`gemini.google.com` para injeção; `http`/`https` externos abrem no navegador padrão; remove `www.google.com` e desativa `javascript_can_access_clipboard`)
+  - Expõe `wallpaperAccent.currentHex` em `WallpaperAccentSync` + `global._shelldeck` e sincroniza o tema do Gemini Web ao vivo via `refreshWebTheme()`
+  - Detecta falha antes do evento `ready` (ex.: `webkitgtk6.0` ausente) para cair automaticamente no overlay nativo preservando prompt/imagem
+  - Usa escrita assíncrona em fila (`write_bytes_async`) com limite de 128 KB, envio automático opcional em `askDirect`, retries ao localizar o editor/janela Wayland, match estrito por `gtk_application_id`/`wm_class`, `unmaximize()` sem argumento no Mutter 51 e confirmação + encerramento do helper antes de limpar sessão nas Preferências
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.0-1
 - **Gemini Web Embutido (`lib/shelldeck_gemini_web.py`, `lib/geminiOverlay.js`, `prefs.js`, `schemas/`):**
   - Novo helper leve em GTK4 + Libadwaita + WebKit 6.0 que embute `gemini.google.com` com CSS injetado (`UserStyleSheet`) adaptado ao tema escuro e à cor de destaque do ShellDeck, sessão persistente em `~/.local/share/shelldeck/gemini-web/` e abertura instantânea em background

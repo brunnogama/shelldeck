@@ -36,7 +36,6 @@ GOOGLE_AUTH_HOSTS = (
     'ogs.google.com',
     'gds.google.com',
     'lh3.googleusercontent.com',
-    'www.google.com',
 )
 LAYOUT_ORDER = ('sidebar', 'floating', 'wide')
 LAYOUT_LABELS = {
@@ -149,12 +148,10 @@ def build_page_css(accent: str, compact: bool) -> str:
 html, body, mat-sidenav-container, .mat-drawer-container {{
     background-color: #111319 !important;
 }}
-/* Superfícies internas mais próximas do glass escuro do ShellDeck */
 bard-sidenav, .mat-drawer, side-navigation-content {{
     background-color: #151821 !important;
     border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }}
-/* Campo de entrada do prompt */
 .input-area, .text-input-field, rich-textarea {{
     border-color: rgba(255, 255, 255, 0.14) !important;
 }}
@@ -162,7 +159,6 @@ bard-sidenav, .mat-drawer, side-navigation-content {{
     border-color: {accent} !important;
     box-shadow: 0 0 0 1px {accent}44 !important;
 }}
-/* Scrollbars discretas estilo ShellDeck */
 ::-webkit-scrollbar {{
     width: 6px !important;
     height: 6px !important;
@@ -177,7 +173,6 @@ bard-sidenav, .mat-drawer, side-navigation-content {{
 ::-webkit-scrollbar-thumb:hover {{
     background: rgba(255, 255, 255, 0.32) !important;
 }}
-/* Oculta aviso de cookies/promoções intrusivas sem quebrar controles */
 upsell-button, .upgrade-button-container {{
     display: none !important;
 }}
@@ -185,12 +180,26 @@ upsell-button, .upgrade-button-container {{
 """
 
 
-def is_internal_host(uri: str) -> bool:
+def parse_http_uri(uri: str):
+    if not uri:
+        return None, None
     try:
-        host = (urllib.parse.urlparse(uri).hostname or '').lower()
+        p = urllib.parse.urlparse(uri)
+        scheme = (p.scheme or '').lower()
+        host = (p.hostname or '').lower()
+        return scheme, host
     except Exception:
-        return False
-    if not host:
+        return None, None
+
+
+def is_http_uri(uri: str) -> bool:
+    scheme, host = parse_http_uri(uri)
+    return scheme in ('http', 'https') and bool(host)
+
+
+def is_internal_host(uri: str) -> bool:
+    scheme, host = parse_http_uri(uri)
+    if scheme not in ('http', 'https') or not host:
         return False
     for allowed in GOOGLE_AUTH_HOSTS:
         if host == allowed or host.endswith('.' + allowed):
@@ -198,26 +207,38 @@ def is_internal_host(uri: str) -> bool:
     return False
 
 
+def is_gemini_page(uri: str) -> bool:
+    scheme, host = parse_http_uri(uri)
+    return scheme in ('http', 'https') and host == 'gemini.google.com'
+
+
 def is_clean_gemini_home(uri: str) -> bool:
-    if not uri:
+    if not is_gemini_page(uri):
         return False
     try:
-        p = urllib.parse.urlparse(uri)
-        host = (p.hostname or '').lower()
-        path = (p.path or '').rstrip('/')
-        return host == 'gemini.google.com' and path in ('', '/app', '/u/0/app')
+        path = (urllib.parse.urlparse(uri).path or '').rstrip('/')
+        return path in ('', '/app', '/u/0/app')
     except Exception:
         return False
 
 
 def is_google_auth_page(uri: str) -> bool:
-    if not uri:
+    scheme, host = parse_http_uri(uri)
+    if scheme not in ('http', 'https') or not host:
         return False
+    return 'accounts.google.com' in host or 'consent.google.com' in host
+
+
+def safe_unlink_temp_image(path: str | None) -> None:
+    if not path:
+        return
+    base = os.path.basename(path)
+    if not base.startswith('shelldeck-gem-') or not base.endswith('.png'):
+        return
     try:
-        host = (urllib.parse.urlparse(uri).hostname or '').lower()
-        return 'accounts.google.com' in host or 'consent.google.com' in host
-    except Exception:
-        return False
+        os.unlink(path)
+    except OSError:
+        pass
 
 
 class GeminiWebApp(Adw.Application):
@@ -241,7 +262,7 @@ class GeminiWebApp(Adw.Application):
         self._toast_tid = 0
         self._pending_prompt = None
         self._pending_image = None
-        self._loaded_once = False
+        self._pending_auto_submit = False
         self._ready_emitted = False
 
     def do_activate(self):
@@ -285,7 +306,7 @@ class GeminiWebApp(Adw.Application):
         settings.set_enable_smooth_scrolling(True)
         settings.set_enable_webgl(True)
         settings.set_enable_media_stream(True)
-        settings.set_javascript_can_access_clipboard(True)
+        settings.set_javascript_can_access_clipboard(False)
         settings.set_enable_developer_extras(False)
         settings.set_user_agent(USER_AGENT)
 
@@ -303,7 +324,6 @@ class GeminiWebApp(Adw.Application):
         self._webview.connect('load-changed', self._on_load_changed)
         self._webview.connect('create', self._on_create_window)
 
-        # Janela principal
         self._win = Adw.ApplicationWindow(application=self)
         self._win.set_title('ShellDeck Gemini')
         self._win.set_decorated(False)
@@ -312,7 +332,6 @@ class GeminiWebApp(Adw.Application):
         self._win.add_css_class('sd-gem-web-win')
         self._win.connect('close-request', self._on_close_request)
 
-        # Tecla Esc oculta o painel rapidamente
         key_ctrl = Gtk.EventControllerKey()
         key_ctrl.connect('key-pressed', self._on_key_pressed)
         self._win.add_controller(key_ctrl)
@@ -337,7 +356,6 @@ class GeminiWebApp(Adw.Application):
         root.append(overlay)
         self._win.set_content(root)
 
-        # Mantém processo vivo mesmo com janela oculta
         self.hold()
         if not self._ready_emitted:
             self._ready_emitted = True
@@ -390,8 +408,7 @@ class GeminiWebApp(Adw.Application):
         bar.append(self._layout_btn)
 
         self._pin_btn = mk_btn('view-pin-symbolic', 'Manter sempre no topo', lambda _b: self._toggle_pin())
-        if self._pinned:
-            self._pin_btn.add_css_class('active')
+        self._sync_pin_btn()
         bar.append(self._pin_btn)
 
         bar.append(mk_btn('view-refresh-symbolic', 'Recarregar página', lambda _b: self._webview.reload()))
@@ -399,6 +416,14 @@ class GeminiWebApp(Adw.Application):
 
         handle.set_child(bar)
         return handle
+
+    def _sync_pin_btn(self):
+        if not self._pin_btn:
+            return
+        if self._pinned:
+            self._pin_btn.add_css_class('active')
+        else:
+            self._pin_btn.remove_css_class('active')
 
     def _apply_shell_css(self):
         if self._css_provider:
@@ -417,7 +442,7 @@ class GeminiWebApp(Adw.Application):
         )
         self._ucm.add_style_sheet(sheet)
 
-    def _show_toast(self, text: str, ms: int = 3200):
+    def _show_toast(self, text: str, ms: int = 3400):
         if not self._toast_rev or not self._toast_lbl:
             return
         if self._toast_tid:
@@ -434,6 +459,14 @@ class GeminiWebApp(Adw.Application):
 
         self._toast_tid = GLib.timeout_add(ms, _hide)
 
+    def _open_external_http(self, uri: str):
+        if not is_http_uri(uri):
+            return
+        try:
+            Gio.AppInfo.launch_default_for_uri(uri, None)
+        except Exception:
+            pass
+
     def _on_close_request(self, _win):
         self._hide_window()
         return True
@@ -447,55 +480,74 @@ class GeminiWebApp(Adw.Application):
     def _on_create_window(self, _webview, nav_action):
         req = nav_action.get_request()
         uri = req.get_uri() if req else ''
-        if uri:
-            if is_internal_host(uri):
-                self._webview.load_uri(uri)
-            else:
-                try:
-                    Gio.AppInfo.launch_default_for_uri(uri, None)
-                except Exception:
-                    pass
+        if not uri:
+            return None
+        if is_internal_host(uri):
+            self._webview.load_uri(uri)
+        elif is_http_uri(uri):
+            self._open_external_http(uri)
         return None
 
     def _on_decide_policy(self, _webview, decision, decision_type):
+        if decision_type not in (
+            WebKit.PolicyDecisionType.NAVIGATION_ACTION,
+            WebKit.PolicyDecisionType.NEW_WINDOW_ACTION,
+        ):
+            return False
+
+        nav_action = decision.get_navigation_action()
+        req = nav_action.get_request() if nav_action else None
+        uri = req.get_uri() if req else ''
+        if not uri or uri in ('about:blank', 'about:srcdoc') or uri.startswith('blob:'):
+            return False
+
+        if not is_http_uri(uri):
+            decision.ignore()
+            return True
+
+        if not is_internal_host(uri):
+            self._open_external_http(uri)
+            decision.ignore()
+            return True
+
         if decision_type == WebKit.PolicyDecisionType.NEW_WINDOW_ACTION:
-            req = decision.get_navigation_action().get_request()
-            uri = req.get_uri() if req else ''
-            if uri and not is_internal_host(uri):
-                try:
-                    Gio.AppInfo.launch_default_for_uri(uri, None)
-                except Exception:
-                    pass
-                decision.ignore()
-                return True
+            self._webview.load_uri(uri)
+            decision.ignore()
+            return True
+
         return False
 
     def _on_load_changed(self, _webview, event):
         if event != WebKit.LoadEvent.FINISHED:
             return
-        self._loaded_once = True
         uri = self._webview.get_uri() or ''
-        if is_google_auth_page(uri):
+        if not is_gemini_page(uri):
             return
-        # Em modo compacto, recolhe o drawer lateral se ele abriu automaticamente
         if self._layout != 'wide':
             self._collapse_drawer_if_open()
         if self._pending_prompt or self._pending_image:
             prompt = self._pending_prompt
             img = self._pending_image
+            auto_submit = self._pending_auto_submit
             self._pending_prompt = None
             self._pending_image = None
-            GLib.timeout_add(450, lambda: (self._deliver_payload(prompt, img), GLib.SOURCE_REMOVE)[1])
+            self._pending_auto_submit = False
+            GLib.timeout_add(
+                450,
+                lambda: (self._deliver_payload(prompt, img, auto_submit, 4), GLib.SOURCE_REMOVE)[1],
+            )
 
-    def _run_js(self, script: str):
+    def _run_js(self, script: str, callback=None):
         if not self._webview:
             return
         try:
-            self._webview.evaluate_javascript(script, -1, None, None, None, None, None)
+            self._webview.evaluate_javascript(script, -1, None, None, None, callback, None)
         except Exception:
             pass
 
     def _collapse_drawer_if_open(self):
+        if not is_gemini_page(self._webview.get_uri() or ''):
+            return
         js = """
         (() => {
             const drawer = document.querySelector('mat-sidenav.mat-drawer-opened, bard-sidenav .mat-drawer-opened');
@@ -507,6 +559,8 @@ class GeminiWebApp(Adw.Application):
         self._run_js(js)
 
     def _toggle_history_drawer(self):
+        if not is_gemini_page(self._webview.get_uri() or ''):
+            return
         js = """
         (() => {
             const selectors = [
@@ -536,6 +590,8 @@ class GeminiWebApp(Adw.Application):
         self._webview.load_uri(GEMINI_HOME)
 
     def _focus_composer(self):
+        if not is_gemini_page(self._webview.get_uri() or ''):
+            return
         js = """
         (() => {
             const ed = document.querySelector('rich-textarea [contenteditable="true"], div[contenteditable="true"][role="textbox"], textarea');
@@ -544,27 +600,40 @@ class GeminiWebApp(Adw.Application):
         """
         self._run_js(js)
 
-    def _deliver_payload(self, prompt: str | None, image_path: str | None):
+    def _deliver_payload(self, prompt: str | None, image_path: str | None, auto_submit: bool = False, retries: int = 4):
+        uri = self._webview.get_uri() if self._webview else ''
+        if not is_gemini_page(uri):
+            # Ainda em login ou redirecionamento: preserva pendente até chegar no Gemini
+            if prompt:
+                self._pending_prompt = prompt
+                self._pending_auto_submit = auto_submit
+            if image_path:
+                self._pending_image = image_path
+            return
+
         if image_path and os.path.exists(image_path):
+            copied = False
             try:
                 tex = Gdk.Texture.new_from_filename(image_path)
                 cb = Gdk.Display.get_default().get_clipboard()
-                cb.set_texture(tex)
-                self._show_toast('Imagem copiada — pressione Ctrl+V para anexar no Gemini', 4200)
-            except Exception:
-                pass
-            if image_path.startswith('/tmp/') or '/shelldeck-gem-' in image_path:
-                try:
-                    os.unlink(image_path)
-                except OSError:
-                    pass
+                cb.set(tex)
+                copied = True
+                self._show_toast('Imagem copiada — pressione Ctrl+V para anexar no Gemini', 4500)
+            except Exception as e:
+                self._show_toast(f'Não foi possível copiar a imagem: {e}', 4000)
+            if copied:
+                safe_unlink_temp_image(image_path)
+            image_path = None
+
         if prompt:
             safe_txt = json.dumps(prompt)
+            submit_flag = 'true' if auto_submit else 'false'
             js = f"""
             (() => {{
                 const txt = {safe_txt};
+                const autoSubmit = {submit_flag};
                 const ed = document.querySelector('rich-textarea [contenteditable="true"], div[contenteditable="true"][role="textbox"], textarea');
-                if (!ed) return;
+                if (!ed) return false;
                 ed.focus();
                 if (ed.tagName === 'TEXTAREA') {{
                     ed.value = txt;
@@ -573,9 +642,37 @@ class GeminiWebApp(Adw.Application):
                     ed.textContent = txt;
                     ed.dispatchEvent(new InputEvent('input', {{ bubbles: true, data: txt, inputType: 'insertText' }}));
                 }}
+                if (autoSubmit) {{
+                    setTimeout(() => {{
+                        const btn = document.querySelector('button.send-button, button[aria-label*="Send"], button[aria-label*="Enviar"]');
+                        if (btn && !btn.disabled) btn.click();
+                    }}, 180);
+                }}
+                return true;
             }})();
             """
-            self._run_js(js)
+
+            def _on_done(wv, res):
+                ok = False
+                try:
+                    val = wv.evaluate_javascript_finish(res)
+                    ok = bool(val and val.is_boolean() and val.to_boolean())
+                except Exception:
+                    ok = False
+                if not ok:
+                    if retries > 1:
+                        GLib.timeout_add(
+                            450,
+                            lambda: (self._deliver_payload(prompt, None, auto_submit, retries - 1), GLib.SOURCE_REMOVE)[1],
+                        )
+                    else:
+                        try:
+                            Gdk.Display.get_default().get_clipboard().set(prompt)
+                            self._show_toast('Prompt copiado — cole no Gemini com Ctrl+V', 4200)
+                        except Exception:
+                            pass
+
+            self._run_js(js, _on_done)
 
     def _cycle_layout(self):
         idx = LAYOUT_ORDER.index(self._layout) if self._layout in LAYOUT_ORDER else 0
@@ -588,11 +685,7 @@ class GeminiWebApp(Adw.Application):
 
     def _toggle_pin(self):
         self._pinned = not self._pinned
-        if self._pin_btn:
-            if self._pinned:
-                self._pin_btn.add_css_class('active')
-            else:
-                self._pin_btn.remove_css_class('active')
+        self._sync_pin_btn()
         emit({'event': 'pin_changed', 'pinned': self._pinned})
 
     def _hide_window(self):
@@ -600,9 +693,15 @@ class GeminiWebApp(Adw.Application):
             self._win.set_visible(False)
             emit({'event': 'hidden'})
 
+    def _cleanup_pending_image(self):
+        if self._pending_image:
+            safe_unlink_temp_image(self._pending_image)
+            self._pending_image = None
+
     def handle_cmd(self, msg: dict):
         cmd = msg.get('cmd')
         if cmd == 'quit':
+            self._cleanup_pending_image()
             self.quit()
             return
         if not self._win:
@@ -643,6 +742,9 @@ class GeminiWebApp(Adw.Application):
                     self._accent = new_acc
                     self._apply_shell_css()
                     self._apply_page_css()
+            if 'pinned' in msg:
+                self._pinned = bool(msg.get('pinned'))
+                self._sync_pin_btn()
             layout = msg.get('layout')
             if layout in LAYOUT_ORDER and layout != self._layout:
                 self._layout = layout
@@ -658,8 +760,13 @@ class GeminiWebApp(Adw.Application):
             fresh = bool(msg.get('fresh', True))
             prompt = msg.get('prompt') or None
             image_path = msg.get('image_path') or None
+            auto_submit = bool(msg.get('auto_submit', False))
+
+            if image_path and self._pending_image and self._pending_image != image_path:
+                safe_unlink_temp_image(self._pending_image)
 
             uri = self._webview.get_uri() or ''
+            is_loading = self._webview.is_loading()
             need_load = False
             if not uri:
                 need_load = True
@@ -669,10 +776,20 @@ class GeminiWebApp(Adw.Application):
             if need_load:
                 self._pending_prompt = prompt
                 self._pending_image = image_path
+                self._pending_auto_submit = auto_submit
                 self._webview.load_uri(GEMINI_HOME)
+            elif is_loading or not is_gemini_page(uri):
+                if prompt:
+                    self._pending_prompt = prompt
+                    self._pending_auto_submit = auto_submit
+                if image_path:
+                    self._pending_image = image_path
             else:
                 if prompt or image_path:
-                    GLib.timeout_add(160, lambda: (self._deliver_payload(prompt, image_path), GLib.SOURCE_REMOVE)[1])
+                    GLib.timeout_add(
+                        180,
+                        lambda: (self._deliver_payload(prompt, image_path, auto_submit, 4), GLib.SOURCE_REMOVE)[1],
+                    )
                 else:
                     GLib.timeout_add(120, lambda: (self._focus_composer(), GLib.SOURCE_REMOVE)[1])
 
@@ -694,7 +811,7 @@ def start_stdin_reader(app: GeminiWebApp):
                     continue
                 GLib.idle_add(lambda m=msg: (app.handle_cmd(m), GLib.SOURCE_REMOVE)[1])
         finally:
-            GLib.idle_add(lambda: (app.quit(), GLib.SOURCE_REMOVE)[1])
+            GLib.idle_add(lambda: (app._cleanup_pending_image(), app.quit(), GLib.SOURCE_REMOVE)[2])
 
     t = threading.Thread(target=_loop, daemon=True)
     t.start()

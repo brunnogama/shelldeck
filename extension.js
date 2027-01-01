@@ -93,8 +93,10 @@ export default class PainelTopoExtension extends Extension {
         setLiquidGlassEnabled(this._settings.get_boolean('liquid-glass-sheen'));
         this._settings.connectObject('changed::liquid-glass-sheen',
             () => setLiquidGlassEnabled(this._settings.get_boolean('liquid-glass-sheen')), this);
-        this._wallpaperAccent = new WallpaperAccentSync(this._settings,
-            () => this._manager?._panelStyle?.refreshAccent?.());
+        this._wallpaperAccent = new WallpaperAccentSync(this._settings, () => {
+            this._manager?._panelStyle?.refreshAccent?.();
+            this._gemini?.refreshWebTheme?.();
+        });
         this._wallpaperAccent.enable();
 
         const GDM_PREF_KEYS = [
@@ -988,6 +990,7 @@ export default class PainelTopoExtension extends Extension {
                 healthSentinel: this._healthSentinel,
                 aiRadar: this._aiRadar,
                 smartPrint: this._smartPrint,
+                wallpaperAccent: this._wallpaperAccent,
                 dropShelf: this._dropShelf,
                 radialMenu: this._radialMenu,
                 palette: this._palette,

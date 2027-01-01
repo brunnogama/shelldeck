@@ -460,17 +460,42 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             css_classes: ['destructive-action'],
         });
         clearWebBtn.connect('clicked', () => {
-            try {
-                for (const base of [GLib.get_user_data_dir(), GLib.get_user_cache_dir()]) {
-                    const dir = GLib.build_filenamev([base, 'shelldeck', 'gemini-web']);
-                    if (GLib.file_test(dir, GLib.FileTest.EXISTS)) {
-                        Gio.Subprocess.new(['rm', '-rf', dir], Gio.SubprocessFlags.NONE);
-                    }
+            const dlg = new Adw.AlertDialog({
+                heading: 'Limpar sessão do Gemini Web?',
+                body: 'A janela do Gemini Web será encerrada e os cookies/cache locais serão apagados. Você precisará fazer login novamente na conta Google.',
+            });
+            dlg.add_response('cancel', 'Cancelar');
+            dlg.add_response('clear', 'Limpar sessão');
+            dlg.set_response_appearance('clear', Adw.ResponseAppearance.DESTRUCTIVE);
+            dlg.set_default_response('cancel');
+            dlg.set_close_response('cancel');
+            dlg.connect('response', (_d, resp) => {
+                if (resp !== 'clear')
+                    return;
+                clearWebBtn.sensitive = false;
+                clearWebRow.subtitle = 'Encerrando Gemini Web e limpando sessão…';
+                try {
+                    const dataDir = GLib.build_filenamev([GLib.get_user_data_dir(), 'shelldeck', 'gemini-web']);
+                    const cacheDir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'shelldeck', 'gemini-web']);
+                    const p = Gio.Subprocess.new(
+                        ['sh', '-c', 'pkill -TERM -f shelldeck_gemini_web.py 2>/dev/null || true; sleep 0.25; rm -rf -- "$1" "$2"', '_', dataDir, cacheDir],
+                        Gio.SubprocessFlags.STDERR_SILENCE
+                    );
+                    p.wait_check_async(null, (proc, res) => {
+                        clearWebBtn.sensitive = true;
+                        try {
+                            proc.wait_check_finish(res);
+                            clearWebRow.subtitle = 'Sessão limpa — abra o Gemini novamente para fazer login.';
+                        } catch (e) {
+                            clearWebRow.subtitle = `Falha ao limpar sessão: ${e.message}`;
+                        }
+                    });
+                } catch (e) {
+                    clearWebBtn.sensitive = true;
+                    clearWebRow.subtitle = `Falha ao limpar sessão: ${e.message}`;
                 }
-                clearWebRow.subtitle = 'Sessão limpa — abra o Gemini novamente para fazer login.';
-            } catch (e) {
-                clearWebRow.subtitle = `Falha ao limpar sessão: ${e.message}`;
-            }
+            });
+            dlg.present(page.get_root());
         });
         clearWebRow.add_suffix(clearWebBtn);
         gWeb.add(clearWebRow);
