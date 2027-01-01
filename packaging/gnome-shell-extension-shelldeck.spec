@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.43.1
+Version:        2.43.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.43.2-1
+- **Refinos da Dock por área de trabalho e pastas (`lib/dock.js`, `lib/appFoldersStore.js`):**
+  - Preserva a escolha explícita do usuário em `dock-per-workspace` durante `syncLegacyFoldersAndWsFavs` (novas instalações herdam o default `true` do schema).
+  - Ajusta o menu de contexto e o aviso da Live Pill para usar "Adicionar à pasta" quando `dock-per-workspace` está desligado (evitando dizer "Mover" sem desafixar).
+  - Filtra apps desinstalados na contagem exibida no tooltip das pastas.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.43.1-1
 - **Correções da Dock por área de trabalho e tooltip das pastas (`lib/dock.js`, `lib/appFoldersStore.js`):**
   - Corrige o tooltip das pastas de área de trabalho para exibir contagem ao vivo de janelas abertas e diferenciar "Pasta vazia" de "N apps · Sem janelas" (evitando exibir "Vazia" em pastas cheias de apps).
