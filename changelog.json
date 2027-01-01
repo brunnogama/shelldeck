@@ -1,8 +1,8 @@
 {
-  "current": "2.37.18",
+  "current": "2.37.19",
   "releases": [
     {
-      "version": "2.37.18",
+      "version": "2.37.19",
       "date": "2026-12-31",
       "title": "Lixeira, barra do Print, tooltips de workspaces e VPN/DNS unificados",
       "added": [
@@ -12,7 +12,46 @@
       "fixed": [
         "Notificação ao esvaziar a Lixeira agora usa fonte própria (`Lixeira`) com ícone `user-trash-symbolic`, eliminando o ícone genérico de engrenagem (`Sistema`).",
         "Remove duplicação na tooltip das pastas de workspaces (`Estudo · Estudo` → `Estudo`) quando o nome da pasta coincide com o perfil.",
-        "Filtra interfaces sem servidores DNS (linhas terminadas em `:`) na leitura do `resolvectl dns` antes do limite de linhas, e remove o arquivo órfão `lib/vpnDnsApplet.js`."
+        "Junta continuações recuadas na saída do `resolvectl dns` antes de filtrar interfaces vazias (evitando perder o nome da interface em listas longas de DNS/DoT) e remove o módulo órfão `lib/vpnDnsApplet.js`."
+      ]
+    },
+    {
+      "version": "2.37.16",
+      "date": "2026-12-31",
+      "title": "Card de Clima mais limpo",
+      "added": [],
+      "fixed": [
+        "Remove a faixa atmosférica escura do meio do card de Clima (Painel Lateral e Widget do Desktop, modos normal e compacto)."
+      ]
+    },
+    {
+      "version": "2.37.15",
+      "date": "2026-12-31",
+      "title": "Refinos de blur e desempenho em iGPU",
+      "added": [],
+      "fixed": [
+        "Arredonda `x, y, w, h` na entrada de `RoundedBlur.layout()` evitando costuras subpixel em escalas fracionárias.",
+        "Mantém 1 único `Shell.BlurEffect` no perfil de hardware `low` para preservar economia de shaders/VRAM."
+      ]
+    },
+    {
+      "version": "2.37.14",
+      "date": "2026-12-31",
+      "title": "Geometria de blur dos Widgets de Desktop e superfícies Glass",
+      "added": [],
+      "fixed": [
+        "Corrige a geometria de faixas do `RoundedBlur` para eliminar moldura lateral sem blur e degrau retangular nos cantos dos widgets e cards.",
+        "Restaura a atualização ao vivo dos widgets Monitor e Internet ao vivo no desktop."
+      ]
+    },
+    {
+      "version": "2.37.13",
+      "date": "2026-12-31",
+      "title": "Menu de wallpaper limpo e arrastar-e-soltar no Overview",
+      "added": [],
+      "fixed": [
+        "Mantém o menu de contexto do desktop no padrão nativo do GNOME e restaura `allowSettings` corretamente no `disable()`.",
+        "Oculta o overlay das pílulas de workspaces durante arraste de janelas e apps, desbloqueando o drop nas miniaturas do Overview."
       ]
     },
     {

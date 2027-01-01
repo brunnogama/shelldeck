@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.18
+Version:        2.37.19
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -84,6 +84,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.19-1
+- **Refinos da auditoria (`lib/applets.js`, `changelog.json`):**
+  - Junta linhas de continuação recuadas na saída do `resolvectl dns` (`replace(/\r?\n[ \t]+/g, ' ')`) antes de filtrar interfaces vazias, preservando o nome da interface em listas longas de DNS/DoT
+  - Completa o histórico em `changelog.json` (2.37.13 a 2.37.19) sem lacunas para o diálogo "O que há de novo"
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.18-1
 - **Refinos da auditoria (`lib/applets.js`, `changelog.json`, remoção de `lib/vpnDnsApplet.js`):**
   - Filtra interfaces sem servidores DNS (linhas terminadas em `:`, ex.: `Link N (docker0):`) na saída de `resolvectl dns` antes do `.slice(0, 6)` em `WifiApplet._readResolvedDns()`
