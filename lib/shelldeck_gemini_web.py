@@ -287,6 +287,12 @@ input-container .input-area:focus-within,
     min-height: 32px !important;
     row-gap: 0 !important;
 }}
+.input-area .single-line-format,
+.input-area-container .single-line-format {{
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    min-height: 36px !important;
+}}
 .input-area .text-input-field_textarea-wrapper,
 .input-area rich-textarea {{
     min-height: 24px !important;
@@ -568,6 +574,7 @@ class GeminiWebApp(Adw.Application):
         self._avatar_img = None
         self._brand_ico = None
         self._avatar_url = ''
+        self._avatar_seq = 0
         self._toast_rev = None
         self._toast_lbl = None
         self._toast_tid = 0
@@ -908,6 +915,7 @@ class GeminiWebApp(Adw.Application):
         return host == 'googleusercontent.com' or host.endswith('.googleusercontent.com')
 
     def _clear_header_avatar(self):
+        self._avatar_seq += 1
         self._avatar_url = ''
         if self._avatar_btn:
             self._avatar_btn.set_visible(False)
@@ -968,15 +976,17 @@ class GeminiWebApp(Adw.Application):
                 return
             if not self._is_safe_avatar_url(url) or url == self._avatar_url:
                 return
+            self._avatar_seq += 1
+            seq = self._avatar_seq
 
-            def _fetch(target_url: str):
+            def _fetch(target_url: str, target_seq: int):
                 try:
                     data = self._download_safe_avatar(target_url)
                     if not data:
                         return
 
                     def _apply():
-                        if not self._avatar_img or not self._avatar_btn:
+                        if target_seq != self._avatar_seq or not self._avatar_img or not self._avatar_btn:
                             return GLib.SOURCE_REMOVE
                         try:
                             tex = Gdk.Texture.new_from_bytes(GLib.Bytes.new(data))
@@ -993,7 +1003,7 @@ class GeminiWebApp(Adw.Application):
                 except Exception:
                     pass
 
-            threading.Thread(target=_fetch, args=(url,), daemon=True).start()
+            threading.Thread(target=_fetch, args=(url, seq), daemon=True).start()
 
         self._run_js(js, _done)
 
@@ -1025,6 +1035,7 @@ class GeminiWebApp(Adw.Application):
             if (!window.__sdGbDismissBound) {
                 window.__sdGbDismissBound = true;
                 document.addEventListener('click', (ev) => {
+                    if (!ev.isTrusted) return;
                     const gb = document.querySelector('#gb, google-one-bar');
                     if (gb && gb.contains(ev.target)) return;
                     document.documentElement.removeAttribute('data-sd-show-gb');

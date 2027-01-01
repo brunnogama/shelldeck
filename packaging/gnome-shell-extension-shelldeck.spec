@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.13
+Version:        2.38.14
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.14-1
+- **Gemini Web — prompt fino real (~40 px), sequência no avatar e cliques sintéticos (`lib/shelldeck_gemini_web.py`):**
+  - Sobrescreve `.single-line-format` (`padding-top/bottom: 2px`, `min-height: 36px`), removendo os 24 px extras verticais e deixando a barra de prompt em ~40 px em 1 linha
+  - Adiciona contador de sequência (`_avatar_seq`) no download do avatar para impedir que uma requisição lenta aplique foto antiga após logout
+  - Ignora cliques sintéticos (`!ev.isTrusted`) no listener de fechamento de `#gb` ao abrir a Conta Google
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.13-1
 - **Correções da auditoria da v2.38.12 (`lib/shelldeck_gemini_web.py`):**
   - Substitui `Gtk.Picture` por `Gtk.Image` com `set_pixel_size(20)` para o avatar no cabeçalho, mantendo tamanho fixo de `20×20` independente da resolução real da foto (32/64/96 px)
