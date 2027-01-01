@@ -1,6 +1,16 @@
 {
-  "current": "2.38.2",
+  "current": "2.38.3",
   "releases": [
+    {
+      "version": "2.38.3",
+      "date": "2026-12-31",
+      "title": "Correção de retries e preservação de imagem no Gemini Web",
+      "added": [],
+      "fixed": [
+        "Corrige o callback de `evaluate_javascript` (`_on_done(wv, res, *_)`) em `lib/shelldeck_gemini_web.py` para que as novas tentativas e a cópia de reserva do prompt funcionem corretamente.",
+        "Propaga `preserve_clipboard` nas novas tentativas de `_deliver_payload` para não sobrescrever uma imagem já copiada no clipboard."
+      ]
+    },
     {
       "version": "2.38.2",
       "date": "2026-12-31",

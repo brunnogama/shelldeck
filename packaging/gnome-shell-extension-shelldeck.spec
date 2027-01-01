@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.2
+Version:        2.38.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,10 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.3-1
+- **Gemini Web (`lib/shelldeck_gemini_web.py`):**
+  - Corrige assinatura de `_on_done(wv, res, *_)` no callback de `evaluate_javascript` (evitando `TypeError` de 3 argumentos com `user_data` que impedia retries e fallback do prompt)
+  - Propaga `preserve_clipboard` entre retries de `_deliver_payload` para não sobrescrever uma imagem copiada com texto caso o editor ainda não esteja pronto
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.2-1
 - **Correções finais da auditoria do Gemini Web (`lib/wallpaperAccent.js`, `extension.js`, `prefs.js`, `lib/shelldeck_gemini_web.py`, `lib/geminiOverlay.js`):**
   - Corrige `_rgbToHex()` para multiplicar canais `0..1` por `255` e zera `_currentHex` ao desligar `liquid-glass-accent-sync`

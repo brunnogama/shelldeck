@@ -606,7 +606,14 @@ class GeminiWebApp(Adw.Application):
         """
         self._run_js(js)
 
-    def _deliver_payload(self, prompt: str | None, image_path: str | None, auto_submit: bool = False, retries: int = 4):
+    def _deliver_payload(
+        self,
+        prompt: str | None,
+        image_path: str | None,
+        auto_submit: bool = False,
+        retries: int = 4,
+        preserve_clipboard: bool = False,
+    ):
         uri = self._webview.get_uri() if self._webview else ''
         if not is_gemini_page(uri):
             # Ainda em login ou redirecionamento: preserva pendente até chegar no Gemini
@@ -617,7 +624,7 @@ class GeminiWebApp(Adw.Application):
                 self._pending_image = image_path
             return
 
-        copied_image = False
+        copied_image = preserve_clipboard
         if image_path and os.path.exists(image_path):
             try:
                 tex = Gdk.Texture.new_from_filename(image_path)
@@ -660,7 +667,7 @@ class GeminiWebApp(Adw.Application):
             }})();
             """
 
-            def _on_done(wv, res):
+            def _on_done(wv, res, *_):
                 ok = False
                 try:
                     val = wv.evaluate_javascript_finish(res)
@@ -671,7 +678,10 @@ class GeminiWebApp(Adw.Application):
                     if retries > 1:
                         GLib.timeout_add(
                             450,
-                            lambda: (self._deliver_payload(prompt, None, auto_submit, retries - 1), GLib.SOURCE_REMOVE)[1],
+                            lambda: (
+                                self._deliver_payload(prompt, None, auto_submit, retries - 1, copied_image),
+                                GLib.SOURCE_REMOVE,
+                            )[1],
                         )
                     elif not copied_image:
                         try:
