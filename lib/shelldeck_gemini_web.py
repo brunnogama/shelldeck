@@ -63,59 +63,109 @@ def emit(obj: dict) -> None:
 def build_shell_css(accent: str) -> str:
     return f"""
 window.sd-gem-web-win {{
-    background-color: #111319;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: transparent;
+    box-shadow: none;
     color: rgba(255, 255, 255, 0.92);
 }}
+.sd-gem-web-shell {{
+    background-color: rgba(16, 18, 26, 0.90);
+    background-image: radial-gradient(ellipse at 50% 0%, alpha({accent}, 0.14) 0%, rgba(124, 108, 255, 0.06) 38%, transparent 72%);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}}
 .sd-gem-web-hdr {{
-    background-color: rgba(17, 19, 25, 0.96);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    padding: 5px 8px 5px 12px;
-    min-height: 36px;
+    background-color: transparent;
+    padding: 6px 10px 4px 12px;
+    min-height: 32px;
 }}
 .sd-gem-web-title {{
     font-weight: 700;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.92);
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.88);
 }}
-.sd-gem-web-badge {{
-    font-size: 10px;
-    font-weight: 600;
-    color: {accent};
-    background-color: alpha({accent}, 0.16);
-    border: 1px solid alpha({accent}, 0.32);
+.sd-gem-web-pill {{
+    min-width: 36px;
+    min-height: 4px;
     border-radius: 999px;
-    padding: 1px 7px;
+    background-color: rgba(255, 255, 255, 0.20);
 }}
-.sd-gem-web-btn {{
+.sd-gem-web-btn,
+.sd-gem-web-menu-btn > button {{
     min-width: 26px;
     min-height: 26px;
-    padding: 3px 6px;
-    border-radius: 8px;
+    padding: 0;
+    border-radius: 999px;
     background: transparent;
     border: 1px solid transparent;
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(255, 255, 255, 0.62);
+    box-shadow: none;
 }}
-.sd-gem-web-btn:hover {{
-    background-color: rgba(255, 255, 255, 0.11);
-    color: #ffffff;
-}}
-.sd-gem-web-btn.active {{
-    background-color: alpha({accent}, 0.22);
-    border-color: alpha({accent}, 0.45);
+.sd-gem-web-btn:hover,
+.sd-gem-web-menu-btn > button:hover,
+.sd-gem-web-menu-btn > button:checked {{
+    background-color: rgba(255, 255, 255, 0.12);
     color: #ffffff;
 }}
 .sd-gem-web-close:hover {{
     background-color: rgba(255, 69, 58, 0.28);
     color: #ffffff;
 }}
-.sd-gem-web-toast {{
-    background-color: rgba(24, 27, 36, 0.94);
-    border: 1px solid alpha({accent}, 0.42);
+popover.sd-gem-web-popover > contents {{
+    background-color: rgba(20, 22, 32, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 8px;
+    color: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}}
+.sd-gem-web-pop-item {{
+    padding: 7px 10px;
     border-radius: 10px;
-    padding: 6px 12px;
-    margin: 8px 12px;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 12.5px;
+    font-weight: 500;
+}}
+.sd-gem-web-pop-item:hover {{
+    background-color: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}}
+.sd-gem-web-pop-sep {{
+    background-color: rgba(255, 255, 255, 0.09);
+    margin: 4px 6px;
+}}
+.sd-gem-web-pop-lbl {{
+    font-size: 10.5px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.48);
+    padding: 2px 8px 4px 8px;
+}}
+.sd-gem-web-seg {{
+    padding: 5px 9px;
+    border-radius: 9px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.74);
+    font-size: 11.5px;
+    font-weight: 600;
+}}
+.sd-gem-web-seg:hover {{
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}}
+.sd-gem-web-seg.active {{
+    background-color: alpha({accent}, 0.24);
+    border-color: alpha({accent}, 0.55);
+    color: #ffffff;
+}}
+.sd-gem-web-toast {{
+    background-color: rgba(20, 22, 32, 0.94);
+    border: 1px solid alpha({accent}, 0.42);
+    border-radius: 999px;
+    padding: 6px 14px;
+    margin: 10px 12px;
     color: rgba(255, 255, 255, 0.92);
     font-size: 12px;
 }}
@@ -145,35 +195,84 @@ def build_page_css(accent: str, compact: bool) -> str:
     --sd-accent: {accent};
     color-scheme: dark !important;
 }}
-html, body, mat-sidenav-container, .mat-drawer-container {{
-    background-color: #111319 !important;
+html,
+body,
+mat-sidenav-container,
+.mat-drawer-container,
+chat-window,
+main,
+.chat-container,
+.conversation-container,
+.content-container,
+infinite-scroller {{
+    background: transparent !important;
+    background-color: transparent !important;
 }}
-bard-sidenav, .mat-drawer, side-navigation-content {{
-    background-color: #151821 !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+bard-header,
+header,
+top-bar-actions,
+.top-bar-actions {{
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-bottom: none !important;
 }}
-.input-area, .text-input-field, rich-textarea {{
-    border-color: rgba(255, 255, 255, 0.14) !important;
+bard-sidenav,
+.mat-drawer,
+side-navigation-content {{
+    background: rgba(14, 16, 24, 0.94) !important;
+    backdrop-filter: blur(18px) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.09) !important;
 }}
-.input-area:focus-within, .text-input-field:focus-within {{
-    border-color: {accent} !important;
-    box-shadow: 0 0 0 1px {accent}44 !important;
+.input-area,
+input-container .input-area,
+.input-area-container .input-area,
+.text-input-field,
+fieldset {{
+    background: rgba(255, 255, 255, 0.065) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24) !important;
+}}
+.input-area:focus-within,
+.text-input-field:focus-within,
+fieldset:focus-within {{
+    border-color: {accent}aa !important;
+    box-shadow: 0 0 0 1px {accent}44, 0 8px 28px rgba(0, 0, 0, 0.30) !important;
+}}
+.user-query-bubble-with-background {{
+    background: rgba(255, 255, 255, 0.11) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 18px 18px 6px 18px !important;
+}}
+code-block,
+.code-block,
+pre {{
+    background: rgba(10, 12, 18, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    border-radius: 14px !important;
 }}
 ::-webkit-scrollbar {{
-    width: 6px !important;
-    height: 6px !important;
+    width: 5px !important;
+    height: 5px !important;
 }}
 ::-webkit-scrollbar-track {{
     background: transparent !important;
 }}
 ::-webkit-scrollbar-thumb {{
-    background: rgba(255, 255, 255, 0.18) !important;
+    background: rgba(255, 255, 255, 0.16) !important;
     border-radius: 999px !important;
 }}
 ::-webkit-scrollbar-thumb:hover {{
-    background: rgba(255, 255, 255, 0.32) !important;
+    background: rgba(255, 255, 255, 0.30) !important;
 }}
-upsell-button, .upgrade-button-container {{
+upsell-button,
+.upgrade-button-container,
+g1-dynamic-upsell-button,
+[data-test-id="upgrade-button"],
+hallucination-disclaimer,
+.disclaimer-container,
+[class*="hallucination-disclaimer"] {{
     display: none !important;
 }}
 {compact_css}
@@ -254,9 +353,9 @@ class GeminiWebApp(Adw.Application):
         self._webview = None
         self._ucm = None
         self._css_provider = None
-        self._layout_btn = None
-        self._layout_badge = None
-        self._pin_btn = None
+        self._popover = None
+        self._layout_btns = {}
+        self._pin_lbl = None
         self._toast_rev = None
         self._toast_lbl = None
         self._toast_tid = 0
@@ -318,7 +417,7 @@ class GeminiWebApp(Adw.Application):
         self._webview.set_vexpand(True)
         self._webview.set_hexpand(True)
         bg = Gdk.RGBA()
-        bg.parse('#111319')
+        bg.parse('rgba(0, 0, 0, 0)')
         self._webview.set_background_color(bg)
         self._webview.connect('decide-policy', self._on_decide_policy)
         self._webview.connect('load-changed', self._on_load_changed)
@@ -337,6 +436,8 @@ class GeminiWebApp(Adw.Application):
         self._win.add_controller(key_ctrl)
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        root.add_css_class('sd-gem-web-shell')
+        root.set_overflow(Gtk.Overflow.HIDDEN)
         root.append(self._build_header())
 
         overlay = Gtk.Overlay()
@@ -363,30 +464,34 @@ class GeminiWebApp(Adw.Application):
 
     def _build_header(self) -> Gtk.Widget:
         handle = Gtk.WindowHandle()
-        bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        bar = Gtk.CenterBox()
         bar.add_css_class('sd-gem-web-hdr')
 
+        left = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        left.set_valign(Gtk.Align.CENTER)
+        color_path = os.path.join(self._ext_dir, 'icons', 'gemini-sparkle.svg') if self._ext_dir else ''
         sym_path = os.path.join(self._ext_dir, 'icons', 'gemini-symbolic.svg') if self._ext_dir else ''
-        if sym_path and os.path.exists(sym_path):
-            ico = Gtk.Image.new_from_gicon(Gio.FileIcon.new(Gio.File.new_for_path(sym_path)))
+        icon_path = color_path if (color_path and os.path.exists(color_path)) else sym_path
+        if icon_path and os.path.exists(icon_path):
+            ico = Gtk.Image.new_from_gicon(Gio.FileIcon.new(Gio.File.new_for_path(icon_path)))
         else:
             ico = Gtk.Image.new_from_icon_name('starred-symbolic')
         ico.set_pixel_size(15)
-        bar.append(ico)
+        left.append(ico)
 
         title = Gtk.Label(label='Gemini')
         title.add_css_class('sd-gem-web-title')
-        title.set_margin_start(4)
-        bar.append(title)
+        left.append(title)
+        bar.set_start_widget(left)
 
-        self._layout_badge = Gtk.Label(label=LAYOUT_LABELS.get(self._layout, 'Lateral'))
-        self._layout_badge.add_css_class('sd-gem-web-badge')
-        self._layout_badge.set_margin_start(4)
-        bar.append(self._layout_badge)
+        pill = Gtk.Box()
+        pill.add_css_class('sd-gem-web-pill')
+        pill.set_valign(Gtk.Align.CENTER)
+        pill.set_halign(Gtk.Align.CENTER)
+        bar.set_center_widget(pill)
 
-        spacer = Gtk.Box()
-        spacer.set_hexpand(True)
-        bar.append(spacer)
+        right = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
+        right.set_valign(Gtk.Align.CENTER)
 
         def mk_btn(icon_name: str, tip: str, cb, extra_cls: str = '') -> Gtk.Button:
             b = Gtk.Button.new_from_icon_name(icon_name)
@@ -397,33 +502,107 @@ class GeminiWebApp(Adw.Application):
             b.connect('clicked', cb)
             return b
 
-        bar.append(mk_btn('document-new-symbolic', 'Nova conversa', lambda _b: self._start_new_chat()))
-        bar.append(mk_btn('document-open-recent-symbolic', 'Histórico de conversas', lambda _b: self._toggle_history_drawer()))
+        right.append(mk_btn('list-add-symbolic', 'Nova conversa', lambda _b: self._start_new_chat()))
 
-        self._layout_btn = mk_btn(
-            'view-dual-symbolic',
-            'Alternar formato (Lateral / Flutuante / Expandido)',
-            lambda _b: self._cycle_layout(),
-        )
-        bar.append(self._layout_btn)
+        menu_btn = Gtk.MenuButton(icon_name='view-more-symbolic')
+        menu_btn.add_css_class('sd-gem-web-menu-btn')
+        menu_btn.set_tooltip_text('Opções do Gemini')
+        menu_btn.set_popover(self._build_options_popover())
+        right.append(menu_btn)
 
-        self._pin_btn = mk_btn('view-pin-symbolic', 'Manter sempre no topo', lambda _b: self._toggle_pin())
-        self._sync_pin_btn()
-        bar.append(self._pin_btn)
-
-        bar.append(mk_btn('view-refresh-symbolic', 'Recarregar página', lambda _b: self._webview.reload()))
-        bar.append(mk_btn('window-close-symbolic', 'Ocultar (Esc)', lambda _b: self._hide_window(), 'sd-gem-web-close'))
+        right.append(mk_btn('window-close-symbolic', 'Ocultar (Esc)', lambda _b: self._hide_window(), 'sd-gem-web-close'))
+        bar.set_end_widget(right)
 
         handle.set_child(bar)
         return handle
 
+    def _build_options_popover(self) -> Gtk.Popover:
+        pop = Gtk.Popover()
+        pop.add_css_class('sd-gem-web-popover')
+        pop.set_has_arrow(False)
+        self._popover = pop
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        box.set_size_request(210, -1)
+
+        def mk_item(icon_name: str, label_text: str, cb):
+            row_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            ico = Gtk.Image.new_from_icon_name(icon_name)
+            ico.set_pixel_size(14)
+            lbl = Gtk.Label(label=label_text, xalign=0.0)
+            lbl.set_hexpand(True)
+            row_box.append(ico)
+            row_box.append(lbl)
+            btn = Gtk.Button(child=row_box)
+            btn.add_css_class('sd-gem-web-pop-item')
+            btn.connect('clicked', lambda _b: (pop.popdown(), cb()))
+            return btn, lbl
+
+        hist_btn, _ = mk_item('document-open-recent-symbolic', 'Histórico de conversas', self._toggle_history_drawer)
+        box.append(hist_btn)
+
+        sep1 = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
+        sep1.add_css_class('sd-gem-web-pop-sep')
+        box.append(sep1)
+
+        fmt_lbl = Gtk.Label(label='FORMATO', xalign=0.0)
+        fmt_lbl.add_css_class('sd-gem-web-pop-lbl')
+        box.append(fmt_lbl)
+
+        seg_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        seg_row.set_homogeneous(True)
+        seg_row.set_margin_start(4)
+        seg_row.set_margin_end(4)
+        seg_row.set_margin_bottom(2)
+        self._layout_btns = {}
+        for key, short_lbl in (('sidebar', 'Lateral'), ('floating', 'Flutuante'), ('wide', 'Expandido')):
+            sb = Gtk.Button(label=short_lbl)
+            sb.add_css_class('sd-gem-web-seg')
+            sb.connect('clicked', lambda _b, k=key: (pop.popdown(), self._set_layout_user(k)))
+            seg_row.append(sb)
+            self._layout_btns[key] = sb
+        self._sync_layout_btns()
+        box.append(seg_row)
+
+        sep2 = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
+        sep2.add_css_class('sd-gem-web-pop-sep')
+        box.append(sep2)
+
+        pin_btn, self._pin_lbl = mk_item('view-pin-symbolic', 'Sempre no topo', self._toggle_pin)
+        self._sync_pin_btn()
+        box.append(pin_btn)
+
+        reload_btn, _ = mk_item('view-refresh-symbolic', 'Recarregar página', lambda: self._webview.reload())
+        box.append(reload_btn)
+
+        native_btn, _ = mk_item('starred-symbolic', 'Usar Overlay nativo', self._switch_to_native)
+        box.append(native_btn)
+
+        pop.set_child(box)
+        return pop
+
+    def _sync_layout_btns(self):
+        for key, btn in self._layout_btns.items():
+            if key == self._layout:
+                btn.add_css_class('active')
+            else:
+                btn.remove_css_class('active')
+
     def _sync_pin_btn(self):
-        if not self._pin_btn:
+        if self._pin_lbl:
+            self._pin_lbl.set_label('Sempre no topo ✓' if self._pinned else 'Sempre no topo')
+
+    def _set_layout_user(self, layout: str):
+        if layout not in LAYOUT_ORDER or layout == self._layout:
             return
-        if self._pinned:
-            self._pin_btn.add_css_class('active')
-        else:
-            self._pin_btn.remove_css_class('active')
+        self._layout = layout
+        self._sync_layout_btns()
+        self._apply_page_css()
+        emit({'event': 'layout_changed', 'layout': layout})
+
+    def _switch_to_native(self):
+        self._hide_window()
+        emit({'event': 'switch_ui_mode', 'mode': 'native'})
 
     def _apply_shell_css(self):
         if self._css_provider:
@@ -695,11 +874,7 @@ class GeminiWebApp(Adw.Application):
     def _cycle_layout(self):
         idx = LAYOUT_ORDER.index(self._layout) if self._layout in LAYOUT_ORDER else 0
         nxt = LAYOUT_ORDER[(idx + 1) % len(LAYOUT_ORDER)]
-        self._layout = nxt
-        if self._layout_badge:
-            self._layout_badge.set_label(LAYOUT_LABELS.get(nxt, nxt))
-        self._apply_page_css()
-        emit({'event': 'layout_changed', 'layout': nxt})
+        self._set_layout_user(nxt)
 
     def _toggle_pin(self):
         self._pinned = not self._pinned
@@ -735,8 +910,7 @@ class GeminiWebApp(Adw.Application):
             layout = msg.get('layout')
             if layout in LAYOUT_ORDER:
                 self._layout = layout
-                if self._layout_badge:
-                    self._layout_badge.set_label(LAYOUT_LABELS.get(layout, layout))
+                self._sync_layout_btns()
                 self._apply_page_css()
             w = int(msg.get('width', 0) or 0)
             h = int(msg.get('height', 0) or 0)
@@ -766,8 +940,7 @@ class GeminiWebApp(Adw.Application):
             layout = msg.get('layout')
             if layout in LAYOUT_ORDER and layout != self._layout:
                 self._layout = layout
-                if self._layout_badge:
-                    self._layout_badge.set_label(LAYOUT_LABELS.get(layout, layout))
+                self._sync_layout_btns()
                 self._apply_page_css()
             w = int(msg.get('width', 0) or 0)
             h = int(msg.get('height', 0) or 0)

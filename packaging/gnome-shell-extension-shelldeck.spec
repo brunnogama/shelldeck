@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.3
+Version:        2.38.4
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.4-1
+- **Gemini (Overlay nativo como padrão + redesenho glass do Gemini Web + limpeza de prefs):**
+  - Restaura o **Overlay nativo em vidro do ShellDeck** como interface padrão (`gemini-ui-mode = 'native'`), mantendo o Gemini Web como opção alternável a qualquer momento
+  - Remove o toggle duplicado "Mostrar Gemini na barra superior" nas Preferências do Gemini (`prefs.js`)
+  - Redesenha a janela do Gemini Web (`lib/shelldeck_gemini_web.py`) no padrão glass do ShellDeck: cantos arredondados (`24px`), superfície translúcida com brilho aurora do accent, barra minimalista com drag-pill central e menu `⋯` em popover (com Histórico, Formato Lateral/Flutuante/Expandido, Sempre no topo, Recarregar e atalho para voltar ao Overlay nativo)
+  - Aprofunda o CSS injetado no `gemini.google.com` para fundo transparente integrado ao container glass, campo de prompt e bolhas no estilo ShellDeck e remoção de avisos/rodapé duplicados
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.3-1
 - **Gemini Web (`lib/shelldeck_gemini_web.py`):**
   - Corrige assinatura de `_on_done(wv, res, *_)` no callback de `evaluate_javascript` (evitando `TypeError` de 3 argumentos com `user_data` que impedia retries e fallback do prompt)

@@ -414,41 +414,46 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
 
     // ---------------- Gemini ----------------
     _buildGemini(page, settings) {
-        const gShow = newGroup(page, 'Onde mostrar o Gemini',
-            'Ative ou desative o ícone do Gemini na barra superior e na Dock (ilha de Stacks) de forma independente.');
-        const topRow = new Adw.SwitchRow({
-            title: 'Mostrar Gemini na barra superior',
-            subtitle: 'Exibe o ícone ✦ na barra do topo para abrir a cápsula logo abaixo dela',
-        });
-        topRow.active = settings.get_strv('applets').includes('gemini');
-        topRow.connect('notify::active', () => {
-            const set = new Set(settings.get_strv('applets'));
-            if (topRow.active) set.add('gemini');
-            else set.delete('gemini');
-            settings.set_strv('applets', [...set]);
-        });
-        const topSig = settings.connect('changed::applets', () => {
-            const on = settings.get_strv('applets').includes('gemini');
-            if (topRow.active !== on) topRow.active = on;
-        });
-        page.connect('destroy', () => settings.disconnect(topSig));
-        gShow.add(topRow);
-        gShow.add(switchRow(settings, 'dock-show-gemini', 'Mostrar Gemini na Dock (ilha de Stacks)',
+        const gDock = newGroup(page, 'Na Dock e Interface',
+            'Controle o ícone do Gemini na Dock e escolha entre o overlay glass nativo ou o Gemini Web embutido.');
+        gDock.add(switchRow(settings, 'dock-show-gemini', 'Mostrar Gemini na Dock (ilha de Stacks)',
             'Exibe o ícone ✦ integrado à ilha de Stacks/Utilitários da Dock'));
+        gDock.add(comboRow(settings, 'gemini-ui-mode', 'Interface do Gemini', [
+            ['native', 'Overlay nativo do ShellDeck (recomendado — visual glass)'],
+            ['web',    'Gemini Web embutido (conta Google / Gems / histórico)'],
+        ], 'Você pode alternar entre o overlay nativo e o Gemini Web embutido a qualquer momento'));
 
-        const gWeb = newGroup(page, 'Gemini Web Embutido (Novo)',
-            'Embute o gemini.google.com com CSS adaptado ao tema escuro do ShellDeck, usando sua conta Google, Gems, histórico e modelos do seu plano.');
-        gWeb.add(comboRow(settings, 'gemini-ui-mode', 'Interface do Gemini', [
-            ['web',    'Web embutido (gemini.google.com — recomendado)'],
-            ['native', 'Overlay nativo do ShellDeck (API Keyring / CLI)'],
-        ], 'Você pode alternar entre o Gemini Web embutido e o overlay nativo a qualquer momento'));
+        const g1 = newGroup(page, 'Assistente Gemini (Overlay Nativo)',
+            'Opções da cápsula nativa em vidro do ShellDeck (API Keyring ou Gemini CLI).');
+        g1.add(comboRow(settings, 'gemini-mode', 'Modo de conexão', [
+            ['auto', 'Automático (API Keyring — recomendado)'],
+            ['api', 'Google AI Studio API (chave no GNOME Keyring)'],
+            ['cli', 'Gemini CLI (contas Enterprise / Google Cloud)'],
+        ], 'Nenhuma chave ou credencial é armazenada em texto puro ou nas configurações'));
+        g1.add(comboRow(settings, 'gemini-model', 'Modelo padrão', [
+            ['gemini-2.5-flash',       'Gemini 2.5 Flash (mais rápido)'],
+            ['gemini-3-flash-preview', 'Gemini 3 Flash (mais recente)'],
+        ], 'Também pode ser alternado clicando na estrela ✦ dentro da cápsula'));
+        g1.add(comboRow(settings, 'gemini-anim-style', 'Estilo da animação ao abrir', [
+            ['pixel',  'Pixel Gemini (arco luminoso curvo na base)'],
+            ['huawei', 'Huawei Aurora (ondas concêntricas subindo do ícone)'],
+            ['edge',   'Borda 360° (halo animado percorrendo a tela)'],
+            ['orb',    'Orbe Estelar (estrela expandindo até a cápsula)'],
+        ], 'Também pode ser trocado ao vivo dentro da cápsula ou com botão direito no ícone da Dock'));
+        g1.add(switchRow(settings, 'gemini-web-search', 'Busca na Web ao vivo (Google Search)',
+            'Permite ao Gemini pesquisar na internet e exibir fontes clicáveis nas respostas'));
+        g1.add(switchRow(settings, 'gemini-include-workspace-ctx', 'Incluir contexto do ShellDeck',
+            'Envia suas Notas rápidas, Tarefas pendentes e Prazos atuais quando ligado (também alternável no ícone da cápsula)'));
+
+        const gWeb = newGroup(page, 'Gemini Web Embutido (Opcional)',
+            'Quando a interface estiver em "Gemini Web embutido", abre o gemini.google.com estilizado no tema glass do ShellDeck com sua conta Google, Gems e histórico.');
         gWeb.add(comboRow(settings, 'gemini-web-layout', 'Formato e tamanho da janela Web', [
             ['sidebar',  'Painel lateral à direita (~450 px)'],
             ['floating', 'Flutuante compacto acima da Dock (~470×660)'],
             ['wide',     'Expandido centralizado (~760×820)'],
-        ], 'Também pode ser alternado ao vivo pelo botão no topo da janela do Gemini'));
+        ], 'Também pode ser alternado ao vivo pelo menu ⋯ no topo da janela do Gemini'));
         gWeb.add(switchRow(settings, 'gemini-web-fresh-chat', 'Abrir sempre em nova conversa vazia',
-            'Ao abrir, inicia uma conversa limpa em branco mantendo todo o histórico acessível pelo botão de Histórico'));
+            'Ao abrir, inicia uma conversa limpa em branco mantendo todo o histórico acessível pelo menu ⋯'));
 
         const clearWebRow = new Adw.ActionRow({
             title: 'Sessão do Gemini Web',
@@ -499,28 +504,6 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         });
         clearWebRow.add_suffix(clearWebBtn);
         gWeb.add(clearWebRow);
-
-        const g1 = newGroup(page, 'Assistente Gemini (Modo Nativo)',
-            'Opções da cápsula nativa do ShellDeck (quando a interface estiver em "Overlay nativo").');
-        g1.add(comboRow(settings, 'gemini-mode', 'Modo de conexão', [
-            ['auto', 'Automático (API Keyring — recomendado)'],
-            ['api', 'Google AI Studio API (chave no GNOME Keyring)'],
-            ['cli', 'Gemini CLI (contas Enterprise / Google Cloud)'],
-        ], 'Nenhuma chave ou credencial é armazenada em texto puro ou nas configurações'));
-        g1.add(comboRow(settings, 'gemini-model', 'Modelo padrão', [
-            ['gemini-2.5-flash',       'Gemini 2.5 Flash (mais rápido)'],
-            ['gemini-3-flash-preview', 'Gemini 3 Flash (mais recente)'],
-        ], 'Também pode ser alternado clicando na estrela ✦ dentro da cápsula'));
-        g1.add(comboRow(settings, 'gemini-anim-style', 'Estilo da animação ao abrir', [
-            ['pixel',  'Pixel Gemini (arco luminoso curvo na base)'],
-            ['huawei', 'Huawei Aurora (ondas concêntricas subindo do ícone)'],
-            ['edge',   'Borda 360° (halo animado percorrendo a tela)'],
-            ['orb',    'Orbe Estelar (estrela expandindo até a cápsula)'],
-        ], 'Também pode ser trocado ao vivo dentro da cápsula ou com botão direito no ícone da Dock'));
-        g1.add(switchRow(settings, 'gemini-web-search', 'Busca na Web ao vivo (Google Search)',
-            'Permite ao Gemini pesquisar na internet e exibir fontes clicáveis nas respostas'));
-        g1.add(switchRow(settings, 'gemini-include-workspace-ctx', 'Incluir contexto do ShellDeck',
-            'Envia suas Notas rápidas, Tarefas pendentes e Prazos atuais quando ligado (também alternável no ícone da cápsula)'));
 
         // Memória Pessoal Fixa ("Sobre mim")
         const gMem = newGroup(page, 'Memória Pessoal ("Sobre mim")',

@@ -530,8 +530,8 @@
       <summary>Conexão do applet Gemini: auto, cli (Conta Google via Gemini CLI) ou api (Chave API no GNOME Keyring)</summary>
     </key>
     <key name="gemini-ui-mode" type="s">
-      <default>'web'</default>
-      <summary>Interface do Gemini: web (WebView GTK4/WebKit6 com CSS no tema do ShellDeck) ou native (overlay nativo do ShellDeck)</summary>
+      <default>'native'</default>
+      <summary>Interface do Gemini: native (overlay nativo glass do ShellDeck — padrão) ou web (WebView GTK4/WebKit6 com visual integrado)</summary>
     </key>
     <key name="gemini-web-layout" type="s">
       <default>'sidebar'</default>
