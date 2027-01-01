@@ -4,6 +4,7 @@
 Comunicação local via JSON-lines em stdin/stdout (sem portas de rede).
 Sessão persistente em ~/.local/share/shelldeck/gemini-web/ (0700).
 """
+import html
 import json
 import os
 import re
@@ -703,10 +704,92 @@ class GeminiWebApp(Adw.Application):
 
         return False
 
-    def _on_load_failed(self, _webview, _load_event, _failing_uri, _error):
-        self._set_webview_transparent(False)
-        self._show_toast('Não foi possível carregar o Gemini — verifique sua conexão', 4200)
-        return False
+    def _build_error_html(self, message: str, failing_uri: str) -> str:
+        safe_msg = html.escape(message or 'Verifique sua conexão com a internet e tente novamente.')
+        retry_uri = failing_uri if is_internal_host(failing_uri) else GEMINI_HOME
+        safe_href = html.escape(retry_uri, quote=True)
+        acc = self._accent
+        return f"""<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+html, body {{
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #10121a;
+    color: rgba(255, 255, 255, 0.90);
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}}
+.card {{
+    max-width: 320px;
+    padding: 24px 22px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    text-align: center;
+}}
+h2 {{
+    margin: 0 0 8px 0;
+    font-size: 16px;
+    font-weight: 700;
+}}
+p {{
+    margin: 0 0 18px 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.68);
+}}
+a.btn {{
+    display: inline-block;
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid {acc}88;
+    background: {acc}2e;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+}}
+a.btn:hover {{
+    background: {acc}4a;
+}}
+</style>
+</head>
+<body>
+<div class="card">
+    <h2>Sem conexão com o Gemini</h2>
+    <p>{safe_msg}</p>
+    <a class="btn" href="{safe_href}">Tentar novamente</a>
+</div>
+</body>
+</html>"""
+
+    def _on_load_failed(self, _webview, _load_event, failing_uri, error):
+        if error is not None:
+            try:
+                if (
+                    error.matches(WebKit.NetworkError.quark(), WebKit.NetworkError.CANCELLED)
+                    or error.matches(
+                        WebKit.PolicyError.quark(),
+                        WebKit.PolicyError.FRAME_LOAD_INTERRUPTED_BY_POLICY_CHANGE,
+                    )
+                ):
+                    return True
+            except Exception:
+                pass
+        msg = getattr(error, 'message', '') if error is not None else ''
+        self._webview.load_alternate_html(
+            self._build_error_html(msg, failing_uri or GEMINI_HOME),
+            failing_uri or GEMINI_HOME,
+            None,
+        )
+        return True
 
     def _on_load_changed(self, _webview, event):
         uri = self._webview.get_uri() or ''
@@ -1023,8 +1106,13 @@ def start_stdin_reader(app: GeminiWebApp):
 def main():
     ext_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     app = GeminiWebApp(ext_dir)
-    signal.signal(signal.SIGTERM, lambda *_: GLib.idle_add(app.quit))
-    signal.signal(signal.SIGINT, lambda *_: GLib.idle_add(app.quit))
+    def _shutdown():
+        app._cleanup_pending_image()
+        app.quit()
+        return GLib.SOURCE_REMOVE
+
+    signal.signal(signal.SIGTERM, lambda *_: GLib.idle_add(_shutdown))
+    signal.signal(signal.SIGINT, lambda *_: GLib.idle_add(_shutdown))
     start_stdin_reader(app)
     return app.run([])
 

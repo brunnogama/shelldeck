@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.5
+Version:        2.38.6
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.6-1
+- **Gemini Web — página de erro offline própria e limpeza no SIGTERM (`lib/shelldeck_gemini_web.py`):**
+  - Substitui a página de erro padrão do WebKit por página glass própria via `load_alternate_html(...)` (retornando `True` em `_on_load_failed`), garantindo contraste e legibilidade no cenário sem rede mesmo com o WebView transparente
+  - Ignora erros de carga cancelada (`WebKit.NetworkError.CANCELLED` e `FRAME_LOAD_INTERRUPTED_BY_POLICY_CHANGE`) sem falso aviso
+  - Garante limpeza de imagem temporária pendente também nos handlers de `SIGTERM`/`SIGINT`
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.5-1
 - **Correções da auditoria do Gemini Web (`lib/shelldeck_gemini_web.py`, `lib/geminiOverlay.js`):**
   - Aplica fundo transparente no WebView apenas em `gemini.google.com` (`COMMITTED`/`FINISHED`) e usa fundo opaco em páginas externas/SSO e em `load-failed` (evitando texto preto sobre fundo escuro sem conexão)
