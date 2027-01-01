@@ -436,8 +436,47 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         gShow.add(switchRow(settings, 'dock-show-gemini', 'Mostrar Gemini na Dock (ilha de Stacks)',
             'Exibe o ícone ✦ integrado à ilha de Stacks/Utilitários da Dock'));
 
-        const g1 = newGroup(page, 'Assistente Gemini',
-            'Cápsula flutuante minimalista conectada via API oficial do Google AI Studio (GNOME Keyring).');
+        const gWeb = newGroup(page, 'Gemini Web Embutido (Novo)',
+            'Embute o gemini.google.com com CSS adaptado ao tema escuro do ShellDeck, usando sua conta Google, Gems, histórico e modelos do seu plano.');
+        gWeb.add(comboRow(settings, 'gemini-ui-mode', 'Interface do Gemini', [
+            ['web',    'Web embutido (gemini.google.com — recomendado)'],
+            ['native', 'Overlay nativo do ShellDeck (API Keyring / CLI)'],
+        ], 'Você pode alternar entre o Gemini Web embutido e o overlay nativo a qualquer momento'));
+        gWeb.add(comboRow(settings, 'gemini-web-layout', 'Formato e tamanho da janela Web', [
+            ['sidebar',  'Painel lateral à direita (~450 px)'],
+            ['floating', 'Flutuante compacto acima da Dock (~470×660)'],
+            ['wide',     'Expandido centralizado (~760×820)'],
+        ], 'Também pode ser alternado ao vivo pelo botão no topo da janela do Gemini'));
+        gWeb.add(switchRow(settings, 'gemini-web-fresh-chat', 'Abrir sempre em nova conversa vazia',
+            'Ao abrir, inicia uma conversa limpa em branco mantendo todo o histórico acessível pelo botão de Histórico'));
+
+        const clearWebRow = new Adw.ActionRow({
+            title: 'Sessão do Gemini Web',
+            subtitle: 'Limpa cookies e cache local (~/.local/share/shelldeck/gemini-web) para trocar de conta Google',
+        });
+        const clearWebBtn = new Gtk.Button({
+            label: 'Limpar sessão',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['destructive-action'],
+        });
+        clearWebBtn.connect('clicked', () => {
+            try {
+                for (const base of [GLib.get_user_data_dir(), GLib.get_user_cache_dir()]) {
+                    const dir = GLib.build_filenamev([base, 'shelldeck', 'gemini-web']);
+                    if (GLib.file_test(dir, GLib.FileTest.EXISTS)) {
+                        Gio.Subprocess.new(['rm', '-rf', dir], Gio.SubprocessFlags.NONE);
+                    }
+                }
+                clearWebRow.subtitle = 'Sessão limpa — abra o Gemini novamente para fazer login.';
+            } catch (e) {
+                clearWebRow.subtitle = `Falha ao limpar sessão: ${e.message}`;
+            }
+        });
+        clearWebRow.add_suffix(clearWebBtn);
+        gWeb.add(clearWebRow);
+
+        const g1 = newGroup(page, 'Assistente Gemini (Modo Nativo)',
+            'Opções da cápsula nativa do ShellDeck (quando a interface estiver em "Overlay nativo").');
         g1.add(comboRow(settings, 'gemini-mode', 'Modo de conexão', [
             ['auto', 'Automático (API Keyring — recomendado)'],
             ['api', 'Google AI Studio API (chave no GNOME Keyring)'],

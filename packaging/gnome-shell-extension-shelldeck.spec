@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.37.19
+Version:        2.38.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -24,6 +24,7 @@ Recommends:     gstreamer1-plugin-libav
 Recommends:     gstreamer1-plugin-gtk4
 Recommends:     pipewire-gstreamer
 Recommends:     libadwaita
+Recommends:     webkitgtk6.0
 Recommends:     python3-gobject
 Recommends:     tesseract
 Recommends:     tesseract-langpack-por
@@ -84,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.0-1
+- **Gemini Web Embutido (`lib/shelldeck_gemini_web.py`, `lib/geminiOverlay.js`, `prefs.js`, `schemas/`):**
+  - Novo helper leve em GTK4 + Libadwaita + WebKit 6.0 que embute `gemini.google.com` com CSS injetado (`UserStyleSheet`) adaptado ao tema escuro e à cor de destaque do ShellDeck, sessão persistente em `~/.local/share/shelldeck/gemini-web/` e abertura instantânea em background
+  - Abre sempre em uma nova conversa vazia mantendo todo o histórico acessível pelo botão de Histórico na barra superior (configurável em `gemini-web-fresh-chat`)
+  - Três formatos testáveis e configuráveis nas Preferências e ao vivo na barra superior do Gemini (`sidebar` lateral direito, `floating` compacto acima da Dock e `wide` expandido), com opção de voltar ao overlay nativo (`gemini-ui-mode`) e botão para limpar sessão Web
+  - Posicionamento automático da janela Wayland via GNOME Shell (`window-created` + `move_resize_frame` + `make_above`), mantendo as animações de abertura e a integração com SmartPrint/Clipboard/Drop Shelf
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.37.19-1
 - **Refinos da auditoria (`lib/applets.js`, `changelog.json`):**
   - Junta linhas de continuação recuadas na saída do `resolvectl dns` (`replace(/\r?\n[ \t]+/g, ' ')`) antes de filtrar interfaces vazias, preservando o nome da interface em listas longas de DNS/DoT

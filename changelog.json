@@ -1,6 +1,17 @@
 {
-  "current": "2.37.19",
+  "current": "2.38.0",
   "releases": [
+    {
+      "version": "2.38.0",
+      "date": "2026-12-31",
+      "title": "Gemini Web embutido no tema do ShellDeck",
+      "added": [
+        "Novo modo Gemini Web embutido (GTK4 + Libadwaita + WebKit 6.0) com CSS adaptado ao tema escuro e à cor de destaque do ShellDeck, usando sua conta Google, histórico, Gems e modelos reais.",
+        "Três formatos configuráveis nas Preferências e alternáveis ao vivo na barra do Gemini: Painel lateral, Flutuante compacto acima da Dock e Expandido, além da opção de voltar ao overlay nativo.",
+        "Abre sempre em uma nova conversa vazia mantendo o histórico acessível com 1 clique no botão de Histórico."
+      ],
+      "fixed": []
+    },
     {
       "version": "2.37.19",
       "date": "2026-12-31",

@@ -529,6 +529,18 @@
       <default>'auto'</default>
       <summary>Conexão do applet Gemini: auto, cli (Conta Google via Gemini CLI) ou api (Chave API no GNOME Keyring)</summary>
     </key>
+    <key name="gemini-ui-mode" type="s">
+      <default>'web'</default>
+      <summary>Interface do Gemini: web (WebView GTK4/WebKit6 com CSS no tema do ShellDeck) ou native (overlay nativo do ShellDeck)</summary>
+    </key>
+    <key name="gemini-web-layout" type="s">
+      <default>'sidebar'</default>
+      <summary>Formato da janela do Gemini Web embutido: sidebar, floating ou wide</summary>
+    </key>
+    <key name="gemini-web-fresh-chat" type="b">
+      <default>true</default>
+      <summary>Abrir o Gemini Web sempre em uma nova conversa vazia, mantendo o histórico acessível</summary>
+    </key>
     <key name="gemini-model" type="s">
       <default>'gemini-2.5-flash'</default>
       <summary>Modelo padrão do Gemini (gemini-2.5-flash ou gemini-2.5-pro)</summary>
