@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.1
+Version:        2.38.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.2-1
+- **Correções finais da auditoria do Gemini Web (`lib/wallpaperAccent.js`, `extension.js`, `prefs.js`, `lib/shelldeck_gemini_web.py`, `lib/geminiOverlay.js`):**
+  - Corrige `_rgbToHex()` para multiplicar canais `0..1` por `255` e zera `_currentHex` ao desligar `liquid-glass-accent-sync`
+  - Corrige callback ao vivo do tema em `extension.js` (`this._geminiOverlay?.refreshWebTheme?.()`)
+  - Corrige padrão do `pkill` em "Limpar sessão" (`python3 .*/lib/[s]helldeck_gemini_web\.py`) para não encerrar o próprio `sh -c` antes do `rm -rf`
+  - Restringe abertura externa em `decide-policy` (`NAVIGATION_ACTION`) a `LINK_CLICKED`, preservando iframes de terceiros e redirecionamentos OAuth/SSO
+  - Limita prompts enviados ao helper a 16.000 caracteres (evitando bloqueio do pipe de 64 KB), envia `SIGTERM` gentil no encerramento, evita sobrescrever imagem no clipboard e limpa PNG pendente em novo `show`
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.1-1
 - **Correções da auditoria do Gemini Web (`lib/shelldeck_gemini_web.py`, `lib/geminiOverlay.js`, `lib/wallpaperAccent.js`, `extension.js`, `prefs.js`):**
   - Corrige cópia de imagem para o clipboard em GTK4 (`cb.set(tex)` em vez de `set_texture`), apagando o PNG temporário somente após sucesso e limpando pendentes no encerramento

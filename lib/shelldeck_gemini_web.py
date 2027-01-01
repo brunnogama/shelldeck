@@ -505,13 +505,19 @@ class GeminiWebApp(Adw.Application):
             decision.ignore()
             return True
 
-        if not is_internal_host(uri):
-            self._open_external_http(uri)
+        nav_type = nav_action.get_navigation_type() if nav_action else None
+        if decision_type == WebKit.PolicyDecisionType.NEW_WINDOW_ACTION:
+            if is_internal_host(uri):
+                self._webview.load_uri(uri)
+            else:
+                self._open_external_http(uri)
             decision.ignore()
             return True
 
-        if decision_type == WebKit.PolicyDecisionType.NEW_WINDOW_ACTION:
-            self._webview.load_uri(uri)
+        # Em NAVIGATION_ACTION: só redireciona ao navegador externo em cliques reais de link
+        # (preserva iframes de terceiros, reCAPTCHA e fluxos de redirecionamento OAuth/SSO)
+        if nav_type == WebKit.NavigationType.LINK_CLICKED and not is_internal_host(uri):
+            self._open_external_http(uri)
             decision.ignore()
             return True
 
@@ -611,17 +617,17 @@ class GeminiWebApp(Adw.Application):
                 self._pending_image = image_path
             return
 
+        copied_image = False
         if image_path and os.path.exists(image_path):
-            copied = False
             try:
                 tex = Gdk.Texture.new_from_filename(image_path)
                 cb = Gdk.Display.get_default().get_clipboard()
                 cb.set(tex)
-                copied = True
+                copied_image = True
                 self._show_toast('Imagem copiada — pressione Ctrl+V para anexar no Gemini', 4500)
             except Exception as e:
                 self._show_toast(f'Não foi possível copiar a imagem: {e}', 4000)
-            if copied:
+            if copied_image:
                 safe_unlink_temp_image(image_path)
             image_path = None
 
@@ -644,7 +650,9 @@ class GeminiWebApp(Adw.Application):
                 }}
                 if (autoSubmit) {{
                     setTimeout(() => {{
-                        const btn = document.querySelector('button.send-button, button[aria-label*="Send"], button[aria-label*="Enviar"]');
+                        const btn = document.querySelector(
+                            'button.send-button, [class*="send-button"] button, button[aria-label="Send message"], button[aria-label="Enviar mensagem"], button[aria-label="Enviar"]'
+                        );
                         if (btn && !btn.disabled) btn.click();
                     }}, 180);
                 }}
@@ -665,7 +673,7 @@ class GeminiWebApp(Adw.Application):
                             450,
                             lambda: (self._deliver_payload(prompt, None, auto_submit, retries - 1), GLib.SOURCE_REMOVE)[1],
                         )
-                    else:
+                    elif not copied_image:
                         try:
                             Gdk.Display.get_default().get_clipboard().set(prompt)
                             self._show_toast('Prompt copiado — cole no Gemini com Ctrl+V', 4200)
@@ -774,6 +782,8 @@ class GeminiWebApp(Adw.Application):
                 need_load = True
 
             if need_load:
+                if self._pending_image and self._pending_image != image_path:
+                    self._cleanup_pending_image()
                 self._pending_prompt = prompt
                 self._pending_image = image_path
                 self._pending_auto_submit = auto_submit

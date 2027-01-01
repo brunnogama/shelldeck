@@ -1,6 +1,18 @@
 {
-  "current": "2.38.1",
+  "current": "2.38.2",
   "releases": [
+    {
+      "version": "2.38.2",
+      "date": "2026-12-31",
+      "title": "Ajustes finais de cor, iframes/OAuth e limpeza de sessão do Gemini Web",
+      "added": [],
+      "fixed": [
+        "Corrige a conversão RGB `0..1` → hex em `WallpaperAccentSync` e o nome do campo `this._geminiOverlay` em `extension.js` para atualizar a cor de destaque do Gemini Web ao vivo.",
+        "Corrige o botão 'Limpar sessão' nas Preferências para encerrar apenas o processo do helper antes de remover cookies e cache.",
+        "Restringe o redirecionamento externo em `decide-policy` a cliques reais (`LINK_CLICKED`), preservando iframes de terceiros e redirecionamentos de login Google/SSO.",
+        "Limita o prompt a 16 mil caracteres para não bloquear o pipe do compositor, usa `SIGTERM` gentil no encerramento e evita sobrescrever imagem copiada no clipboard."
+      ]
+    },
     {
       "version": "2.38.1",
       "date": "2026-12-31",

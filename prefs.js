@@ -478,7 +478,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
                     const dataDir = GLib.build_filenamev([GLib.get_user_data_dir(), 'shelldeck', 'gemini-web']);
                     const cacheDir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'shelldeck', 'gemini-web']);
                     const p = Gio.Subprocess.new(
-                        ['sh', '-c', 'pkill -TERM -f shelldeck_gemini_web.py 2>/dev/null || true; sleep 0.25; rm -rf -- "$1" "$2"', '_', dataDir, cacheDir],
+                        ['sh', '-c', "pkill -TERM -f 'python3 .*/lib/[s]helldeck_gemini_web\\.py' 2>/dev/null || true; sleep 0.25; rm -rf -- \"$1\" \"$2\"", '_', dataDir, cacheDir],
                         Gio.SubprocessFlags.STDERR_SILENCE
                     );
                     p.wait_check_async(null, (proc, res) => {

@@ -95,7 +95,7 @@ export default class PainelTopoExtension extends Extension {
             () => setLiquidGlassEnabled(this._settings.get_boolean('liquid-glass-sheen')), this);
         this._wallpaperAccent = new WallpaperAccentSync(this._settings, () => {
             this._manager?._panelStyle?.refreshAccent?.();
-            this._gemini?.refreshWebTheme?.();
+            this._geminiOverlay?.refreshWebTheme?.();
         });
         this._wallpaperAccent.enable();
 
