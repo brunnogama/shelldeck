@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.41.1
+Version:        2.41.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.2-1
+- **Correções finais de DND e Localizar Buds (`lib/galaxyHub.js`, `lib/galaxyApplet.js`):**
+  - Preserva o estado de reconciliação DND (`keepDnd`) em `_clearWatchHa()` quando o celular fornece o sensor DND sem relógio disponível no HA, e registra `_recordLocalDndPush` em `setEcosystemFocus()` também quando o envio é feito só ao celular/ADB.
+  - Corrige regressão em `findBuds()` limpando `state.buds.finding` e emitindo atualização se os fones desconectarem durante um `await`.
+  - Normaliza `:` para `_` ao casar o MAC do sink Bluetooth em `_resolveBudsAudioSink()`.
+  - Atualiza texto do guia de primeira conexão dos Buds, remove imports sem uso (`Cairo`, `BUDS_ANC_MODES`) e alinha o ícone da aba Buds com o cartão.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.1-1
 - **Auditoria DND Sync & Localizar (`lib/galaxyHub.js`, `lib/galaxyWidgets.js`, `lib/galaxyApplet.js`, `lib/livePill.js`):**
   - Rastreia `_lastDndSourceId` e reinicia `_lastWatchDnd` ao trocar a entidade fonte de DND (Watch ↔ Celular), evitando alterações espúrias no Não Perturbe do PC; mantém reconciliação via celular mesmo sem relógio no HA e mantém `watch.dndSensorAvailable` restrito ao sensor do relógio.
