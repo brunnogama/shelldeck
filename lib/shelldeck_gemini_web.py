@@ -215,30 +215,42 @@ side-navigation-content {{
 }}
 .input-area-container,
 input-container:not(:has(.input-area-container)) {{
-    max-width: 86% !important;
+    max-width: 84% !important;
     margin-left: auto !important;
     margin-right: auto !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
-    padding-bottom: 14px !important;
+    padding-bottom: 16px !important;
 }}
 .input-area,
 input-container .input-area,
 .input-area-container .input-area {{
-    background: rgba(255, 255, 255, 0.065) !important;
-    backdrop-filter: blur(18px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-radius: 26px !important;
-    padding: 4px 10px !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.11) !important;
-    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease !important;
+    --gem-sys-color--surface-container: transparent !important;
+    --mdc-filled-text-field-container-color: transparent !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.20) !important;
+    border-radius: 28px !important;
+    min-height: 44px !important;
+    padding: 2px 10px !important;
+    box-shadow: none !important;
+    transition: border-color 150ms ease, background-color 150ms ease !important;
+}}
+.input-area:hover,
+input-container .input-area:hover,
+.input-area-container .input-area:hover {{
+    background: rgba(255, 255, 255, 0.16) !important;
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.30) !important;
 }}
 .input-area:focus-within,
 input-container .input-area:focus-within,
 .input-area-container .input-area:focus-within {{
-    background: rgba(255, 255, 255, 0.09) !important;
-    border-color: {accent}aa !important;
-    box-shadow: 0 0 0 1px {accent}44, 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    background: rgba(255, 255, 255, 0.19) !important;
+    background-color: rgba(255, 255, 255, 0.19) !important;
+    border-color: rgba(255, 255, 255, 0.46) !important;
+    box-shadow: none !important;
 }}
 .input-area .text-input-field,
 .input-area-container .text-input-field,
@@ -252,6 +264,39 @@ input-container .input-area:focus-within,
     border: none !important;
     box-shadow: none !important;
     outline: none !important;
+    min-height: 0 !important;
+}}
+.input-area .text-input-field {{
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+}}
+.input-area .ql-editor,
+.input-area textarea,
+.input-area [contenteditable="true"] {{
+    color: #ffffff !important;
+    caret-color: #ffffff !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+}}
+.input-area .ql-editor.ql-blank::before,
+.input-area textarea::placeholder {{
+    color: rgba(255, 255, 255, 0.58) !important;
+}}
+html[data-sd-hide-bar="1"] bard-header,
+html[data-sd-hide-bar="1"] top-bar-actions,
+html[data-sd-hide-bar="1"] .top-bar-actions {{
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
 }}
 .user-query-bubble-with-background {{
     background: rgba(255, 255, 255, 0.11) !important;
@@ -298,7 +343,39 @@ def build_page_js() -> str:
 
     const TASK_LABELS = new Set(['tarefas', 'tasks']);
     const CHAT_LABELS = new Set(['chat', 'bate-papo']);
+    const LOGIN_LABELS = new Set(['fazer login', 'sign in', 'entrar']);
     let rafId = 0;
+
+    if (typeof window.__sdWantHideBar === 'undefined')
+        window.__sdWantHideBar = true;
+
+    function syncTopBarVisibility() {
+        if (!window.__sdWantHideBar) {
+            document.documentElement.removeAttribute('data-sd-hide-bar');
+            return;
+        }
+        const bar = document.querySelector('bard-header, top-bar-actions, .top-bar-actions');
+        let needsLogin = false;
+        if (bar) {
+            const links = bar.querySelectorAll('a, button');
+            for (const el of links) {
+                const t = (el.textContent || '').trim().toLowerCase();
+                if (LOGIN_LABELS.has(t)) {
+                    needsLogin = true;
+                    break;
+                }
+            }
+        }
+        if (needsLogin)
+            document.documentElement.removeAttribute('data-sd-hide-bar');
+        else
+            document.documentElement.setAttribute('data-sd-hide-bar', '1');
+    }
+
+    window.__sdSetHideBar = (hide) => {
+        window.__sdWantHideBar = !!hide;
+        syncTopBarVisibility();
+    };
 
     function hideChatTasksSwitcher() {
         const btns = Array.from(document.querySelectorAll('button, [role="tab"], [role="radio"]'));
@@ -332,10 +409,12 @@ def build_page_js() -> str:
         if (rafId) return;
         rafId = requestAnimationFrame(() => {
             rafId = 0;
+            syncTopBarVisibility();
             hideChatTasksSwitcher();
         });
     }
 
+    syncTopBarVisibility();
     hideChatTasksSwitcher();
     if (document.body) {
         const obs = new MutationObserver(schedule);
@@ -422,6 +501,8 @@ class GeminiWebApp(Adw.Application):
         self._popover = None
         self._layout_btns = {}
         self._pin_lbl = None
+        self._bar_lbl = None
+        self._hide_google_bar = True
         self._toast_rev = None
         self._toast_lbl = None
         self._toast_tid = 0
@@ -614,6 +695,19 @@ class GeminiWebApp(Adw.Application):
         hist_btn, _ = mk_item('document-open-recent-symbolic', 'Histórico de conversas', self._toggle_history_drawer)
         box.append(hist_btn)
 
+        model_btn, _ = mk_item('view-list-symbolic', 'Trocar modelo do Gemini', self._open_model_picker)
+        box.append(model_btn)
+
+        temp_btn, _ = mk_item('user-not-tracked-symbolic', 'Chat temporário', self._toggle_temp_chat)
+        box.append(temp_btn)
+
+        acct_btn, _ = mk_item('avatar-default-symbolic', 'Conta Google', self._open_google_account)
+        box.append(acct_btn)
+
+        bar_btn, self._bar_lbl = mk_item('view-reveal-symbolic', 'Mostrar barra do Gemini', self._toggle_google_bar)
+        self._sync_bar_btn()
+        box.append(bar_btn)
+
         sep1 = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
         sep1.add_css_class('sd-gem-web-pop-sep')
         box.append(sep1)
@@ -664,6 +758,93 @@ class GeminiWebApp(Adw.Application):
     def _sync_pin_btn(self):
         if self._pin_lbl:
             self._pin_lbl.set_label('Sempre no topo ✓' if self._pinned else 'Sempre no topo')
+
+    def _sync_bar_btn(self):
+        if self._bar_lbl:
+            self._bar_lbl.set_label('Mostrar barra do Gemini' if self._hide_google_bar else 'Barra do Gemini visível ✓')
+
+    def _apply_google_bar_visibility(self):
+        if not is_gemini_page(self._webview.get_uri() or ''):
+            return
+        flag = 'true' if self._hide_google_bar else 'false'
+        self._run_js(f'window.__sdSetHideBar && window.__sdSetHideBar({flag});')
+
+    def _toggle_google_bar(self):
+        self._hide_google_bar = not self._hide_google_bar
+        self._sync_bar_btn()
+        self._apply_google_bar_visibility()
+
+    def _open_model_picker(self):
+        if not is_gemini_page(self._webview.get_uri() or ''):
+            return
+        if self._hide_google_bar:
+            self._hide_google_bar = False
+            self._sync_bar_btn()
+            self._apply_google_bar_visibility()
+        js = """
+        (() => {
+            const bar = document.querySelector('bard-header, top-bar-actions, .top-bar-actions') || document;
+            const selectors = [
+                'bard-mode-switcher button',
+                '[data-test-id="bard-mode-menu-button"]',
+                'button[aria-haspopup="menu"]',
+                'button[aria-label*="model" i]',
+                'button[aria-label*="modelo" i]',
+            ];
+            for (const s of selectors) {
+                const el = bar.querySelector(s);
+                if (el) { el.click(); return; }
+            }
+        })();
+        """
+        GLib.timeout_add(60, lambda: (self._run_js(js), GLib.SOURCE_REMOVE)[1])
+
+    def _toggle_temp_chat(self):
+        if not is_gemini_page(self._webview.get_uri() or ''):
+            return
+        js = """
+        (() => {
+            const bar = document.querySelector('bard-header, top-bar-actions, .top-bar-actions') || document;
+            const selectors = [
+                'button[aria-label*="tempor" i]',
+                'button[aria-label*="Temporary" i]',
+                'button[data-test-id*="temp" i]',
+                '[mattooltip*="tempor" i]',
+                '[mattooltip*="Temporary" i]',
+            ];
+            for (const s of selectors) {
+                const el = bar.querySelector(s);
+                if (el) { el.click(); return; }
+            }
+        })();
+        """
+        self._run_js(js)
+
+    def _open_google_account(self):
+        if not is_gemini_page(self._webview.get_uri() or ''):
+            return
+        if self._hide_google_bar:
+            self._hide_google_bar = False
+            self._sync_bar_btn()
+            self._apply_google_bar_visibility()
+        js = """
+        (() => {
+            const bar = document.querySelector('bard-header, top-bar-actions, .top-bar-actions') || document;
+            const selectors = [
+                'a[aria-label*="Conta do Google" i]',
+                'a[aria-label*="Google Account" i]',
+                'button[aria-label*="Conta do Google" i]',
+                'button[aria-label*="Google Account" i]',
+                'a[href*="SignOutOptions"]',
+                '.gb_A, .gb_B',
+            ];
+            for (const s of selectors) {
+                const el = bar.querySelector(s);
+                if (el) { el.click(); return; }
+            }
+        })();
+        """
+        GLib.timeout_add(60, lambda: (self._run_js(js), GLib.SOURCE_REMOVE)[1])
 
     def _set_layout_user(self, layout: str):
         if layout not in LAYOUT_ORDER or layout == self._layout:
@@ -882,6 +1063,7 @@ a.btn:hover {{
         self._set_webview_transparent(is_gemini_page(uri))
         if not is_gemini_page(uri):
             return
+        self._apply_google_bar_visibility()
         if self._layout != 'wide':
             self._collapse_drawer_if_open()
         if self._pending_prompt or self._pending_image:

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.9
+Version:        2.38.10
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.10-1
+- **Gemini Web — campo de prompt no estilo GDM + barra do Gemini recolhida no menu `⋯`:**
+  - Estiliza o campo de prompt no mesmo padrão do campo de senha do tema GDM do ShellDeck: pílula translúcida minimalista (`rgba(255,255,255,0.12)`, borda `rgba(255,255,255,0.20)`, sem sombra pesada, altura enxuta `44px`, foco em `0.19`/`0.46` e texto branco nítido)
+  - Recolhe a barra superior nativa do Google (`☰ / Modelo / Chat temporário / Avatar`) por padrão quando logado (mantendo visível automaticamente se precisar fazer login) e move seus controles para o menu `⋯`: **Histórico de conversas**, **Trocar modelo do Gemini**, **Chat temporário**, **Conta Google** e toggle **Mostrar barra do Gemini**
+  - Inclui os 2 ajustes defensivos da auditoria da v2.38.9 em `lib/geminiOverlay.js` (filtro `Meta.WindowType.NORMAL` em `_isWebWindow` e proteção contra actor em destruição ao reabrir)
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.9-1
 - **Gemini Web — animação sincronizada no `map`, fechamento fluido via `X`/`Esc` e largura resiliente:**
   - Dispara a animação de abertura do Gemini Web no sinal `map` (`Meta.LaterType.BEFORE_REDRAW`) em `lib/geminiOverlay.js`, substituindo sempre a animação padrão do GNOME Shell 51 sem disputa de timers (e reanima imediatamente se a janela ainda estiver mapeada em cliques rápidos)
