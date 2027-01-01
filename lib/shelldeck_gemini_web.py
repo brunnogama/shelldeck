@@ -236,6 +236,9 @@ input-container:not(:has(.input-area-container)) {{
     padding-right: 0 !important;
     padding-bottom: 14px !important;
 }}
+input-area-v2 {{
+    min-height: 0 !important;
+}}
 .input-area,
 input-container .input-area,
 .input-area-container .input-area {{
@@ -247,8 +250,8 @@ input-container .input-area,
     backdrop-filter: blur(22px) !important;
     border: 1px solid rgba(255, 255, 255, 0.16) !important;
     border-radius: 22px !important;
-    min-height: 38px !important;
-    padding: 3px 8px !important;
+    min-height: 36px !important;
+    padding: 2px 8px !important;
     row-gap: 0 !important;
     box-shadow: none !important;
     transition: border-color 150ms ease, background-color 150ms ease !important;
@@ -289,9 +292,9 @@ input-container .input-area:focus-within,
 }}
 .input-area .single-line-format,
 .input-area-container .single-line-format {{
-    padding-top: 2px !important;
-    padding-bottom: 2px !important;
-    min-height: 36px !important;
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+    min-height: 32px !important;
 }}
 .input-area .text-input-field_textarea-wrapper,
 .input-area rich-textarea {{

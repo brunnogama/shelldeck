@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.14
+Version:        2.38.15
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,9 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.15-1
+- **Gemini Web — desbloqueia altura mínima de `input-area-v2` (`lib/shelldeck_gemini_web.py`):**
+  - Adiciona `input-area-v2 { min-height: 0 !important; }` e ajusta `.single-line-format` (`min-height: 32px`, padding vertical `1px`) e `.input-area` (`min-height: 36px`, padding `2px 8px`), eliminando o estiramento de 64 px e centralizando os botões `+` e microfone
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.14-1
 - **Gemini Web — prompt fino real (~40 px), sequência no avatar e cliques sintéticos (`lib/shelldeck_gemini_web.py`):**
   - Sobrescreve `.single-line-format` (`padding-top/bottom: 2px`, `min-height: 36px`), removendo os 24 px extras verticais e deixando a barra de prompt em ~40 px em 1 linha
