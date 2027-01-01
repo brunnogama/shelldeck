@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.4
+Version:        2.38.5
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.5-1
+- **Correções da auditoria do Gemini Web (`lib/shelldeck_gemini_web.py`, `lib/geminiOverlay.js`):**
+  - Aplica fundo transparente no WebView apenas em `gemini.google.com` (`COMMITTED`/`FINISHED`) e usa fundo opaco em páginas externas/SSO e em `load-failed` (evitando texto preto sobre fundo escuro sem conexão)
+  - Restringe seletores do `build_page_css` (remove `header` e `fieldset` genéricos, `.disclaimer-container` e seletor por substring `[class*="hallucination-disclaimer"]`)
+  - Fecha o popover `⋯` ao ocultar a janela, limpa prompt/imagem pendentes ao alternar para o Overlay nativo, encerra o processo WebKit ao mudar para `'native'`, remove código morto (`_cycle_layout`, `LAYOUT_LABELS`) e ajusta alfa do shell para `0.95`
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.4-1
 - **Gemini (Overlay nativo como padrão + redesenho glass do Gemini Web + limpeza de prefs):**
   - Restaura o **Overlay nativo em vidro do ShellDeck** como interface padrão (`gemini-ui-mode = 'native'`), mantendo o Gemini Web como opção alternável a qualquer momento

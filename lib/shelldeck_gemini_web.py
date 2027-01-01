@@ -38,11 +38,6 @@ GOOGLE_AUTH_HOSTS = (
     'lh3.googleusercontent.com',
 )
 LAYOUT_ORDER = ('sidebar', 'floating', 'wide')
-LAYOUT_LABELS = {
-    'sidebar': 'Painel lateral',
-    'floating': 'Flutuante compacto',
-    'wide': 'Expandido',
-}
 HEX_RE = re.compile(r'^#[0-9a-fA-F]{6}$')
 
 
@@ -68,7 +63,7 @@ window.sd-gem-web-win {{
     color: rgba(255, 255, 255, 0.92);
 }}
 .sd-gem-web-shell {{
-    background-color: rgba(16, 18, 26, 0.90);
+    background-color: rgba(16, 18, 26, 0.95);
     background-image: radial-gradient(ellipse at 50% 0%, alpha({accent}, 0.14) 0%, rgba(124, 108, 255, 0.06) 38%, transparent 72%);
     border-radius: 24px;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -209,7 +204,6 @@ infinite-scroller {{
     background-color: transparent !important;
 }}
 bard-header,
-header,
 top-bar-actions,
 .top-bar-actions {{
     background: transparent !important;
@@ -228,7 +222,7 @@ side-navigation-content {{
 input-container .input-area,
 .input-area-container .input-area,
 .text-input-field,
-fieldset {{
+.input-area fieldset {{
     background: rgba(255, 255, 255, 0.065) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 22px !important;
@@ -236,7 +230,7 @@ fieldset {{
 }}
 .input-area:focus-within,
 .text-input-field:focus-within,
-fieldset:focus-within {{
+.input-area fieldset:focus-within {{
     border-color: {accent}aa !important;
     box-shadow: 0 0 0 1px {accent}44, 0 8px 28px rgba(0, 0, 0, 0.30) !important;
 }}
@@ -270,9 +264,7 @@ upsell-button,
 .upgrade-button-container,
 g1-dynamic-upsell-button,
 [data-test-id="upgrade-button"],
-hallucination-disclaimer,
-.disclaimer-container,
-[class*="hallucination-disclaimer"] {{
+hallucination-disclaimer {{
     display: none !important;
 }}
 {compact_css}
@@ -416,11 +408,10 @@ class GeminiWebApp(Adw.Application):
         )
         self._webview.set_vexpand(True)
         self._webview.set_hexpand(True)
-        bg = Gdk.RGBA()
-        bg.parse('rgba(0, 0, 0, 0)')
-        self._webview.set_background_color(bg)
+        self._set_webview_transparent(True)
         self._webview.connect('decide-policy', self._on_decide_policy)
         self._webview.connect('load-changed', self._on_load_changed)
+        self._webview.connect('load-failed', self._on_load_failed)
         self._webview.connect('create', self._on_create_window)
 
         self._win = Adw.ApplicationWindow(application=self)
@@ -600,7 +591,17 @@ class GeminiWebApp(Adw.Application):
         self._apply_page_css()
         emit({'event': 'layout_changed', 'layout': layout})
 
+    def _set_webview_transparent(self, transparent: bool):
+        if not self._webview:
+            return
+        bg = Gdk.RGBA()
+        bg.parse('rgba(0, 0, 0, 0)' if transparent else '#ffffff')
+        self._webview.set_background_color(bg)
+
     def _switch_to_native(self):
+        self._pending_prompt = None
+        self._pending_auto_submit = False
+        self._cleanup_pending_image()
         self._hide_window()
         emit({'event': 'switch_ui_mode', 'mode': 'native'})
 
@@ -702,10 +703,19 @@ class GeminiWebApp(Adw.Application):
 
         return False
 
+    def _on_load_failed(self, _webview, _load_event, _failing_uri, _error):
+        self._set_webview_transparent(False)
+        self._show_toast('Não foi possível carregar o Gemini — verifique sua conexão', 4200)
+        return False
+
     def _on_load_changed(self, _webview, event):
+        uri = self._webview.get_uri() or ''
+        if event == WebKit.LoadEvent.COMMITTED:
+            self._set_webview_transparent(is_gemini_page(uri))
+            return
         if event != WebKit.LoadEvent.FINISHED:
             return
-        uri = self._webview.get_uri() or ''
+        self._set_webview_transparent(is_gemini_page(uri))
         if not is_gemini_page(uri):
             return
         if self._layout != 'wide':
@@ -871,17 +881,17 @@ class GeminiWebApp(Adw.Application):
 
             self._run_js(js, _on_done)
 
-    def _cycle_layout(self):
-        idx = LAYOUT_ORDER.index(self._layout) if self._layout in LAYOUT_ORDER else 0
-        nxt = LAYOUT_ORDER[(idx + 1) % len(LAYOUT_ORDER)]
-        self._set_layout_user(nxt)
-
     def _toggle_pin(self):
         self._pinned = not self._pinned
         self._sync_pin_btn()
         emit({'event': 'pin_changed', 'pinned': self._pinned})
 
     def _hide_window(self):
+        if self._popover:
+            try:
+                self._popover.popdown()
+            except Exception:
+                pass
         if self._win and self._win.get_visible():
             self._win.set_visible(False)
             emit({'event': 'hidden'})
