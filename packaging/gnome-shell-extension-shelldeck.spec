@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.41.4
+Version:        2.41.5
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.5-1
+- **Cabeçalho uniforme em applets dinâmicos e estabilidade de largura (`lib/appletManager.js`, `lib/card.js`, `lib/applets.js`):**
+  - Remove a ocultação automática do cabeçalho (`setCompactHeader(true)`) em `_syncDynamicApplets()`, mantendo ícone, título e divisor padrão também nos applets dinâmicos (como Discos).
+  - Adiciona `FlexDetailLabel` (`vfunc_get_preferred_width` retornando `[0, 0]`) para o detalhe/hover-hint do `MenuCard` e do rodapé, impedindo que textos longos ou dicas de hover alarguem ou façam o popup pular.
+  - Encurta a dica do botão de velocidade no applet Wi-Fi/Rede (`Velocidade na barra`) e os textos do cabeçalho do applet de Energia/Periféricos (`Periféricos · N dispositivos` / `Energia · Sem periféricos`) para manter o menu compacto.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.4-1
 - **Correções da auditoria das notificações do Ecossistema (`lib/galaxyHub.js`, `lib/galaxyBridge.js`, `lib/notificationCenter.js`, `extension.js`, `lib/dropShelf.js`):**
   - Marca fontes próprias do ShellDeck com `_shelldeckOwn` / `_shelldeckKind` e ignora essas fontes em `GalaxyBridge._classifySource()` para não reler avisos locais como se viessem do celular via GSConnect.
