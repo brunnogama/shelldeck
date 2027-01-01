@@ -7550,3 +7550,10 @@
     color: rgba(255, 255, 255, 0.55);
     text-align: center;
 }
+
+/* Animação de carregamento (lib/chargingMist.js) */
+.sd-charge-label {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+}

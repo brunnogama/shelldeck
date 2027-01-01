@@ -3080,6 +3080,12 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             });
         }
 
+        const gCharge = newGroup(page, 'Animação de Carregamento — Névoa Royal',
+            'Bateria de vidro com halo azul no centro inferior da tela quando o cabo é conectado.');
+        gCharge.add(switchRow(settings, 'charging-mist-enabled', 'Mostrar ao conectar o carregador'));
+        gCharge.add(spinRow(settings, 'charging-mist-seconds', 'Tempo na tela (segundos)',
+            'Quanto tempo a animação fica visível antes de sumir', 2, 15, 1));
+
         const gEdgeGlow = newGroup(page, 'Ambient Glow — Borda Reativa da Tela (Edge Lighting)',
             'Iluminação periférica suave nas 4 bordas do monitor principal para notificações, Gemini IA e automações (0% CPU quando inativo).');
         gEdgeGlow.add(switchRow(settings, 'edge-glow-enabled', 'Ativar Ambient Edge Glow'));

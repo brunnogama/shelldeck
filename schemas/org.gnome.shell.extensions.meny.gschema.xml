@@ -1094,6 +1094,15 @@
       <range min="5" max="50"/>
       <summary>Limiar de bateria (%) para ativar Economia de Energia automaticamente</summary>
     </key>
+    <key name="charging-mist-enabled" type="b">
+      <default>true</default>
+      <summary>Animação de carregamento (névoa azul royal) ao conectar o cabo</summary>
+    </key>
+    <key name="charging-mist-seconds" type="i">
+      <default>4</default>
+      <range min="2" max="15"/>
+      <summary>Tempo em segundos que a animação de carregamento fica na tela</summary>
+    </key>
     <key name="edge-glow-enabled" type="b">
       <default>true</default>
       <summary>Ativar Ambient Edge Glow (iluminação reativa nas bordas da tela)</summary>

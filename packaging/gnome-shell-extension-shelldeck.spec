@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.18
+Version:        2.39.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.39.0-1
+- **Animação de Carregamento — Névoa Royal (`lib/chargingMist.js`):**
+  - Nova animação centralizada na parte inferior ao conectar o carregador: bateria em vidro fosco (`RoundedBlur` no estilo `gnome-blur`), preenchimento animado até a porcentagem atual e halo azul royal pulsante em Cairo.
+  - Desaparece automaticamente após o tempo configurado (2 a 15 s, padrão 4 s) ou imediatamente ao desconectar o cabo; oculta na tela bloqueada e 0% CPU quando inativa.
+  - Adicionados controles em Preferências (`charging-mist-enabled`, `charging-mist-seconds`) e ação "Prévia da animação de carregamento" na Paleta de Comandos (`Super+Space`), com fallback de 78% no modo prévia para máquinas sem bateria.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.18-1
 - **Gemini Applet & Gemini Web (`lib/geminiApplet.js`, `lib/shelldeck_gemini_web.py`):**
   - Oculta `this._content` no `GeminiApplet` da barra superior, impedindo que o `PopupMenu` vazio abra como uma cápsula solta de 361×38 px por cima da janela do Gemini

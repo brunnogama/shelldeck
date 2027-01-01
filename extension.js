@@ -20,6 +20,7 @@ import {AppGridEnhancer} from './lib/appGridEnhancer.js';
 import {CursorKeycasterController} from './lib/cursorKeycaster.js';
 import {AiRadarController} from './lib/aiRadar.js';
 import {AudioDeckController} from './lib/audioDeck.js';
+import {ChargingMistController} from './lib/chargingMist.js';
 import {NotificationCenterController} from './lib/notificationCenter.js';
 import {DesktopClockController} from './lib/desktopClock.js';
 import {DesktopWidgetsController} from './lib/desktopWidgets.js';
@@ -304,6 +305,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._audioDeck?.setLocked?.(true); } catch (_e) {}
             try { this._rulesEngine?.setLocked?.(true); } catch (_e) {}
             try { this._edgeGlow?.setLocked?.(true); } catch (_e) {}
+            try { this._chargingMist?.setLocked?.(true); } catch (_e) {}
             try { this._screenSpotlight?.setLocked?.(true); } catch (_e) {}
             try { this._whatsNew?.setLocked?.(true); } catch (_e) {}
             try { this._dock?.setLocked?.(true); } catch (_e) {}
@@ -339,6 +341,7 @@ export default class PainelTopoExtension extends Extension {
             try { this._audioDeck?.setLocked?.(false); } catch (_e) {}
             try { this._rulesEngine?.setLocked?.(false); } catch (_e) {}
             try { this._edgeGlow?.setLocked?.(false); } catch (_e) {}
+            try { this._chargingMist?.setLocked?.(false); } catch (_e) {}
             try { this._screenSpotlight?.setLocked?.(false); } catch (_e) {}
             try { this._whatsNew?.setLocked?.(false); } catch (_e) {}
             try { this._dropShelf?.setLocked?.(false); } catch (_e) {}
@@ -967,8 +970,15 @@ export default class PainelTopoExtension extends Extension {
         } catch (e) {
             console.error(`[meny] polkit glass: ${e.message}`);
         }
+        try {
+            this._chargingMist = new ChargingMistController(this._settings);
+            this._chargingMist.enable();
+        } catch (e) {
+            console.error(`[meny] charging mist: ${e.message}`);
+        }
         if (global._shelldeck) {
             Object.assign(global._shelldeck, {
+                chargingMist: this._chargingMist,
                 dock: this._dock,
                 manager: this._manager,
                 workspaceEnv: this._workspaceEnv,
@@ -1082,6 +1092,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_whatsNew');
         safeKill('_screenSpotlight');
         safeKill('_edgeGlow');
+        safeKill('_chargingMist');
         safeKill('_rulesEngine');
         safeKill('_audioDeck');
         safeKill('_hudOsd');
