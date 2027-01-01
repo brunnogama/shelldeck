@@ -12,6 +12,7 @@ import signal
 import sys
 import threading
 import urllib.parse
+import urllib.request
 
 import gi
 
@@ -79,6 +80,18 @@ window.sd-gem-web-win {{
     font-weight: 700;
     font-size: 12.5px;
     color: rgba(255, 255, 255, 0.88);
+}}
+.sd-gem-web-avatar {{
+    min-width: 22px;
+    min-height: 22px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background-color: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+}}
+.sd-gem-web-avatar:hover {{
+    border-color: alpha({accent}, 0.85);
 }}
 .sd-gem-web-pill {{
     min-width: 36px;
@@ -215,41 +228,42 @@ side-navigation-content {{
 }}
 .input-area-container,
 input-container:not(:has(.input-area-container)) {{
-    max-width: 84% !important;
+    max-width: 80% !important;
     margin-left: auto !important;
     margin-right: auto !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
-    padding-bottom: 16px !important;
+    padding-bottom: 14px !important;
 }}
 .input-area,
 input-container .input-area,
 .input-area-container .input-area {{
     --gem-sys-color--surface-container: transparent !important;
     --mdc-filled-text-field-container-color: transparent !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    background-color: rgba(255, 255, 255, 0.12) !important;
-    backdrop-filter: blur(20px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.20) !important;
-    border-radius: 28px !important;
-    min-height: 44px !important;
-    padding: 2px 10px !important;
+    --mdc-icon-button-state-layer-size: 32px !important;
+    background: rgba(255, 255, 255, 0.055) !important;
+    background-color: rgba(255, 255, 255, 0.055) !important;
+    backdrop-filter: blur(22px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 22px !important;
+    min-height: 38px !important;
+    padding: 2px 8px !important;
     box-shadow: none !important;
     transition: border-color 150ms ease, background-color 150ms ease !important;
 }}
 .input-area:hover,
 input-container .input-area:hover,
 .input-area-container .input-area:hover {{
-    background: rgba(255, 255, 255, 0.16) !important;
-    background-color: rgba(255, 255, 255, 0.16) !important;
-    border-color: rgba(255, 255, 255, 0.30) !important;
+    background: rgba(255, 255, 255, 0.09) !important;
+    background-color: rgba(255, 255, 255, 0.09) !important;
+    border-color: rgba(255, 255, 255, 0.26) !important;
 }}
 .input-area:focus-within,
 input-container .input-area:focus-within,
 .input-area-container .input-area:focus-within {{
-    background: rgba(255, 255, 255, 0.19) !important;
-    background-color: rgba(255, 255, 255, 0.19) !important;
-    border-color: rgba(255, 255, 255, 0.46) !important;
+    background: rgba(255, 255, 255, 0.115) !important;
+    background-color: rgba(255, 255, 255, 0.115) !important;
+    border-color: rgba(255, 255, 255, 0.38) !important;
     box-shadow: none !important;
 }}
 .input-area .text-input-field,
@@ -267,29 +281,46 @@ input-container .input-area:focus-within,
     min-height: 0 !important;
 }}
 .input-area .text-input-field {{
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
+    padding: 0 4px !important;
+    min-height: 34px !important;
+}}
+.input-area .leading-actions-wrapper,
+.input-area .trailing-actions-wrapper,
+.input-area .input-buttons-wrapper-bottom,
+.input-area .input-buttons-wrapper-top {{
+    margin: 0 !important;
+    padding: 0 !important;
+}}
+.input-area button.mat-mdc-icon-button,
+.input-area .mdc-icon-button {{
+    width: 32px !important;
+    height: 32px !important;
+    padding: 4px !important;
 }}
 .input-area .ql-editor,
 .input-area textarea,
 .input-area [contenteditable="true"] {{
-    color: #ffffff !important;
+    color: rgba(255, 255, 255, 0.94) !important;
     caret-color: #ffffff !important;
-    font-size: 14px !important;
-    line-height: 1.4 !important;
-    padding-top: 6px !important;
-    padding-bottom: 6px !important;
+    font-size: 13.5px !important;
+    line-height: 1.35 !important;
+    min-height: 20px !important;
+    padding: 5px 4px !important;
 }}
 .input-area .ql-editor.ql-blank::before,
 .input-area textarea::placeholder {{
-    color: rgba(255, 255, 255, 0.58) !important;
+    color: rgba(255, 255, 255, 0.52) !important;
 }}
 html[data-sd-hide-bar="1"] bard-header,
 html[data-sd-hide-bar="1"] top-bar-actions,
 html[data-sd-hide-bar="1"] .top-bar-actions,
 html[data-sd-hide-bar="1"] bard-mode-switcher,
 html[data-sd-hide-bar="1"] side-nav-menu-button,
-html[data-sd-hide-bar="1"] .side-nav-menu-button {{
+html[data-sd-hide-bar="1"] .side-nav-menu-button,
+html[data-sd-hide-bar="1"] #gb,
+html[data-sd-hide-bar="1"] google-one-bar,
+html[data-sd-hide-bar="1"] a[aria-label*="Conta do Google" i],
+html[data-sd-hide-bar="1"] a[aria-label*="Google Account" i] {{
     height: 0 !important;
     min-height: 0 !important;
     max-height: 0 !important;
@@ -355,7 +386,7 @@ def build_page_js() -> str:
             document.documentElement.removeAttribute('data-sd-hide-bar');
             return;
         }
-        const bars = document.querySelectorAll('bard-header, top-bar-actions, .top-bar-actions');
+        const bars = document.querySelectorAll('bard-header, top-bar-actions, .top-bar-actions, #gb');
         let needsLogin = Boolean(document.querySelector('a[href*="accounts.google.com/ServiceLogin"]'));
         if (!needsLogin) {
             for (const bar of bars) {
@@ -501,7 +532,7 @@ class GeminiWebApp(Adw.Application):
         self._ext_dir = ext_dir
         self._accent = '#64d2ff'
         self._layout = 'sidebar'
-        self._pinned = True
+        self._pinned = False
         self._width = 440
         self._height = 760
         self._win = None
@@ -513,6 +544,10 @@ class GeminiWebApp(Adw.Application):
         self._pin_lbl = None
         self._bar_lbl = None
         self._hide_google_bar = True
+        self._avatar_btn = None
+        self._avatar_img = None
+        self._brand_ico = None
+        self._avatar_url = ''
         self._toast_rev = None
         self._toast_lbl = None
         self._toast_tid = 0
@@ -631,8 +666,21 @@ class GeminiWebApp(Adw.Application):
         bar = Gtk.CenterBox()
         bar.add_css_class('sd-gem-web-hdr')
 
-        left = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        left = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=7)
         left.set_valign(Gtk.Align.CENTER)
+
+        self._avatar_img = Gtk.Picture()
+        self._avatar_img.set_size_request(20, 20)
+        self._avatar_img.set_content_fit(Gtk.ContentFit.COVER)
+        self._avatar_img.set_can_shrink(True)
+        self._avatar_btn = Gtk.Button(child=self._avatar_img)
+        self._avatar_btn.add_css_class('sd-gem-web-avatar')
+        self._avatar_btn.set_overflow(Gtk.Overflow.HIDDEN)
+        self._avatar_btn.set_tooltip_text('Conta Google')
+        self._avatar_btn.set_visible(False)
+        self._avatar_btn.connect('clicked', lambda _b: self._open_google_account())
+        left.append(self._avatar_btn)
+
         color_path = os.path.join(self._ext_dir, 'icons', 'gemini-sparkle.svg') if self._ext_dir else ''
         sym_path = os.path.join(self._ext_dir, 'icons', 'gemini-symbolic.svg') if self._ext_dir else ''
         icon_path = color_path if (color_path and os.path.exists(color_path)) else sym_path
@@ -641,6 +689,7 @@ class GeminiWebApp(Adw.Application):
         else:
             ico = Gtk.Image.new_from_icon_name('starred-symbolic')
         ico.set_pixel_size(15)
+        self._brand_ico = ico
         left.append(ico)
 
         title = Gtk.Label(label='Gemini')
@@ -833,6 +882,76 @@ class GeminiWebApp(Adw.Application):
             ],
             'Botão de chat temporário não encontrado nesta tela',
         )
+
+    def _is_safe_avatar_url(self, url: str) -> bool:
+        scheme, host = parse_http_uri(url)
+        if scheme != 'https' or not host:
+            return False
+        return host == 'googleusercontent.com' or host.endswith('.googleusercontent.com')
+
+    def _sync_header_avatar(self):
+        if not is_gemini_page(self._webview.get_uri() or ''):
+            return
+        js = """
+        (() => {
+            const selectors = [
+                'a[aria-label*="Conta do Google" i] img',
+                'a[aria-label*="Google Account" i] img',
+                'button[aria-label*="Conta do Google" i] img',
+                'button[aria-label*="Google Account" i] img',
+                '#gb img[src*="googleusercontent.com"]',
+                'img.gb_Q[src*="googleusercontent.com"]',
+                'img.gbii[src*="googleusercontent.com"]',
+            ];
+            for (const s of selectors) {
+                const img = document.querySelector(s);
+                if (img && img.src && img.src.startsWith('https://'))
+                    return img.src;
+            }
+            return '';
+        })();
+        """
+
+        def _done(wv, res, *_):
+            url = ''
+            try:
+                val = wv.evaluate_javascript_finish(res)
+                if val and val.is_string():
+                    url = val.to_string() or ''
+            except Exception:
+                url = ''
+            if not url or not self._is_safe_avatar_url(url) or url == self._avatar_url:
+                return
+            self._avatar_url = url
+
+            def _fetch(target_url: str):
+                try:
+                    req = urllib.request.Request(target_url, headers={'User-Agent': USER_AGENT})
+                    with urllib.request.urlopen(req, timeout=5) as resp:
+                        data = resp.read(262144)
+                    if not data:
+                        return
+
+                    def _apply():
+                        if target_url != self._avatar_url or not self._avatar_img or not self._avatar_btn:
+                            return GLib.SOURCE_REMOVE
+                        try:
+                            tex = Gdk.Texture.new_from_bytes(GLib.Bytes.new(data))
+                            self._avatar_img.set_paintable(tex)
+                            self._avatar_btn.set_visible(True)
+                            if self._brand_ico:
+                                self._brand_ico.set_visible(False)
+                        except Exception:
+                            pass
+                        return GLib.SOURCE_REMOVE
+
+                    GLib.idle_add(_apply)
+                except Exception:
+                    pass
+
+            threading.Thread(target=_fetch, args=(url,), daemon=True).start()
+
+        self._run_js(js, _done)
 
     def _open_google_account(self):
         self._click_page_selectors(
@@ -1065,6 +1184,8 @@ a.btn:hover {{
         if not is_gemini_page(uri):
             return
         self._apply_google_bar_visibility()
+        self._sync_header_avatar()
+        GLib.timeout_add(1200, lambda: (self._sync_header_avatar(), GLib.SOURCE_REMOVE)[1])
         if self._layout != 'wide':
             self._collapse_drawer_if_open()
         if self._pending_prompt or self._pending_image:

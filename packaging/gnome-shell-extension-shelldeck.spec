@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.11
+Version:        2.38.12
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.12-1
+- **Gemini Web — prompt ultra-fino translúcido, avatar no cabeçalho à esquerda e "Sempre no topo" desmarcado por padrão:**
+  - Campo de prompt ainda mais fino (`min-height: 38px`, botões internos compactos de `32px`, `max-width: 80%`) e mais translúcido (`rgba(255,255,255,0.055)`, borda fina `0.16`, foco `0.115`/`0.38`) em `lib/shelldeck_gemini_web.py`
+  - Oculta o avatar flutuante solto no canto superior direito (`#gb` / OneBar) e exibe a foto circular do perfil Google diretamente no cabeçalho do ShellDeck, à esquerda, antes do nome **Gemini** (clicável para abrir a Conta Google)
+  - Define **"Sempre no topo"** como desmarcado por padrão (`_webPinned = false` em `lib/geminiOverlay.js` e `_pinned = False` em `lib/shelldeck_gemini_web.py`)
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.11-1
 - **Correções da auditoria da v2.38.10 (`lib/shelldeck_gemini_web.py`):**
   - Corrige "Trocar modelo do Gemini" para buscar `bard-mode-switcher button` no documento inteiro (fora de `top-bar-actions`), sem reexibir a barra nem usar o seletor genérico `button[aria-haspopup="menu"]`
