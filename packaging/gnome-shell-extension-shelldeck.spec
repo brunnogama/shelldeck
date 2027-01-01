@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.43.0
+Version:        2.43.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.43.1-1
+- **Correções da Dock por área de trabalho e tooltip das pastas (`lib/dock.js`, `lib/appFoldersStore.js`):**
+  - Corrige o tooltip das pastas de área de trabalho para exibir contagem ao vivo de janelas abertas e diferenciar "Pasta vazia" de "N apps · Sem janelas" (evitando exibir "Vazia" em pastas cheias de apps).
+  - Garante que a migração `syncLegacyFoldersAndWsFavs` ative `dock-per-workspace` ao atualizar de versões anteriores que tinham a chave gravada como `false`.
+  - Quando `dock-per-workspace` estiver desativado manualmente, exibe todas as 3 pastas em vez de ocultar a do workspace atual (impedindo que os apps dela sumam da Dock).
+  - Remove referências órfãs a `removedFromFolder` em `_pinAppAtPos`.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.43.0-1
 - **Dock inteligente por área de trabalho (`lib/dock.js`, `lib/appFoldersStore.js`, `lib/appFoldersUi.js`, `schemas/`):**
   - Favoritos da dock unificados 1-para-1 por área de trabalho (Pessoal, Estudo e Trabalho) com `dock-per-workspace` ativado por padrão e migração única (`dock-workspace-folders-migrated`) preservando todos os apps legados.
