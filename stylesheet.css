@@ -640,7 +640,7 @@
 .sd-res-crit { color: #ff453a; }
 .sd-net-pill {
     spacing: 4px;
-    width: 114px;
+    width: 9.2em;
 }
 .sd-net-val {
     font-feature-settings: "tnum";

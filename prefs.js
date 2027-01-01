@@ -1794,8 +1794,8 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
             'Sincroniza Passos, Frequência Cardíaca (BPM), Sono, Energia e Próximo Alarme via Home Assistant Companion no Watch.');
         g1.add(spinRow(settings, 'galaxy-watch-step-goal', 'Meta diária de passos',
             'Usada na barra de progresso do applet e do widget do Smartwatch', 1000, 30000, 500));
-        g1.add(switchRow(settings, 'galaxy-watch-sync-dnd', 'Sincronizar Não Perturbe com o Watch',
-            'Silencia o relógio automaticamente quando você entra em Pomodoro ou Reunião no computador'));
+        g1.add(switchRow(settings, 'galaxy-watch-sync-dnd', 'Sincronizar Não Perturbe (2 vias) com o Watch',
+            'Espelha o Não Perturbe entre o GNOME (inclusive Pomodoro/Reunião) e o relógio via Home Assistant Companion'));
 
         const g2 = newGroup(page, 'Bloqueio Inteligente por Proximidade (BLE)',
             'Bloqueia a tela automaticamente se você se afastar do computador usando o Smartwatch (só arma depois de detectar o relógio por perto).');

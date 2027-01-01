@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.40.3
+Version:        2.40.4
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,15 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.4-1
+- **Ecossistema Pixel / Watch & Home Assistant (`lib/galaxyHub.js`, `lib/casa/ha.js`, `prefs.js`):**
+  - Reseta `watch.haConnected` e métricas HA-only quando o relógio não possui entidades disponíveis no prefixo configurado (evitando falso "conectado").
+  - Restringe a busca de passos/BPM/sono/energia exclusivamente ao prefixo do relógio (`sensor.<watchPrefix>_*`), evitando ler sensores de outros usuários/aparelhos no HA.
+  - Expõe `lastChanged` em `parseEntity()` (`lib/casa/ha.js`) para o DND em 2 vias descartar estados atrasados anteriores à última ação local e nunca perder mudanças reais do relógio durante a janela de eco.
+  - Atualiza a descrição de `galaxy-watch-sync-dnd` em Preferências para refletir a sincronização bidirecional.
+- **Pílula de velocidade de rede (`lib/applets.js`, `stylesheet.css`):**
+  - Usa largura relativa em `em` (`9.2em`) para acompanhar escalas de fonte (1.25×/1.5×) sem reticências e evita arredondamento `100.0M` em `shortNetRate`.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.3-1
 - **Pílula de velocidade de rede (`lib/applets.js`, `stylesheet.css`):**
   - Fixa a largura de `.sd-net-pill` (`114px`) com `homogeneous = true`, `font-feature-settings: "tnum"` e formatação compacta acima de 100 MB/s para a pílula não variar de tamanho na barra superior.
