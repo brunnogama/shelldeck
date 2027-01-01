@@ -3083,6 +3083,7 @@ export default class ShellDeckPrefs extends ExtensionPreferences {
         const gCharge = newGroup(page, 'Animação de Carregamento — Névoa Royal',
             'Bateria de vidro com halo azul no centro inferior da tela quando o cabo é conectado.');
         gCharge.add(switchRow(settings, 'charging-mist-enabled', 'Mostrar ao conectar o carregador'));
+        gCharge.add(switchRow(settings, 'bluetooth-mist-enabled', 'Mostrar ao conectar um aparelho Bluetooth'));
         gCharge.add(spinRow(settings, 'charging-mist-seconds', 'Tempo na tela (segundos)',
             'Quanto tempo a animação fica visível antes de sumir', 2, 15, 1));
 

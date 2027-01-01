@@ -20,6 +20,7 @@ import {AppGridEnhancer} from './lib/appGridEnhancer.js';
 import {CursorKeycasterController} from './lib/cursorKeycaster.js';
 import {AiRadarController} from './lib/aiRadar.js';
 import {AudioDeckController} from './lib/audioDeck.js';
+import {BluetoothMistController} from './lib/bluetoothMist.js';
 import {ChargingMistController} from './lib/chargingMist.js';
 import {NotificationCenterController} from './lib/notificationCenter.js';
 import {DesktopClockController} from './lib/desktopClock.js';
@@ -976,6 +977,14 @@ export default class PainelTopoExtension extends Extension {
         } catch (e) {
             console.error(`[meny] charging mist: ${e.message}`);
         }
+        try {
+            if (this._chargingMist) {
+                this._bluetoothMist = new BluetoothMistController(this._settings, this._chargingMist);
+                this._bluetoothMist.enable();
+            }
+        } catch (e) {
+            console.error(`[meny] bluetooth mist: ${e.message}`);
+        }
         if (global._shelldeck) {
             Object.assign(global._shelldeck, {
                 chargingMist: this._chargingMist,
@@ -1092,6 +1101,7 @@ export default class PainelTopoExtension extends Extension {
         safeKill('_whatsNew');
         safeKill('_screenSpotlight');
         safeKill('_edgeGlow');
+        safeKill('_bluetoothMist');
         safeKill('_chargingMist');
         safeKill('_rulesEngine');
         safeKill('_audioDeck');

@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.39.1
+Version:        2.40.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.40.0-1
+- **Névoa Royal para Conexão Bluetooth (`lib/bluetoothMist.js`, `lib/chargingMist.js`):**
+  - Exibe cartão em vidro fosco com halo azul royal no centro inferior quando qualquer aparelho Bluetooth pareado conecta (ícone, nome e porcentagem de bateria via `org.bluez.Battery1` ou fallback `UPower`).
+  - Fila sequencial quando vários aparelhos conectam ao mesmo tempo, ocultamento automático na desconexão e na tela bloqueada, além de suporte completo a movimento reduzido na drenagem da fila e limpeza de `_card`.
+  - Novos ícones simbólicos dedicados para **Pixel Buds Pro 2** (`icons/pixel-buds-symbolic.svg`) e **Galaxy Buds 4 Pro** (`icons/galaxy-buds4-pro-symbolic.svg`).
+  - Novo interruptor independente em Preferências (`bluetooth-mist-enabled`).
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.39.1-1
 - **Animação de Carregamento — Névoa Royal (`lib/chargingMist.js`):**
   - Corrige `Gjs-CRITICAL` de ator já destruído ao desconectar o cabo durante o fade-out automático (`_hiding` evita duplo `_hide(true)`).

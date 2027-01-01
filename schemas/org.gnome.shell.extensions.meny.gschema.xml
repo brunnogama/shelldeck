@@ -1098,6 +1098,10 @@
       <default>true</default>
       <summary>Animação de carregamento (névoa azul royal) ao conectar o cabo</summary>
     </key>
+    <key name="bluetooth-mist-enabled" type="b">
+      <default>true</default>
+      <summary>Névoa royal com ícone, nome e bateria quando um aparelho Bluetooth conectar</summary>
+    </key>
     <key name="charging-mist-seconds" type="i">
       <default>4</default>
       <range min="2" max="15"/>
