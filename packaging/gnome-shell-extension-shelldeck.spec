@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.15
+Version:        2.38.16
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.16-1
+- **Gemini Web — desfoque real de vidro pelo GNOME Shell + fonte da dica do prompt corrigida:**
+  - Aplica `RoundedBlur` (`24 px`) no compositor atrás da janela do Gemini Web (`lib/geminiOverlay.js`), acompanhando posição, tamanho, empilhamento (`restacked`) e animações de abertura/fechamento, com desacoplamento limpo no `unmanaging`/`destroy`/`_stopWebHelper`
+  - Reduz a opacidade do fundo de `.sd-gem-web-shell` para `70%` (`rgba(16, 18, 26, 0.70)`) para revelar o vidro fosco desfocado (`lib/shelldeck_gemini_web.py`)
+  - Corrige o tamanho da fonte do placeholder ("Digite @ para ver…") de `20 px` para `13.5 px` (`line-height: 20px`) em `.ql-editor.ql-blank::before` e `textarea::placeholder`
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.15-1
 - **Gemini Web — desbloqueia altura mínima de `input-area-v2` (`lib/shelldeck_gemini_web.py`):**
   - Adiciona `input-area-v2 { min-height: 0 !important; }` e ajusta `.single-line-format` (`min-height: 32px`, padding vertical `1px`) e `.input-area` (`min-height: 36px`, padding `2px 8px`), eliminando o estiramento de 64 px e centralizando os botões `+` e microfone

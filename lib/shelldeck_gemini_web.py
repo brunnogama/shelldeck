@@ -66,7 +66,8 @@ window.sd-gem-web-win {{
     color: rgba(255, 255, 255, 0.92);
 }}
 .sd-gem-web-shell {{
-    background-color: rgba(16, 18, 26, 0.95);
+    /* Translúcido: o desfoque do que está atrás é feito pelo Shell (geminiOverlay.js). */
+    background-color: rgba(16, 18, 26, 0.70);
     background-image: radial-gradient(ellipse at 50% 0%, alpha({accent}, 0.14) 0%, rgba(124, 108, 255, 0.06) 38%, transparent 72%);
     border-radius: 24px;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -329,6 +330,8 @@ input-container .input-area:focus-within,
 }}
 .input-area .ql-editor.ql-blank::before,
 .input-area textarea::placeholder {{
+    font-size: 13.5px !important;
+    line-height: 20px !important;
     color: rgba(255, 255, 255, 0.52) !important;
 }}
 html[data-sd-hide-bar="1"] bard-header,
