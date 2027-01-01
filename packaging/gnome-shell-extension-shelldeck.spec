@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.41.5
+Version:        2.41.6
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,11 +85,17 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.6-1
+- **Menu de Energia/Periféricos compacto, ícones de alertas térmicos e cartão do Ecossistema no App Grid (`lib/applets.js`, `lib/monitorApplet.js`, `lib/healthSentinel.js`, `lib/appGridEnhancer.js`):**
+  - Encurta os textos do cabeçalho do applet de Energia/Periféricos (`Periféricos · N dispositivos` / `Energia · Sem periféricos`) para evitar menu excessivamente largo.
+  - Substitui `Main.notify()` genérico (ícone de engrenagem "Sistema") no alerta de temperatura alta do `MonitorApplet` e no fallback do `HealthSentinelController` por fontes `MessageTray.Source` próprias com ícone de termômetro (`temperature-symbolic` com fallback) / ícone específico da categoria e `isTransient: true`.
+  - Corrige o cartão do Ecossistema no App Grid (`appGridEnhancer.js`) para exibir também o relógio conectado via Home Assistant (`watch.haConnected` / `battery`) e os fones (usando `batteryL`/`batteryR` e os ícones próprios `_resolveDeviceIcon` de Watch e Pixel/Galaxy Buds).
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.5-1
-- **Cabeçalho uniforme em applets dinâmicos e estabilidade de largura (`lib/appletManager.js`, `lib/card.js`, `lib/applets.js`):**
+- **Cabeçalho uniforme em applets dinâmicos e estabilidade de largura no hover (`lib/appletManager.js`, `lib/card.js`, `lib/applets.js`):**
   - Remove a ocultação automática do cabeçalho (`setCompactHeader(true)`) em `_syncDynamicApplets()`, mantendo ícone, título e divisor padrão também nos applets dinâmicos (como Discos).
-  - Adiciona `FlexDetailLabel` (`vfunc_get_preferred_width` retornando `[0, 0]`) para o detalhe/hover-hint do `MenuCard` e do rodapé, impedindo que textos longos ou dicas de hover alarguem ou façam o popup pular.
-  - Encurta a dica do botão de velocidade no applet Wi-Fi/Rede (`Velocidade na barra`) e os textos do cabeçalho do applet de Energia/Periféricos (`Periféricos · N dispositivos` / `Energia · Sem periféricos`) para manter o menu compacto.
+  - Adiciona `FlexDetailLabel` (`vfunc_get_preferred_width` retornando `[0, 0]`) para o detalhe/hover-hint do `MenuCard` e do rodapé, impedindo que textos de dica alarguem e façam o popup pular ao passar o mouse nos botões de ação.
+  - Encurta a dica do botão de velocidade no applet Wi-Fi/Rede para `Velocidade na barra`.
 
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.41.4-1
 - **Correções da auditoria das notificações do Ecossistema (`lib/galaxyHub.js`, `lib/galaxyBridge.js`, `lib/notificationCenter.js`, `extension.js`, `lib/dropShelf.js`):**
