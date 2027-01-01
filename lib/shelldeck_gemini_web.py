@@ -213,8 +213,7 @@ side-navigation-content {{
     backdrop-filter: blur(18px) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.09) !important;
 }}
-.input-area-container,
-input-container {{
+.input-area-container {{
     max-width: 86% !important;
     margin-left: auto !important;
     margin-right: auto !important;
@@ -246,8 +245,7 @@ input-container .input-area:focus-within,
 .input-area rich-textarea,
 .input-area .ql-editor,
 .input-area .input-box,
-.input-area .text-input-field_textarea-wrapper,
-.input-area [class*="background"] {{
+.input-area .text-input-field_textarea-wrapper {{
     background: transparent !important;
     background-color: transparent !important;
     border: none !important;
@@ -312,11 +310,12 @@ def build_page_js() -> str:
                 if (cur.querySelector('textarea, [contenteditable="true"], input'))
                     break;
                 const siblings = Array.from(cur.querySelectorAll('button, [role="tab"], [role="radio"]'));
-                if (siblings.length >= 2 && siblings.length <= 4) {
+                if (siblings.length === 2) {
                     const chatBtn = siblings.find(el => CHAT_LABELS.has((el.textContent || '').trim().toLowerCase()));
                     if (chatBtn) {
                         if (chatBtn.getAttribute('aria-selected') === 'false' ||
-                            chatBtn.getAttribute('aria-pressed') === 'false') {
+                            chatBtn.getAttribute('aria-pressed') === 'false' ||
+                            chatBtn.getAttribute('aria-checked') === 'false') {
                             try { chatBtn.click(); } catch (_e) {}
                         }
                         cur.style.setProperty('display', 'none', 'important');

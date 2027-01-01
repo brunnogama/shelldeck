@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.7
+Version:        2.38.8
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.8-1
+- **Correções da auditoria da v2.38.7 (`lib/windowMotion.js`, `lib/geminiOverlay.js`, `lib/shelldeck_gemini_web.py`, `lib/windowPillApplet.js`):**
+  - Exclui `br.brunogama.shelldeck.GeminiWeb` do `WindowMotionController` (`lib/windowMotion.js`), eliminando disputa de transições na abertura da janela
+  - Remove restauração prematura de `opacity: 255` no `onComplete` de `close(true)` em `lib/geminiOverlay.js` (evitando piscar antes do `hide` via pipe), não reanima quando já está aberta (`wasOpen`), restringe resolução de monitor por âncora ao modo `floating`, aplica limite inferior em `y` e corrige direção multi-monitor (`_isWebAnchorTop`)
+  - Oculta `br.brunogama.shelldeck.GeminiWeb` também na pílula de janelas (`lib/windowPillApplet.js`)
+  - Refina `build_page_js()` (`aria-checked="false"` e `siblings.length === 2`) e `build_page_css()` (aplica `max-width: 86%` só em `.input-area-container` e remove wildcard `[class*="background"]`)
 * Thu Dec 31 2026 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.7-1
 - **Gemini Web — polimento visual, ancoragem sobre o botão, animação fluida e ocultação na Dock:**
   - Oculta o seletor `Chat` / `Tarefas` mantendo `Chat` ativo por padrão via `WebKit.UserScript` seguro (`lib/shelldeck_gemini_web.py`)
