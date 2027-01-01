@@ -239,6 +239,22 @@ input-container:not(:has(.input-area-container)) {{
 }}
 input-area-v2 {{
     min-height: 0 !important;
+    /* O Gemini pinta aqui um fundo cinza opaco, que escondia o vidro azul da pílula. */
+    background: transparent !important;
+}}
+/* Campo provisório (SSR), maior que o definitivo: fica oculto enquanto o app carrega.
+   Se o app não o substituir, reaparece sozinho. */
+.initial-input-area {{
+    animation: sd-late-reveal 6s steps(1, end) both !important;
+}}
+@keyframes sd-late-reveal {{
+    from {{ visibility: hidden; }}
+    to {{ visibility: visible; }}
+}}
+.input-area .text-input-field-main-area {{
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
 }}
 .input-area,
 input-container .input-area,
@@ -246,10 +262,10 @@ input-container .input-area,
     --gem-sys-color--surface-container: transparent !important;
     --mdc-filled-text-field-container-color: transparent !important;
     --mdc-icon-button-state-layer-size: 32px !important;
-    background: rgba(255, 255, 255, 0.055) !important;
-    background-color: rgba(255, 255, 255, 0.055) !important;
+    background: rgba(52, 92, 200, 0.20) !important;
+    background-color: rgba(52, 92, 200, 0.20) !important;
     backdrop-filter: blur(22px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(135, 175, 255, 0.26) !important;
     border-radius: 22px !important;
     min-height: 36px !important;
     padding: 2px 8px !important;
@@ -260,16 +276,16 @@ input-container .input-area,
 .input-area:hover,
 input-container .input-area:hover,
 .input-area-container .input-area:hover {{
-    background: rgba(255, 255, 255, 0.09) !important;
-    background-color: rgba(255, 255, 255, 0.09) !important;
-    border-color: rgba(255, 255, 255, 0.26) !important;
+    background: rgba(62, 108, 220, 0.26) !important;
+    background-color: rgba(62, 108, 220, 0.26) !important;
+    border-color: rgba(145, 188, 255, 0.40) !important;
 }}
 .input-area:focus-within,
 input-container .input-area:focus-within,
 .input-area-container .input-area:focus-within {{
-    background: rgba(255, 255, 255, 0.115) !important;
-    background-color: rgba(255, 255, 255, 0.115) !important;
-    border-color: rgba(255, 255, 255, 0.38) !important;
+    background: rgba(70, 120, 235, 0.30) !important;
+    background-color: rgba(70, 120, 235, 0.30) !important;
+    border-color: rgba(155, 198, 255, 0.55) !important;
     box-shadow: none !important;
 }}
 .input-area .text-input-field,

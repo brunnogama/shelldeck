@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.38.17
+Version:        2.38.18
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.18-1
+- **Gemini Applet & Gemini Web (`lib/geminiApplet.js`, `lib/shelldeck_gemini_web.py`):**
+  - Oculta `this._content` no `GeminiApplet` da barra superior, impedindo que o `PopupMenu` vazio abra como uma cápsula solta de 361×38 px por cima da janela do Gemini
+  - Remove o fundo cinza opaco de `input-area-v2` e aplica pílula em vidro azul translúcido no campo de prompt (`rgba(52, 92, 200, 0.20)` com borda azul suave)
+  - Centraliza verticalmente o texto de 1 linha em `.text-input-field-main-area` na mesma altura dos botões `+` e microfone
+  - Oculta o campo provisório SSR (`.initial-input-area`) durante o carregamento inicial com reexibição automática de segurança após 6 s (`sd-late-reveal`)
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.38.17-1
 - **WhatsApp Applet (`lib/whatsappApplet.js`, `stylesheet.css`):**
   - Remove os 4 chips de frases prontas (`QUICK_REPLIES` e `.sd-wa-chips` / `.sd-wa-chip`)
