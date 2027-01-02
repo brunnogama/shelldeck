@@ -1125,6 +1125,7 @@ export default class DynamicMusicPrefs extends ExtensionPreferences {
             _('Select Player'),
             _('Open Settings'),
             _('Close Player App'),
+            'Painel compacto',
         ];
         const mouseActionValues = [
             'none',
@@ -1136,6 +1137,7 @@ export default class DynamicMusicPrefs extends ExtensionPreferences {
             'open_player_menu',
             'open_settings',
             'close_app',
+            'toggle_compact',
         ];
 
         actionGroup.add(this._createStringComboRow(settings, {

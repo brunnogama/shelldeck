@@ -12,6 +12,7 @@ import { smartUnpack, initDTDModule, resetDTDModule, getDockManager, getPlayerIc
 import { getMixerControl } from 'resource:///org/gnome/shell/ui/status/volume.js';
 import { MusicPill, ExpandedPlayer, PlayerSelectorMenu } from './ui.js';
 import { LyricsClient } from './LyricsClient.js';
+import { CompactPlayer } from './uiCompactPlayer.js';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 import { gettext as _ } from '../i18n.js';
 import { SharedVisualizerEngine } from './visualizerEngine.js';
@@ -95,6 +96,7 @@ export class MusicController {
         this._connection = Gio.bus_get_sync(Gio.BusType.SESSION, null);
 
         this._expandedPlayer = null;
+        this._compactPlayer = null;
         this._lastWinnerName = null;
         this._lastActionTime = 0;
         this._currentDock = null;
@@ -447,6 +449,7 @@ export class MusicController {
         this._fetchedLyricsData = null;
         this._fetchedTrackKey = null;
 
+        this.closeCompact();
         this.closeMenu();
         this.closePlayerMenu();
         for (const pill of this._mirrorPills.values()) {
@@ -483,6 +486,7 @@ export class MusicController {
         else if (action === 'previous') this.previous();
         else if (action === 'open_app') this.openApp();
         else if (action === 'toggle_menu') this.toggleMenu();
+        else if (action === 'toggle_compact') this.toggleCompact();
         else if (action === 'open_player_menu') this.togglePlayerMenu();
         else if (action === 'open_settings') this.openSettings();
         else if (action === 'close_app') this.closeApp();
@@ -823,7 +827,35 @@ export class MusicController {
         }
     }
 
+    toggleCompact() {
+        if (this._compactPlayer) {
+            this._compactPlayer.close();
+            return;
+        }
+
+        let pill = this._getAnchorPill();
+        if (!pill) return;
+        if (!this._getActivePlayer()) {
+            this.openApp();
+            return;
+        }
+
+        this.closeMenu();
+        this.closePlayerMenu();
+        this._compactPlayer = new CompactPlayer(this, pill);
+        Main.layoutManager.addChrome(this._compactPlayer);
+        this._compactPlayer.open();
+    }
+
+    closeCompact(panel = this._compactPlayer) {
+        if (!panel || panel !== this._compactPlayer) return;
+        this._compactPlayer = null;
+        Main.layoutManager.removeChrome(panel);
+        panel.destroy();
+    }
+
     toggleMenu() {
+        this.closeCompact();
         if (this._expandedPlayer) {
             if (this._expandedPlayer._isHiding) {
                 this.closeMenu();

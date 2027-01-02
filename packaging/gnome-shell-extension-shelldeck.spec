@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.45.5
+Version:        2.46.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,14 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Sat Jan 02 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.46.0-1
+- **Painel compacto da pílula de música (`vendor/music-pill/src/uiCompactPlayer.js`, `controller.js`, `prefs.js`, `stylesheet.css`):**
+  - Novo painel compacto ao clicar com o botão esquerdo na pílula (mantendo o menu completo no botão direito), com abas Letra, Tocando e Recentes, navegação por abas/setas/rolagem lateral, controles completos de reprodução e barra de progresso clicável.
+  - Adicionada a opção "Painel compacto" na configuração de clique esquerdo nas preferências da pílula.
+- **Largura fixa no popup do WhatsApp (`lib/whatsappApplet.js`, `stylesheet.css`):**
+  - Adicionada a classe `.sd-wa-menu` (`width: 372px; max-width: 372px;`) em `this.menu.box` e ajustado `.sd-wa-scroll` para `min-width: 0`, impedindo que prévias de mensagens longas estiquem o popup horizontalmente.
+  - Normalizada a prévia de mensagens em linha única com reticências (`single_line_mode`, `Pango.EllipsizeMode.END`) e quebra por caractere no texto vazio (`WORD_CHAR`).
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.5-1
 - **Cópia de conflito mesmo com lado vencedor vazio (`lib/windowPillApplet.js`):**
   - Exige conteúdo apenas no lado descartado (`discardedRaw && localRes.text !== syncRes.text`) para criar `.conflito-*`, protegendo contra perda de dados caso o arquivo mais novo esteja vazio/truncado.

@@ -454,7 +454,7 @@
     </key>
 
     <key name="action-left-click" type="s">
-      <default>'play_pause'</default>
+      <default>'toggle_compact'</default>
       <summary>Left Click Action</summary>
     </key>
     <key name="action-middle-click" type="s">
