@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.46.1
+Version:        2.46.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Sat Jan 02 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.46.2-1
+- **Correções de auditoria na troca de workspace da Dock (`lib/dock.js`):**
+  - Substitui `this._box.remove_all_transitions()` por `this._box.remove_transition('translation-x')` em `_onWorkspaceSwitched()`, evitando cancelar o fade-in de `_setHidden(false)` quando a dock estava oculta pelo intellihide.
+  - Chama `this._collapseUtilStack(true)` ao trocar de workspace (em vez de apenas zerar `_utilAnchorX`), mantendo `_utilExpanded` e o estado visual coerentes, e usa `_scheduleSyncPosition()` ao recolher a pilha.
+
 * Sat Jan 02 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.46.1-1
 - **Centralização da Dock ao trocar de área de trabalho (`lib/dock.js`):**
   - `_syncPosition()` passa a ler `get_preferred_width(-1)[1]` e `get_preferred_height(-1)[1]` como fonte primária em vez de `this._box.width` (que ainda refletia a largura da área de trabalho anterior logo após `_rebuildApps()`).
