@@ -7707,3 +7707,213 @@
     color: rgba(255, 255, 255, 0.75);
     font-size: 12px;
 }
+
+/* ── Drop Shelf — grade de ações rápidas sem truncar rótulos ── */
+.sd-drop-quick-grid {
+    spacing: 6px;
+}
+
+/* ── Workspace Hub (Pílula de Contexto no topo: #6 Agora + #7 Recentes + #8 Notas + #9 Escudo) ── */
+.sd-whub-root {
+    width: 356px;
+    padding: 4px 2px 2px;
+    spacing: 8px;
+}
+.sd-whub-seg-bar {
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 13px;
+    padding: 3px;
+    spacing: 4px;
+}
+.sd-whub-ws-pill {
+    border-radius: 10px;
+    padding: 5px 8px;
+    border: 1px solid transparent;
+    color: rgba(255, 255, 255, 0.72);
+    transition-duration: 120ms;
+}
+.sd-whub-ws-pill:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+.sd-whub-ws-pill.active {
+    color: #ffffff;
+}
+.sd-whub-pill-inner {
+    spacing: 5px;
+}
+.sd-whub-ws-lbl {
+    font-size: 0.84em;
+    font-weight: 700;
+}
+.sd-whub-shield-row {
+    spacing: 5px;
+}
+.sd-whub-shield-btn {
+    border-radius: 10px;
+    padding: 5px 6px;
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.72);
+    transition-duration: 120ms;
+}
+.sd-whub-shield-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+.sd-whub-shield-btn.active {
+    color: #ffffff;
+}
+.sd-whub-shield-inner {
+    spacing: 4px;
+}
+.sd-whub-shield-lbl {
+    font-size: 0.76em;
+    font-weight: 600;
+}
+.sd-whub-sep {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.08);
+    margin: 1px 2px;
+}
+.sd-whub-tabs {
+    spacing: 4px;
+}
+.sd-whub-tab-btn {
+    border-radius: 9px;
+    padding: 5px 8px;
+    background-color: transparent;
+    color: rgba(255, 255, 255, 0.62);
+    transition-duration: 110ms;
+}
+.sd-whub-tab-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+.sd-whub-tab-btn.active {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+.sd-whub-tab-lbl {
+    font-size: 0.80em;
+    font-weight: 700;
+}
+.sd-whub-body {
+    spacing: 7px;
+    padding-top: 2px;
+}
+.sd-whub-card {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 8px 10px;
+    spacing: 9px;
+}
+.sd-whub-item-title {
+    font-size: 0.84em;
+    font-weight: 700;
+    color: #ffffff;
+}
+.sd-whub-item-sub {
+    font-size: 0.74em;
+    color: rgba(255, 255, 255, 0.60);
+}
+.sd-whub-action-pill {
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 0.76em;
+    font-weight: 700;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    transition-duration: 110ms;
+}
+.sd-whub-action-pill:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+.sd-whub-sec-hdr {
+    padding: 2px 2px 0;
+    spacing: 6px;
+}
+.sd-whub-sec-title {
+    font-size: 0.76em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.62);
+}
+.sd-whub-sec-meta {
+    font-size: 0.74em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.48);
+}
+.sd-whub-list {
+    spacing: 3px;
+}
+.sd-whub-task-row {
+    border-radius: 9px;
+    padding: 5px 8px;
+    background-color: rgba(255, 255, 255, 0.04);
+    transition-duration: 100ms;
+}
+.sd-whub-task-row:hover {
+    background-color: rgba(255, 255, 255, 0.11);
+}
+.sd-whub-task-lbl {
+    font-size: 0.82em;
+    color: rgba(255, 255, 255, 0.90);
+}
+.sd-whub-task-lbl.done {
+    color: rgba(255, 255, 255, 0.42);
+    text-decoration: line-through;
+}
+.sd-whub-entry {
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.82em;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+}
+.sd-whub-entry:focus {
+    border-color: rgba(100, 210, 255, 0.60);
+    background-color: rgba(255, 255, 255, 0.09);
+}
+.sd-whub-ports-row {
+    spacing: 5px;
+    padding-top: 2px;
+}
+.sd-whub-port-chip {
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 0.74em;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.86);
+    transition-duration: 100ms;
+}
+.sd-whub-port-chip:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+.sd-whub-notes-scroll {
+    max-height: 185px;
+}
+.sd-whub-note-row {
+    border-radius: 9px;
+    padding: 4px 6px 4px 8px;
+    spacing: 6px;
+    background-color: rgba(255, 255, 255, 0.045);
+}
+.sd-whub-note-row:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+.sd-whub-note-lbl {
+    font-size: 0.81em;
+    color: rgba(255, 255, 255, 0.88);
+}
+.sd-whub-empty {
+    font-size: 0.78em;
+    color: rgba(255, 255, 255, 0.48);
+    padding: 8px 4px;
+    text-align: center;
+}

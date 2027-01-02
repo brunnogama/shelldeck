@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.44.0
+Version:        2.45.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,14 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.0-1
+- **Workspace Hub na pílula de contexto da barra superior (`lib/windowPillApplet.js`, `stylesheet.css`):**
+  - Substitui o antigo Mini Mission Control (redundante com o WindowDeck) por um Workspace Hub unificado com seletor rápido de áreas (Pessoal, Estudo, Trabalho), barra fixa de Escudo/Foco (`DND`, `Café`, `Cinema`, `Tela`) e 3 abas limpas: **Agora** (próximo evento/reunião, Pomodoro/Clima, tarefas do perfil com checkbox/adição rápida e portas dev), **Recentes** (arquivos recentes via `recently-used.xbel`, clipboard e reabrir apps fechados) e **Notas** (scratchpad instantâneo separado por área).
+- **Correção de sobreposição de applets dinâmicos na barra superior (`lib/appletManager.js`):**
+  - `_layoutDynDock` agora calcula os limites reais dos filhos visíveis de `_leftBox`, `_centerBox` e `_rightBox` e move automaticamente o dock dinâmico (ex.: WhatsApp) para o vão esquerdo quando o vão direito encolhe (ex.: Music Pill tocando), evitando sobreposição.
+- **Correção da UI da Prateleira / Drop Shelf (`lib/dropShelf.js`, `stylesheet.css`):**
+  - Quebra os botões de ações rápidas em grade de no máximo 2–3 colunas por linha com `ellipsize` seguro, eliminando botões espremidos exibindo apenas `..`.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.44.0-1
 - **WindowDeck unificado em painel único com 3 pílulas segmentadas e miniaturas compactas (`lib/windowDeck.js`, `stylesheet.css`):**
   - Substitui os 3 blocos empilhados por um único painel em vidro fosco (`RoundedBlur` único) com barra segmentada no topo (Pessoal, Estudo e Trabalho) para alternar áreas sem fechar o deck (ou clicar novamente / botão do meio / `Ir para <Área> →` para trocar de área de trabalho), além de scroll na barra de pílulas e atalhos `1`–`9` e `←`/`→`.
