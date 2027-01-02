@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.46.0
+Version:        2.46.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Sat Jan 02 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.46.1-1
+- **Centralização da Dock ao trocar de área de trabalho (`lib/dock.js`):**
+  - `_syncPosition()` passa a ler `get_preferred_width(-1)[1]` e `get_preferred_height(-1)[1]` como fonte primária em vez de `this._box.width` (que ainda refletia a largura da área de trabalho anterior logo após `_rebuildApps()`).
+  - Handlers `notify::allocation` da dock e das ilhas agora agendam `_syncPosition()` via `_scheduleSyncPosition()` (`GLib.idle_add` deduplicado e limpo em `destroy()`), evitando chamar `set_position()` durante o allocation pass do Clutter.
+  - Só chama `this._box.set_position(x, shownY)` quando a coordenada mudou e limpa `this._utilAnchorX` ao trocar de área de trabalho.
+
 * Sat Jan 02 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.46.0-1
 - **Painel compacto da pílula de música (`vendor/music-pill/src/uiCompactPlayer.js`, `controller.js`, `prefs.js`, `stylesheet.css`):**
   - Novo painel compacto ao clicar com o botão esquerdo na pílula (mantendo o menu completo no botão direito), com abas Letra, Tocando e Recentes, navegação por abas/setas/rolagem lateral, controles completos de reprodução e barra de progresso clicável.
