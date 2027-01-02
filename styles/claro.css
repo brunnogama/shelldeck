@@ -214,6 +214,7 @@ StBoxLayout.painel-menu .slider, StBoxLayout.casa-menu .slider {
 .painel-menu .sd-whub-sep { background-color: rgba(0, 0, 0, 0.09); }
 .painel-menu .sd-whub-card { background-color: rgba(0, 0, 0, 0.05); border-color: rgba(0, 0, 0, 0.08); }
 .painel-menu .sd-whub-item-title, .painel-menu .sd-whub-task-lbl, .painel-menu .sd-whub-note-lbl { color: #1c1c1e; }
+.painel-menu .sd-whub-task-lbl.done { color: rgba(28, 28, 30, 0.42); }
 .painel-menu .sd-whub-item-sub, .painel-menu .sd-whub-sec-title, .painel-menu .sd-whub-sec-meta, .painel-menu .sd-whub-empty { color: #55555a; }
 .painel-menu .sd-whub-task-row, .painel-menu .sd-whub-note-row, .painel-menu .sd-whub-port-chip { background-color: rgba(0, 0, 0, 0.05); color: #1c1c1e; }
 .painel-menu .sd-whub-task-row:hover, .painel-menu .sd-whub-note-row:hover, .painel-menu .sd-whub-port-chip:hover { background-color: rgba(0, 0, 0, 0.10); }

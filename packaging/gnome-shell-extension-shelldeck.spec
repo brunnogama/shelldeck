@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.45.1
+Version:        2.45.2
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,13 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.2-1
+- **Correções finais de auditoria no Workspace Hub e WindowDeck (`lib/windowPillApplet.js`, `lib/windowDeck.js`, `styles/claro.css`):**
+  - Lê e grava no arquivo local (`getTasksLocalPath`/`getNotesLocalPath`) espelhando para a pasta de sincronização quando configurada, evitando perda de itens locais ou criação de arquivos `.conflito-*`.
+  - Preserva rascunhos digitados (`_drafts`) durante reconstruções do menu (sem bloquear atualização visual dos botões DND/Café/Cinema/Tela).
+  - Decodifica `&amp;` por último em `recently-used.xbel`, filtra apenas montagens remotas reais (`^file:///run/user/\d+/gvfs|mnt|net`), checa existência de arquivos locais e aplica `trim()` na temperatura do Clima.
+  - Bloqueia `WindowDeck.open()` quando o monitor primário está em tela cheia (`mon.inFullscreen`) antes de `Main.pushModal`, e corrige cor cinza de tarefas concluídas no tema claro.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.1-1
 - **Correções de auditoria no Workspace Hub (`lib/windowPillApplet.js`, `styles/claro.css`):**
   - Preserva linhas em branco ao excluir notas (compatível com Obsidian), relê arquivos do disco antes de gravar e sincroniza com os applets `tarefas` e `notas` (`_load()`).
