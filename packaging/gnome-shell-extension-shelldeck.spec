@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.45.3
+Version:        2.45.4
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.4-1
+- **Robustez de E/S e conflitos no Workspace Hub (`lib/windowPillApplet.js`):**
+  - Diferencia erro de leitura de arquivo inexistente (`readTextFileResult`), abortando mutações em caso de erro de E/S para nunca sobrescrever tarefas/notas com conteúdo vazio.
+  - Preserva cópia `.conflito-*` do lado descartado sempre que o arquivo local e o sincronizado divergirem (inclusive com Syncthing/Nextcloud preservando `mtime` antigo), mantendo a extensão original (`.txt`/`.md`) e abortando a gravação se a cópia falhar.
+  - Inclui `/run/media/` (montagens removíveis no Fedora) no filtro de `recently-used.xbel`.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.3-1
 - **Correções finais de sincronização e rascunhos (`lib/windowPillApplet.js`, `lib/windowDeck.js`):**
   - `_readProfileFile` / `_writeProfileFile` agora comparam `time::modified` entre o arquivo local e o sincronizado, sempre partindo do mais recente e salvando cópia `.conflito-*` do local quando o sincronizado é mais novo com conteúdo diferente.
