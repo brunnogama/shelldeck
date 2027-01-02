@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.45.2
+Version:        2.45.3
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,12 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.3-1
+- **Correções finais de sincronização e rascunhos (`lib/windowPillApplet.js`, `lib/windowDeck.js`):**
+  - `_readProfileFile` / `_writeProfileFile` agora comparam `time::modified` entre o arquivo local e o sincronizado, sempre partindo do mais recente e salvando cópia `.conflito-*` do local quando o sincronizado é mais novo com conteúdo diferente.
+  - Corrige mistura de rascunhos ao trocar de aba, separa rascunhos por `${profileId}:${tab}` e só limpa o rascunho se a gravação tiver sucesso.
+  - Ignora também `/media/` em `recently-used.xbel` e fecha o WindowDeck automaticamente se uma janela entrar em tela cheia (`in-fullscreen-changed`).
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.2-1
 - **Correções finais de auditoria no Workspace Hub e WindowDeck (`lib/windowPillApplet.js`, `lib/windowDeck.js`, `styles/claro.css`):**
   - Lê e grava no arquivo local (`getTasksLocalPath`/`getNotesLocalPath`) espelhando para a pasta de sincronização quando configurada, evitando perda de itens locais ou criação de arquivos `.conflito-*`.
