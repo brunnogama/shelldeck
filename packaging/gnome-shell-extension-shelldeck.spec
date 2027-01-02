@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.45.0
+Version:        2.45.1
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,16 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.1-1
+- **Correções de auditoria no Workspace Hub (`lib/windowPillApplet.js`, `styles/claro.css`):**
+  - Preserva linhas em branco ao excluir notas (compatível com Obsidian), relê arquivos do disco antes de gravar e sincroniza com os applets `tarefas` e `notas` (`_load()`).
+  - Corrige leitura de Pomodoro (`_barLabel`, `_toggleRun`), Clima (`_label`), nome de processo em portas dev (`procName`), estado ativo na 4ª+ área de trabalho (`f.wsIdx === activeWsIdx`) e preservação/refoco de `St.Entry` durante digitação.
+  - Torna a leitura de `recently-used.xbel` assíncrona (`load_contents_async`), decodifica entidades XML (`&amp;` etc.) e pula montagens remotas (`gvfs`/`mnt`/`net`).
+  - Adiciona suporte ao tema claro para `.sd-whub-*` em `styles/claro.css`.
+- **Correções de auditoria no WindowDeck (`lib/windowDeck.js`):**
+  - Ancora o painel no topo (`topMargin + 16`) para a barra de pílulas nunca sair de baixo do cursor ao trocar de aba.
+  - Adiciona `Main.pushModal`/`popModal` para atalhos de teclado (`Esc`, `←`/`→`, `1`–`9`) funcionarem no Wayland, suporte a scroll `SMOOTH` (touchpad) na barra segmentada e atribuição imediata de `_backdrop`/`_blur`.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.0-1
 - **Workspace Hub na pílula de contexto da barra superior (`lib/windowPillApplet.js`, `stylesheet.css`):**
   - Substitui o antigo Mini Mission Control (redundante com o WindowDeck) por um Workspace Hub unificado com seletor rápido de áreas (Pessoal, Estudo, Trabalho), barra fixa de Escudo/Foco (`DND`, `Café`, `Cinema`, `Tela`) e 3 abas limpas: **Agora** (próximo evento/reunião, Pomodoro/Clima, tarefas do perfil com checkbox/adição rápida e portas dev), **Recentes** (arquivos recentes via `recently-used.xbel`, clipboard e reabrir apps fechados) e **Notas** (scratchpad instantâneo separado por área).
