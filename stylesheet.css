@@ -1362,57 +1362,108 @@
     padding: 22px 12px;
 }
 
-/* ── Deck de Janelas (Canto Inferior Esquerdo — estilo iOS/Android) ── */
+/* ── Deck de Janelas (Painel único lateral com 3 pílulas segmentadas e miniaturas compactas) ── */
 .sd-wdeck-backdrop {
     background-color: rgba(8, 10, 16, 0.42);
 }
-.sd-wdeck-stack {
-    spacing: 10px;
-}
 .sd-wdeck-panel {
-    background-color: rgba(18, 20, 28, 0.80);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background-color: rgba(18, 20, 28, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 22px;
-    padding: 12px 12px 10px;
-    spacing: 8px;
+    padding: 10px 10px 10px;
+    spacing: 7px;
     box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
 }
-.sd-wdeck-ws-active {
-    background-color: rgba(22, 26, 36, 0.86);
-    border-width: 1.5px;
+.sd-wdeck-seg-bar {
+    background-color: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 3px;
+    spacing: 3px;
 }
-.sd-wdeck-ws-empty {
-    padding: 10px 12px;
-    spacing: 5px;
+.sd-wdeck-seg-pill {
+    border-radius: 11px;
+    padding: 5px 6px;
+    border: 1px solid transparent;
+    color: rgba(255, 255, 255, 0.68);
+    transition-duration: 120ms;
 }
-.sd-wdeck-hdr { spacing: 6px; }
-.sd-wdeck-ws-hdr-btn {
-    border-radius: 12px;
-    padding: 3px 6px;
-    transition-duration: 110ms;
+.sd-wdeck-seg-pill:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
 }
-.sd-wdeck-ws-hdr-btn:hover {
-    background-color: rgba(255, 255, 255, 0.10);
+.sd-wdeck-seg-pill.active {
+    color: #ffffff;
 }
-.sd-wdeck-ws-hdr-inner { spacing: 7px; }
-.sd-wdeck-active-tag {
+.sd-wdeck-seg-inner {
+    spacing: 4px;
+}
+.sd-wdeck-seg-lbl {
+    font-size: 0.78em;
+    font-weight: 700;
+}
+.sd-wdeck-seg-badge {
     border-radius: 99px;
-    padding: 1px 7px;
+    padding: 0px 5px;
     font-size: 0.68em;
     font-weight: 700;
-    color: #0b0d12;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.85);
 }
-.sd-wdeck-count-pill {
+.sd-wdeck-seg-dot {
+    width: 5px;
+    height: 5px;
     border-radius: 99px;
-    padding: 1px 7px;
+}
+.sd-wdeck-subhdr {
+    padding: 0 4px;
+    spacing: 6px;
+}
+.sd-wdeck-sub-lbl {
+    font-size: 0.74em;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.56);
+}
+.sd-wdeck-go-btn {
+    padding: 2px 9px;
+    border-radius: 99px;
     font-size: 0.74em;
     font-weight: 700;
-    background-color: rgba(255, 255, 255, 0.12);
-    color: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.06);
+    transition-duration: 110ms;
+}
+.sd-wdeck-go-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+.sd-wdeck-body {
+    spacing: 6px;
+}
+.sd-wdeck-thumb-compact {
+    border-radius: 8px;
+}
+.sd-wdeck-hover-bar {
+    background-color: rgba(14, 16, 24, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 99px;
+    padding: 3px 6px;
+    margin-bottom: 4px;
+    spacing: 3px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+}
+.sd-wdeck-hover-btn {
+    padding: 3px 5px;
+    border-radius: 99px;
+    color: rgba(255, 255, 255, 0.86);
+    transition-duration: 100ms;
+}
+.sd-wdeck-hover-btn:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
 }
 .sd-wdeck-empty-btn {
-    border-radius: 11px;
-    padding: 6px 10px;
+    border-radius: 12px;
+    padding: 14px 10px;
     font-size: 0.78em;
     color: rgba(255, 255, 255, 0.56);
     background-color: rgba(255, 255, 255, 0.04);
@@ -1430,10 +1481,10 @@
     transition-duration: 110ms;
 }
 .sd-wdeck-move-btn:hover {
-    background-color: rgba(255, 255, 255, 0.20);
+    background-color: rgba(255, 255, 255, 0.22);
 }
 .sd-wdeck-move-lbl {
-    font-size: 0.70em;
+    font-size: 0.68em;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.92);
 }
@@ -1480,16 +1531,16 @@
     padding-right: 2px;
 }
 .sd-wdeck-strip {
-    spacing: 10px;
-    padding: 2px;
+    spacing: 6px;
+    padding: 1px 2px;
 }
 .sd-wdeck-card {
     background-color: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 15px;
-    padding: 7px;
-    spacing: 6px;
-    width: 256px;
+    border-radius: 12px;
+    padding: 5px 6px 6px;
+    spacing: 4px;
+    width: 268px;
     transition-duration: 130ms;
 }
 .sd-wdeck-card:hover {
@@ -1503,11 +1554,14 @@
 .sd-wdeck-card.minimized {
     opacity: 0.78;
 }
-.sd-wdeck-card-top { spacing: 7px; }
+.sd-wdeck-card-top {
+    spacing: 5px;
+    padding: 0 2px;
+}
 .sd-wdeck-card-title {
-    font-size: 0.84em;
+    font-size: 0.78em;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.90);
 }
 .sd-wdeck-empty {
     font-size: 0.90em;

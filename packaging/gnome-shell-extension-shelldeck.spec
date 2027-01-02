@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.43.2
+Version:        2.44.0
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.44.0-1
+- **WindowDeck unificado em painel único com 3 pílulas segmentadas e miniaturas compactas (`lib/windowDeck.js`, `stylesheet.css`):**
+  - Substitui os 3 blocos empilhados por um único painel em vidro fosco (`RoundedBlur` único) com barra segmentada no topo (Pessoal, Estudo e Trabalho) para alternar áreas sem fechar o deck (ou clicar novamente / botão do meio / `Ir para <Área> →` para trocar de área de trabalho), além de scroll na barra de pílulas e atalhos `1`–`9` e `←`/`→`.
+  - Reduz a altura das miniaturas (`250×86`) e move a barra de ações (fixar, guardar na borda, snap esq/dir e mover entre áreas) e o botão fechar para revelação suave apenas no hover sobreposta à base da miniatura, permitindo exibir muito mais janelas sem precisar rolar.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.43.2-1
 - **Refinos da Dock por área de trabalho e pastas (`lib/dock.js`, `lib/appFoldersStore.js`):**
   - Preserva a escolha explícita do usuário em `dock-per-workspace` durante `syncLegacyFoldersAndWsFavs` (novas instalações herdam o default `true` do schema).
