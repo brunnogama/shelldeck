@@ -3,7 +3,7 @@
 %global udevrulesdir /usr/lib/udev/rules.d
 
 Name:           gnome-shell-extension-shelldeck
-Version:        2.45.4
+Version:        2.45.5
 Release:        1%{?dist}
 Summary:        ShellDeck — Painel modular, Dock, Painel Lateral, Casa, Galaxy e Tema GDM para GNOME Shell
 
@@ -85,6 +85,11 @@ install -D -m 0644 packaging/70-shelldeck-logitech.rules %{buildroot}%{udevrules
 %{udevrulesdir}/70-shelldeck-logitech.rules
 
 %changelog
+* Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.5-1
+- **Cópia de conflito mesmo com lado vencedor vazio (`lib/windowPillApplet.js`):**
+  - Exige conteúdo apenas no lado descartado (`discardedRaw && localRes.text !== syncRes.text`) para criar `.conflito-*`, protegendo contra perda de dados caso o arquivo mais novo esteja vazio/truncado.
+  - Exibe aviso discreto na Live Pill se a leitura, cópia de conflito ou gravação local/sync falhar.
+
 * Fri Jan 01 2027 Bruno Gama <brunogama@users.noreply.github.com> - 2.45.4-1
 - **Robustez de E/S e conflitos no Workspace Hub (`lib/windowPillApplet.js`):**
   - Diferencia erro de leitura de arquivo inexistente (`readTextFileResult`), abortando mutações em caso de erro de E/S para nunca sobrescrever tarefas/notas com conteúdo vazio.
